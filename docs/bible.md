@@ -30,11 +30,12 @@ The living reference for what this game *is*: its vision, tone, look and convent
 **Status: Agreed** (Magpie, 2026-12-09): stylised, chunky proportions and painterly textures. The [proposed style frames (WI-05)](art/README.md) turn this into pictures; once Magpie approves them, they are the reference for everything else.
 
 - **Readable from the sky.** The camera is usually high. Silhouettes, colour and contrast matter more than fine detail. Mortals, their loads and their jobs must read at a glance from 60 m up.
-- **Stylised, slightly chunky forms.** Exaggerated proportions are welcome: big heads and hands on villagers, fat-trunked trees, buildings that lean a little. Realism is not the goal; believable materials are.
+- **Stylised, slightly chunky forms.** Exaggerated proportions are welcome: long-limbed villagers with expressive faces, fat-trunked trees and buildings with distinctive rooflines. Realism is not the goal; believable materials are.
 - **Painterly, not photographic.** Textures are hand-painted or painted-over, with visible brushwork at close range and clean, flat colour from far away.
 - **Bright world, dark god.** The untouched island is warm, saturated and pastoral. The god's influence visibly corrupts it: desaturated, purple-black, scorched. The contrast between the two is both the joke and the feedback.
 - **The hand is the main character.** It's what the player looks at most. It is gaunt and clawed, with menace and personality.
 - **Weather is a character too.** Skies, clouds, rain, storms and fog are a large part of the look and change it a lot (see the weather system in `design.md`). Art for these comes later, but the palette has to work under both sun and storm.
+- **Setting and villagers.** Magpie directed the style proposal toward an original fictional African-inspired island society. Keep the sunlit coastal landscape and redesign the built settlement around rammed earth, sculptural woven roofs and indigo pottery. Villagers are Black and have lean, long-limbed silhouettes. Their workwear uses predominantly undyed natural fibres, overlapping woven panels and cord belts. The proposal uses smaller job-colour accents alongside distinct loads and tools.
 - **Our own look.** The fidelity target below is borrowed from a 2005-era game; the aesthetic is not. Don't reference any existing game's art directly.
 
 ## Fidelity and budgets
@@ -120,4 +121,5 @@ The palette for the god's corruption is still to be defined.
 - **2026-12-09:** Bible created. Hook, pillars, tone (dark comedy), evil-only, no creature or gestures, and the two-hand controls set by Magpie. Placeholder palette and scale written down. Visual style drafted, pending style frames.
 - **2026-12-09:** Fidelity target set by Magpie: detail comparable to Black & White 2 (2005). Draft budgets estimated from that era and a draft visual style written, both pending approval. Visual work items put on hold until the style is agreed. Job colours added. Weather named as a major part of the look.
 - **2026-12-09:** Magpie approved the visual style and fidelity: the remaster approach (2005 budgets with modern PBR materials and lighting), stylised chunky proportions, and painterly textures. Both sections are now marked Agreed. Visual work items are open, starting with the style frames.
-- **2026-12-10:** Added four WI-05 concept frames for Magpie’s review. The village pair proposes a localized purple-black scorch with mauve ash and intact job colours. The corruption palette and frames are pending approval.
+- **2026-12-10:** Added the first four WI-05 concept frames for Magpie’s review. The village pair proposed a localized purple-black scorch with mauve ash and intact job colours.
+- **2026-12-10:** Magpie asked to retain the landscape and redesign the settlement as a fictional African-inspired culture with Black villagers. Revised all four frames around a red-earth coastal village with woven roofs, lankier proportions and mostly undyed fibre clothing. The revised frames and corruption palette await approval.
