@@ -1,0 +1,119 @@
+extends TestCase
+## Meals, homes, births and children.
+
+
+func _world() -> Dictionary:
+	var terrain := Terrain.new()
+	terrain.cells = 64
+	terrain.cell_size = 2.0
+	terrain.verts_per_side = 65
+	terrain.half_extent = 64.0
+	terrain.heights.resize(65 * 65)
+	for j: int in 65:
+		for i: int in 65:
+			var p := Vector2(i * 2.0 - 64.0, j * 2.0 - 64.0)
+			terrain.heights[j * 65 + i] = 5.0 if p.length() < 50.0 else -10.0
+	add(terrain)
+	var settlement := Settlement.new()
+	settlement.terrain = terrain
+	settlement.set_physics_process(false)  # Tests drive simulate_life themselves.
+	add(settlement)
+	settlement.build_storehouse(Vector3(0, 5, 0))
+	return {"terrain": terrain, "settlement": settlement}
+
+
+func _live(settlement: Settlement, seconds: float, step := 0.5) -> void:
+	var t := 0.0
+	while t < seconds:
+		settlement.simulate_life(step)
+		t += step
+
+
+func test_villagers_eat_from_the_store() -> void:
+	var w := _world()
+	var settlement: Settlement = w.settlement
+	var v := settlement.spawn_villager(Vector3(5, 5, 5), Jobs.Job.NONE, "Agnes")
+	await tree.process_frame
+	v.hunger = 0.0
+	settlement.add_resource("food", 10)
+	_live(settlement, Balance.MEAL_INTERVAL * 2.0 + 1.0)
+	check(settlement.stock.food == 10 - 2 * Balance.FOOD_PER_MEAL, "two meals eaten (%d food left)" % settlement.stock.food)
+	check(v.hunger < 1.0, "and she is not hungry")
+
+
+func test_starvation_kills() -> void:
+	var w := _world()
+	var settlement: Settlement = w.settlement
+	var v := settlement.spawn_villager(Vector3(5, 5, 5), Jobs.Job.NONE, "Ned")
+	await tree.process_frame
+	v.hunger = 0.0
+	_live(settlement, Balance.MEAL_INTERVAL * (Balance.STARVE_AFTER_MEALS - 0.2))
+	check(v.is_alive(), "hungry but still alive for a while")
+	_live(settlement, Balance.MEAL_INTERVAL * 0.5)
+	check(not v.is_alive() and v.cause_of_death == "starved", "an empty store starves him")
+
+
+func test_homes_are_assigned_up_to_capacity() -> void:
+	var w := _world()
+	var settlement: Settlement = w.settlement
+	var house := settlement.build_house(Vector3(15, 5, 0))
+	var people: Array[Villager] = []
+	for k: int in 6:
+		people.append(settlement.spawn_villager(Vector3(5, 5, k), Jobs.Job.NONE, "V%d" % k))
+	await tree.process_frame
+	settlement.assign_homes()
+	check(house.residents.size() == Balance.HOUSE_CAPACITY, "the house fills up (%d)" % house.residents.size())
+	check(settlement.housed_count() == Balance.HOUSE_CAPACITY, "the rest are homeless")
+	people[0].die("splat")
+	people[1].die("splat")
+	settlement.assign_homes()
+	check(settlement.housed_count() == Balance.HOUSE_CAPACITY, "the dead's beds go to the homeless")
+
+
+func test_a_couple_with_food_has_children() -> void:
+	var w := _world()
+	var settlement: Settlement = w.settlement
+	var house := settlement.build_house(Vector3(15, 5, 0))
+	var a := settlement.spawn_villager(Vector3(5, 5, 5), Jobs.Job.NONE, "Agnes")
+	var b := settlement.spawn_villager(Vector3(5, 5, 6), Jobs.Job.NONE, "Bram")
+	await tree.process_frame
+	settlement.add_resource("food", 200)
+	_live(settlement, Balance.BIRTH_INTERVAL * 1.4)
+	check(settlement.child_count() >= 1, "a child is born (%d)" % settlement.child_count())
+	_live(settlement, Balance.BIRTH_INTERVAL * 3.0)
+	check(house.residents.size() == Balance.HOUSE_CAPACITY, "births stop when the house is full (%d)" % house.residents.size())
+	check(settlement.living_count() == Balance.HOUSE_CAPACITY, "no more than the house holds")
+	check(a.is_alive() and b.is_alive(), "the parents are fed")
+
+
+func test_no_children_without_food_or_home() -> void:
+	var w := _world()
+	var settlement: Settlement = w.settlement
+	settlement.spawn_villager(Vector3(5, 5, 5), Jobs.Job.NONE, "Agnes")
+	settlement.spawn_villager(Vector3(5, 5, 6), Jobs.Job.NONE, "Bram")
+	await tree.process_frame
+	settlement.add_resource("food", 200)
+	_live(settlement, Balance.BIRTH_INTERVAL * 2.0)
+	check(settlement.child_count() == 0, "no births without a house")
+	settlement.build_house(Vector3(15, 5, 0))
+	settlement.take_resource("food", 1000)
+	for v in settlement.villagers:
+		v.hunger = -10.0  # Not the point of this test.
+	_live(settlement, Balance.BIRTH_INTERVAL * 2.0)
+	check(settlement.child_count() == 0, "no births with an empty store")
+
+
+func test_children_grow_up_and_cannot_work_until_then() -> void:
+	var w := _world()
+	var settlement: Settlement = w.settlement
+	var house := settlement.build_house(Vector3(15, 5, 0))
+	var child := settlement.spawn_child(house)
+	await tree.process_frame
+	child.hunger = -100.0
+	child.set_job(Jobs.Job.WOODCUTTER, Vector3.ZERO)
+	check(child.job == Jobs.Job.NONE, "a child can't be a woodcutter")
+	check(Jobs.give_order(child, null, Vector3(10, 5, 10)) == Jobs.Job.NONE, "orders just move them")
+	_live(settlement, Balance.CHILD_GROWTH_TIME + 1.0)
+	check(not child.is_child, "the child grows up")
+	child.set_job(Jobs.Job.WOODCUTTER, Vector3.ZERO)
+	check(child.job == Jobs.Job.WOODCUTTER, "and can work")

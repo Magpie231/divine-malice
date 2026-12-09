@@ -229,8 +229,8 @@ func _build_visual(footprint: Vector2) -> void:
 		add_child(custom)
 	else:
 		add_child(_placeholder_frame(footprint))
-	if kind == BuildingDefs.Kind.HOUSE:
-		_rising = House.make_visual()
+	_rising = BuildingDefs.make_visual(kind)
+	if _rising:
 		add_child(_rising)
 	var pile_colors := {"wood": Color(0.52, 0.34, 0.18), "stone": Color(0.55, 0.53, 0.50)}
 	var k := 0

@@ -15,6 +15,7 @@ const STOREHOUSE := "res://assets/models/buildings/storehouse.glb"
 const FIELD := "res://assets/models/buildings/field.glb"
 const HOUSE := "res://assets/models/buildings/house.glb"
 const SCAFFOLD := "res://assets/models/buildings/scaffold.glb"
+const TEMPLE := "res://assets/models/buildings/temple.glb"
 
 var _cache := {}
 

@@ -1,13 +1,15 @@
 class_name House
 extends StaticBody3D
-## A family home. For now it only stands there being a house; from step 4
-## (population) its residents live and breed in it.
+## A family home for a few villagers. A house with a couple in it and a
+## free bed produces children (the settlement runs the timing).
 
 const COLLISION_LAYER := 8
 const SIZE := Vector3(6.0, 3.0, 5.0)
 
 var capacity := Balance.HOUSE_CAPACITY
-var residents: Array[Node] = []
+var residents: Array[Villager] = []
+## Counts down to the next birth while the house can have one.
+var birth_timer := Balance.BIRTH_INTERVAL
 
 
 func _ready() -> void:
@@ -25,6 +27,41 @@ func _ready() -> void:
 
 func footprint_radius() -> float:
 	return 3.0
+
+
+func has_room() -> bool:
+	prune()
+	return residents.size() < capacity
+
+
+func adult_count() -> int:
+	prune()
+	var n := 0
+	for villager in residents:
+		if not villager.is_child:
+			n += 1
+	return n
+
+
+func move_in(villager: Villager) -> void:
+	if villager.home and is_instance_valid(villager.home):
+		villager.home.residents.erase(villager)
+	villager.home = self
+	if not residents.has(villager):
+		residents.append(villager)
+
+
+## Forgets residents who have died or gone.
+func prune() -> void:
+	for k: int in range(residents.size() - 1, -1, -1):
+		var v := residents[k]
+		if not is_instance_valid(v) or not v.is_alive() or v.home != self:
+			residents.remove_at(k)
+
+
+## Just outside the front door.
+func door_point() -> Vector3:
+	return to_global(Vector3(0.0, 0.0, SIZE.z * 0.5 + 1.2))
 
 
 ## The house's look: the artist's model if there is one, otherwise a

@@ -12,6 +12,7 @@ const JOB_COLORS := {
 	Jobs.Job.FARMER: Color(0.86, 0.70, 0.22),
 	Jobs.Job.FISHER: Color(0.24, 0.46, 0.72),
 	Jobs.Job.BUILDER: Color(0.78, 0.40, 0.18),
+	Jobs.Job.WORSHIPPER: Color(0.37, 0.17, 0.45),
 }
 const SKIN := Color(0.88, 0.70, 0.56)
 const DEAD_TINT := Color(0.45, 0.47, 0.42)
@@ -19,6 +20,9 @@ const DEAD_TINT := Color(0.45, 0.47, 0.42)
 var walking := false
 var working := false
 var pose := Pose.NORMAL
+var fear := 0.0
+var despair := 0.0
+var broken := false
 
 var _rig: Node3D
 var _body_material := StandardMaterial3D.new()
@@ -29,6 +33,9 @@ var _phase := 0.0
 var _time := 0.0
 var _custom: Node3D
 var _anim: AnimationPlayer
+var _job := Jobs.Job.NONE
+var _job_color := Color.WHITE
+var _flinch := 0.0
 
 static var _ring_material: StandardMaterial3D
 static var _carry_meshes: Dictionary = {}
@@ -50,7 +57,31 @@ func _ready() -> void:
 
 
 func set_job(job: Jobs.Job) -> void:
-	_body_material.albedo_color = JOB_COLORS.get(job, JOB_COLORS[Jobs.Job.NONE])
+	_job = job
+	_job_color = JOB_COLORS.get(job, JOB_COLORS[Jobs.Job.NONE])
+	_apply_tunic()
+
+
+## Fear makes them tremble; despair drains the colour from their clothes
+## and, once broken, they slump.
+func set_mood(new_fear: float, new_despair: float, is_broken: bool) -> void:
+	fear = new_fear
+	broken = is_broken
+	if absf(new_despair - despair) > 0.02:
+		despair = new_despair
+		_apply_tunic()
+
+
+## A start of fright: a quick duck.
+func flinch() -> void:
+	_flinch = 0.5
+
+
+func _apply_tunic() -> void:
+	if pose == Pose.DEAD:
+		return
+	var grey := Color(_job_color.get_luminance(), _job_color.get_luminance(), _job_color.get_luminance())
+	_body_material.albedo_color = _job_color.lerp(grey, despair * 0.7)
 
 
 func set_carry(kind: String) -> void:
@@ -97,7 +128,10 @@ func _bind_custom_materials() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	_flinch = maxf(_flinch - delta, 0.0)
+	var tremble := sin(_time * 40.0) * 0.06 * maxf(fear - 0.5, 0.0)
 	if _anim:
+		_custom.position.x = tremble if pose == Pose.NORMAL else 0.0
 		_play_custom()
 		return
 	if _rig == null:
@@ -113,7 +147,12 @@ func _process(delta: float) -> void:
 		Pose.DEAD:
 			pass
 		_:
-			if working:
+			if _flinch > 0.0:
+				_rig.position.y = -sin(_flinch / 0.5 * PI) * 0.35
+			_rig.position.x = tremble
+			if broken and not walking:
+				_rig.rotation.x = -0.45  # Head hung.
+			elif working:
 				# A rhythmic bow: chopping, digging, hauling in a line.
 				_rig.rotation.x = -absf(sin(_time * 4.0)) * 0.55
 			elif walking:
@@ -132,10 +171,16 @@ func _play_custom() -> void:
 		Pose.DEAD:
 			anim_name = "dead"
 		_:
-			if working:
-				anim_name = "work"
+			if _flinch > 0.0 and _anim.has_animation("cower"):
+				anim_name = "cower"
+			elif broken and not walking and _anim.has_animation("mope"):
+				anim_name = "mope"
+			elif working:
+				anim_name = "pray" if _job == Jobs.Job.WORSHIPPER and _anim.has_animation("pray") else "work"
 			elif walking:
 				anim_name = "carry" if _any_carry_visible() else "walk"
+	if anim_name == "dead" and _anim.assigned_animation == "dead":
+		return
 	if _anim.has_animation(anim_name) and _anim.current_animation != anim_name:
 		_anim.play(anim_name)
 

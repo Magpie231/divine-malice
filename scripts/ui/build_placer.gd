@@ -30,6 +30,7 @@ var _ghost_material := StandardMaterial3D.new()
 var _ghost_at := Vector3.INF
 var _ghost_reason := ""
 var _mouse_mode_before := Input.MOUSE_MODE_VISIBLE
+var _influence: InfluenceView
 
 
 func _ready() -> void:
@@ -74,6 +75,9 @@ func _ready() -> void:
 	_ghost.top_level = true
 	_ghost.visible = false
 	add_child(_ghost)
+	_influence = InfluenceView.new()
+	_influence.settlement = settlement
+	add_child(_influence)
 
 
 func open_menu() -> void:
@@ -100,11 +104,13 @@ func start_placing(choice: BuildingDefs.Kind) -> void:
 	placing = true
 	_hint.visible = true
 	_ghost_at = Vector3.INF
+	_influence.show_influence(true)
 
 
 func stop_placing() -> void:
 	placing = false
 	_hint.visible = false
+	_influence.show_influence(false)
 	_ghost.visible = false
 	_reason.visible = false
 	_ghost_at = Vector3.INF

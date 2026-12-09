@@ -108,11 +108,12 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **What:** four concept images establish the look of the storm-lit island, the working village, the god hand and the village aftermath.
 
 ### WI-06 · Villager
-- **Status:** done (rigged villager with seven clips and per-instance job accents)
+- **Status:** done (rigged villager with ten clips and per-instance job accents)
 - **Slot:** `assets/models/villagers/villager.glb`
 - **What:** one rigged mortal, used for every follower. Use the bible’s job colours for tintable cloth accents. A separate material or a mask keeps the woven workwear’s main colours consistent.
 - **Spec:** about 1.8 m tall, origin at the feet, facing −Z. Whatever they carry is held above the head, at about 1.95 m.
-- **Animations** in an `AnimationPlayer`: `idle`, `walk`, `carry` (walking with a load overhead), `work` (a generic chop/dig/haul loop), `held` (dangling and wriggling in the hand), `flail` (thrown through the air), `dead` (lying still).
+- **Animations** in an `AnimationPlayer`: `idle`, `walk`, `carry` (walking with a load overhead), `work` (a generic chop/dig/haul loop), `held` (dangling and wriggling in the hand), `flail` (thrown through the air), `dead` (lying still). The rig also includes `pray` (kneeling worship), `cower` (a frightened flinch) and `mope` (sitting with head down).
+- **Children** use the same model scaled to 62%. If that looks wrong, a separate `villager_child.glb` slot can be added.
 - **Budget:** see the bible (villager row). Hundreds can be on screen.
 
 ### WI-07 · Storehouse
@@ -140,5 +141,12 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **What:** marker stakes, string and bare earth for a planned building. Modelled for a **1 × 1 m** footprint with the origin at ground level in the centre: the game stretches it on X and Z to fit each building. Keep the corner stakes thin so stretching doesn't distort them badly. Material piles (logs and stones) are separate placeholders for now.
 - **Budget:** under 500 triangles.
 
+### WI-11 · Temple
+- **Status:** done (basalt spires, a red emissive eye and an open forecourt)
+- **Slot:** `assets/models/buildings/temple.glb`
+- **What:** the god's house, and the most important building in the village. Footprint 10 × 8 m (long side along X), up to about 14 m with its spire, door on the +Z side, origin at ground level in the centre. Worshippers kneel in rows on the forecourt in front of the door, so leave that side open. It should look like it belongs to something malevolent, with a glowing element in the god's red (`#F2334D`, emissive).
+- **Construction:** like the house, it is shown squashed from 0 to full height while being built.
+- **Budget:** see the bible (large building row).
+
 ### Coming later (not ready yet)
-The temple, the altar, the quarry, the woodcutter's camp, animals, weather (clouds, rain, storms, fog), miracle and fire effects, and interface art. Each gets a work item with a slot and specs once its system exists in code.
+The altar, the quarry, the woodcutter's camp, animals, weather (clouds, rain, storms, fog), miracle and fire effects, and interface art. Each gets a work item with a slot and specs once its system exists in code.

@@ -54,14 +54,74 @@ const SITE_BUILDERS := 4
 ## Idle villagers drafted as builders when a site is placed (if there are
 ## fewer builders than this already).
 const AUTO_BUILDERS := 2
-## How far from the storehouse the player may build (metres).
-const BUILD_RADIUS := 120.0
 ## Largest height difference allowed across a footprint (metres).
 const BUILD_MAX_RISE := 3.0
 ## Shortest gap between "out of materials" messages for one resource (seconds).
 const SHORTAGE_MESSAGE_INTERVAL := 20.0
 
+# Faith
+const TEMPLE_WOOD := 40
+const TEMPLE_STONE := 60
+const TEMPLE_BUILD_TIME := 45.0
+## How many villagers can worship at the temple at once.
+const TEMPLE_WORSHIPPERS := 12
+## Belief per second from each worshipper at the temple (before fear).
+const BELIEF_PER_WORSHIPPER := 0.25
+## Belief per second from every adult, temple or not: the background hum
+## of people muttering prayers in your direction.
+const BELIEF_PASSIVE := 0.01
+## Influence reaches this far from each of the village's buildings...
+const INFLUENCE_RADIUS := 45.0
+## ...and this far from the temple.
+const TEMPLE_INFLUENCE_RADIUS := 90.0
+const STARTING_BELIEF := 50.0
+
+# Fear and despair (fear and despair run from 0 to 1)
+## How far away villagers notice something terrible.
+const WITNESS_RADIUS := 35.0
+const FEAR_OF_DEATH := 0.35
+## Fear for a villager the hand picks up, and for those who see it.
+const FEAR_OF_GRAB := 0.4
+const FEAR_OF_GRAB_ONLOOKERS := 0.08
+## Fear from something thrown crashing down nearby.
+const FEAR_OF_IMPACT := 0.12
+const IMPACT_RADIUS := 20.0
+## Fear lost per second.
+const FEAR_DECAY := 0.004
+## Above this much fear, despair grows...
+const DESPAIR_THRESHOLD := 0.5
+## ...by this much per second for each unit of fear over the threshold.
+const DESPAIR_RATE := 0.012
+## Despair lost per second while fear is under the threshold.
+const DESPAIR_RECOVERY := 0.002
+## A villager breaks at this much despair and stops working, and recovers
+## once despair falls back to BROKEN_RECOVERY.
+const BROKEN_DESPAIR := 0.85
+const BROKEN_RECOVERY := 0.6
+## Extra work and walking speed per unit of fear.
+const FEAR_WORK_BONUS := 0.6
+## Extra belief from worship per unit of fear.
+const FEAR_WORSHIP_BONUS := 2.0
+## How much despair (a house's average) cuts its birth rate.
+const DESPAIR_BIRTH_PENALTY := 0.9
+
+# Population
+## Seconds between meals. Each meal comes out of the store.
+const MEAL_INTERVAL := 90.0
+const FOOD_PER_MEAL := 3
+## Missed meals before a villager starves to death.
+const STARVE_AFTER_MEALS := 3.0
+## Average seconds between births in a house with a couple and a free bed.
+const BIRTH_INTERVAL := 75.0
+## Food a birth costs, and the least the store must hold for one to happen.
+const BIRTH_FOOD := 6
+const BIRTH_MIN_FOOD := 12
+## Seconds a child takes to grow up and become useful (or usefully spent).
+const CHILD_GROWTH_TIME := 240.0
+const CHILD_SCALE := 0.62
+
 # Settlement
 const STARTING_VILLAGERS := 10
 const STARTING_WOOD := 30
 const STARTING_STONE := 20
+const STARTING_FOOD := 40
