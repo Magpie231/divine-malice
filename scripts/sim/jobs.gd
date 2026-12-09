@@ -3,7 +3,7 @@ class_name Jobs
 ## orders (a right-click command or a villager dropped by the hand) become
 ## a job.
 
-enum Job { NONE, WOODCUTTER, QUARRIER, FARMER, FISHER }
+enum Job { NONE, WOODCUTTER, QUARRIER, FARMER, FISHER, BUILDER }
 
 const NAMES := {
 	Job.NONE: "Idle",
@@ -11,6 +11,7 @@ const NAMES := {
 	Job.QUARRIER: "Quarrier",
 	Job.FARMER: "Farmer",
 	Job.FISHER: "Fisher",
+	Job.BUILDER: "Builder",
 }
 
 ## Groups whose members can be worked, by job.
@@ -18,6 +19,7 @@ const SITE_GROUPS := {
 	Job.WOODCUTTER: "trees",
 	Job.QUARRIER: "boulders",
 	Job.FARMER: "fields",
+	Job.BUILDER: "sites",
 }
 
 ## How close to a work site a dropped villager must land to take that job.
@@ -97,6 +99,8 @@ static func job_for(target: Node, point: Vector3, on_water: bool, terrain: Terra
 		return Job.QUARRIER
 	if target is Field:
 		return Job.FARMER
+	if target is ConstructionSite:
+		return Job.BUILDER
 	if target == null and (on_water or (terrain and terrain.is_shore(point))):
 		return Job.FISHER
 	return Job.NONE
@@ -138,7 +142,7 @@ static func assign_from_drop(villager: Villager, point: Vector3, on_water := fal
 static func nearest_site(tree: SceneTree, point: Vector3, radius: float) -> Node3D:
 	var best: Node3D = null
 	var best_d := radius
-	for group: String in ["trees", "boulders", "fields", "storehouses"]:
+	for group: String in ["trees", "boulders", "fields", "sites", "storehouses"]:
 		for node in tree.get_nodes_in_group(group):
 			var site := node as Node3D
 			if site.get("is_held") == true:

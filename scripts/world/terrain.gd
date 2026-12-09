@@ -28,6 +28,7 @@ var _shape := HeightMapShape3D.new()
 var _material := StandardMaterial3D.new()
 var _tint_noise := FastNoiseLite.new()
 var _shore_points := PackedVector3Array()
+var _nav: NavGrid
 
 
 func _ready() -> void:
@@ -92,6 +93,13 @@ func build() -> void:
 			_chunks.append(chunk)
 			_rebuild_chunk(cx, cz)
 	_build_collider()
+
+
+## Walkability and pathfinding over this terrain, created on first use.
+func nav() -> NavGrid:
+	if _nav == null:
+		_nav = NavGrid.new(self)
+	return _nav
 
 
 func get_vertex_height(i: int, j: int) -> float:
@@ -211,6 +219,9 @@ func flatten(center: Vector3, radius: float, height: float, margin := 6.0) -> vo
 			var w := 1.0 - smoothstep(radius, reach, d)
 			if w > 0.0:
 				heights[j * verts_per_side + i] = lerpf(p.y, height, w)
+	_shore_points.clear()
+	if _nav:
+		_nav.refresh(Rect2i(i0 - 1, j0 - 1, i1 - i0 + 2, j1 - j0 + 2))
 	if _chunks.is_empty():
 		return
 	# Normals depend on neighbouring heights, so take one vertex extra each way.
@@ -220,7 +231,6 @@ func flatten(center: Vector3, radius: float, height: float, margin := 6.0) -> vo
 		for cx: int in range(c0.x, c1.x + 1):
 			_rebuild_chunk(cx, cz)
 	_build_collider()
-	_shore_points.clear()
 
 
 func _find_shore_points() -> void:

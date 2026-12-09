@@ -1,8 +1,8 @@
 # Divine Malice style frame proposal
 
-WI-05 · Revised setting and tone for Magpie’s approval.
+WI-05 · Approved by Magpie on 2026-12-10. Use these four frames as the visual style and tone reference for Divine Malice.
 
-The fictional African-inspired coastal setting uses red earth, dark stone, woven reed and cobalt pottery. These frames explore a late-1990s and early-2000s PC look with angular models, broad painted textures and low storm light. The Black villagers have very deep brown skin, long-limbed silhouettes and mostly undyed woven clothing. Read the [project bible](../bible.md) for the art direction and job colours.
+The fictional African-inspired coastal setting uses red earth, dark stone, woven reed and cobalt pottery. The game uses a late-1990s and early-2000s PC look with angular models, broad painted textures and low storm light. The Black villagers have very deep brown skin, long-limbed silhouettes and mostly undyed woven clothing. Read the [project bible](../bible.md) for the art direction and job colours.
 
 ## 01 · Island under storm light
 

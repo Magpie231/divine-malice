@@ -84,13 +84,17 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - Click a follower to select them. Drag a box to select a group. Shift adds to the selection. Esc clears it.
 - With followers selected, right-click a target to give the obvious order: a tree, a boulder, a field, the sea, the storehouse, or open ground to walk there and wait.
 
+**Building**
+- B opens the build menu. Pick a building with its button or number key.
+- A ghost follows the pointer: green where it can go, red with the reason where it can't. Left-click plans it, R rotates it, Shift plans several, right-click or Esc stops.
+- A planned building is a construction site. Idle villagers are drafted as builders (up to two builders at a time). Builders fetch the materials from the store, carry them to the site and then build. The hand can drop uprooted trees and boulders on a site to deliver them directly. Right-click a site with followers selected to make them builders.
+
 **Camera**
 - Middle-drag rotates and tilts. The wheel zooms towards the cursor.
 - WASD or arrow keys pan. Q/E rotate. Home returns home.
 
 **Planned**
 - Ctrl+1 to 9 saves a control group; 1 to 9 recalls it.
-- B opens the build menu: R rotates a blueprint, Shift places several.
 - Miracle hotbar on the number keys.
 - Every binding can be remapped.
 
@@ -98,7 +102,7 @@ Weather is a major system. It is always there, the player shapes it directly, an
 
 - [x] **1. Island, camera and hand.** Procedural island with water, a god camera, and a hand that grabs and throws boulders and uproots trees. Asset slots for the hand, trees and boulders.
 - [x] **2. Villagers and jobs.** Woodcutters, quarriers, farmers and fishers gather into the storehouse. The hand can grab villagers, drop them onto a job or throw them: hard landings, deep water and flying boulders are fatal. The commanding hand selects and orders. Resource bar, selection panel and message feed. *Awaiting Magpie's playtest.*
-- [ ] **3. Construction.** Placing blueprints, builders delivering materials, houses.
+- [x] **3. Construction.** Build menu and placement ghost, construction sites, builders fetching and delivering materials, houses and new fields. Grid pathfinding: villagers walk around buildings and water.
 - [ ] **4. Population.** Eating, births, children growing up, the housing limit.
 - [ ] **5. Faith.** Temple, worship, belief, influence.
 - [ ] **6. Fear and despair.**
@@ -110,7 +114,7 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - [ ] **12. War.** Barracks, soldiers, attacking villages.
 - [ ] **13. First complete loop.** On-screen interface, winning and losing, a tuning pass.
 
-**Known gaps from step 2**
-- Villagers walk in straight lines and steer only around water. They walk through buildings and get stuck in tight coves. Real pathfinding comes with construction.
+**Known gaps**
 - Felled trees don't grow back yet.
 - Food has no use yet: eating arrives in step 4. Production rates will need rebalancing then.
+- Paths use a 2 m grid, so walkers keep a little more clearance from walls than they need. Villagers don't avoid each other.

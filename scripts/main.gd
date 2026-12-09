@@ -61,6 +61,8 @@ func _found_village(start: Vector3) -> void:
 	settlement.terrain = terrain
 	terrain.flatten(start, 6.0, start.y)
 	settlement.build_storehouse(start)
+	settlement.add_resource("wood", Balance.STARTING_WOOD)
+	settlement.add_resource("stone", Balance.STARTING_STONE)
 	# The field goes on whichever nearby side of the storehouse is flattest.
 	var best := start + Vector3(18.0, 0.0, 0.0)
 	var best_rough := INF
