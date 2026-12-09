@@ -175,5 +175,34 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **What:** rain falling from under a cloud, looping. Build it for a **1 m** radius: the game scales it on X and Z to the cloud's radius, and adds it 2 m below the cloud's centre. The drops must reach the ground about 36 m below (the scene isn't scaled on Y). Storm clouds use the same scene. It must work on the Compatibility renderer.
 - **Budget:** a few hundred particles per cloud at most.
 
+### WI-16 · Altar
+- **Status:** open
+- **Slot:** `assets/models/buildings/altar.glb`
+- **What:** the sacrificial altar. Footprint 5 × 5 m, origin at ground level in the centre. A low stepped plinth in the village's clay and stone with a dark basalt slab on top, its long side along Z, about 1.4 × 2.6 m, its top at **1.25 m** (victims are laid on it at that height, feet towards −Z). A stain or channel down the slab, and something that glows in the god's red (`#F2334D`, emissive), such as ember bowls. Keep the ground within 6 m of the centre clear: celebrants kneel in a ring there. It should look well used, and cheerfully so.
+- **Construction:** shown squashed from 0 to full height while being built, like the house.
+- **Budget:** see the bible (small building row).
+
+### WI-17 · Sacrifice effect
+- **Status:** open
+- **Slot:** `assets/effects/sacrifice.tscn`
+- **What:** a soul torn out: a burst of the god's red rising from a body, about 1.5 seconds. Built for a **1 m** scale with the origin at the body; the game scales it uniformly (1 on the altar, 0.6 for each celebrant a ritual consumes, six at once). Particles must start on their own (one-shot, emitting). The game removes the scene after about 1.7 seconds and adds its own red flash. Keep it uncanny rather than gory.
+- **Budget:** cheap, like WI-12. It must work on the Compatibility renderer.
+
+### WI-18 · Miasma
+- **Status:** open
+- **Slot:** `assets/effects/miasma.tscn`
+- **What:** the plague's haze: low, slow, sickly yellow-green (bible colours), clinging to the ground about 0.5 to 3 m up. Looping. Built for a **1 m** radius: the game scales it on X and Z to the miasma's radius (8 m) and moves it with the wind, so keep particles in local coordinates. The game frees it after about 45 seconds; a fade at the start is welcome.
+- **Budget:** a few dozen soft particles. It must work on the Compatibility renderer.
+
+### WI-19 · Raising effect
+- **Status:** open
+- **Slot:** `assets/effects/raise.tscn`
+- **What:** a body getting up again: cold green sparks or wisps rising from it (bible "Raising" colour), about 1.5 seconds. Same rules as WI-17 (one-shot, emitting, origin at the body, built for 1 m; the game scales it by 0.8 and adds a green flash).
+- **Budget:** cheap, like WI-12.
+
+**Note on WI-06 (villager):** the plague and undeath change how villagers look. On the placeholder the game tints the skin sallow for the sick and grey-green for the undead, darkens the undead's cloth, holds their arms out in front, and makes them lurch. A custom villager model will need the same: either name its skin material `skin` and cloth material `cloth` so the game can tint them, or add `sick` and `undead` variants. Useful animations: `cough`, and `shamble` (the undead walk). Say which you prefer in WI-06's notes.
+
+**Note on the Hellfire great miracle:** its burning stones reuse the fireball model (WI-13) at 0.8 scale, with the fire effect (WI-12) trailing behind them, and each stone bursts with the explosion effect at 4.5 m. No separate asset is needed unless the reuse looks wrong.
+
 ### Coming later (not ready yet)
-The altar, the quarry, the woodcutter's camp, animals, fog, further miracle effects, and interface art (including miracle icons for the bar). Each gets a work item with a slot and specs once its system exists in code.
+The quarry, the woodcutter's camp, animals, fog, further miracle effects, and interface art (including miracle icons for the bar). Each gets a work item with a slot and specs once its system exists in code.

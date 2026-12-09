@@ -48,6 +48,12 @@ func simulate_life(delta: float) -> void:
 	for villager in villagers.duplicate():
 		if not is_instance_valid(villager) or not villager.is_alive():
 			continue
+		if villager.undead:
+			# No meals, no feelings: just the slow business of falling apart.
+			villager.undead_time -= delta
+			if villager.undead_time <= 0.0:
+				villager.die("decayed")
+			continue
 		_feed(villager, delta)
 		_feel(villager, delta)
 		if villager.is_child:
@@ -128,13 +134,15 @@ func _report_mood() -> void:
 		_despairing = false
 
 
+## The average of [param property] over the living (the undead feel nothing).
 func _average(property: String) -> float:
-	if villagers.is_empty():
-		return 0.0
 	var total := 0.0
+	var n := 0
 	for villager in villagers:
-		total += villager.get(property)
-	return total / villagers.size()
+		if not villager.undead:
+			total += villager.get(property)
+			n += 1
+	return total / n if n > 0 else 0.0
 
 
 # --- Faith --------------------------------------------------------------
@@ -168,6 +176,35 @@ func temple() -> Temple:
 	return null
 
 
+func altars() -> Array[Altar]:
+	var out: Array[Altar] = []
+	for building in buildings:
+		if building is Altar and is_instance_valid(building) and not building.is_queued_for_deletion():
+			out.append(building)
+	return out
+
+
+## The altar whose slab is under [param point], or null.
+func altar_under(point: Vector3) -> Altar:
+	for altar in altars():
+		if altar.is_on_slab(point) and absf(point.y - altar.global_position.y) < 4.0:
+			return altar
+	return null
+
+
+## The altar with the most celebrants kneeling around it, or null if
+## there are none.
+func ritual_altar() -> Altar:
+	var best: Altar = null
+	var most := 0
+	for altar in altars():
+		var n := altar.celebrants().size()
+		if n > most:
+			most = n
+			best = altar
+	return best
+
+
 ## Circles (Vector3: x, z, radius) that together make up the influence.
 func influence_circles() -> Array[Vector3]:
 	var circles: Array[Vector3] = []
@@ -190,10 +227,28 @@ func in_influence(point: Vector3) -> bool:
 	return false
 
 
+## Living adults (the undead don't count: they don't pray or breed).
 func adult_count() -> int:
 	var n := 0
 	for villager in villagers:
-		if not villager.is_child:
+		if not villager.is_child and not villager.undead:
+			n += 1
+	return n
+
+
+## Villagers visibly sick with the plague.
+func sick_count() -> int:
+	var n := 0
+	for villager in villagers:
+		if villager.health == Villager.Health.SICK:
+			n += 1
+	return n
+
+
+func undead_count() -> int:
+	var n := 0
+	for villager in villagers:
+		if villager.undead:
 			n += 1
 	return n
 
@@ -242,7 +297,7 @@ func assign_homes() -> void:
 	for house in houses():
 		house.prune()
 	for villager in villagers:
-		if villager.has_home() or not villager.is_alive():
+		if villager.has_home() or not villager.is_alive() or villager.undead:
 			continue
 		var best: House = null
 		var best_d := INF
@@ -362,6 +417,16 @@ func build_house(at: Vector3, quarter := 0) -> House:
 	house.global_transform = Transform3D(Basis(Vector3.UP, quarter * PI * 0.5), Vector3(at.x, ground, at.z))
 	_register(house, rect, true)
 	return house
+
+
+func build_altar(at: Vector3, quarter := 0) -> Altar:
+	var rect := BuildingDefs.footprint_rect(at, BuildingDefs.size(BuildingDefs.Kind.ALTAR), quarter)
+	var ground := _level_ground(at, rect)
+	var altar := Altar.new()
+	add_child(altar)
+	altar.global_transform = Transform3D(Basis(Vector3.UP, quarter * PI * 0.5), Vector3(at.x, ground, at.z))
+	_register(altar, rect, true)
+	return altar
 
 
 # --- Construction -------------------------------------------------------
@@ -553,6 +618,7 @@ func spawn_villager(at: Vector3, job: Jobs.Job, villager_name: String, child := 
 	villager.global_position = Vector3(at.x, terrain.height_at(at.x, at.z) if terrain else at.y, at.z)
 	villagers.append(villager)
 	villager.died.connect(_on_villager_died)
+	villager.risen.connect(_on_villager_risen)
 	villager.tree_exiting.connect(_on_villager_gone.bind(villager))
 	return villager
 
@@ -564,7 +630,19 @@ func living_count() -> int:
 func _on_villager_died(villager: Villager, cause: String) -> void:
 	villagers.erase(villager)
 	villager_died.emit(villager, cause)
-	Events.say(Quips.death(villager.villager_name, cause))
+	if cause == "ritual":
+		return  # The ritual announces itself, once for the whole ring.
+	var altar := altar_under(villager.global_position)
+	if altar:
+		# Died on the slab: whatever the cause, the god takes it.
+		altar.receive(villager, self, cause != "sacrificed")
+	else:
+		Events.say(Quips.death(villager.villager_name, cause))
+
+
+func _on_villager_risen(villager: Villager) -> void:
+	if not villagers.has(villager):
+		villagers.append(villager)
 
 
 func _on_villager_gone(villager: Villager) -> void:

@@ -16,12 +16,16 @@ const FIELD := "res://assets/models/buildings/field.glb"
 const HOUSE := "res://assets/models/buildings/house.glb"
 const SCAFFOLD := "res://assets/models/buildings/scaffold.glb"
 const TEMPLE := "res://assets/models/buildings/temple.glb"
+const ALTAR := "res://assets/models/buildings/altar.glb"
 const FIREBALL := "res://assets/models/miracles/fireball.glb"
 ## Effect scenes (.tscn): see AGENTS.md for how each is scaled.
 const FX_FIRE := "res://assets/effects/fire.tscn"
 const FX_EXPLOSION := "res://assets/effects/explosion.tscn"
 const FX_LIGHTNING := "res://assets/effects/lightning.tscn"
 const FX_RAIN := "res://assets/effects/rain.tscn"
+const FX_SACRIFICE := "res://assets/effects/sacrifice.tscn"
+const FX_MIASMA := "res://assets/effects/miasma.tscn"
+const FX_RAISE := "res://assets/effects/raise.tscn"
 const CLOUD := "res://assets/models/weather/cloud.glb"
 
 var _cache := {}

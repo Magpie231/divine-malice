@@ -9,7 +9,8 @@ extends Node3D
 ## anything else: the god hand handles the release. Aimed miracles
 ## (lightning) strike where the hand points, again and again while the
 ## button is held. Placed miracles (rain, storm, heatwave) happen once
-## where the hand points. Wind is dragged across the land.
+## where the hand points. Wind is dragged across the land. Great miracles
+## (hellfire) also consume the ring of celebrants kneeling at an altar.
 
 const TEXT_COLOR := Color(0.96, 0.92, 0.86)
 const DIM_COLOR := Color(0.55, 0.52, 0.50)
@@ -47,11 +48,11 @@ func _ready() -> void:
 	_bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_bar.position.y -= 16
-	_bar.add_theme_constant_override("separation", 18)
+	_bar.add_theme_constant_override("separation", 12)
 	layer.add_child(_bar)
 	for k: int in MiracleDefs.BAR.size():
 		var label := Label.new()
-		label.add_theme_font_size_override("font_size", 15)
+		label.add_theme_font_size_override("font_size", 14)
 		label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.8))
 		label.add_theme_constant_override("outline_size", 4)
 		_bar.add_child(label)
@@ -165,6 +166,16 @@ func check(point: Vector3) -> String:
 		return Quips.no_belief(MiracleDefs.display_name(kind), roundi(MiracleDefs.cost(kind)))
 	if kind in [MiracleDefs.Kind.RAIN, MiracleDefs.Kind.STORM, MiracleDefs.Kind.WIND, MiracleDefs.Kind.HEATWAVE] and Weather.current == null:
 		return "The sky is not listening."
+	if kind == MiracleDefs.Kind.PESTILENCE and Pestilence.current == null:
+		return "Nothing here will catch."
+	if kind == MiracleDefs.Kind.RAISE_DEAD and MiracleEffects.raisable_corpses(get_tree(), point).is_empty():
+		return Quips.no_corpses()
+	var souls := MiracleDefs.souls(kind)
+	if souls > 0:
+		var altar := settlement.ritual_altar()
+		var have := altar.celebrants().size() if altar else 0
+		if have < souls:
+			return Quips.ritual_short(MiracleDefs.display_name(kind), souls, have)
 	return ""
 
 
@@ -180,6 +191,8 @@ func cast(point: Vector3) -> Variant:
 	if kind == MiracleDefs.Kind.WIND:
 		return null  # Wind needs a direction: see cast_wind.
 	settlement.spend_belief(cost_at(point))
+	if MiracleDefs.souls(kind) > 0:
+		_consume_ring(kind)
 	_refresh_bar()
 	match kind:
 		MiracleDefs.Kind.FIREBALL:
@@ -201,7 +214,27 @@ func cast(point: Vector3) -> Variant:
 		MiracleDefs.Kind.HEATWAVE:
 			Weather.current.heatwave()
 			return true
+		MiracleDefs.Kind.PESTILENCE:
+			return Pestilence.current.release_miasma(point)
+		MiracleDefs.Kind.RAISE_DEAD:
+			return MiracleEffects.raise_dead(_world(), point)
+		MiracleDefs.Kind.HELLFIRE:
+			var hellfire := Hellfire.create(point, settlement.terrain, _rng.randi())
+			_world().add_child(hellfire)
+			return hellfire
 	return null
+
+
+## Kills the celebrants a great miracle needs, from the fullest altar.
+## check() has already made sure there are enough.
+func _consume_ring(kind: MiracleDefs.Kind) -> void:
+	var need := MiracleDefs.souls(kind)
+	var ring := settlement.ritual_altar().celebrants()
+	for k: int in mini(need, ring.size()):
+		var v := ring[k]
+		Effects.sacrifice(_world(), v.global_position + Vector3.UP, 0.6)
+		v.die("ritual")
+	Events.say(Quips.ritual(need, MiracleDefs.display_name(kind)))
 
 
 ## Summons a wind blowing from [param from] towards [param to]: the longer
@@ -309,6 +342,10 @@ func _refresh_bar() -> void:
 	if _bar_labels.is_empty():
 		return
 	var belief := settlement.belief if settlement else 0.0
+	var ring := 0
+	if settlement:
+		var altar := settlement.ritual_altar()
+		ring = altar.celebrants().size() if altar else 0
 	for k: int in _bar_labels.size():
 		var kind: MiracleDefs.Kind = MiracleDefs.BAR[k]
 		var label := _bar_labels[k]
@@ -316,6 +353,10 @@ func _refresh_bar() -> void:
 		if k == selected and god_hand:
 			cost = cost_at(god_hand.pointer)
 		var text := "%d  %s  (%d)" % [k + 1, MiracleDefs.display_name(kind), roundi(cost)]
+		var souls := MiracleDefs.souls(kind)
+		if souls > 0:
+			text = "%d  %s  (%d + %d souls)" % [k + 1, MiracleDefs.display_name(kind), roundi(cost), souls]
 		label.text = "[ %s ]" % text if k == selected else text
 		var color := MiracleDefs.color(kind) if k == selected else TEXT_COLOR
-		label.add_theme_color_override("font_color", color if belief >= cost else DIM_COLOR)
+		var ready := belief >= cost and ring >= MiracleDefs.souls(kind)
+		label.add_theme_color_override("font_color", color if ready else DIM_COLOR)

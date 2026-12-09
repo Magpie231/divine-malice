@@ -8,7 +8,9 @@ Left mouse: grab / throw · drag the land · double-click to fly
 Right mouse: select a follower · drag a box to select many (Shift adds)
   Then right-click a tree, rock, field, building site, the sea or the ground to give orders · Esc clears
 B: build menu (then 1, 2 … to choose, R to rotate, left click to plan it)
-1 to 6: Fireball, Lightning, Rain, Storm, Wind, Heatwave; left click to cast (right click or Esc puts it away)
+1 to 9: miracles; left click to cast (right click or Esc puts it away)
+  Hellfire also needs 6 celebrants kneeling at an altar: right-click an altar to send them
+Set a follower down on an altar to sacrifice them for belief
 Grab a cloud with the left mouse to drag it somewhere else
 Middle mouse: rotate and tilt · Wheel: zoom
 WASD / arrows: pan · Q / E: rotate · Home: return home
@@ -49,7 +51,7 @@ func _ready() -> void:
 	_feed.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	_feed.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_feed.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_feed.position += Vector2(-16, -16)
+	_feed.position += Vector2(-16, -84)  # Above the miracle bar and its hint.
 	_feed.alignment = BoxContainer.ALIGNMENT_END
 	add_child(_feed)
 
@@ -61,8 +63,13 @@ func _process(delta: float) -> void:
 		var text := "Belief %d     Wood %d     Stone %d     Food %d     Followers %d" % [
 			floori(settlement.belief), settlement.stock.wood, settlement.stock.stone, settlement.stock.food, settlement.living_count()]
 		var children := settlement.child_count()
-		if children > 0:
+		var undead := settlement.undead_count()
+		if children > 0 and undead > 0:
+			text += " (%d young, %d undead)" % [children, undead]
+		elif children > 0:
 			text += " (%d young)" % children
+		elif undead > 0:
+			text += " (%d undead)" % undead
 		text += "     Beds %d/%d" % [settlement.housed_count(), settlement.housing_capacity()]
 		var hungry := settlement.hungry_count()
 		if hungry > 0:
@@ -71,6 +78,9 @@ func _process(delta: float) -> void:
 		var broken := settlement.broken_count()
 		if broken > 0:
 			text += "     Broken %d" % broken
+		var sick := settlement.sick_count()
+		if sick > 0:
+			text += "     Sick %d" % sick
 		if Weather.current and is_instance_valid(settlement.storehouse):
 			text += "\n" + Weather.current.describe(settlement.storehouse.global_position)
 		_resources.text = text

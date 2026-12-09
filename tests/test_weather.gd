@@ -145,12 +145,18 @@ func test_fields_need_water() -> void:
 	var dry := settlement.build_field(Vector3(20, 5, -15))
 	await tree.process_frame
 	weather.spawn_cloud(Cloud.Kind.RAIN, Vector3(-20, 0, 15), 16.0)
+	for _k: int in 30:
+		weather.step(1.0)
+	check(wet.moisture > 0.8, "a field in the rain is soaked (%.2f)" % wet.moisture)
+	check_near(dry.moisture, Balance.MOISTURE_BASE, 0.05, "one out of it follows the climate")
+	check(wet.yield_factor() > 1.0, "and a soaked field harvests more (%.2f)" % wet.yield_factor())
+	var soaked := wet.moisture
 	weather.heatwave(1000.0)
 	for _k: int in 60:
 		weather.step(1.0)
-	check(wet.moisture > 0.8, "a field in the rain is soaked (%.2f)" % wet.moisture)
-	check(dry.moisture < 0.25, "one in the heatwave is parched (%.2f)" % dry.moisture)
-	check(wet.yield_factor() > 1.0 and dry.yield_factor() < 0.6, "and harvests follow (%.2f vs %.2f)" % [wet.yield_factor(), dry.yield_factor()])
+	check(dry.moisture < 0.25, "in a heatwave a field is parched (%.2f)" % dry.moisture)
+	check(wet.moisture < soaked, "even the soaked one dries (%.2f)" % wet.moisture)
+	check(dry.yield_factor() < 0.6, "and the harvest suffers (%.2f)" % dry.yield_factor())
 	check(weather.target_cloud_count() <= 1, "a heatwave clears the sky")
 
 
@@ -242,3 +248,59 @@ func test_weather_miracles() -> void:
 	caster.select(MiracleDefs.BAR.find(MiracleDefs.Kind.HEATWAVE))
 	caster.cast(Vector3(5, 5, 5))
 	check(weather.is_heatwave(), "Heatwave brings the heat")
+
+
+# --- Review regressions ---------------------------------------------------
+
+func test_wind_does_not_roll_things_on_the_ground() -> void:
+	var w := _world()
+	var weather: Weather = w.weather
+	_set_wind(weather, Vector2(8.0, 0.0))
+	var boulder := Boulder.new()
+	boulder.position = Vector3(-10, 6.5, -10)
+	add(boulder)
+	await tree.process_frame
+	boulder.release(Vector3.ZERO)
+	var start := Vector3(-10, 0, -10)
+	await physics_frames(240)
+	var moved := Vector2(boulder.global_position.x - start.x, boulder.global_position.z - start.z).length()
+	check(moved < 3.0, "a boulder lying on the ground stays put in a stiff wind (moved %.1f m)" % moved)
+
+
+func test_a_gale_does_not_bowl_people_over() -> void:
+	var w := _world()
+	var settlement: Settlement = w.settlement
+	var a := _fed(settlement, Vector3(-5, 5, 0), "Blown")
+	var b := _fed(settlement, Vector3(-3, 5, 0), "Standing")
+	await tree.process_frame
+	a.knock(Vector3(5, 3, 0), true)
+	a._last_speed = Balance.CRUSH_SPEED + 4.0
+	a._on_body_entered(b)
+	check(b.is_alive(), "someone blown over by the wind doesn't kill whoever they tumble into")
+	a.grab()
+	a.release(Vector3(20, 3, 0))
+	a._last_speed = Balance.CRUSH_SPEED + 4.0
+	a._on_body_entered(b)
+	check(not b.is_alive(), "but thrown by the god, they do")
+
+
+func test_new_clouds_at_the_edge_are_not_blown_away() -> void:
+	var w := _world()
+	var weather: Weather = w.weather
+	_set_wind(weather, Vector2(6.0, 0.0))
+	var edge := weather.terrain.half_extent + 100.0
+	var incoming := weather.spawn_cloud(Cloud.Kind.PLAIN, Vector3(-edge, 0, 0))
+	var outgoing := weather.spawn_cloud(Cloud.Kind.PLAIN, Vector3(edge, 0, 0))
+	check(not weather._blown_away(incoming), "a cloud coming in from upwind is kept")
+	check(weather._blown_away(outgoing), "a cloud leaving downwind is removed")
+
+
+func test_ordinary_weather_gives_an_ordinary_harvest() -> void:
+	var field := Field.new()
+	field.moisture = Balance.MOISTURE_BASE
+	check_near(field.yield_factor(), 1.0, 0.001, "at the usual moisture a field yields in full")
+	field.moisture = 0.0
+	check_near(field.yield_factor(), Balance.FIELD_YIELD_DRY, 0.001, "parched, a quarter")
+	field.moisture = 1.0
+	check_near(field.yield_factor(), Balance.FIELD_YIELD_WET, 0.001, "soaked, a little more")
+	field.free()

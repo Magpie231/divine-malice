@@ -77,6 +77,11 @@ Budgets are targets, not hard limits. Go over them when it visibly improves some
 | Claws | `#380A12` | Dried-blood dark |
 | Selection ring | `#F2334D` | The god's red |
 | Temple glow, influence edge | `#F2334D` | The god's red again: anything that belongs to the god glows this colour |
+| Altar embers, sacrifice | `#F2334D` | The god's red: the altar's ember bowls, and the column of red sparks when someone is offered or a ritual ring is consumed |
+| Miasma, sickness | `#8C9938` | A sickly yellow-green haze, low to the ground. The sick take a sallow cast (`#6B662E`) and cough |
+| Undead | `#45523D` | Grey-green skin, mouldering cloth, the job colour darkened. Arms out in front, a stiff lurch |
+| Raising | `#73D98C` | Cold green sparks rising from the body as it gets up |
+| Altar slab | `#211F21` | Dark basalt, with a dried-blood stain (`#660A0F`) down its middle channel |
 | Fire | `#FF8C26` | Flames and the fireball. Hot and yellow at the base, red at the tips, with dark smoke |
 | Lightning | `#BFCCFF` | Cold blue-white. Miracles of the sky are cold, miracles of fire are warm |
 | Burnt | `#171214` | Charred trees and corpses, scorched ground. Close to black, a touch warm |
@@ -96,6 +101,7 @@ Budgets are targets, not hard limits. Go over them when it visibly improves some
 | Fisher | `#3D75B8` sea blue |
 | Builder | `#C7662E` rust orange |
 | Worshipper | `#5E2B73` deep violet |
+| Celebrant | `#9E141F` blood red (kneels in the altar's ring, waiting to be spent) |
 
 Corruption uses purple-black scorch and mauve ash. Exact shader and material values remain open.
 
@@ -143,3 +149,5 @@ Corruption uses purple-black scorch and mauve ash. Exact shader and material val
 - **2026-12-10:** Palette table updated to the darker, olive land and dark teal sea used since the style frames were approved.
 - **2026-12-10:** Step 7 (miracles and fire). Fire, lightning and burnt colours added. Fire's comedy is in the villagers: a burning villager drops what they're carrying and runs for the sea, and the deadpan reports what was lost ("A house has burned down. Its family is now outdoors, and nervous.").
 - **2026-12-10:** Steps 4 to 6 (population, faith, fear). Worshipper colour and the rule that the god's red marks everything that belongs to the god (temple eye, influence edge). Mood is shown on the villagers themselves: fear makes them flinch and tremble, despair drains the colour from their clothes, and broken villagers hang their heads. New deadpan lines for births, growing up, starvation, a terrified village and broken villagers.
+- **2026-12-10:** Step 9 (sacrifice). Altar colours and the celebrant's blood red. Sacrifice stays off-screen in the gory sense: the victim wriggles on the slab, a column of red sparks rises, and the deadpan does the rest ("Ama gave everything. Well, it was taken."). The god gets "full" after several offerings in a row. Onlookers are relieved it wasn't them, which is the joke and the mechanic: a sacrifice eases the despair of those who watch.
+- **2026-12-10:** Step 10 (plague and undeath). Miasma, sickness, undead and raising colours. Plague comedy is social: the neighbours stand further apart ("Everyone nearby has decided they don't know them."). The undead are dry workplace comedy, never horror: "A body gets up again. It is ready for work, and in no hurry."

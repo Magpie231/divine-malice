@@ -44,7 +44,11 @@ func can_be_worked() -> bool:
 
 ## How much a harvest from this field yields, compared with normal.
 func yield_factor() -> float:
-	return lerpf(Balance.FIELD_YIELD_DRY, Balance.FIELD_YIELD_WET, clampf(moisture / 0.8, 0.0, 1.0))
+	# Ordinary weather gives an ordinary harvest; drought cuts it, rain helps.
+	var base := Balance.MOISTURE_BASE
+	if moisture <= base:
+		return lerpf(Balance.FIELD_YIELD_DRY, 1.0, moisture / base)
+	return lerpf(1.0, Balance.FIELD_YIELD_WET, clampf((moisture - base) / (0.8 - base), 0.0, 1.0))
 
 
 ## Rain waters the field; otherwise it follows the island's climate, and

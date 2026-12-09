@@ -12,14 +12,16 @@ Open the folder in Godot 4.5 or later and press Play.
 |---|---|
 | Left mouse (hold) | Grab a rock, tree or follower. Release to drop, or flick to throw. |
 | Set a follower down by a tree, rock, field or the sea | They take that job |
+| Set a follower down by an altar | They are sacrificed for belief (snatch them back to spare them) |
 | Right-click a follower, or right-drag a box | Select (Shift adds, Esc clears) |
 | Right-click a tree, rock, field, the sea or the ground | Order the selected followers |
 | Right-click a building site | Make the selected followers builders |
 | Right-click the temple | Make the selected followers worshippers |
+| Right-click an altar | Make the selected followers celebrants, kneeling ready for a great miracle |
 | B | Build menu (1, 2… choose, R rotates, left-click plans, Shift plans several, right-click cancels) |
-| 1 to 6 | Take up Fireball, Lightning, Rain, Storm, Wind, Heatwave (again, right-click or Esc to put it away) |
+| 1 to 9 | Take up Fireball, Lightning, Rain, Storm, Wind, Heatwave, Pestilence, Raise the Dead, Hellfire (again, right-click or Esc to put it away). Hellfire also consumes six kneeling celebrants |
 | Left mouse with a miracle | Fireball: make one in the hand, then throw it. Lightning: strike (hold to keep striking). Wind: drag the way it should blow. Others: cast there |
-| Left mouse (hold) on a cloud | Drag it somewhere else; flick to send it sailing |
+| Left mouse (hold) on the middle of a cloud | Drag it somewhere else; flick to send it sailing |
 | Left mouse drag on ground | Drag the land |
 | Double-click | Fly there |
 | Middle mouse drag | Rotate and tilt |

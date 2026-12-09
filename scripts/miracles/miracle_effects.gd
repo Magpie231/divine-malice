@@ -6,15 +6,15 @@ class_name MiracleEffects
 ## A fiery explosion at [param point]: villagers at the centre die, the rest
 ## nearby are flung, loose props are thrown about, everything flammable in
 ## range catches fire, and everyone who sees it is frightened.
-static func fireball_blast(parent: Node, point: Vector3) -> void:
+## [param radius] and [param kill_radius] default to the fireball's.
+static func fireball_blast(parent: Node, point: Vector3, radius := Balance.FIREBALL_RADIUS, kill_radius := Balance.FIREBALL_KILL_RADIUS) -> void:
 	var tree := parent.get_tree()
-	var radius := Balance.FIREBALL_RADIUS
 	for node in tree.get_nodes_in_group("villagers"):
 		var v := node as Villager
 		if v == null or not v.is_alive() or v.is_held:
 			continue
 		var d := v.global_position.distance_to(point)
-		if d <= Balance.FIREBALL_KILL_RADIUS:
+		if d <= kill_radius:
 			v.die("burned")
 		elif d <= radius:
 			v.knock(_push(v.global_position, point, radius, Balance.FIREBALL_PUSH))
@@ -65,3 +65,27 @@ static func _push(at: Vector3, centre: Vector3, radius: float, strength: float) 
 	var dir := away / d if d > 0.01 else Vector3.RIGHT
 	var k := 1.0 - clampf(d / radius, 0.0, 1.0)
 	return (dir + Vector3.UP * 0.8) * strength * (0.4 + 0.6 * k)
+
+
+## Corpses near [param point] that Raise the Dead can lift: adults, not
+## burned to a crisp, not already fallen apart, not in the hand.
+static func raisable_corpses(tree: SceneTree, point: Vector3) -> Array[Villager]:
+	var out: Array[Villager] = []
+	for node in tree.get_nodes_in_group("corpses"):
+		var v := node as Villager
+		if v and v.can_rise() and Vector2(v.global_position.x - point.x, v.global_position.z - point.z).length() <= Balance.RAISE_RADIUS:
+			out.append(v)
+	return out
+
+
+## Raises every corpse that can rise near [param point]. Returns how many.
+static func raise_dead(parent: Node, point: Vector3) -> int:
+	var raised := 0
+	for v in raisable_corpses(parent.get_tree(), point):
+		Effects.raise(parent, v.global_position)
+		v.rise()
+		raised += 1
+	if raised > 0:
+		Events.terrify(point, Balance.FEAR_OF_MIRACLE, Balance.MIRACLE_FEAR_RADIUS)
+		Events.say(Quips.raised(raised))
+	return raised

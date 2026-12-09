@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/world/terrain.gd" id="2_terrain"]
@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://scripts/world/fire_system.gd" id="10_fire"]
 [ext_resource type="Script" path="res://scripts/miracles/miracle_caster.gd" id="11_miracles"]
 [ext_resource type="Script" path="res://scripts/weather/weather.gd" id="12_weather"]
+[ext_resource type="Script" path="res://scripts/world/pestilence.gd" id="13_pestilence"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
 sky_top_color = Color(0.17, 0.18, 0.22, 1)
@@ -89,6 +90,9 @@ terrain = NodePath("../Terrain")
 fire = NodePath("../FireSystem")
 sun = NodePath("../Sun")
 world_environment = NodePath("../WorldEnvironment")
+
+[node name="Pestilence" type="Node3D" parent="."]
+script = ExtResource("13_pestilence")
 
 [node name="MiracleCaster" type="Node3D" parent="." node_paths=PackedStringArray("god_camera", "god_hand", "settlement", "build_placer")]
 script = ExtResource("11_miracles")

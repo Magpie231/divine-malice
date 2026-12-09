@@ -39,21 +39,27 @@ The tension: terror increases output now, but despair lowers the birth rate. Squ
 - **Children** are small, can't take jobs (orders only move them) and grow up after 4 minutes. They can still be picked up, thrown and, later, spent.
 
 ### Spending people
-- **Sacrifice:** one villager on the altar gives a burst of belief.
-- **Rituals:** a group of villagers is consumed to power a great miracle.
+- **The altar** (10 wood, 30 stone, 5 × 5 m) can be built more than once. Like any building it spreads the god's influence.
+- **Sacrifice:** set a villager down by an altar with the hand and they are laid on the slab. After a short ceremony (1.6 seconds) they die and the god gets a burst of belief: 40 for a calm adult, half that for a child, double for a broken villager, and up to half as much again for a terrified one. Snatch them back off the slab before it's over and they live.
+  - Anyone who dies on the slab some other way (thrown onto it, struck by lightning, burned) counts as a crude offering, for half.
+  - Each offering gluts the altar: offerings are worth less (down to a fifth) until the god gets peckish again, about a minute per offering. A steady trickle of victims pays better than a queue.
+  - Onlookers within 35 m lose a little despair: relief, mostly that it wasn't them. Sacrifice is how a squeezed village lets off steam, and the broken are both the best offerings and the ones the village can spare.
+- **Rituals:** right-click an altar with followers selected and they become **celebrants**, kneeling in a ring of up to eight around it. They mutter a little belief while they wait. A **great miracle** consumes a ring of them at once (six, from whichever altar has the most), on top of its belief cost. Children can't be celebrants.
 - **War:** villagers become soldiers and attack rival villages, which is conquest as an alternative to conversion.
-- **Undead labour:** Raise the Dead turns corpses into workers who don't eat.
+- **Undead labour:** Raise the Dead turns corpses into workers who don't eat (see Plague and undeath).
 
 ### Miracles (first set)
 - **Fireball (25 belief):** appears in the hand and is thrown like anything else; a gentle release just drops it. It bursts on whatever it hits first. Villagers at the centre burn to death; those nearby are flung through the air (and may die on landing); loose rocks and logs are thrown about; everything flammable in the blast catches fire. In the sea it fizzles.
 - **Lightning (12 belief a strike):** strikes where the hand points; hold the button to keep striking. Kills whoever it hits, knocks down those beside them and sets things alight.
 - Casting needs the hand to be inside the god's influence, and enough belief. Every miracle frightens everyone who sees it (fear up to 0.3, less towards the edge of 50 m).
 - **Rain (15):** a rain cloud appears over the hand.
-- **Storm (40):** a storm cloud appears over the hand. It rains hard and throws down lightning of its own every five to ten seconds, wherever it drifts.
+- **Storm (40):** a storm cloud appears over the hand. It rains hard and throws down lightning of its own every five to eleven seconds, wherever it drifts.
 - **Wind (10):** drag across the land the way the wind should blow. The longer the drag, the stronger the wind (8 to 30 m/s, gale force from 18). It blows for 45 seconds on top of the natural wind, then dies away.
 - **Heatwave (30):** 90 seconds of heat over the whole island. Clouds burn off, fields and the climate dry out, and everything burns more easily.
-- **Pestilence:** spreads from villager to villager.
-- **Raise the Dead:** corpses become undead labourers.
+- **Hellfire (great miracle: 60 belief and 6 celebrants):** for twelve seconds, sixteen burning stones rain down over 24 m around the hand, each bursting like a small fireball (4.5 m) and setting everything around it alight. The wind leans the fall. Stones that land in the sea fizzle.
+- *Later great miracles:* one for each step that adds a system (a plague, a rising of the dead, a war).
+- **Pestilence (35):** releases a miasma over the hand (see Plague and undeath).
+- **Raise the Dead (30):** every body within 15 m of the hand gets up again as an undead labourer. Burned bodies, children and the already-decayed stay down. With no bodies in reach it can't be cast.
 
 ### Weather and the elements
 Weather is a major system. It is always there, the player shapes it directly, and it combines with miracles. Step 8 built the first version; the items marked *later* are still to come.
@@ -65,17 +71,17 @@ Weather is a major system. It is always there, the player shapes it directly, an
   - **The light** follows the sky: the more cloud, the dimmer the sun and the thicker the haze. A heatwave brightens it.
   - *Later:* temperature, cold snaps, fog, seasons.
 - **Direct influence:** the god can push the weather around:
-  - Grab a cloud with the hand and drag it somewhere; flick it and it sails off before the wind takes it back. This is free. If something grabbable is directly under the pointer, the hand takes that instead.
+  - Grab a cloud by its thick middle and drag it somewhere; flick it and it sails off before the wind takes it back. This is free. Anything grabbable on the ground under or near the pointer comes first, and the cloud's thin edges let the land be dragged beneath it.
   - Summon wind in a chosen direction (Wind miracle).
   - Seed rain or a storm (Rain and Storm miracles).
   - Bring on a heatwave (Heatwave miracle). *Later:* a cold snap.
   Physical first: clouds are objects the hand can take hold of.
 - **Combinations:** the point of the system is that elements multiply each other:
   - Wind fans fire. Flames reach further downwind and hardly at all upwind.
-  - Drought and heatwaves make everything burn more easily, and fields dry out: a parched field yields a quarter of a normal harvest, a well-watered one a quarter more. Rain puts fires out, stops them spreading and waters the fields under it.
+  - Drought and heatwaves make everything burn more easily, and fields dry out: a parched field yields a quarter of a normal harvest, a field in ordinary weather a normal one, and a well-watered one a quarter more. Rain puts fires out, stops them spreading and waters the fields under it.
   - A storm cloud throws down lightning on its own, and the god's own Lightning is free under one.
-  - A gale (18 m/s and up) knocks villagers off their feet and carries thrown things further downwind. Everything flying through the air drifts with the wind.
-  - *Later:* wind carries Pestilence downwind, through villages (step 10).
+  - A gale (18 m/s and up) knocks villagers off their feet (they tumble, but don't bowl anyone else over) and carries thrown things further downwind. Everything flying through the air drifts with the wind; things lying on the ground stay put.
+  - Wind carries Pestilence: the miasma drifts with it, and the sick infect further downwind.
   - *Later:* fog hides your work from onlookers: less awe, but quieter cruelty.
   - *Later:* freezing turns the sea's edge to ice villagers can walk on, or fall through.
 - **Fire** is a system of its own (step 7). Anything flammable burns for a while, then burns out; while it burns it can set its neighbours alight. The chance depends on their flammability and distance, the wind (fire reaches further downwind and hardly at all upwind), dryness (drought) and wetness (rain, which also shortens fires). What burning does:
@@ -89,6 +95,13 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - **Weather as a resource:** a good god's village in a drought is ripe for a fire. Your own fields need rain. Timing your weather is part of being a competent tyrant.
 - **Open questions for Magpie:** the first version makes moving clouds by hand free and charges belief for summoning weather. Is that the right split? How fast should weather change on its own (now: wind every minute or so, wet and dry spells every few minutes)? Are there seasons?
 
+### Plague and undeath
+- **Miasma:** the Pestilence miracle releases a low, sickly haze 8 m across. It drifts at a little over half the wind's speed for 45 seconds, and anyone it rolls over may catch the plague. Rain washes it away several times faster.
+- **The plague:** the infected carry it unknowing for about 20 seconds, then fall visibly sick (a sallow cast and a cough) for about a minute. The sick work and walk at half pace and slide into despair. Then they die (half of adults, more of the hungry, most children) or recover for good. Onlookers are frightened when someone falls sick.
+- **Spread:** the sick pass it to anyone within 3 m, and further downwind (the wind carries it about 0.3 m further per m/s). Those still incubating pass it on at a third of the rate, so it is in a village before anyone knows. Plague corpses stay catching for a minute.
+- **The undead** don't eat, sleep in houses, breed, pray, fear or despair, and can't catch the plague. They take any job except worship and the ritual ring, at seven tenths of a living pace, and fall apart after eight minutes ("decayed": the body crumbles away soon after). Sacrificing one gives nothing. They burn like anyone else.
+- *Later:* plague as a weapon against rival villages (step 11), a cure or quarantine the good god offers, and a great miracle that raises a whole graveyard.
+
 ### Rival good gods
 - Their villages have **devotion** to their god.
 - Your displays of power, seen by their villagers, build **awe** of you. When awe overtakes devotion, the village converts.
@@ -100,10 +113,11 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - Hold on an object or a villager to grab it. Release to drop it, or flick the mouse to throw.
 - Set a villager down gently next to a tree, boulder, field, the storehouse or the sea, and they take that job. On open ground they keep their job and look for work around the new spot.
 - Drag on empty ground to drag the land. Double-click to fly the camera there.
+- Set a villager down by an altar to sacrifice them.
 
 **Right mouse: the commanding hand**
 - Click a follower to select them. Drag a box to select a group. Shift adds to the selection. Esc clears it.
-- With followers selected, right-click a target to give the obvious order: a tree, a boulder, a field, a building site, the temple, the sea, the storehouse, or open ground to walk there and wait.
+- With followers selected, right-click a target to give the obvious order: a tree, a boulder, a field, a building site, the temple, an altar (to kneel there as celebrants), the sea, the storehouse, or open ground to walk there and wait.
 
 **Building**
 - B opens the build menu. Pick a building with its button or number key.
@@ -115,18 +129,18 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - WASD or arrow keys pan. Q/E rotate. Home returns home.
 
 **Miracles**
-- The miracle bar sits at the bottom centre. 1 to 6 take up Fireball, Lightning, Rain, Storm, Wind and Heatwave; pressing the same key again puts it away, as do right-click and Esc. While a miracle is in hand the hand glows its colour and the influence edge is shown.
+- The miracle bar sits at the bottom centre. 1 to 9 take up Fireball, Lightning, Rain, Storm, Wind, Heatwave, Pestilence, Raise the Dead and Hellfire; pressing the same key again puts it away, as do right-click and Esc. While a miracle is in hand the hand glows its colour and the influence edge is shown.
 - Fireball: left-click to make one in the hand, then throw it (or let go to drop it).
 - Lightning: left-click to strike under the hand; hold to keep striking.
-- Rain, Storm, Heatwave: left-click to cast where the hand is.
+- Rain, Storm, Heatwave, Pestilence, Raise the Dead, Hellfire: left-click to cast where the hand is. Hellfire's bar entry is dimmed until a ring of six celebrants kneels at an altar.
 - Wind: hold the left button and drag across the land the way the wind should blow; an arrow shows it.
 - The build menu's number keys take priority while it is open.
 
 **Weather**
-- Grab a cloud with the left mouse to drag it; let go with a flick to send it sailing.
+- Grab a cloud by its middle with the left mouse to drag it; let go with a flick to send it sailing.
 
 **Planned**
-- Ctrl+1 to 9 saves a control group (the number keys are now the miracle bar; control groups will need another binding).
+- Control groups (the number keys are now the miracle bar, so these will need another binding).
 - Every binding can be remapped.
 
 ## Build order
@@ -139,8 +153,8 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - [x] **6. Fear and despair.** Witnessed deaths, grabs and crashes frighten villagers; fear speeds work and worship; lasting fear becomes despair, which slows births and breaks people.
 - [x] **7. First miracles and fire.** Fireball and Lightning on a miracle bar, paid for with belief and limited to the influence. Fire spreads through trees, fields, buildings and villagers, with wind, dryness and wetness hooks ready for the weather. Burning villagers run for the sea.
 - [x] **8. Weather.** A wandering wind, drifting clouds, rain, storms with their own lightning, wet and dry spells, drought and heatwaves. The hand drags clouds; Rain, Storm, Wind and Heatwave miracles. Weather drives the fire, waters or parches the fields, knocks people over in a gale and dims the light.
-- [ ] **9. Sacrifice.** The altar and group rituals.
-- [ ] **10. Plague and undeath.** Pestilence (carried by the wind) and Raise the Dead.
+- [x] **9. Sacrifice.** The altar: sacrifice by hand for belief (worth more from the broken and the terrified, less when the altar is glutted), crude offerings, relief for onlookers. Celebrants kneel in a ring; the Hellfire great miracle consumes six of them.
+- [x] **10. Plague and undeath.** Pestilence: a drifting miasma, incubation, sickness, death or immunity, spread from person to person further downwind, catching corpses, rain clearing it. Raise the Dead: undead labourers who don't eat, feel or pray, and fall apart after eight minutes.
 - [ ] **11. The good god.** Rival villages, awe and conversion.
 - [ ] **12. War.** Barracks, soldiers, attacking villages.
 - [ ] **13. First complete loop.** On-screen interface, winning and losing, a tuning pass.
@@ -150,6 +164,8 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - Nobody fights fires yet, apart from the god dragging a rain cloud over them. Villagers could carry water.
 - Rain doesn't send villagers indoors and storms don't frighten them beyond their lightning. Weather has no sound yet.
 - Miracle effects are particles and lights; there is no sound yet.
-- Production is generous: the store fills far faster than the village can use it. Rebalance once miracles and sacrifice give belief and people a use.
+- Production is generous: the store fills far faster than the village can use it. Belief from sacrifice is now a use for surplus food (births), so the whole loop needs one tuning pass in step 13.
+- Corpses lie where they fall for five minutes. Nobody buries them yet, and plague corpses are only dangerous for a minute.
+- Villagers don't avoid the sick, so the plague spreads through work sites and the storehouse door. Fleeing or shunning the sick would be more interesting.
 - Villagers eat from the store wherever they are. Walking home or to the store to eat would be more physical, at the cost of a lot of walking.
 - Paths use a 2 m grid, so walkers keep a little more clearance from walls than they need. Villagers don't avoid each other.

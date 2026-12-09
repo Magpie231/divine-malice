@@ -97,12 +97,15 @@ func _physics_process(delta: float) -> void:
 		collision_mask = RESTING_MASK
 	# Crude water drag so thrown things splash down and sink slowly.
 	var underwater := global_position.y < Terrain.SEA_LEVEL
-	# The wind carries things flying through the air.
-	if not freeze and not sleeping and not underwater and Weather.current:
+	# The wind carries things flying through the air, but not things lying
+	# on the ground (they would roll for ever and never fall asleep).
+	var grounded := get_contact_count() > 0
+	if not freeze and not sleeping and not underwater and not grounded and Weather.current:
 		var w := Weather.current.wind
 		apply_central_force(Vector3(w.x, 0.0, w.y) * mass * Balance.WIND_DRAG)
 	linear_damp = 2.5 if underwater else 0.0
-	angular_damp = 2.5 if underwater else 0.0
+	# A little rolling resistance on the ground, so things come to rest.
+	angular_damp = 2.5 if underwater else (1.0 if grounded else 0.0)
 
 
 func _update_processing() -> void:

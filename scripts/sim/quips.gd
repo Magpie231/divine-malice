@@ -26,6 +26,17 @@ const DEATHS := {
 		"%s was struck by lightning. It was not a coincidence.",
 		"%s has been smitten.",
 	],
+	"plague": [
+		"%s has died of the plague. Nobody is volunteering to move the body.",
+		"The plague has taken %s. It is not giving them back.",
+	],
+	"decayed": [
+		"%s has fallen apart. Again, and for good this time.",
+		"%s has come to pieces. Somebody will have to sweep up.",
+	],
+	"sacrificed": [
+		"%s has been sacrificed.",
+	],
 	"starved": [
 		"%s has starved. The store was empty and so, now, is %s's bed.",
 		"%s starved to death. Food would have helped.",
@@ -44,6 +55,55 @@ static func death(villager_name: String, cause: String) -> String:
 	var line: String = lines[randi() % lines.size()]
 	# Lines may name the villager more than once.
 	return line.replace("%s", villager_name)
+
+
+## [param villager_name] was offered on the altar for [param belief].
+## [param crude] when they merely died there; [param glutted] when the
+## altar is as sated as it gets.
+static func sacrificed(villager_name: String, belief: int, crude: bool, glutted: bool) -> String:
+	var line: String
+	if crude:
+		line = ["%s died on the altar. It counts, technically. +%d belief.",
+			"%s arrived at the altar by an unorthodox route. +%d belief."][randi() % 2]
+	else:
+		line = ["%s has been sacrificed. +%d belief.",
+			"%s gave everything. Well, it was taken. +%d belief.",
+			"%s is with the god now. In a manner of speaking. +%d belief."][randi() % 3]
+	line = line % [villager_name, belief]
+	if glutted:
+		line += " The god is full. Offerings are worth little until it gets peckish."
+	return line
+
+
+static func undead_offering(villager_name: String) -> String:
+	return "%s was offered on the altar, but was already dead. The god is not impressed." % villager_name
+
+
+static func fell_sick(villager_name: String) -> String:
+	return ["%s has a cough. Everyone nearby has decided they don't know them." % villager_name,
+		"%s has the plague. The neighbours have started standing further apart." % villager_name,
+		"%s is sick. It is probably nothing. It is the plague." % villager_name][randi() % 3]
+
+
+static func raised(count: int) -> String:
+	if count == 1:
+		return "A body gets up again. It is ready for work, and in no hurry."
+	return "%d bodies get up again. They are ready for work, and in no hurry." % count
+
+
+static func no_corpses() -> String:
+	return "Nobody here is dead enough. Bodies that burned, or came apart, won't rise."
+
+
+## A ring of [param count] celebrants was consumed for [param miracle_name].
+static func ritual(count: int, miracle_name: String) -> String:
+	return "%d celebrants gave themselves to %s. They were not consulted." % [count, miracle_name]
+
+
+static func ritual_short(miracle_name: String, need: int, have: int) -> String:
+	if have == 0:
+		return "%s needs %d celebrants kneeling at an altar. Order followers to one." % [miracle_name, need]
+	return "%s needs %d celebrants kneeling at an altar. %d so far." % [miracle_name, need, have]
 
 
 static func birth(villager_name: String) -> String:
@@ -129,6 +189,8 @@ static func order(count: int, job_name: String) -> String:
 			return "%s sent to build." % who
 		"Worshipper":
 			return "%s sent to pray. Loudly." % who
+		"Celebrant":
+			return "%s sent to kneel at the altar. They have not asked why." % who
 	return "%s on the move." % who
 
 
@@ -136,6 +198,8 @@ static func built(building_name: String) -> String:
 	match building_name:
 		"House":
 			return "A house is finished. Somebody will have to live in it."
+		"Altar":
+			return "The altar is finished. It is very clean. That won't last."
 		"Field":
 			return "A new field is ready. The soil has no idea what's coming."
 	return "%s finished." % building_name

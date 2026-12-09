@@ -3,7 +3,7 @@ class_name Jobs
 ## orders (a right-click command or a villager dropped by the hand) become
 ## a job.
 
-enum Job { NONE, WOODCUTTER, QUARRIER, FARMER, FISHER, BUILDER, WORSHIPPER }
+enum Job { NONE, WOODCUTTER, QUARRIER, FARMER, FISHER, BUILDER, WORSHIPPER, CELEBRANT }
 
 const NAMES := {
 	Job.NONE: "Idle",
@@ -13,6 +13,7 @@ const NAMES := {
 	Job.FISHER: "Fisher",
 	Job.BUILDER: "Builder",
 	Job.WORSHIPPER: "Worshipper",
+	Job.CELEBRANT: "Celebrant",
 }
 
 ## Groups whose members can be worked, by job.
@@ -22,6 +23,7 @@ const SITE_GROUPS := {
 	Job.FARMER: "fields",
 	Job.BUILDER: "sites",
 	Job.WORSHIPPER: "temples",
+	Job.CELEBRANT: "altars",
 }
 
 ## How close to a work site a dropped villager must land to take that job.
@@ -105,6 +107,8 @@ static func job_for(target: Node, point: Vector3, on_water: bool, terrain: Terra
 		return Job.BUILDER
 	if target is Temple:
 		return Job.WORSHIPPER
+	if target is Altar:
+		return Job.CELEBRANT
 	if target == null and (on_water or (terrain and terrain.is_shore(point))):
 		return Job.FISHER
 	return Job.NONE
@@ -121,6 +125,8 @@ static func give_order(villager: Villager, target: Node, point: Vector3, on_wate
 		villager.order_move((target as Storehouse).deposit_point(villager.global_position))
 		return Job.NONE
 	var job := job_for(target, point, on_water, villager.terrain)
+	if villager.undead and job in [Job.WORSHIPPER, Job.CELEBRANT]:
+		job = Job.NONE  # The undead have nothing left to pray with.
 	if job == Job.NONE:
 		villager.order_move(point)
 	else:
@@ -131,12 +137,16 @@ static func give_order(villager: Villager, target: Node, point: Vector3, on_wate
 
 ## A villager dropped gently by the hand takes the job of whatever they
 ## land next to. Dropped on open ground they keep their job, but now look
-## for work around the new spot.
+## for work around the new spot. Dropped by an altar, they are laid on it.
 static func assign_from_drop(villager: Villager, point: Vector3, on_water := false) -> Job:
+	var site := nearest_site(villager.get_tree(), point, DROP_SNAP_RADIUS)
+	if site is Altar:
+		villager.set_job(Job.NONE, site.global_position)
+		villager.offer_to(site as Altar)
+		return Job.NONE
 	if villager.is_child:
 		villager.set_job(Job.NONE, point)
 		return Job.NONE
-	var site := nearest_site(villager.get_tree(), point, DROP_SNAP_RADIUS)
 	if site is Storehouse:
 		villager.set_job(Job.NONE, site.global_position)
 		return Job.NONE
@@ -152,7 +162,7 @@ static func assign_from_drop(villager: Villager, point: Vector3, on_water := fal
 static func nearest_site(tree: SceneTree, point: Vector3, radius: float) -> Node3D:
 	var best: Node3D = null
 	var best_d := radius
-	for group: String in ["trees", "boulders", "fields", "sites", "temples", "storehouses"]:
+	for group: String in ["trees", "boulders", "fields", "sites", "temples", "altars", "storehouses"]:
 		for node in tree.get_nodes_in_group(group):
 			var site := node as Node3D
 			if site.get("is_held") == true:

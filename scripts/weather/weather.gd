@@ -20,6 +20,9 @@ static var current: Weather
 
 ## Wind over the island in metres per second (x, z): the natural wind plus
 ## any gust the god has summoned.
+## Shortest gap between "blown over" messages (seconds).
+const GALE_MESSAGE_INTERVAL := 20.0
+
 var wind := Vector2.ZERO
 ## How wet the island's climate is, 0 to 1. Rain raises it, heat dries it.
 var moisture := Balance.MOISTURE_BASE
@@ -37,6 +40,8 @@ var _gust_time := 0.0
 var _heat_time := 0.0
 var _spawn_timer := 5.0
 var _effect_timer := 0.0
+var _effect_elapsed := 0.0
+var _gale_message_time := 0.0
 var _rng := RandomNumberGenerator.new()
 var _sun_energy := 1.0
 var _ambient := 0.38
@@ -105,10 +110,13 @@ func step(dt: float) -> void:
 			if clouds.size() < target_cloud_count():
 				_spawn_natural_cloud()
 	_effect_timer -= dt
+	_effect_elapsed += dt
+	_gale_message_time -= dt
 	if _effect_timer <= 0.0:
 		_effect_timer = 0.5
-		_water_fields(0.5)
-		_blow_people_over(0.5)
+		_water_fields(_effect_elapsed)
+		_blow_people_over(_effect_elapsed)
+		_effect_elapsed = 0.0
 	if fire:
 		fire.wind = wind
 		fire.dryness = dryness
@@ -248,12 +256,15 @@ func _blow_people_over(dt: float) -> void:
 	if strength < Balance.GALE_STRENGTH or not is_inside_tree():
 		return
 	var chance := (strength - Balance.GALE_STRENGTH) / Balance.GALE_STRENGTH * Balance.GALE_KNOCK_RATE * dt
-	var push := Vector3(wind.x, 0.0, wind.y).normalized() * minf(strength * 0.3, 8.0) + Vector3.UP * 3.0
+	var push := Vector3(wind.x, 0.0, wind.y).normalized() * minf(strength * 0.2, 5.0) + Vector3.UP * 3.0
 	for node in get_tree().get_nodes_in_group("villagers"):
 		var v := node as Villager
 		if v and v.is_on_foot() and _rng.randf() < chance:
-			v.knock(push)
-			Events.say(Quips.blown_over(v.villager_name))
+			v.knock(push, true)
+			if _gale_message_time <= 0.0:
+				# One message now and then, not one per person.
+				_gale_message_time = GALE_MESSAGE_INTERVAL
+				Events.say(Quips.blown_over(v.villager_name))
 
 
 func _storm_strike(cloud: Cloud) -> void:
@@ -269,7 +280,9 @@ func _blown_away(cloud: Cloud) -> bool:
 	if cloud.is_held:
 		return false
 	var limit := (terrain.half_extent if terrain else 256.0) + 80.0
-	return Vector2(cloud.global_position.x, cloud.global_position.z).length() > limit
+	var at := Vector2(cloud.global_position.x, cloud.global_position.z)
+	# Only once it is heading further out: new clouds start off at the edge.
+	return at.length() > limit and at.dot(wind + cloud.drift) > 0.0
 
 
 ## Clouds come in from upwind, somewhere across the island's width.

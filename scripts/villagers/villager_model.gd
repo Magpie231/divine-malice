@@ -17,11 +17,15 @@ const JOB_COLORS := {
 	Jobs.Job.FISHER: Color(0.24, 0.46, 0.72),
 	Jobs.Job.BUILDER: Color(0.78, 0.40, 0.18),
 	Jobs.Job.WORSHIPPER: Color(0.37, 0.17, 0.45),
+	Jobs.Job.CELEBRANT: Color(0.62, 0.08, 0.12),
 }
 const SKIN := Color(0.22, 0.13, 0.09)
 ## Undyed barkcloth and plant fibre.
 const CLOTH := Color(0.58, 0.48, 0.32)
 const DEAD_TINT := Color(0.45, 0.47, 0.42)
+## The plague's sallow cast, and the grey-green of the risen dead.
+const SICK_TINT := Color(0.42, 0.40, 0.18)
+const UNDEAD_SKIN := Color(0.27, 0.32, 0.24)
 
 var walking := false
 var working := false
@@ -45,6 +49,9 @@ var _custom: Node3D
 var _anim: AnimationPlayer
 var _job_color := Color.WHITE
 var _flinch := 0.0
+var _sick := false
+var _undead := false
+var _cough := 0.0
 
 static var _ring_material: StandardMaterial3D
 static var _carry_meshes: Dictionary = {}
@@ -89,14 +96,37 @@ func _apply_tunic() -> void:
 		return
 	var grey := Color(_job_color.get_luminance(), _job_color.get_luminance(), _job_color.get_luminance())
 	_body_material.albedo_color = _job_color.lerp(grey, despair * 0.7)
+	if _undead:
+		_body_material.albedo_color = _job_color.darkened(0.45)
+
+
+## Sick with the plague: a sallow cast to the skin, and a cough now and then.
+func set_sick(on: bool) -> void:
+	_sick = on
+	if not _undead and pose != Pose.DEAD:
+		_skin_material.albedo_color = SKIN.lerp(SICK_TINT, 0.5) if on else SKIN
+
+
+## Risen from the dead: grey-green skin, mouldering cloth, arms out in
+## front, a stiff shamble.
+func set_undead() -> void:
+	_undead = true
+	_sick = false
+	pose = Pose.NORMAL
+	_skin_material.albedo_color = UNDEAD_SKIN
+	_cloth_material.albedo_color = CLOTH.darkened(0.45)
+	_apply_tunic()
+	set_carry("")
 
 
 func set_carry(kind: String) -> void:
 	for k: String in _carry:
 		_carry[k].visible = (k == kind)
-	# Arms up to hold the load overhead, or down at their sides.
+	# Arms up to hold the load overhead, or down at their sides (out in
+	# front, for the undead).
 	for k: int in _arms.size():
 		_arms[k].rotation.z = (PI * 0.9 if kind != "" else 0.12) * (1.0 if k == 0 else -1.0)
+		_arms[k].rotation.x = -1.3 if _undead and kind == "" else 0.0
 
 
 func set_selected(on: bool) -> void:
@@ -140,6 +170,11 @@ func _process(delta: float) -> void:
 		Pose.DEAD:
 			pass
 		_:
+			if _sick:
+				_cough -= delta
+				if _cough <= 0.0:
+					_cough = randf_range(2.0, 5.0)
+					_flinch = 0.3  # A doubled-up cough.
 			if _flinch > 0.0:
 				_rig.position.y = -sin(_flinch / 0.5 * PI) * 0.35
 			if fear > 0.5:
@@ -149,6 +184,11 @@ func _process(delta: float) -> void:
 			elif working:
 				# A rhythmic bow: chopping, digging, hauling in a line.
 				_rig.rotation.x = -absf(sin(_time * 4.0)) * 0.55
+			elif walking and _undead:
+				# A stiff, lurching shamble.
+				_phase += delta * 5.0
+				_rig.position.y = absf(sin(_phase)) * 0.05
+				_rig.rotation.z = sin(_phase) * 0.18
 			elif walking:
 				_phase += delta * 9.0
 				_rig.position.y = absf(sin(_phase)) * 0.12

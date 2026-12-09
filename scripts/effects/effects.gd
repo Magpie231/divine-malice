@@ -7,6 +7,11 @@ const FLAME_COLOR := Color(1.0, 0.55, 0.15)
 const SMOKE_COLOR := Color(0.18, 0.16, 0.18, 0.55)
 const BOLT_COLOR := Color(0.75, 0.80, 1.0)
 const RAIN_COLOR := Color(0.70, 0.75, 0.85, 0.45)
+## The god's red, for sacrifices and rituals.
+const SACRIFICE_COLOR := Color(0.95, 0.20, 0.30)
+## Plague's sickly yellow-green, and the cold green of the risen dead.
+const MIASMA_COLOR := Color(0.55, 0.60, 0.22, 0.35)
+const RAISE_COLOR := Color(0.45, 0.85, 0.55)
 
 
 ## Flames sized to [param extent] (metres), to add as a child of whatever
@@ -170,6 +175,88 @@ static func explosion(parent: Node, point: Vector3, radius: float) -> Node3D:
 	var tween := root.create_tween()
 	tween.tween_property(light, "light_energy", 0.0, 0.6)
 	tween.tween_interval(1.0)
+	tween.tween_callback(root.queue_free)
+	return root
+
+
+## A soul torn out at [param point]: a column of red sparks rising with a
+## red flash. [param size] scales it (1 for the altar). Frees itself.
+static func sacrifice(parent: Node, point: Vector3, size := 1.0) -> Node3D:
+	return _soul_burst(parent, point, size, SACRIFICE_COLOR, Assets.FX_SACRIFICE)
+
+
+## Green wisps rising from a corpse as it gets up again. Frees itself.
+static func raise(parent: Node, point: Vector3) -> Node3D:
+	return _soul_burst(parent, point, 0.8, RAISE_COLOR, Assets.FX_RAISE)
+
+
+## A low, slow, sickly haze of [param radius] metres, for the plague's
+## miasma. Looping; the pestilence moves it and frees it.
+static func miasma(radius: float) -> Node3D:
+	var custom := Assets.instance_or_null(Assets.FX_MIASMA)
+	if custom:
+		custom.scale = Vector3(radius, 1.0, radius)
+		return custom
+	var root := Node3D.new()
+	root.name = "Miasma"
+	var haze := CPUParticles3D.new()
+	haze.amount = clampi(roundi(radius * 4.0), 12, 48)
+	haze.lifetime = 4.0
+	haze.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	haze.emission_box_extents = Vector3(radius * 0.8, 0.6, radius * 0.8)
+	haze.position.y = 1.2
+	haze.direction = Vector3.UP
+	haze.spread = 60.0
+	haze.gravity = Vector3(0.0, 0.15, 0.0)
+	haze.initial_velocity_min = 0.1
+	haze.initial_velocity_max = 0.5
+	haze.scale_amount_min = 1.5
+	haze.scale_amount_max = 3.0
+	haze.color_ramp = _gradient([Color(MIASMA_COLOR, 0.0), MIASMA_COLOR, Color(0.25, 0.30, 0.10, 0.0)])
+	haze.mesh = _quad(radius * 0.45, false)
+	root.add_child(haze)
+	return root
+
+
+## A column of sparks in [param color] rising from [param point], with a
+## flash. The shared look of sacrifice and raising. Frees itself.
+static func _soul_burst(parent: Node, point: Vector3, size: float, color: Color, slot: String) -> Node3D:
+	var custom := Assets.instance_or_null(slot)
+	var root := Node3D.new()
+	parent.add_child(root)
+	root.global_position = point
+	if custom:
+		custom.scale = Vector3.ONE * size
+		root.add_child(custom)
+	else:
+		var column := CPUParticles3D.new()
+		column.one_shot = true
+		column.explosiveness = 0.7
+		column.amount = roundi(30 * size)
+		column.lifetime = 1.3
+		column.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+		column.emission_sphere_radius = 0.6 * size
+		column.direction = Vector3.UP
+		column.spread = 12.0
+		column.gravity = Vector3(0.0, 6.0, 0.0)
+		column.initial_velocity_min = 4.0 * size
+		column.initial_velocity_max = 9.0 * size
+		column.scale_amount_min = 0.6
+		column.scale_amount_max = 1.3
+		column.scale_amount_curve = _shrink_curve()
+		column.color_ramp = _gradient([color.lightened(0.5), color, Color(color.darkened(0.7), 0.0)])
+		column.mesh = _quad(0.9 * size, true)
+		column.emitting = true
+		root.add_child(column)
+	var light := OmniLight3D.new()
+	light.light_color = color
+	light.omni_range = 14.0 * size
+	light.light_energy = 5.0
+	light.position.y = 2.0
+	root.add_child(light)
+	var tween := root.create_tween()
+	tween.tween_property(light, "light_energy", 0.0, 0.9)
+	tween.tween_interval(0.8)
 	tween.tween_callback(root.queue_free)
 	return root
 
