@@ -16,7 +16,7 @@ The living reference for what this game *is*: its vision, tone, look and convent
 
 ## Tone
 
-**Dark comedy.** The horror is real but played for laughs, in the style of a cheerful village fete held in the shadow of a volcano. The comedy comes from the contrast between a bright, wholesome world and the awful things you do to it, and from mortals reacting to it in ordinary, petty, very human ways.
+**Dark comedy.** Villagers live in awe and fear of the god. The humour is dry and comes from what people do under pressure. A fisher may hold up his catch like an offering while the rest of the village freezes. Their faces and bodies still show how much danger they think they are in.
 
 - Villagers are not faceless. They grumble, gossip, panic and make excuses. Their reactions are the punchline.
 - The good gods are funny because they're smug and sanctimonious, not because they're weak.
@@ -32,10 +32,11 @@ The living reference for what this game *is*: its vision, tone, look and convent
 - **Readable from the sky.** The camera is usually high. Silhouettes, colour and contrast matter more than fine detail. Mortals, their loads and their jobs must read at a glance from 60 m up.
 - **Stylised, slightly chunky forms.** Exaggerated proportions are welcome: long-limbed villagers with expressive faces, fat-trunked trees and buildings with distinctive rooflines. Realism is not the goal; believable materials are.
 - **Painterly, not photographic.** Textures are hand-painted or painted-over, with visible brushwork at close range and clean, flat colour from far away.
-- **Bright world, dark god.** The untouched island is warm, saturated and pastoral. The god's influence visibly corrupts it: desaturated, purple-black, scorched. The contrast between the two is both the joke and the feedback.
+- **A dark pastoral world.** The coast keeps its warm earth, cool sea and olive grass under low storm light. Corruption reads locally in purple-black scorch, burnt reed and ash. Keep enough light on worker silhouettes and tools to read their reactions.
 - **The hand is the main character.** It's what the player looks at most. It is gaunt and clawed, with menace and personality.
 - **Weather is a character too.** Skies, clouds, rain, storms and fog are a large part of the look and change it a lot (see the weather system in `design.md`). Art for these comes later, but the palette has to work under both sun and storm.
-- **Setting and villagers.** Magpie directed the style proposal toward an original fictional African-inspired island society. Keep the sunlit coastal landscape and redesign the built settlement around rammed earth, sculptural woven roofs and indigo pottery. Villagers are Black and have lean, long-limbed silhouettes. Their workwear uses predominantly undyed natural fibres, overlapping woven panels and cord belts. The proposal uses smaller job-colour accents alongside distinct loads and tools.
+- **Setting and villagers.** Magpie directed the style proposal toward an original fictional African-inspired island society. Keep the coastal landforms, water and vegetation and redesign the built settlement around rammed earth, sculptural woven roofs and indigo pottery. Villagers are Black, with very deep brown skin and lean, long-limbed silhouettes. Acting uses tense stances, flinches and carefully exaggerated shifts of weight. The larger gestures carry the joke while the expressions convey fear and awe. Their workwear uses predominantly undyed natural fibres, overlapping woven panels and cord belts. The proposal uses smaller job-colour accents alongside distinct loads and tools.
+- **Period PC rendering.** The revised frames explore a late-1990s and early-2000s look through faceted geometry, broad hand-painted textures, simple diffuse light and restrained fog.
 - **Our own look.** The fidelity target below is borrowed from a 2005-era game; the aesthetic is not. Don't reference any existing game's art directly.
 
 ## Fidelity and budgets
@@ -123,3 +124,4 @@ The palette for the god's corruption is still to be defined.
 - **2026-12-09:** Magpie approved the visual style and fidelity: the remaster approach (2005 budgets with modern PBR materials and lighting), stylised chunky proportions, and painterly textures. Both sections are now marked Agreed. Visual work items are open, starting with the style frames.
 - **2026-12-10:** Added the first four WI-05 concept frames for Magpie’s review. The village pair proposed a localized purple-black scorch with mauve ash and intact job colours.
 - **2026-12-10:** Magpie asked to retain the landscape and redesign the settlement as a fictional African-inspired culture with Black villagers. Revised all four frames around a red-earth coastal village with woven roofs, lankier proportions and mostly undyed fibre clothing. The revised frames and corruption palette await approval.
+- **2026-12-10:** Refined WI-05 after Magpie’s review. The villagers have much deeper brown skin and show awe and fear through expressive poses. The revised frames propose a darker, visibly faceted late-1990s and early-2000s PC aesthetic with dry humour in the villagers’ behaviour.

@@ -1,37 +1,86 @@
 # Divine Malice style frame proposal
 
-WI-05 · Revised setting proposal for Magpie’s approval.
+WI-05 · Revised setting and tone for Magpie’s approval.
 
-The fictional African-inspired island culture builds with rammed earth, dark stone, bent palm ribs and woven reed. Cobalt jars punctuate the red-earth settlement against olive grass and turquoise shallows. The Black villagers have long-limbed silhouettes and wear mostly undyed barkcloth panels, woven belts and small job-colour accents. See the [project bible](../bible.md) for the fidelity target and job colours.
+The fictional African-inspired coastal setting uses red earth, dark stone, woven reed and cobalt pottery. These frames explore a late-1990s and early-2000s PC look with angular models, broad painted textures and low storm light. The Black villagers have very deep brown skin, long-limbed silhouettes and mostly undyed woven clothing. Read the [project bible](../bible.md) for the art direction and job colours.
 
-## 01 · Island in daylight
+## 01 · Island under storm light
 
-![The sunlit island with a red-earth settlement, curved woven roofs and fishing nets beside turquoise shallows.](01_island_daylight.png)
+![A rocky island and its woven-roof settlement under a bank of dark storm clouds.](01_island_daylight.png)
 
-The daylight overview carries forward the pale sandy hook, rocky ridge and grassy clearings. The granary’s three curved roof sections and the woven fish traps give the cove a distinct silhouette from above.
+The shore, ridge and coves give the landmass its silhouette. Muted amber light picks out the clay roofs and shallows while workers glance up from the cove.
 
 ## 02 · Village at work
 
-![Five Black villagers work among millet, woven shade screens and a red-earth granary with an indigo pottery yard.](02_village_at_work.png)
+![Five wary villagers pause near the granary and look upward, still holding their tools and loads.](02_village_at_work.png)
 
-The granary’s overlapping reed roofs, broad shadowed entry and cobalt jars set the building vocabulary. The five lanky workers use different carries, tools, hairstyles and muted cloth accents to signal their jobs. This closer view is for character and material review. Check whether the smaller job accents remain readable at the default camera distance in Godot.
+The fisher still holds his catch high, the quarrier braces under his stone and the farmer hugs her millet close. Long limbs and clear loads carry the reactions from above. Check smaller job accents at the default camera distance when the assets are in Godot.
 
 ## 03 · The god hand
 
-![A charcoal-violet claw lifts the Black woman farmer in natural-fibre wraps.](03_god_hand.png)
+![A huge faceted violet claw lifts the farmer, who draws her knees up and clutches her millet.](03_god_hand.png)
 
-The farmer from frame 02 returns in undyed woven panels and an indigo headband. The left hand uses angular, volcanic-stone-like planes and dark red claws.
+The farmer’s tightened jaw and uneven knees show how frightened she is. Her first instinct is still to hold on to the harvest. Broad violet planes and dark red claws define the left hand.
 
 ## 04 · Village aftermath
 
-![The same Black villagers react as ash spreads across the courtyard and a burn opens in the granary’s reed roof.](04_village_aftermath.png)
+![The same village with the granary roof burnt through and workers cowering or shielding themselves.](04_village_aftermath.png)
 
-The matched viewpoint shows what changes when the god intervenes. The proposed corruption chars the woven roof and leaves a mauve edge across the millet and courtyard. The clay walls, job colours and sunlit coast still read clearly. The fisherman still has his catch.
+The same camera shows the damaged roof, ash across the paths and the quarry worker’s dropped stone. The fisher holds up his catch like an offering while the granary worker takes cover behind a basket.
 
 ## Generation prompts
 
 <details>
-<summary>Frame prompts and character revisions</summary>
+<summary>Period rendering and acting direction</summary>
+
+```text
+A major visual direction revision of the supplied Divine Malice concept. It should look like a convincing original late 1990s or early 2000s high-end PC god-game screenshot circa 1999–2003, with period 3D geometry and texture language. Artistic high finish within those limits: visibly polygonal silhouettes, faceted dark stone, chunky divided roof curves made of relatively few silhouette facets, very simple tree canopy volumes with a painted leaf texture, firm tapered triangles and quad planes on faces, hands and fingers, and broad hand-painted low-resolution material maps. Use slightly coarse filtered tiles and period vertex colours on the ground, naturally directional brush marks at large scale, simple diffuse lighting and short hard-edged contact shadows, restrained linear distance fog and soft graded cloud shadows. No smooth animated feature-film shaders, hyper-detailed fabric, microtexture, glossy skin, painterly bloom, modern volumetric spectacle, LUT colour overlays, VHS effects, CRT borders, interface or lettering. Texture paint belongs on the forms; it does not fill the entire shot with noise. Keep the composition, distinct shoreline and hill topography, scale and landscape format. This should read as an in-game view in a 3D world.
+Tone: much darker, tense and eerie under a rolling bank of storm cloud. Cold blue-grey shadows and low amber-grey sidelight from upper left. Muted ochre grass, olive canopies, cooler pale sand, oil-blue distant ocean, less saturated teal shallows, oxide ochre clay walls, black-brown reeds with broad muted copper highlights. Paint enough warm reflected highlights on eyes, cheeks, limbs and edges to keep all human expressions, gestures and tools legible. Keep the terrain and fiction: coastal settlement with its interlocking broad scoop roofs of woven reed, red earth massing, dark stone bases, cobalt clay jars, fish traps and millet. No horror props, gore, skulls or monster additions. 
+All villagers are Black with very deep espresso-to-near-black brown skin, recognizable features and textured hair, very lean, long-limbed silhouettes, existing mostly undyed barkcloth panels and braided plant-fibre workwear, dark simple details and small muted job accents. Preserve existing characters and jobs. These are ordinary mortals living under a terrifying god. Nobody smiles, grins, snickers or shows off cheerfully. Express fear and awe through clenched jaws, tight mouths, lower brow, flinching eyes, fixed upward attention, braced feet, hunched shoulders and defensive, sometimes awkwardly exaggerated poses. Keep the humour dry in the behaviour and reveal it in a silhouette: someone is still doing their tiny work task amid the dread. Faces don't all have the same expression. No broad grins, exposed cartoon teeth or wide comic screams. Keep threat, weather and material texture legible at a glance.
+```
+
+</details>
+
+<details>
+<summary>Island edits</summary>
+
+```text
+Frame 01, close edit of the full-island geography and camera. Preserve the landform and shoreline. Revise its time and mood to storm-lit late afternoon. The island under a low dark cloud shadow, a narrow strip of amber-grey daylight catching the chalk ridge and the edge of the turquoise bay. Visible cove villagers abandon idle chatter: the fisher strains against the catch but cranes his head skyward, one worker freezes over the harvest, a basket carrier ducks in front of the granary. Use tiny angular period-style characters with compact shadows. Keep the entire scene composed around the dark landmass, headland and readable natural blue-green water. Smoke-free; a little distance fog between hills and main cove. Sombre colours carry a quieter sense of scale.
+```
+
+</details>
+
+<details>
+<summary>Working village edits</summary>
+
+```text
+Frame 02, village at work under an unseen presence. Match input camera, landscape crop, granary, tracks, screens, pots, field, rock outcrop and fish traps. About 55-degree overhead from the same position as reference. Dark overcast light with only a narrow band of muted amber daylight gathering at the left edge. Keep five lean angular deep-dark villagers sufficiently distinct through tools and costumes. The woodcutter freezes mid-stride, the log held just above his head with stiff trembling arms and pinched brows; the fisher leans back stiffly, solemn and afraid, still holding the silver fish high as though obeying a command; the quarry worker hunches behind the raised boulder with teeth hidden and eyes pinned to something above; the millet worker stands knees bent and hugs the sheaf to her chest like a shield, mouth tight, eyes wide; the basket worker lowers her head and peers over her shoulder from the granary door. Their eyes share a broadly upward direction, faces distinct. Make expressions smaller and more human than the reference. This is an ordinary working village overtaken by a feeling of dread, with restrained visual humour in the absurdly unbroken routines. No smiles. No purple scorch yet. This composition will be used as the exact camera for the aftermath frame.
+```
+
+</details>
+
+<details>
+<summary>God hand edits</summary>
+
+```text
+Frame 03, god hand holds one Black farmer. Match high oblique view and crop from the reference and preserve the flower-like scoop roof and jars on right and pale coastal path. Massive floating left hand, hand back faces the camera, exactly five fingers, purple-black slate wedges for knuckles and a few deep violet grey highlights, matte dark oxblood nail claws. Angular period-game silhouette and flat-textured stylised tendon planes. Pinch on the original point of the workwear at the back of the farmer's shoulder. The same lean very deep brown woman grits her closed jaw, brows pulled tight, chin lowered. Eyes peek upward from under her brow, alarmed and disbelieving. Both arms clutch her millet as if it matters more than escape. Both boots or sandals lift off the path with a stiff awkward splayed-knee shape, fear in rigid toes and shoulders. No grin, opened mouth, or visible teeth. The hand's cool broad shadow falls over her and the courtyard, with a narrow muted cool reflected highlight separating her face and legs. Painterly low-resolution detail and restrained hardware-era light fall-off, background weather consistent with the village frame.
+```
+
+</details>
+
+<details>
+<summary>Matched aftermath edit</summary>
+
+```text
+Precise same-camera AFTERMATH edit of the attached Divine Malice village frame. Preserve the exact landscape canvas and crop, view direction, horizon, trees, coastline, water, dark cloud bank, distant hills, central three-scoop curved reed granary with red earth walls, workshop, fish traps, shade screens, path, golden-brown millet rows, rocks, cobalt jars, baskets and all object's world positions. Keep the very distinctive original late-1990s and early-2000s PC god-game textured polygonal aesthetic from the source: angular 3D roofs, faceted cliffs and trees, deliberately broad diffuse textures and finite polygon count, simple directional terrain shadows, local cool storm shadows and muted late light. Keep faces and tools readable in low light.
+The unseen god has made an example of this village. Localised ash and damage. The woven roof has a blackened ragged hole in one lobe with two broken reeds, soot on the broad clay entry and dark violet-charcoal scorch spreading around the same courtyard, across the S-path and into the first few millet rows, with an uneven ash-grey edge. Very thin low grey-mauve drift and two or three pinprick embers. Leave rest of coast, trees, cloud bank and far huts legible. No large flames, no bright purple magic effect or glowing objects, no mist blanketing faces, no body damage, blood, extra villagers, god hand, UI or text. Keep the distant sea its original slate teal, foliage muddy olive and path visible around the marks.
+The same five Black villagers have very dark espresso-brown pigmentation, warm reflected skin highlights and lean long limbs. Keep their hair, recognizable faces and undyed woven-fibre clothes exactly as source. Bodies show fear and awe through stiff flinches and awkward, tense shifts in weight. Tone is dryly darkly comic because people keep clinging to their tiny routines in the face of a terrible power. The fisher holds the same fish up like a nervous offering and slinks back warily, jaw clenched with a fearful upward glance. The woodcutter buckles in a braced wide stance still holding the same log as dubious cover, brows knit. The woman farmer steps away, stiffly guarding her millet close to her chest with tight lips, eyes finally up. Basket worker sinks behind the woven basket, brows raised and a cautious glance just above the lip, fingers on the rim. Quarry worker's stone now lies on the same ground at his feet, he hunches with one arm shielding his head and one half-raised palm as if trying to placate an angry presence. Distinct silhouettes without overly large faces or broad expressions. No smiles, grins, visible cartoon teeth or celebratory posture. All five are subdued, terrified or struck by awe. The palette darkens around the damage, but hold the same broad exposure as the attached before picture.
+```
+
+</details>
+
+<details>
+<summary>Earlier setting and character passes</summary>
 
 ### Island in daylight
 
