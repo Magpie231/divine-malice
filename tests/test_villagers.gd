@@ -199,7 +199,7 @@ func test_thrown_boulder_crushes_villager() -> void:
 	boulder.grab()
 	boulder.follow(Vector3(-4, 7.5, 10))
 	await physics_frames(1)
-	boulder.release(Vector3(30, 0, 0))
+	boulder.release(Vector3(30, 3, 0))  # A little lift so it doesn't skid along the ground first.
 	await physics_frames(40)
 	check(not v.is_alive() and v.cause_of_death == "crushed", "the boulder flattens him")
 

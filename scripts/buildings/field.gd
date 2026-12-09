@@ -1,18 +1,26 @@
 class_name Field
 extends StaticBody3D
 ## A crop field. Farmers work it for food. The placeholder is tilled earth,
-## draped over the terrain, with rows of crops.
+## draped over the terrain, with rows of crops. It burns readily, and lies
+## fallow for a while afterwards.
 
 const COLLISION_LAYER := 8
+const SOIL_COLOR := Color(0.40, 0.27, 0.16)
 
 @export var size := Vector2(14.0, 10.0)
 
 var terrain: Terrain
 var work_slots := WorkSlots.new(Balance.FIELD_WORKERS)
+## Seconds until a burnt field has crops again. 0 when growing.
+var fallow_time := 0.0
+
+var _crops: Node3D
+var _soil_material: StandardMaterial3D
 
 
 func _ready() -> void:
 	add_to_group("fields")
+	add_to_group("flammable")
 	collision_layer = COLLISION_LAYER
 	collision_mask = 0
 	var shape := BoxShape3D.new()
@@ -28,7 +36,43 @@ func footprint_radius() -> float:
 
 
 func can_be_worked() -> bool:
-	return true
+	return fallow_time <= 0.0
+
+
+func _physics_process(delta: float) -> void:
+	if fallow_time <= 0.0:
+		return
+	fallow_time -= delta
+	if fallow_time <= 0.0:
+		fallow_time = 0.0
+		if _crops:
+			_crops.visible = true
+		if _soil_material:
+			_soil_material.albedo_color = SOIL_COLOR
+
+
+# --- Fire ---------------------------------------------------------------
+
+func flammability() -> float:
+	return 0.0 if fallow_time > 0.0 else 0.6
+
+
+func burn_duration() -> float:
+	return 14.0
+
+
+func fire_extent() -> Vector3:
+	return Vector3(size.x * 0.8, 1.5, size.y * 0.8)
+
+
+## The crops are gone; the field lies black and fallow until they regrow.
+func burn_out() -> void:
+	fallow_time = Balance.FIELD_REGROW_TIME
+	if _crops:
+		_crops.visible = false
+	if _soil_material:
+		_soil_material.albedo_color = Color(0.10, 0.08, 0.07)
+	Events.say(Quips.burned_down("Field"))
 
 
 ## A random spot among the crops.
@@ -48,6 +92,7 @@ func _build_placeholder() -> void:
 	var custom := Assets.instance_or_null(Assets.FIELD)
 	if custom:
 		add_child(custom)
+		_crops = custom
 		return
 	# Soil: a grid that follows the ground, lifted slightly.
 	var st := SurfaceTool.new()
@@ -69,7 +114,8 @@ func _build_placeholder() -> void:
 	st.generate_normals()
 	var soil := MeshInstance3D.new()
 	soil.mesh = st.commit()
-	soil.material_override = _material(Color(0.40, 0.27, 0.16))
+	_soil_material = _material(SOIL_COLOR)
+	soil.material_override = _soil_material
 	add_child(soil)
 	# Crops: rows of small tufts.
 	var tuft := BoxMesh.new()
@@ -92,6 +138,7 @@ func _build_placeholder() -> void:
 	crop_instance.multimesh = crops
 	crop_instance.material_override = _material(Color(0.62, 0.62, 0.22))
 	add_child(crop_instance)
+	_crops = crop_instance
 
 
 func _material(color: Color) -> StandardMaterial3D:

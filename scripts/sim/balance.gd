@@ -76,6 +76,38 @@ const INFLUENCE_RADIUS := 45.0
 const TEMPLE_INFLUENCE_RADIUS := 90.0
 const STARTING_BELIEF := 50.0
 
+# Miracles (costs in belief)
+const FIREBALL_COST := 25.0
+## Everything within this radius of the blast catches fire and is flung.
+const FIREBALL_RADIUS := 7.0
+## Villagers this close to the blast die outright.
+const FIREBALL_KILL_RADIUS := 2.5
+const FIREBALL_PUSH := 14.0
+const LIGHTNING_COST := 12.0
+## Seconds between strikes while the button is held.
+const LIGHTNING_REPEAT := 0.45
+const LIGHTNING_KILL_RADIUS := 2.0
+const LIGHTNING_IGNITE_RADIUS := 3.0
+## Fear from a miracle, for those who see it.
+const FEAR_OF_MIRACLE := 0.3
+const MIRACLE_FEAR_RADIUS := 50.0
+
+# Fire
+## Base chance per second that fire jumps to a flammable neighbour (before
+## flammability, distance, wind and rain).
+const FIRE_SPREAD_RATE := 0.35
+## A burning villager dies after this long, unless they reach water.
+const VILLAGER_BURN_TIME := 7.0
+## How readily villagers catch fire from flames beside them.
+const VILLAGER_FLAMMABILITY := 0.35
+## Burning villagers run this much faster than they walk.
+const PANIC_SPEED := 1.8
+## Burnt fields grow back after this long.
+const FIELD_REGROW_TIME := 150.0
+## Share of the store's wood and food lost when the storehouse burns.
+const STOREHOUSE_FIRE_LOSS := 0.4
+const FEAR_OF_FIRE := 0.15
+
 # Fear and despair (fear and despair run from 0 to 1)
 ## How far away villagers notice something terrible.
 const WITNESS_RADIUS := 35.0

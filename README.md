@@ -17,6 +17,8 @@ Open the folder in Godot 4.5 or later and press Play.
 | Right-click a building site | Make the selected followers builders |
 | Right-click the temple | Make the selected followers worshippers |
 | B | Build menu (1, 2… choose, R rotates, left-click plans, Shift plans several, right-click cancels) |
+| 1 / 2 | Take up Fireball / Lightning (again, right-click or Esc to put it away) |
+| Left mouse with a miracle | Fireball: make one in the hand, then throw it. Lightning: strike (hold to keep striking) |
 | Left mouse drag on ground | Drag the land |
 | Double-click | Fly there |
 | Middle mouse drag | Rotate and tilt |

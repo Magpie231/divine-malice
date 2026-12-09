@@ -68,15 +68,18 @@ Budgets are targets, not hard limits. Go over them when it visibly improves some
 
 | Element | Colour | Notes |
 |---|---|---|
-| Grass | `#54802B` to `#6B8F33` | Warm and slightly yellow |
-| Sand | `#D4BF87` | |
-| Rock | `#736B63` to `#8C857A` | Steep slopes and peaks |
-| Shallow sea | `#389E9E` | Turquoise over sand |
-| Deep sea | `#0A2B52` | |
+| Grass | `#4D5229` to `#666130` | Olive, dulled to match the storm-lit style frames |
+| Sand | `#B8A680` | |
+| Rock | `#666166` to `#807A7A` | Steep slopes and peaks |
+| Shallow sea | `#2E7A80` | Dark teal |
+| Deep sea | `#0D2138` | |
 | Hand skin | `#765F80` | Grey-violet |
 | Claws | `#380A12` | Dried-blood dark |
 | Selection ring | `#F2334D` | The god's red |
 | Temple glow, influence edge | `#F2334D` | The god's red again: anything that belongs to the god glows this colour |
+| Fire | `#FF8C26` | Flames and the fireball. Hot and yellow at the base, red at the tips, with dark smoke |
+| Lightning | `#BFCCFF` | Cold blue-white. Miracles of the sky are cold, miracles of fire are warm |
+| Burnt | `#171214` | Charred trees and corpses, scorched ground. Close to black, a touch warm |
 
 **Job colours** (cloth accents and placeholder tunics):
 
@@ -130,4 +133,6 @@ Corruption uses purple-black scorch and mauve ash. Exact shader and material val
 - **2026-12-10:** Magpie asked to retain the landscape and redesign the settlement as a fictional African-inspired culture with Black villagers. Revised all four frames around a red-earth coastal village with woven roofs, lankier proportions and mostly undyed fibre clothing. The revised frames and corruption palette await approval.
 - **2026-12-10:** Refined WI-05 after Magpie’s review. The villagers have much deeper brown skin and show awe and fear through expressive poses. The revised frames propose a darker, visibly faceted late-1990s and early-2000s PC aesthetic with dry humour in the villagers’ behaviour.
 - **2026-12-10:** Magpie approved the four WI-05 frames as the visual style and tone reference. The approval opens the remaining art work items.
+- **2026-12-10:** Palette table updated to the darker, olive land and dark teal sea used since the style frames were approved.
+- **2026-12-10:** Step 7 (miracles and fire). Fire, lightning and burnt colours added. Fire's comedy is in the villagers: a burning villager drops what they're carrying and runs for the sea, and the deadpan reports what was lost ("A house has burned down. Its family is now outdoors, and nervous.").
 - **2026-12-10:** Steps 4 to 6 (population, faith, fear). Worshipper colour and the rule that the god's red marks everything that belongs to the god (temple eye, influence edge). Mood is shown on the villagers themselves: fear makes them flinch and tremble, despair drains the colour from their clothes, and broken villagers hang their heads. New deadpan lines for births, growing up, starvation, a terrified village and broken villagers.

@@ -18,6 +18,14 @@ const DEATHS := {
 	"bowled": [
 		"%s was bowled over by a flying colleague.",
 	],
+	"burned": [
+		"%s caught fire and ran about a bit. Then stopped.",
+		"%s has been cremated, slightly ahead of schedule.",
+	],
+	"lightning": [
+		"%s was struck by lightning. It was not a coincidence.",
+		"%s has been smitten.",
+	],
 	"starved": [
 		"%s has starved. The store was empty and so, now, is %s's bed.",
 		"%s starved to death. Food would have helped.",
@@ -44,6 +52,25 @@ static func birth(villager_name: String) -> String:
 
 static func grown_up(villager_name: String) -> String:
 	return "%s has grown up and is ready for work. Or whatever else you have in mind." % villager_name
+
+
+static func no_belief(miracle_name: String, cost: int) -> String:
+	return "Not enough belief for %s (%d). Your followers must pray harder." % [miracle_name, cost]
+
+
+static func out_of_reach() -> String:
+	return "Your influence does not reach that far."
+
+
+static func burned_down(building_name: String) -> String:
+	match building_name:
+		"House":
+			return "A house has burned down. Its family is now outdoors, and nervous."
+		"Field":
+			return "A field has burned. The ash will grow something, eventually."
+		"Storehouse":
+			return "The storehouse caught fire. Some of the stock is now smoke."
+	return "%s has burned down." % building_name
 
 
 static func terrified() -> String:

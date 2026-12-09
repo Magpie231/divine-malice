@@ -13,10 +13,13 @@ var settlement: Settlement
 
 var _intake: Area3D
 var _intake_timer := 0.0
+## After a fire there is nothing left to burn for a while.
+var _scorched := 0.0
 
 
 func _ready() -> void:
 	add_to_group("storehouses")
+	add_to_group("flammable")
 	collision_layer = COLLISION_LAYER
 	collision_mask = 0
 	var shape := BoxShape3D.new()
@@ -51,6 +54,7 @@ func deposit_point(from: Vector3) -> Vector3:
 
 
 func _physics_process(delta: float) -> void:
+	_scorched = maxf(0.0, _scorched - delta)
 	_intake_timer -= delta
 	if _intake_timer > 0.0 or settlement == null:
 		return
@@ -69,6 +73,35 @@ func _absorb(prop: Grabbable, kind: String, amount: int) -> void:
 	settlement.add_resource(kind, amount)
 	Events.say(Quips.delivery(kind, amount))
 	prop.queue_free()
+
+
+# --- Fire ---------------------------------------------------------------
+# The storehouse doesn't burn down (the village could not survive it), but
+# a fire costs it a share of the wood and food.
+
+func flammability() -> float:
+	return 0.0 if _scorched > 0.0 else 0.3
+
+
+func burn_duration() -> float:
+	return 20.0
+
+
+func fire_extent() -> Vector3:
+	return SIZE + Vector3(0.0, 2.0, 0.0)
+
+
+func on_ignite() -> void:
+	Events.terrify(global_position, Balance.FEAR_OF_FIRE, Balance.WITNESS_RADIUS)
+
+
+func burn_out() -> void:
+	_scorched = 120.0
+	if settlement:
+		for kind: String in ["wood", "food"]:
+			var lost := floori(settlement.stock.get(kind, 0) * Balance.STOREHOUSE_FIRE_LOSS)
+			settlement.take_resource(kind, lost)
+	Events.say(Quips.burned_down("Storehouse"))
 
 
 func _build_placeholder() -> Node3D:

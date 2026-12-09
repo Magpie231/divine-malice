@@ -14,6 +14,7 @@ var birth_timer := Balance.BIRTH_INTERVAL
 
 func _ready() -> void:
 	add_to_group("houses")
+	add_to_group("flammable")
 	collision_layer = COLLISION_LAYER
 	collision_mask = 0
 	var shape := BoxShape3D.new()
@@ -57,6 +58,36 @@ func prune() -> void:
 		var v := residents[k]
 		if not is_instance_valid(v) or not v.is_alive() or v.home != self:
 			residents.remove_at(k)
+
+
+# --- Fire ---------------------------------------------------------------
+
+func flammability() -> float:
+	return 0.45
+
+
+func burn_duration() -> float:
+	return 25.0
+
+
+func fire_extent() -> Vector3:
+	return SIZE + Vector3(0.0, 2.0, 0.0)
+
+
+func on_ignite() -> void:
+	Events.terrify(global_position, Balance.FEAR_OF_FIRE, Balance.WITNESS_RADIUS)
+
+
+## Burns to the ground. The family will have to find somewhere else.
+func burn_out() -> void:
+	Events.say(Quips.burned_down("House"))
+	Events.terrify(global_position, Balance.FEAR_OF_FIRE, Balance.WITNESS_RADIUS)
+	Effects.scorch(get_parent(), global_position, Vector2(SIZE.x + 2.0, SIZE.z + 2.0))
+	for villager in residents:
+		if is_instance_valid(villager) and villager.home == self:
+			villager.home = null
+	residents.clear()
+	queue_free()
 
 
 ## Just outside the front door.

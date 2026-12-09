@@ -45,6 +45,8 @@ var fear := 0.0
 var despair := 0.0
 ## Broken villagers have given up: they don't work until despair eases.
 var broken := false
+## On fire, and running about. The fire system decides when it ends.
+var burning := false
 ## Seconds lived as a child.
 var age := 0.0
 var home: House
@@ -73,6 +75,7 @@ func _ready() -> void:
 	idle_when_still = false  # Villagers walk by script, frozen or not.
 	super()
 	add_to_group("villagers")
+	add_to_group("flammable")
 	collision_layer = VILLAGER_LAYER
 	collision_mask = 0  # Walking villagers don't push anything around.
 	freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
@@ -213,6 +216,10 @@ func die(cause: String) -> void:
 	_release_site()
 	state = State.DEAD
 	cause_of_death = cause
+	if burning and FireSystem.current:
+		FireSystem.current.extinguish(self)
+	burning = false
+	remove_from_group("flammable")
 	Events.terrify(global_position, Balance.FEAR_OF_DEATH * (0.4 if cause == "starved" else 1.0), Balance.WITNESS_RADIUS)
 	carrying = ""
 	carry_amount = 0
@@ -220,6 +227,8 @@ func die(cause: String) -> void:
 	add_to_group("corpses")
 	set_selected(false)
 	_model.set_dead()
+	if cause in ["burned", "lightning"]:
+		_model.set_charred()
 	if not is_held:
 		# Topple over and let physics settle the body.
 		if freeze:
@@ -230,6 +239,81 @@ func die(cause: String) -> void:
 		collision_mask = RESTING_MASK
 	get_tree().create_timer(Balance.CORPSE_LIFETIME).timeout.connect(_on_corpse_expired)
 	died.emit(self, cause)
+
+
+# --- Fire and force -----------------------------------------------------
+
+## Flung by a blast: off their feet and into the air, like a throw.
+func knock(velocity: Vector3) -> void:
+	if not is_alive() or is_held:
+		return
+	_release_site()
+	_wandering = false
+	release(velocity)
+
+
+func flammability() -> float:
+	if not is_alive() or is_held or terrain == null:
+		return 0.0
+	if terrain.height_at(global_position.x, global_position.z) < 0.2:
+		return 0.0  # Standing in the sea.
+	return Balance.VILLAGER_FLAMMABILITY
+
+
+func burn_duration() -> float:
+	return Balance.VILLAGER_BURN_TIME
+
+
+func fire_extent() -> Vector3:
+	return Vector3(0.8, 1.9, 0.8) * (Balance.CHILD_SCALE if is_child else 1.0)
+
+
+func on_ignite() -> void:
+	burning = true
+	_release_site()
+	carrying = ""  # Whatever they had, they drop.
+	carry_amount = 0
+	_model.set_carry("")
+	if _is_on_foot():
+		state = State.MOVING
+	add_fear(0.6)
+	Events.terrify(global_position, Balance.FEAR_OF_FIRE, Balance.WITNESS_RADIUS * 0.6)
+	_panic_target()
+
+
+func on_extinguish() -> void:
+	burning = false
+	if is_alive() and _is_on_foot():
+		_next_task()
+
+
+func burn_out() -> void:
+	burning = false
+	die("burned")
+
+
+## Burning: run, towards the sea if it's close enough to matter.
+func _tick_burning(delta: float) -> void:
+	var p := global_position
+	if terrain.height_at(p.x, p.z) < 0.2 or terrain.is_near_water(p.x, p.z, 4.0):
+		# Made it to the water's edge and threw themselves in.
+		if FireSystem.current:
+			FireSystem.current.extinguish(self)
+		burning = false
+		return
+	if _walk(delta, Balance.WALK_SPEED * Balance.PANIC_SPEED):
+		_panic_target()
+
+
+func _panic_target() -> void:
+	var shore := terrain.nearest_shore(global_position, 40.0) if terrain else Vector3.INF
+	# Water close by is obvious; further off, panic often wins.
+	var close := shore != Vector3.INF and global_position.distance_to(shore) < 15.0
+	if close or (shore != Vector3.INF and _rng.randf() < 0.7):
+		_dest = shore
+	else:
+		var a := _rng.randf() * TAU
+		_dest = global_position + Vector3(cos(a), 0.0, sin(a)) * 10.0
 
 
 # --- The hand -----------------------------------------------------------
@@ -293,6 +377,9 @@ func tick(delta: float) -> void:
 	_model.walking = false
 	_model.working = false
 	_model.set_mood(fear, despair, broken)
+	if burning and _is_on_foot():
+		_tick_burning(delta)
+		return
 	match state:
 		State.IDLE:
 			_tick_idle(delta)

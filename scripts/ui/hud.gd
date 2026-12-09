@@ -8,6 +8,7 @@ Left mouse: grab / throw · drag the land · double-click to fly
 Right mouse: select a follower · drag a box to select many (Shift adds)
   Then right-click a tree, rock, field, building site, the sea or the ground to give orders · Esc clears
 B: build menu (then 1, 2 … to choose, R to rotate, left click to plan it)
+1 / 2: take up Fireball / Lightning, then left click to cast (right click or Esc puts it away)
 Middle mouse: rotate and tilt · Wheel: zoom
 WASD / arrows: pan · Q / E: rotate · Home: return home
 F1: hide this help"""

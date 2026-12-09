@@ -11,6 +11,8 @@ enum Kind { PINE, BROADLEAF }
 
 var rooted := true
 var wood := 0
+## Burnt: a black, leafless snag with a little wood left in it.
+var charred := false
 var work_slots := WorkSlots.new(Balance.TREE_WORKERS)
 
 static var _trunk_mesh: CylinderMesh
@@ -19,11 +21,13 @@ static var _broadleaf_mesh: SphereMesh
 static var _trunk_material: StandardMaterial3D
 static var _pine_material: StandardMaterial3D
 static var _broadleaf_material: StandardMaterial3D
+static var _char_material: StandardMaterial3D
 
 
 func _ready() -> void:
 	super()
 	add_to_group("trees")
+	add_to_group("flammable")
 	wood = maxi(1, roundi(Balance.WOOD_PER_TREE * size))
 	freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
 	freeze = true
@@ -98,6 +102,38 @@ func _build_placeholder() -> Node3D:
 	return root
 
 
+# --- Fire ---------------------------------------------------------------
+
+func flammability() -> float:
+	if charred or is_held or global_position.y < Terrain.SEA_LEVEL:
+		return 0.0
+	return 0.8
+
+
+func burn_duration() -> float:
+	return 16.0 * size
+
+
+func fire_extent() -> Vector3:
+	return Vector3(4.2, 7.0, 4.2) * size
+
+
+## Burnt out: charred black, most of its wood gone.
+func burn_out() -> void:
+	charred = true
+	remove_from_group("flammable")
+	wood = maxi(1, wood / 3)
+	for node in find_children("*", "MeshInstance3D", true, false):
+		var mesh_instance := node as MeshInstance3D
+		# Leaves burn away; the trunk is left black.
+		if mesh_instance.material_override == _trunk_material:
+			mesh_instance.material_override = _char_material
+		elif mesh_instance.material_override in [_pine_material, _broadleaf_material]:
+			mesh_instance.visible = false
+		else:
+			mesh_instance.material_override = _char_material
+
+
 static func _ensure_placeholders() -> void:
 	if _trunk_mesh:
 		return
@@ -121,6 +157,7 @@ static func _ensure_placeholders() -> void:
 	_trunk_material = _flat(Color(0.33, 0.22, 0.15))
 	_pine_material = _flat(Color(0.15, 0.23, 0.14))
 	_broadleaf_material = _flat(Color(0.33, 0.36, 0.15))
+	_char_material = _flat(Color(0.09, 0.07, 0.08))
 
 
 static func _flat(color: Color) -> StandardMaterial3D:

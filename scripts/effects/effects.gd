@@ -1,0 +1,222 @@
+class_name Effects
+## Visual effects: flames, explosions and lightning bolts. Each one checks
+## its asset slot first (see AGENTS.md) and otherwise builds a placeholder
+## from CPU particles and simple meshes, which work on every renderer.
+
+const FLAME_COLOR := Color(1.0, 0.55, 0.15)
+const SMOKE_COLOR := Color(0.18, 0.16, 0.18, 0.55)
+const BOLT_COLOR := Color(0.75, 0.80, 1.0)
+
+
+## Flames sized to [param extent] (metres), to add as a child of whatever
+## is burning. Placed at the node's origin and rising from there.
+static func flames(extent: Vector3) -> Node3D:
+	var custom := Assets.instance_or_null(Assets.FX_FIRE)
+	if custom:
+		custom.scale = extent
+		return custom
+	var root := Node3D.new()
+	root.name = "Flames"
+	var footprint := maxf(extent.x, extent.z)
+	var fire := CPUParticles3D.new()
+	fire.amount = clampi(roundi(footprint * 6.0), 8, 48)
+	fire.lifetime = 0.9
+	fire.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	fire.emission_box_extents = Vector3(extent.x * 0.4, extent.y * 0.3, extent.z * 0.4)
+	fire.position.y = extent.y * 0.4
+	fire.direction = Vector3.UP
+	fire.spread = 15.0
+	fire.gravity = Vector3(0.0, 4.0, 0.0)
+	fire.initial_velocity_min = 1.0
+	fire.initial_velocity_max = 2.5
+	fire.scale_amount_min = 0.6
+	fire.scale_amount_max = 1.4
+	fire.scale_amount_curve = _shrink_curve()
+	fire.color_ramp = _gradient([Color(1.0, 0.85, 0.35), FLAME_COLOR, Color(0.6, 0.1, 0.05, 0.0)])
+	fire.mesh = _quad(clampf(footprint * 0.3, 0.6, 2.5), true)
+	root.add_child(fire)
+	var smoke := CPUParticles3D.new()
+	smoke.amount = clampi(roundi(footprint * 2.0), 4, 16)
+	smoke.lifetime = 3.0
+	smoke.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	smoke.emission_box_extents = Vector3(extent.x * 0.3, 0.2, extent.z * 0.3)
+	smoke.position.y = extent.y * 0.9
+	smoke.direction = Vector3.UP
+	smoke.spread = 20.0
+	smoke.gravity = Vector3(0.0, 1.5, 0.0)
+	smoke.initial_velocity_min = 1.0
+	smoke.initial_velocity_max = 2.0
+	smoke.scale_amount_min = 1.0
+	smoke.scale_amount_max = 2.0
+	smoke.color_ramp = _gradient([SMOKE_COLOR, Color(SMOKE_COLOR, 0.0)])
+	smoke.mesh = _quad(clampf(footprint * 0.5, 1.0, 4.0), false)
+	root.add_child(smoke)
+	return root
+
+
+## A black scorch mark on the ground where something burned down. Fades
+## away over [param seconds].
+static func scorch(parent: Node, point: Vector3, size: Vector2, seconds := 90.0) -> Node3D:
+	var mark := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = size
+	mark.mesh = plane
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.06, 0.05, 0.05, 0.85)
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.roughness = 1.0
+	mark.material_override = material
+	mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mark)
+	mark.global_position = point + Vector3(0.0, 0.08, 0.0)
+	var tween := mark.create_tween()
+	tween.tween_interval(seconds * 0.6)
+	tween.tween_property(material, "albedo_color:a", 0.0, seconds * 0.4)
+	tween.tween_callback(mark.queue_free)
+	return mark
+
+
+## A fiery blast at [param point], added to [param parent]. Frees itself.
+static func explosion(parent: Node, point: Vector3, radius: float) -> Node3D:
+	var custom := Assets.instance_or_null(Assets.FX_EXPLOSION)
+	var root: Node3D = custom if custom else Node3D.new()
+	parent.add_child(root)
+	root.global_position = point
+	if custom:
+		custom.scale = Vector3.ONE * radius
+	else:
+		var burst := CPUParticles3D.new()
+		burst.one_shot = true
+		burst.explosiveness = 1.0
+		burst.amount = 40
+		burst.lifetime = 0.8
+		burst.direction = Vector3.UP
+		burst.spread = 180.0
+		burst.gravity = Vector3(0.0, -4.0, 0.0)
+		burst.initial_velocity_min = radius * 1.2
+		burst.initial_velocity_max = radius * 2.4
+		burst.scale_amount_min = 1.0
+		burst.scale_amount_max = 2.0
+		burst.scale_amount_curve = _shrink_curve()
+		burst.color_ramp = _gradient([Color(1.0, 0.9, 0.5), FLAME_COLOR, Color(0.2, 0.1, 0.1, 0.0)])
+		burst.mesh = _quad(1.2, true)
+		burst.emitting = true
+		root.add_child(burst)
+	var light := OmniLight3D.new()
+	light.light_color = FLAME_COLOR
+	light.omni_range = radius * 4.0
+	light.light_energy = 6.0
+	light.position.y = 2.0
+	root.add_child(light)
+	var tween := root.create_tween()
+	tween.tween_property(light, "light_energy", 0.0, 0.6)
+	tween.tween_interval(1.0)
+	tween.tween_callback(root.queue_free)
+	return root
+
+
+## A lightning bolt from [param from] down to [param to], with a flash.
+## Frees itself after a moment.
+static func bolt(parent: Node, from: Vector3, to: Vector3, seed_value: int) -> Node3D:
+	var custom := Assets.instance_or_null(Assets.FX_LIGHTNING)
+	var root: Node3D = custom if custom else Node3D.new()
+	parent.add_child(root)
+	root.global_position = to
+	if custom:
+		custom.scale = Vector3(1.0, from.distance_to(to), 1.0)
+	else:
+		var mesh_instance := MeshInstance3D.new()
+		mesh_instance.mesh = _bolt_mesh(from - to, seed_value)
+		var material := StandardMaterial3D.new()
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.albedo_color = BOLT_COLOR
+		material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mesh_instance.material_override = material
+		mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(mesh_instance)
+	var light := OmniLight3D.new()
+	light.light_color = BOLT_COLOR
+	light.omni_range = 40.0
+	light.light_energy = 8.0
+	light.position.y = 6.0
+	root.add_child(light)
+	var tween := root.create_tween()
+	tween.tween_property(light, "light_energy", 0.0, 0.25)
+	tween.tween_callback(root.queue_free)
+	return root
+
+
+## A jagged ribbon from the origin up to [param top], facing the camera
+## well enough from above.
+static func _bolt_mesh(top: Vector3, seed_value: int) -> ArrayMesh:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var segments := 14
+	var points: Array[Vector3] = []
+	for k: int in segments + 1:
+		var t := float(k) / segments
+		var p := top * t
+		if k > 0 and k < segments:
+			p += Vector3(rng.randf_range(-1.0, 1.0), 0.0, rng.randf_range(-1.0, 1.0)) * 2.0 * sin(t * PI)
+		points.append(p)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for k: int in segments:
+		var a := points[k]
+		var b := points[k + 1]
+		var width := lerpf(0.35, 0.8, float(k) / segments)
+		for side: Vector3 in [Vector3(width, 0, 0), Vector3(0, 0, width)]:
+			for v: Vector3 in [a - side, a + side, b + side, a - side, b + side, b - side]:
+				st.add_vertex(v)
+	return st.commit()
+
+
+static func _quad(size: float, additive: bool) -> QuadMesh:
+	var quad := QuadMesh.new()
+	quad.size = Vector2(size, size)
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	material.vertex_color_use_as_albedo = true
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.albedo_texture = _soft_dot()
+	if additive:
+		material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	quad.material = material
+	return quad
+
+
+static var _dot: GradientTexture2D
+
+
+## A round, soft-edged blob, so particles aren't hard squares.
+static func _soft_dot() -> GradientTexture2D:
+	if _dot:
+		return _dot
+	_dot = GradientTexture2D.new()
+	_dot.width = 64
+	_dot.height = 64
+	_dot.fill = GradientTexture2D.FILL_RADIAL
+	_dot.fill_from = Vector2(0.5, 0.5)
+	_dot.fill_to = Vector2(0.5, 0.0)
+	_dot.gradient = _gradient([Color(1, 1, 1, 1), Color(1, 1, 1, 0.6), Color(1, 1, 1, 0)])
+	return _dot
+
+
+static func _gradient(colors: Array) -> Gradient:
+	var g := Gradient.new()
+	var offsets := PackedFloat32Array()
+	var packed := PackedColorArray()
+	for k: int in colors.size():
+		offsets.append(float(k) / (colors.size() - 1))
+		packed.append(colors[k])
+	g.offsets = offsets
+	g.colors = packed
+	return g
+
+
+static func _shrink_curve() -> Curve:
+	var c := Curve.new()
+	c.add_point(Vector2(0.0, 1.0))
+	c.add_point(Vector2(1.0, 0.2))
+	return c

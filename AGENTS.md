@@ -147,5 +147,20 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Construction:** like the house, it is shown squashed from 0 to full height while being built.
 - **Budget:** see the bible (large building row).
 
+### WI-12 · Fire, explosion and lightning effects
+- **Status:** open
+- **Slots:** `assets/effects/fire.tscn`, `assets/effects/explosion.tscn`, `assets/effects/lightning.tscn`
+- **What:** the first miracle effects. These are Godot scenes (particles, meshes, lights), not models. Colours are in the bible (fire, lightning, burnt).
+- **fire.tscn:** flames and smoke for anything burning, looping. The game scales it to the burning thing's size: build it for a **1 × 1 × 1 m** box with the origin at the base, flames rising to about 1 m. It is scaled from a villager (0.8 × 1.9 × 0.8 m) up to a field (11 × 1.5 × 8 m), so it must still read when stretched flat. The game frees it when the fire goes out.
+- **explosion.tscn:** the fireball's burst. Built for a **1 m** radius; the game scales it uniformly to the blast radius (7 m). Particles must start on their own (one-shot, emitting). The game removes the scene after about 1.6 seconds and adds its own flash of light.
+- **lightning.tscn:** one bolt. The origin is where it strikes; the bolt runs straight up the +Y axis for **1 m**, and the game stretches it on Y to reach the sky (about 90 m), so keep the jaggedness in X and Z. The game removes it after a quarter of a second and adds its own flash.
+- **Budget:** particles must stay cheap: dozens of fires can burn at once in a forest. CPU or GPU particles are both fine, but the effects must also work on the Compatibility renderer.
+
+### WI-13 · Fireball
+- **Status:** open
+- **Slot:** `assets/models/miracles/fireball.glb`
+- **What:** the ball of fire that appears in the god's hand. About 1.4 m across, origin at the centre. Emissive and roiling: an `AnimationPlayer` animation named `loop` is welcome, and the game plays it on repeat. The game adds its own light.
+- **Budget:** under 1,000 triangles.
+
 ### Coming later (not ready yet)
-The altar, the quarry, the woodcutter's camp, animals, weather (clouds, rain, storms, fog), miracle and fire effects, and interface art. Each gets a work item with a slot and specs once its system exists in code.
+The altar, the quarry, the woodcutter's camp, animals, weather (clouds, rain, storms, fog), further miracle effects, and interface art (including miracle icons for the bar). Each gets a work item with a slot and specs once its system exists in code.

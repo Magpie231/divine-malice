@@ -93,6 +93,13 @@ func set_selected(on: bool) -> void:
 		_ring.visible = on
 
 
+## Burnt black (by fire or lightning). Call after set_dead.
+func set_charred() -> void:
+	var soot := Color(0.07, 0.06, 0.06)
+	_body_material.albedo_color = soot
+	_skin_material.albedo_color = soot
+
+
 func set_dead() -> void:
 	pose = Pose.DEAD
 	_body_material.albedo_color = _body_material.albedo_color.lerp(DEAD_TINT, 0.7)

@@ -45,8 +45,9 @@ The tension: terror increases output now, but despair lowers the birth rate. Squ
 - **Undead labour:** Raise the Dead turns corpses into workers who don't eat.
 
 ### Miracles (first set)
-- **Fireball:** held in the hand and thrown.
-- **Lightning:** aimed; click and hold to keep striking.
+- **Fireball (25 belief):** appears in the hand and is thrown like anything else; a gentle release just drops it. It bursts on whatever it hits first. Villagers at the centre burn to death; those nearby are flung through the air (and may die on landing); loose rocks and logs are thrown about; everything flammable in the blast catches fire. In the sea it fizzles.
+- **Lightning (12 belief a strike):** strikes where the hand points; hold the button to keep striking. Kills whoever it hits, knocks down those beside them and sets things alight.
+- Casting needs the hand to be inside the god's influence, and enough belief. Every miracle frightens everyone who sees it (fear 0.3 within 50 m).
 - **Pestilence:** spreads from villager to villager.
 - **Raise the Dead:** corpses become undead labourers.
 
@@ -68,7 +69,14 @@ Weather is a major system. It is always there, the player shapes it directly, an
   - A gale knocks villagers over and blows thrown objects further.
   - Fog hides your work from onlookers: less awe, but quieter cruelty.
   - Freezing turns the sea's edge to ice villagers can walk on, or fall through.
-- **Fire** becomes a system of its own when Fireball arrives: trees, fields and buildings have flammability, and burning spreads to neighbours based on wind and dryness.
+- **Fire** is a system of its own (step 7). Anything flammable burns for a while, then burns out; while it burns it can set its neighbours alight. The chance depends on their flammability and distance, the wind (fire reaches further downwind and hardly at all upwind), dryness (drought) and wetness (rain, which also shortens fires). What burning does:
+  - **Trees** (very flammable) end as black, leafless snags with a third of their wood.
+  - **Fields** burn quickly and lie fallow for a few minutes before the crops come back.
+  - **Houses** burn down, leaving a scorch mark and a homeless family.
+  - **Construction sites** go up with everything delivered to them.
+  - **The storehouse** doesn't burn down (the village couldn't survive it) but loses 40% of its wood and food, and can't catch again for two minutes.
+  - **The temple** is stone and doesn't burn.
+  - **Villagers** catch from flames beside them. A burning villager drops everything and runs, for the sea if it's near enough to see, otherwise wherever panic takes them. Reaching the water puts them out; otherwise they die after about seven seconds. Everyone nearby is frightened.
 - **Weather as a resource:** a good god's village in a drought is ripe for a fire. Your own fields need rain. Timing your weather is part of being a competent tyrant.
 - **Open questions:** which weather is free to change and which costs belief? How fast should weather change on its own? Are there seasons?
 
@@ -97,9 +105,14 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - Middle-drag rotates and tilts. The wheel zooms towards the cursor.
 - WASD or arrow keys pan. Q/E rotate. Home returns home.
 
+**Miracles**
+- The miracle bar sits bottom left. 1 takes up Fireball, 2 Lightning; pressing the same key again puts it away, as do right-click and Esc. While a miracle is in hand the hand glows its colour and the influence edge is shown.
+- Fireball: left-click to make one in the hand, then throw it (or let go to drop it).
+- Lightning: left-click to strike under the hand; hold to keep striking.
+- The build menu's number keys take priority while it is open.
+
 **Planned**
-- Ctrl+1 to 9 saves a control group; 1 to 9 recalls it.
-- Miracle hotbar on the number keys.
+- Ctrl+1 to 9 saves a control group (the number keys are now the miracle bar; control groups will need another binding).
 - Every binding can be remapped.
 
 ## Build order
@@ -110,7 +123,7 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - [x] **4. Population.** Meals from the store, starvation, homes, births, children growing up, the housing limit. Three starting houses.
 - [x] **5. Faith.** Temple, worshippers, belief (with a passive trickle from everyone), influence and its outline.
 - [x] **6. Fear and despair.** Witnessed deaths, grabs and crashes frighten villagers; fear speeds work and worship; lasting fear becomes despair, which slows births and breaks people.
-- [ ] **7. First miracles and fire.** Fireball and Lightning, and fire spreading through trees, fields and buildings.
+- [x] **7. First miracles and fire.** Fireball and Lightning on a miracle bar, paid for with belief and limited to the influence. Fire spreads through trees, fields, buildings and villagers, with wind, dryness and wetness hooks ready for the weather. Burning villagers run for the sea.
 - [ ] **8. Weather.** Wind, clouds, rain, storms, drought. The hand can move clouds; weather combines with fire and lightning.
 - [ ] **9. Sacrifice.** The altar and group rituals.
 - [ ] **10. Plague and undeath.** Pestilence (carried by the wind) and Raise the Dead.
@@ -119,7 +132,9 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - [ ] **13. First complete loop.** On-screen interface, winning and losing, a tuning pass.
 
 **Known gaps**
-- Felled trees don't grow back yet.
+- Felled trees don't grow back yet, and burnt trees stay as snags until they are chopped.
+- Nobody fights fires yet. Villagers could carry water, or the god could drop rain on purpose (step 8).
+- Miracle effects are particles and lights; there is no sound yet.
 - Production is generous: the store fills far faster than the village can use it. Rebalance once miracles and sacrifice give belief and people a use.
 - Villagers eat from the store wherever they are. Walking home or to the store to eat would be more physical, at the cost of a lot of walking.
 - Paths use a 2 m grid, so walkers keep a little more clearance from walls than they need. Villagers don't avoid each other.

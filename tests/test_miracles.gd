@@ -1,0 +1,261 @@
+extends TestCase
+## Fire, the fireball and lightning, and casting miracles.
+
+
+## A round island of [param radius] metres, with beaches, in a square sea.
+func _world(radius := 50.0, cells := 64) -> Dictionary:
+	var terrain := Terrain.new()
+	var verts := cells + 1
+	var half := cells * 1.0
+	terrain.cells = cells
+	terrain.cell_size = 2.0
+	terrain.verts_per_side = verts
+	terrain.half_extent = half
+	terrain.heights.resize(verts * verts)
+	for j: int in verts:
+		for i: int in verts:
+			var p := Vector2(i * 2.0 - half, j * 2.0 - half)
+			# Flat ground, then a beach sloping into the sea.
+			terrain.heights[j * verts + i] = clampf((radius - p.length()) * 0.5, -10.0, 5.0)
+	add(terrain)
+	var settlement := Settlement.new()
+	settlement.terrain = terrain
+	settlement.set_physics_process(false)
+	add(settlement)
+	settlement.build_storehouse(Vector3(0, 5, 0))
+	var fire := FireSystem.new()
+	fire.set_physics_process(false)
+	fire._rng.seed = 7
+	add(fire)
+	return {"terrain": terrain, "settlement": settlement, "fire": fire}
+
+
+func _fed(settlement: Settlement, at: Vector3, villager_name: String) -> Villager:
+	var v := settlement.spawn_villager(at, Jobs.Job.NONE, villager_name)
+	v.hunger = -1000.0
+	return v
+
+
+func _tree_at(p: Vector3) -> TreeProp:
+	var tree_prop := TreeProp.new()
+	tree_prop.position = p
+	add(tree_prop)
+	return tree_prop
+
+
+## Runs the fire until nothing burns (or [param limit] seconds pass).
+func _burn(fire: FireSystem, limit := 300.0) -> void:
+	var t := 0.0
+	while t < limit and fire.burning_count() > 0:
+		fire.step(0.25)
+		t += 0.25
+
+
+func _row(from: Vector3, count: int, spacing: float) -> Array[TreeProp]:
+	var trees: Array[TreeProp] = []
+	for k: int in count:
+		trees.append(_tree_at(from + Vector3(k * spacing, 0, 0)))
+	return trees
+
+
+func _charred(trees: Array[TreeProp]) -> int:
+	var n := 0
+	for t in trees:
+		if t.charred:
+			n += 1
+	return n
+
+
+func test_fire_spreads_through_trees_and_burns_out() -> void:
+	var w := _world()
+	var fire: FireSystem = w.fire
+	var trees := _row(Vector3(-20, 5, 20), 6, 4.0)
+	var loner := _tree_at(Vector3(-20, 5, -30))
+	await tree.process_frame
+	var wood_before := trees[0].wood
+	check(fire.ignite(trees[0]), "a tree catches fire")
+	check(not fire.ignite(trees[0]), "but not twice")
+	_burn(fire)
+	check(_charred(trees) >= 5, "the fire runs along the row (%d of 6 burned)" % _charred(trees))
+	check(not loner.charred, "a tree far away is untouched")
+	check(fire.burning_count() == 0, "and then it burns out")
+	check(trees[0].wood < wood_before and trees[0].wood > 0, "a burnt tree keeps a little wood")
+	check(trees[0].flammability() == 0.0, "and won't burn again")
+
+
+func test_rain_damps_fire() -> void:
+	var w := _world()
+	var fire: FireSystem = w.fire
+	fire.wetness = 1.0
+	var trees := _row(Vector3(-20, 5, 20), 6, 4.0)
+	await tree.process_frame
+	fire.ignite(trees[0])
+	_burn(fire)
+	check(_charred(trees) <= 2, "in the rain the fire barely spreads (%d of 6 burned)" % _charred(trees))
+
+
+func test_wind_carries_fire_downwind() -> void:
+	var w := _world()
+	var fire: FireSystem = w.fire
+	fire.wind = Vector2(12.0, 0.0)
+	var downwind := 0
+	var upwind := 0
+	for trial: int in 8:
+		var source := _tree_at(Vector3(0, 5, 25))
+		var east := _tree_at(Vector3(12, 5, 25))
+		var west := _tree_at(Vector3(-12, 5, 25))
+		await tree.process_frame
+		fire.ignite(source)
+		_burn(fire)
+		downwind += 1 if east.charred else 0
+		upwind += 1 if west.charred else 0
+		for t in [source, east, west]:
+			t.free()
+	check(downwind >= 6, "fire leaps downwind (%d of 8)" % downwind)
+	check(upwind <= 2, "but rarely upwind (%d of 8)" % upwind)
+
+
+func test_fireball_blast() -> void:
+	var w := _world()
+	var settlement: Settlement = w.settlement
+	var fire: FireSystem = w.fire
+	var centre := Vector3(15, 5, 15)
+	var victim := _fed(settlement, centre + Vector3(1, 0, 0), "Wat")
+	var flung := _fed(settlement, centre + Vector3(5, 0, 0), "Agnes")
+	var witness := _fed(settlement, centre + Vector3(-30, 0, 0), "Bram")
+	var near_tree := _tree_at(centre + Vector3(0, 0, 4))
+	var far_tree := _tree_at(centre + Vector3(0, 0, 25))
+	await tree.process_frame
+	MiracleEffects.fireball_blast(settlement.get_parent(), centre)
+	check(not victim.is_alive() and victim.cause_of_death == "burned", "the villager at the centre is burned to death")
+	check(flung.is_alive() and flung.state == Villager.State.AIRBORNE, "one nearby is flung through the air")
+	check(fire.is_burning(near_tree), "a tree in the blast catches fire")
+	check(not fire.is_burning(far_tree), "one outside it doesn't")
+	check(witness.fear > 0.2, "onlookers are terrified (%.2f)" % witness.fear)
+
+
+func test_thrown_fireball_bursts_where_it_lands() -> void:
+	var w := _world()
+	var fire: FireSystem = w.fire
+	var target := _tree_at(Vector3(-15, 5, -15))
+	await tree.process_frame
+	var ball := Fireball.new()
+	add(ball)
+	ball.global_position = Vector3(-15, 14, -12)
+	ball.grab()
+	ball.release(Vector3.ZERO)
+	var frames := 0
+	while is_instance_valid(ball) and frames < 300:
+		await tree.physics_frame
+		frames += 1
+	check(not is_instance_valid(ball), "the fireball bursts on landing")
+	check(fire.is_burning(target), "and sets the tree beside it alight")
+
+
+func test_fireball_fizzles_in_the_sea() -> void:
+	var w := _world()
+	var fire: FireSystem = w.fire
+	var ball := Fireball.new()
+	add(ball)
+	ball.global_position = Vector3(58, 2, 0)
+	ball.grab()
+	ball.release(Vector3.ZERO)
+	var frames := 0
+	while is_instance_valid(ball) and frames < 300:
+		await tree.physics_frame
+		frames += 1
+	check(not is_instance_valid(ball), "a fireball in the sea goes out")
+	check(fire.burning_count() == 0, "without setting anything alight")
+
+
+func test_lightning_kills_and_ignites() -> void:
+	var w := _world()
+	var settlement: Settlement = w.settlement
+	var fire: FireSystem = w.fire
+	var at := Vector3(-10, 5, 10)
+	var victim := _fed(settlement, at, "Ned")
+	var safe := _fed(settlement, at + Vector3(12, 0, 0), "Peg")
+	var tree_prop := _tree_at(at + Vector3(1.5, 0, 0))
+	await tree.process_frame
+	var rng := RandomNumberGenerator.new()
+	MiracleEffects.lightning_strike(settlement.get_parent(), at, rng)
+	check(not victim.is_alive() and victim.cause_of_death == "lightning", "lightning kills where it strikes")
+	check(safe.is_alive(), "but not someone a few strides away")
+	check(fire.is_burning(tree_prop), "and sets a tree beside it alight")
+
+
+func _run_burning(fire: FireSystem, v: Villager, seconds: float) -> void:
+	var t := 0.0
+	while t < seconds:
+		fire.step(0.1)
+		if v.is_alive():
+			v.tick(0.1)
+		t += 0.1
+
+
+func test_burning_villager_near_the_shore_runs_into_the_sea() -> void:
+	var w := _world()
+	var fire: FireSystem = w.fire
+	var lucky := _fed(w.settlement, Vector3(38, 5, 0), "Kit")
+	await tree.process_frame
+	check(fire.ignite(lucky), "a villager catches fire")
+	check(lucky.burning and lucky.fear > 0.5, "and is terrified")
+	_run_burning(fire, lucky, 12.0)
+	check(lucky.is_alive() and not lucky.burning, "near the shore they throw themselves in the sea and live")
+	lucky.global_position = Vector3(30, 5, 0)
+	check(fire.ignite(lucky), "and can catch fire again afterwards")
+
+
+func test_burning_villager_far_inland_burns_to_death() -> void:
+	var w := _world(110.0, 128)
+	var fire: FireSystem = w.fire
+	var doomed := _fed(w.settlement, Vector3(-4, 5, 6), "Hob")
+	await tree.process_frame
+	fire.ignite(doomed)
+	_run_burning(fire, doomed, 12.0)
+	check(not doomed.is_alive() and doomed.cause_of_death == "burned", "far inland they burn to death")
+
+
+func test_buildings_burn() -> void:
+	var w := _world()
+	var settlement: Settlement = w.settlement
+	var fire: FireSystem = w.fire
+	var house := settlement.build_house(Vector3(20, 5, -10))
+	var dweller := _fed(settlement, Vector3(20, 5, -4), "Mab")
+	house.move_in(dweller)
+	var field := settlement.build_field(Vector3(-20, 5, -20))
+	settlement.stock["food"] = 100
+	await tree.process_frame
+	check(fire.ignite(house), "a house catches fire")
+	check(fire.ignite(field), "so does a field")
+	check(fire.ignite(settlement.storehouse), "and the storehouse")
+	_burn(fire)
+	await tree.process_frame
+	check(not is_instance_valid(house), "the house burns down")
+	check(not dweller.has_home(), "leaving its family homeless")
+	check(not field.can_be_worked() and field.fallow_time > 0.0, "the field lies fallow")
+	field._physics_process(Balance.FIELD_REGROW_TIME + 1.0)
+	check(field.can_be_worked(), "and grows back in time")
+	check(is_instance_valid(settlement.storehouse), "the storehouse survives")
+	check(settlement.stock.food == 60, "but loses some of the stock (%d food left)" % settlement.stock.food)
+	check(not fire.ignite(settlement.storehouse), "and can't burn again straight away")
+
+
+func test_casting_costs_belief_and_needs_influence() -> void:
+	var w := _world()
+	var settlement: Settlement = w.settlement
+	var caster := MiracleCaster.new()
+	caster.settlement = settlement
+	add(caster)
+	await tree.process_frame
+	settlement.belief = 20.0
+	caster.select(MiracleDefs.BAR.find(MiracleDefs.Kind.LIGHTNING))
+	check(caster.selected_kind() == MiracleDefs.Kind.LIGHTNING, "lightning is in hand")
+	check(caster.cast(Vector3(10, 5, 10)) == true, "it strikes inside the god's influence")
+	check_near(settlement.belief, 20.0 - Balance.LIGHTNING_COST, 0.01, "and costs belief")
+	check(caster.cast(Vector3(10, 5, 10)) == null, "with too little belief it fails")
+	settlement.belief = 100.0
+	check(caster.cast(Vector3(200, 0, 200)) == null, "it can't strike outside the god's influence")
+	check_near(settlement.belief, 100.0, 0.01, "and a failed cast costs nothing")
+	caster.select(caster.selected)
+	check(caster.selected == -1, "choosing it again puts it away")
