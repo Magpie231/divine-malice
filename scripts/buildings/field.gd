@@ -47,7 +47,10 @@ func _ground(local_x: float, local_z: float) -> float:
 func _build_placeholder() -> void:
 	var custom := Assets.instance_or_null(Assets.FIELD)
 	if custom:
+		custom.scale = Vector3(size.x / 14.0, 1.0, size.y / 10.0)
 		add_child(custom)
+		if terrain:
+			_drape_custom(custom)
 		return
 	# Soil: a grid that follows the ground, lifted slightly.
 	var st := SurfaceTool.new()
@@ -92,6 +95,30 @@ func _build_placeholder() -> void:
 	crop_instance.multimesh = crops
 	crop_instance.material_override = _material(Color(0.62, 0.62, 0.22))
 	add_child(crop_instance)
+
+
+## Conform the low crop and soil mesh to the same surface as the placeholder.
+## Each plot needs its own mesh because its terrain can have a different slope.
+func _drape_custom(custom: Node3D) -> void:
+	var meshes := custom.find_children("*", "MeshInstance3D", true, false)
+	if custom is MeshInstance3D:
+		meshes.append(custom)
+	for instance: MeshInstance3D in meshes:
+		var source := instance.mesh as ArrayMesh
+		if source == null:
+			continue
+		var draped := ArrayMesh.new()
+		for surface: int in source.get_surface_count():
+			var arrays := source.surface_get_arrays(surface)
+			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			for i: int in vertices.size():
+				var local := to_local(instance.to_global(vertices[i]))
+				local.y += _ground(local.x, local.z)
+				vertices[i] = instance.to_local(to_global(local))
+			arrays[Mesh.ARRAY_VERTEX] = vertices
+			draped.add_surface_from_arrays(source.surface_get_primitive_type(surface), arrays)
+			draped.surface_set_material(surface, source.surface_get_material(surface))
+		instance.mesh = draped
 
 
 func _material(color: Color) -> StandardMaterial3D:
