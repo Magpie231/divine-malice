@@ -31,6 +31,9 @@ var _ghost_at := Vector3.INF
 var _ghost_reason := ""
 var _mouse_mode_before := Input.MOUSE_MODE_VISIBLE
 var _influence: InfluenceView
+## Releases to swallow: only those whose press this node took.
+var _took_primary := false
+var _took_command := false
 
 
 func _ready() -> void:
@@ -180,15 +183,27 @@ func _unhandled_input(event: InputEvent) -> void:
 		close_menu()
 		get_viewport().set_input_as_handled()
 		return
+	if event.is_action_released("hand_primary") and _took_primary:
+		_took_primary = false
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_released("hand_command") and _took_command:
+		_took_command = false
+		get_viewport().set_input_as_handled()
+		return
 	if not placing:
 		return
 	if event.is_action_pressed("hand_primary"):
+		_took_primary = true
 		place()
-	elif event.is_action_pressed("hand_command") or event.is_action_pressed("clear_selection"):
+	elif event.is_action_pressed("hand_command"):
+		_took_command = true
+		stop_placing()
+	elif event.is_action_pressed("clear_selection"):
 		stop_placing()
 	elif event.is_action_pressed("build_rotate"):
 		quarter = (quarter + 1) % 4
-	elif not (event.is_action_released("hand_primary") or event.is_action_released("hand_command")):
+	else:
 		return
 	get_viewport().set_input_as_handled()
 

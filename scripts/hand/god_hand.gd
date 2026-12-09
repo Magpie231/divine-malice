@@ -72,6 +72,8 @@ func hold_point() -> Vector3:
 
 
 func grab(target: Grabbable) -> void:
+	if held and is_instance_valid(held) and held != target:
+		release()  # Never lose track of something already in the hand.
 	held = target
 	held.grab()
 	mode = Mode.HOLDING

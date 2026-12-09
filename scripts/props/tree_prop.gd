@@ -118,9 +118,9 @@ static func _ensure_placeholders() -> void:
 	_broadleaf_mesh.height = 3.4
 	_broadleaf_mesh.radial_segments = 10
 	_broadleaf_mesh.rings = 6
-	_trunk_material = _flat(Color(0.36, 0.25, 0.16))
-	_pine_material = _flat(Color(0.15, 0.32, 0.17))
-	_broadleaf_material = _flat(Color(0.30, 0.47, 0.17))
+	_trunk_material = _flat(Color(0.33, 0.22, 0.15))
+	_pine_material = _flat(Color(0.15, 0.23, 0.14))
+	_broadleaf_material = _flat(Color(0.33, 0.36, 0.15))
 
 
 static func _flat(color: Color) -> StandardMaterial3D:

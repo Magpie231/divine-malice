@@ -249,3 +249,21 @@ func test_command_hand_selects_and_orders() -> void:
 	check(hand.selection[0].state == Villager.State.MOVING, "ordering onto the ground makes them walk")
 	hand.set_selection([])
 	check(hand.selection.is_empty(), "the selection can be cleared")
+
+
+func test_dropped_boulder_crushes_villager_below() -> void:
+	var w := _world()
+	var settlement: Settlement = w.settlement
+	var v := settlement.spawn_villager(Vector3(10, 5, 10), Jobs.Job.NONE, "Silas")
+	v.set_physics_process(false)  # Stand still underneath.
+	var boulder := Boulder.new()
+	boulder.radius = 1.0
+	boulder.position = Vector3(10, 18, 10)
+	add(boulder)
+	await physics_frames(2)
+	boulder.grab()
+	boulder.follow(Vector3(10, 18, 10))
+	await physics_frames(2)
+	boulder.drop_at(Vector3(10, 5, 10))
+	await physics_frames(90)
+	check(not v.is_alive() and v.cause_of_death == "crushed", "a rock dropped from height still crushes (state %d)" % v.state)

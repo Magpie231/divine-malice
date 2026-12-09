@@ -57,7 +57,7 @@ func _physics_process(delta: float) -> void:
 	_intake_timer = INTAKE_INTERVAL
 	for body in _intake.get_overlapping_bodies():
 		var prop := body as Grabbable
-		if prop == null or prop.is_held or prop.is_queued_for_deletion():
+		if prop == null or prop.is_held or prop.is_queued_for_deletion() or not prop.released_by_hand:
 			continue
 		if prop is TreeProp and not (prop as TreeProp).rooted:
 			_absorb(prop, "wood", (prop as TreeProp).wood)

@@ -205,8 +205,9 @@ func nearest_shore(from: Vector3, max_distance: float) -> Vector3:
 
 ## Levels the ground around [param center] to [param height] within
 ## [param radius] metres, blending back into the land over [param margin].
+## Ground inside any of the [param keep] rectangles (x/z) is left as it is.
 ## Rebuilds the affected meshes and the collider.
-func flatten(center: Vector3, radius: float, height: float, margin := 6.0) -> void:
+func flatten(center: Vector3, radius: float, height: float, margin := 6.0, keep: Array[Rect2] = []) -> void:
 	var reach := radius + margin
 	var i0 := clampi(floori((center.x - reach + half_extent) / cell_size), 0, cells)
 	var i1 := clampi(ceili((center.x + reach + half_extent) / cell_size), 0, cells)
@@ -217,6 +218,10 @@ func flatten(center: Vector3, radius: float, height: float, margin := 6.0) -> vo
 			var p := vertex_position(i, j)
 			var d := Vector2(p.x - center.x, p.z - center.z).length()
 			var w := 1.0 - smoothstep(radius, reach, d)
+			for rect in keep:
+				if rect.has_point(Vector2(p.x, p.z)):
+					w = 0.0
+					break
 			if w > 0.0:
 				heights[j * verts_per_side + i] = lerpf(p.y, height, w)
 	_shore_points.clear()
@@ -305,11 +310,12 @@ func _grid_normal(i: int, j: int) -> Vector3:
 ## a proper splat-map shader and textures (see AGENTS.md).
 func _ground_color(p: Vector3, n: Vector3) -> Color:
 	var v := _tint_noise.get_noise_2d(p.x, p.z) * 0.5 + 0.5
-	var sea_bed := Color(0.40, 0.38, 0.29)
-	var sand := Color(0.83, 0.75, 0.53)
-	var grass := Color(0.33, 0.50, 0.17).lerp(Color(0.42, 0.56, 0.20), v)
-	var high_grass := Color(0.27, 0.38, 0.17)
-	var rock := Color(0.45, 0.42, 0.39).lerp(Color(0.55, 0.52, 0.47), v)
+	# Muted, storm-lit palette from the approved style frames (docs/art).
+	var sea_bed := Color(0.30, 0.30, 0.25)
+	var sand := Color(0.72, 0.65, 0.50)
+	var grass := Color(0.30, 0.32, 0.16).lerp(Color(0.40, 0.38, 0.19), v)
+	var high_grass := Color(0.27, 0.29, 0.17)
+	var rock := Color(0.40, 0.38, 0.40).lerp(Color(0.50, 0.47, 0.48), v)
 	var c := sea_bed.lerp(sand, smoothstep(-6.0, -0.5, p.y))
 	c = c.lerp(grass, smoothstep(1.2, 2.8, p.y))
 	c = c.lerp(high_grass, smoothstep(18.0, 40.0, p.y))

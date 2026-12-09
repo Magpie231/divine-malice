@@ -81,7 +81,7 @@ static func _ensure_placeholders() -> void:
 	if not _meshes.is_empty():
 		return
 	_material = StandardMaterial3D.new()
-	_material.albedo_color = Color(0.52, 0.49, 0.45)
+	_material.albedo_color = Color(0.46, 0.44, 0.45)
 	_material.roughness = 1.0
 	for k: int in VARIANTS:
 		var mesh := _make_rock_mesh(9000 + k)

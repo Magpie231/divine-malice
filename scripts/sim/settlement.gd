@@ -421,6 +421,9 @@ func place_site(kind: BuildingDefs.Kind, at: Vector3, quarter := 0) -> Construct
 	site.completed.connect(_on_site_completed)
 	sites.append(site)
 	_register(site, rect, false)
+	for villager in villagers:
+		if villager.job == Jobs.Job.BUILDER:
+			villager.poke()
 	var drafted := _draft_builders(site)
 	Events.say(Quips.site_placed(site.display_name(), drafted))
 	return site
@@ -451,9 +454,12 @@ func _draft_builders(site: ConstructionSite) -> int:
 	for villager in villagers:
 		if drafted >= wanted:
 			break
-		if villager.job == Jobs.Job.NONE and villager.is_alive() and not villager.is_held:
+		if villager.job != Jobs.Job.NONE or villager.is_child or villager.broken:
+			continue
+		if villager.is_alive() and not villager.is_held:
 			villager.set_job(Jobs.Job.BUILDER, site.global_position, site)
-			drafted += 1
+			if villager.job == Jobs.Job.BUILDER:
+				drafted += 1
 	return drafted
 
 
@@ -483,6 +489,8 @@ func _register(building: Node3D, rect: Rect2, solid: bool) -> void:
 
 func _on_building_gone(building: Node3D) -> void:
 	_footprints.erase(building)
+	if building is ConstructionSite:
+		sites.erase(building)
 	if buildings.has(building):
 		buildings.erase(building)
 		influence_changed.emit()
@@ -495,7 +503,13 @@ func _on_building_gone(building: Node3D) -> void:
 func _level_ground(at: Vector3, rect: Rect2) -> float:
 	var ground := _average_height(rect)
 	var reach := rect.size.length() * 0.5
-	terrain.flatten(Vector3(at.x, 0.0, at.z), reach, ground, 4.0)
+	# Leave the ground under everything already built alone, out to the
+	# next grid vertex so the slope between vertices doesn't tilt it either.
+	var keep: Array[Rect2] = []
+	for other: Node in _footprints:
+		if is_instance_valid(other):
+			keep.append((_footprints[other] as Rect2).grow(terrain.cell_size))
+	terrain.flatten(Vector3(at.x, 0.0, at.z), reach, ground, 4.0, keep)
 	_reseat(Vector3(at.x, 0.0, at.z), reach + 4.0)
 	return ground
 

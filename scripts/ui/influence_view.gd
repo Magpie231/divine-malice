@@ -26,7 +26,13 @@ func _ready() -> void:
 	material_override = material
 	visible = false
 	if settlement:
-		settlement.influence_changed.connect(func() -> void: _dirty = true)
+		settlement.influence_changed.connect(_on_influence_changed)
+
+
+func _on_influence_changed() -> void:
+	_dirty = true
+	if visible:
+		rebuild()
 
 
 func show_influence(on: bool) -> void:

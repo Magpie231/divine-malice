@@ -108,6 +108,12 @@ func has_home() -> bool:
 	return home != null and is_instance_valid(home) and not home.is_queued_for_deletion()
 
 
+## Look for work now rather than after the usual pause (new work appeared).
+func poke() -> void:
+	if state == State.IDLE and job != Jobs.Job.NONE:
+		_search_cooldown = 0.0
+
+
 func add_fear(amount: float) -> void:
 	if not is_alive():
 		return
@@ -373,7 +379,9 @@ func _find_work() -> bool:
 		return true
 	if not _site_valid():
 		_release_site()
-		var site := Jobs.find_site(get_tree(), job, work_center, Balance.WORK_SEARCH_RADIUS, self)
+		# Builders go wherever there is building to do.
+		var radius := INF if job == Jobs.Job.BUILDER else Balance.WORK_SEARCH_RADIUS
+		var site := Jobs.find_site(get_tree(), job, work_center, radius, self)
 		if site == null:
 			return false
 		_claim(site)
@@ -546,6 +554,7 @@ func _walk(delta: float, speed: float) -> bool:
 			_path_dest = Vector3.INF
 			return true
 		return false
+	_stuck_time = 0.0
 	var step := minf(speed * _work_rate() * delta, dist)
 	var next := Vector3(pos.x + dir.x * step, 0.0, pos.z + dir.y * step)
 	next.y = terrain.height_at(next.x, next.z)
@@ -632,5 +641,8 @@ func _release_site() -> void:
 
 
 func _on_corpse_expired() -> void:
-	if is_instance_valid(self) and not is_held:
+	if is_held:
+		# Still being waved about; try again shortly.
+		get_tree().create_timer(10.0).timeout.connect(_on_corpse_expired)
+	else:
 		queue_free()
