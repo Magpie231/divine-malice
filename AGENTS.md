@@ -102,7 +102,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (terrain row).
 
 ### WI-05 · Style frames
-- **Status:** in progress
+- **Status:** done (four [proposal frames](docs/art/README.md) ready for Magpie’s approval)
 - **Path:** `docs/art/`
 - **What:** a few concept images that pin down the look: the island in daylight, a village with its workers, the hand holding a villager, and the same village after the god has made an example of it. Use the draft "Visual style" section of the bible as the brief. Magpie approves the frames and the style section together.
 

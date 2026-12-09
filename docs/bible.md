@@ -27,7 +27,7 @@ The living reference for what this game *is*: its vision, tone, look and convent
 
 ## Visual style
 
-**Status: Agreed** (Magpie, 2026-12-09): stylised, chunky proportions and painterly textures. The style frames (WI-05) turn this into pictures; once Magpie approves them, they are the reference for everything else.
+**Status: Agreed** (Magpie, 2026-12-09): stylised, chunky proportions and painterly textures. The [proposed style frames (WI-05)](art/README.md) turn this into pictures; once Magpie approves them, they are the reference for everything else.
 
 - **Readable from the sky.** The camera is usually high. Silhouettes, colour and contrast matter more than fine detail. Mortals, their loads and their jobs must read at a glance from 60 m up.
 - **Stylised, slightly chunky forms.** Exaggerated proportions are welcome: big heads and hands on villagers, fat-trunked trees, buildings that lean a little. Realism is not the goal; believable materials are.
@@ -120,3 +120,4 @@ The palette for the god's corruption is still to be defined.
 - **2026-12-09:** Bible created. Hook, pillars, tone (dark comedy), evil-only, no creature or gestures, and the two-hand controls set by Magpie. Placeholder palette and scale written down. Visual style drafted, pending style frames.
 - **2026-12-09:** Fidelity target set by Magpie: detail comparable to Black & White 2 (2005). Draft budgets estimated from that era and a draft visual style written, both pending approval. Visual work items put on hold until the style is agreed. Job colours added. Weather named as a major part of the look.
 - **2026-12-09:** Magpie approved the visual style and fidelity: the remaster approach (2005 budgets with modern PBR materials and lighting), stylised chunky proportions, and painterly textures. Both sections are now marked Agreed. Visual work items are open, starting with the style frames.
+- **2026-12-10:** Added four WI-05 concept frames for Magpie’s review. The village pair proposes a localized purple-black scorch with mauve ash and intact job colours. The corruption palette and frames are pending approval.
