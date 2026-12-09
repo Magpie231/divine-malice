@@ -1,9 +1,7 @@
 class_name VillagerModel
 extends Node3D
-## How a villager looks: a placeholder figure in a tunic coloured by job,
-## with whatever they carry held above their head so it reads from the sky.
-## Animation is procedural until an artist's model fills the Assets.VILLAGER
-## slot (see AGENTS.md for the animation names it must provide).
+## Plays the villager rig and tints its job accents. A procedural model supplies
+## the same behaviours when the asset slot is empty.
 
 enum Pose { NORMAL, HELD, FLAIL, DEAD }
 
@@ -44,6 +42,7 @@ func _ready() -> void:
 		add_child(_custom)
 		_rig = _custom
 		_anim = _custom.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		_bind_custom_materials()
 	else:
 		_build_placeholder()
 	_build_carry_items()
@@ -67,9 +66,33 @@ func set_selected(on: bool) -> void:
 func set_dead() -> void:
 	pose = Pose.DEAD
 	_body_material.albedo_color = _body_material.albedo_color.lerp(DEAD_TINT, 0.7)
-	_skin_material.albedo_color = SKIN.lerp(DEAD_TINT, 0.8)
+	_skin_material.albedo_color = _skin_material.albedo_color.lerp(DEAD_TINT, 0.8)
+	if _anim and _anim.has_animation("dead"):
+		# The clip is lying face-up for preview. The physics body already
+		# topples in play, so cancel the clip's ground-plane alignment.
+		_custom.rotation.x = -PI * 0.5
+		_custom.position.z = 0.165
 	set_carry("")
 	set_selected(false)
+
+
+func _bind_custom_materials() -> void:
+	var meshes := _custom.find_children("*", "MeshInstance3D", true, false)
+	if _custom is MeshInstance3D:
+		meshes.append(_custom)
+	var overrides := {}
+	for instance: MeshInstance3D in meshes:
+		for index: int in instance.get_surface_override_material_count():
+			var material := instance.mesh.surface_get_material(index)
+			if not material is StandardMaterial3D:
+				continue
+			if material.resource_name not in ["JobAccent", "VillagerSkin"]:
+				continue
+			if not overrides.has(material.resource_name):
+				overrides[material.resource_name] = material.duplicate()
+			instance.set_surface_override_material(index, overrides[material.resource_name])
+	_body_material = overrides.get("JobAccent", _body_material)
+	_skin_material = overrides.get("VillagerSkin", _skin_material)
 
 
 func _process(delta: float) -> void:

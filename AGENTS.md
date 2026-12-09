@@ -73,7 +73,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - Commit the source `.glb` and textures. If you can't run Godot, don't worry about `.import` files; they are generated the next time the project is opened.
 
 ### WI-01 · The god hand
-- **Status:** in progress
+- **Status:** done (rigged left hand with a one-second curl clip)
 - **Slot:** `assets/models/hand/god_hand.glb`
 - **What:** the player's left hand, the game's cursor and main character. Gaunt and clawed, with menace and some comedy.
 - **Orientation:** a left hand, palm down, fingers pointing along −Z, thumb on +X, forearm rising back and up towards +Z. Origin at the centre of the palm.
@@ -82,23 +82,24 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (god hand row).
 
 ### WI-02 · Trees
-- **Status:** in progress
+- **Status:** done (pine and umbrella broadleaf models with shared visual proportions)
 - **Slots:** `assets/models/props/tree_pine.glb`, `assets/models/props/tree_broadleaf.glb`
 - **What:** the island's two tree types. The hand can rip them out and throw them, and woodcutters chop them for wood.
 - **Spec:** origin at the base of the trunk. About 7 to 8 m tall. Keep the trunk and crown within a capsule of radius 0.7 m and height 6.5 m, which is the collision shape the code uses. The game varies scale by ±25%.
 - **Budget:** see the bible (tree row). Hundreds are on screen at once.
+- **Collision note:** the 7–8 m trees use the existing 6.5 m trunk capsule. The outer foliage extends past it to preserve the approved canopy silhouette.
 
 ### WI-03 · Boulders
-- **Status:** in progress
+- **Status:** done (six faceted boulder models)
 - **Slots:** `assets/models/props/boulder_0.glb` to `boulder_5.glb` (six variants)
 - **What:** rocks the hand can throw and quarriers break up for stone. They shrink as they are quarried, so they must still look right scaled down to 35%.
 - **Spec:** fits inside a sphere of radius 1 m, with the origin at the centre. The game scales boulders from 0.6 to 2.0. Keep the silhouette roughly round to slightly flattened.
 - **Budget:** see the bible (boulder row).
 
 ### WI-04 · Ground textures
-- **Status:** in progress
+- **Status:** done (six tiling albedo, normal and roughness sets)
 - **Path:** `assets/textures/terrain/` (sand, grass, lush grass, rock, sea bed; add dirt if useful)
-- **What:** tiling PBR sets for the terrain. The terrain currently uses flat vertex colours. A splat-blending shader is a code task that will use these once they exist.
+- **What:** 512² albedo, tangent-space normal and roughness PNGs for sand, grass, lush grass, rock, sea bed and soil. The terrain shader work item can sample these tiled maps when it adds splat blending.
 - **Budget:** see the bible (terrain row).
 
 ### WI-05 · Style frames
@@ -107,7 +108,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **What:** four concept images establish the look of the storm-lit island, the working village, the god hand and the village aftermath.
 
 ### WI-06 · Villager
-- **Status:** in progress
+- **Status:** done (rigged villager with seven clips and per-instance job accents)
 - **Slot:** `assets/models/villagers/villager.glb`
 - **What:** one rigged mortal, used for every follower. Use the bible’s job colours for tintable cloth accents. A separate material or a mask keeps the woven workwear’s main colours consistent.
 - **Spec:** about 1.8 m tall, origin at the feet, facing −Z. Whatever they carry is held above the head, at about 1.95 m.
@@ -115,26 +116,26 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (villager row). Hundreds can be on screen.
 
 ### WI-07 · Storehouse
-- **Status:** in progress
+- **Status:** done (red-earth granary with three curved reed roofs)
 - **Slot:** `assets/models/buildings/storehouse.glb`
 - **What:** the village store, where goods are delivered. Footprint 7 × 6 m, about 5.5 m to the ridge, with the door on the +Z side. Origin at ground level in the centre.
 - **Budget:** see the bible (small building row).
 
 ### WI-08 · Field
-- **Status:** in progress
+- **Status:** done (millet rows and tilled soil that follow the terrain)
 - **Slot:** `assets/models/buildings/field.glb`
 - **What:** a crop plot of 14 × 10 m, origin at the centre. Ground-hugging: the code drapes the placeholder over uneven terrain, so keep the art low and let the soil be a texture.
 - **Budget:** see the bible (field row).
 
 ### WI-09 · House
-- **Status:** in progress
+- **Status:** done (red-earth family home with curved woven roof)
 - **Slot:** `assets/models/buildings/house.glb`
 - **What:** a family cottage for up to four villagers. Footprint 6 × 5 m (long side along X), about 5 m to the ridge, door on the +Z side. Origin at ground level in the centre. Hundreds may exist, so it should be cheap, and a couple of material or roof variations would help later.
 - **Construction:** while a house is being built, the game shows this same model squashed vertically from 0 to full height. If that looks bad with the real model, say so; a separate build-stage model or a `build` animation (0 s bare foundation to 1 s finished) can be added.
 - **Budget:** see the bible (small building row).
 
 ### WI-10 · Construction site
-- **Status:** in progress
+- **Status:** done (scaled site markings with stakes, fibre line and cleared soil)
 - **Slot:** `assets/models/buildings/scaffold.glb`
 - **What:** marker stakes, string and bare earth for a planned building. Modelled for a **1 × 1 m** footprint with the origin at ground level in the centre: the game stretches it on X and Z to fit each building. Keep the corner stakes thin so stretching doesn't distort them badly. Material piles (logs and stones) are separate placeholders for now.
 - **Budget:** under 500 triangles.
