@@ -1,0 +1,265 @@
+class_name Terrain
+extends Node3D
+## The island. Owns the heightmap, builds the chunked render meshes and the
+## physics collider, and answers height, normal and ray queries for the rest
+## of the game. Units are metres; the island is centred on the origin and
+## sea level is y = 0.
+
+const CHUNK_CELLS := 32
+const SEA_LEVEL := 0.0
+const COLLISION_LAYER := 1
+
+@export var cells: int = 256
+@export var cell_size: float = 2.0
+@export var map_seed: int = 1337
+@export var plains_height: float = 4.0
+@export var max_hill_height: float = 70.0
+@export var sea_floor: float = -18.0
+
+## Vertex heights, row-major: index = j * verts_per_side + i, where i runs
+## along +X and j along +Z.
+var heights := PackedFloat32Array()
+var verts_per_side: int = 0
+var half_extent: float = 0.0
+
+var _chunks: Array[MeshInstance3D] = []
+var _chunks_per_side: int = 0
+var _shape := HeightMapShape3D.new()
+var _material := StandardMaterial3D.new()
+var _tint_noise := FastNoiseLite.new()
+
+
+func _ready() -> void:
+	if heights.is_empty():
+		generate()
+	build()
+
+
+## Fills [member heights] with a procedural island for [member map_seed].
+func generate() -> void:
+	verts_per_side = cells + 1
+	half_extent = cells * cell_size * 0.5
+	heights.resize(verts_per_side * verts_per_side)
+
+	var hills := FastNoiseLite.new()
+	hills.seed = map_seed
+	hills.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	hills.fractal_type = FastNoiseLite.FRACTAL_FBM
+	hills.fractal_octaves = 5
+	hills.frequency = 0.0035
+	var coast := FastNoiseLite.new()
+	coast.seed = map_seed + 101
+	coast.fractal_octaves = 3
+	coast.frequency = 0.006
+	var plains := FastNoiseLite.new()
+	plains.seed = map_seed + 202
+	plains.frequency = 0.012
+
+	var island_radius := half_extent * 0.8
+	for j: int in verts_per_side:
+		for i: int in verts_per_side:
+			var x := i * cell_size - half_extent
+			var z := j * cell_size - half_extent
+			# 0 at and beyond the coast, rising to 1 in the middle, with a
+			# ragged shoreline from the coast noise.
+			var r := Vector2(x, z).length() / island_radius + coast.get_noise_2d(x, z) * 0.3
+			var inland := clampf(1.0 - r, 0.0, 1.0)
+			var shore := smoothstep(0.0, 0.22, inland)
+			var h := lerpf(sea_floor, plains_height + plains.get_noise_2d(x, z) * 2.5, shore)
+			var hill := maxf(hills.get_noise_2d(x, z) + 0.05, 0.0)
+			h += pow(hill, 1.5) * max_hill_height * smoothstep(0.12, 0.5, inland)
+			heights[j * verts_per_side + i] = h
+
+
+## Builds render meshes and the collider from [member heights].
+func build() -> void:
+	_tint_noise.seed = map_seed + 303
+	_tint_noise.frequency = 0.03
+	_material.vertex_color_use_as_albedo = true
+	_material.vertex_color_is_srgb = true
+	_material.roughness = 0.95
+	for chunk in _chunks:
+		chunk.queue_free()
+	_chunks.clear()
+	_chunks_per_side = ceili(float(cells) / CHUNK_CELLS)
+	for cz: int in _chunks_per_side:
+		for cx: int in _chunks_per_side:
+			var chunk := MeshInstance3D.new()
+			chunk.name = "Chunk_%d_%d" % [cx, cz]
+			chunk.material_override = _material
+			add_child(chunk)
+			_chunks.append(chunk)
+			_rebuild_chunk(cx, cz)
+	_build_collider()
+
+
+func get_vertex_height(i: int, j: int) -> float:
+	i = clampi(i, 0, verts_per_side - 1)
+	j = clampi(j, 0, verts_per_side - 1)
+	return heights[j * verts_per_side + i]
+
+
+func vertex_position(i: int, j: int) -> Vector3:
+	return Vector3(i * cell_size - half_extent, get_vertex_height(i, j), j * cell_size - half_extent)
+
+
+## Ground height at a world position (bilinear). Off the map it is the sea floor.
+func height_at(x: float, z: float) -> float:
+	var gx := (x + half_extent) / cell_size
+	var gz := (z + half_extent) / cell_size
+	if gx < 0.0 or gz < 0.0 or gx > cells or gz > cells:
+		return sea_floor
+	var i := mini(int(gx), cells - 1)
+	var j := mini(int(gz), cells - 1)
+	var fx := gx - i
+	var fz := gz - j
+	var h00 := get_vertex_height(i, j)
+	var h10 := get_vertex_height(i + 1, j)
+	var h01 := get_vertex_height(i, j + 1)
+	var h11 := get_vertex_height(i + 1, j + 1)
+	return lerpf(lerpf(h00, h10, fx), lerpf(h01, h11, fx), fz)
+
+
+func normal_at(x: float, z: float) -> Vector3:
+	var e := cell_size
+	var dx := height_at(x + e, z) - height_at(x - e, z)
+	var dz := height_at(x, z + e) - height_at(x, z - e)
+	return Vector3(-dx, 2.0 * e, -dz).normalized()
+
+
+func is_inside(x: float, z: float) -> bool:
+	return absf(x) <= half_extent and absf(z) <= half_extent
+
+
+## Marches a ray against the heightmap. Returns {position, normal} or an
+## empty dictionary if the ray never reaches the ground.
+func raycast(origin: Vector3, direction: Vector3, max_distance := 4000.0) -> Dictionary:
+	var dir := direction.normalized()
+	var min_step := cell_size * 0.25
+	var prev_t := 0.0
+	var above := origin.y - height_at(origin.x, origin.z)
+	if above <= 0.0:
+		return {"position": origin, "normal": normal_at(origin.x, origin.z)}
+	var t := 0.0
+	while t < max_distance:
+		t += clampf(above * 0.4, min_step, 25.0)
+		var p := origin + dir * t
+		above = p.y - height_at(p.x, p.z)
+		if above <= 0.0:
+			# Refine between the last point above ground and this one.
+			var lo := prev_t
+			var hi := t
+			for _k: int in 16:
+				var mid := (lo + hi) * 0.5
+				var m := origin + dir * mid
+				if m.y - height_at(m.x, m.z) > 0.0:
+					lo = mid
+				else:
+					hi = mid
+			var hit := origin + dir * hi
+			return {"position": hit, "normal": normal_at(hit.x, hit.z)}
+		prev_t = t
+		# Rays heading up and away from everything can stop early.
+		if dir.y >= 0.0 and p.y > max_hill_height + 50.0:
+			break
+	return {}
+
+
+## The heightmap as a single-channel float texture (used by the water shader).
+func make_height_texture() -> ImageTexture:
+	var image := Image.create_from_data(verts_per_side, verts_per_side, false, Image.FORMAT_RF, heights.to_byte_array())
+	return ImageTexture.create_from_image(image)
+
+
+func _rebuild_chunk(cx: int, cz: int) -> void:
+	var i0 := cx * CHUNK_CELLS
+	var j0 := cz * CHUNK_CELLS
+	var w := mini(i0 + CHUNK_CELLS, cells) - i0 + 1
+	var d := mini(j0 + CHUNK_CELLS, cells) - j0 + 1
+	var positions := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var colors := PackedColorArray()
+	positions.resize(w * d)
+	normals.resize(w * d)
+	colors.resize(w * d)
+	for j: int in d:
+		for i: int in w:
+			var k := j * w + i
+			var p := vertex_position(i0 + i, j0 + j)
+			var n := _grid_normal(i0 + i, j0 + j)
+			positions[k] = p
+			normals[k] = n
+			colors[k] = _ground_color(p, n)
+	var indices := PackedInt32Array()
+	indices.resize((w - 1) * (d - 1) * 6)
+	var n_idx := 0
+	for j: int in d - 1:
+		for i: int in w - 1:
+			var a := j * w + i
+			var b := a + 1
+			var c := a + w
+			var e := c + 1
+			# Clockwise when seen from above (Godot's front-face winding).
+			indices[n_idx] = a
+			indices[n_idx + 1] = b
+			indices[n_idx + 2] = c
+			indices[n_idx + 3] = b
+			indices[n_idx + 4] = e
+			indices[n_idx + 5] = c
+			n_idx += 6
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = positions
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_COLOR] = colors
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	_chunks[cz * _chunks_per_side + cx].mesh = mesh
+
+
+func _grid_normal(i: int, j: int) -> Vector3:
+	var dx := get_vertex_height(i + 1, j) - get_vertex_height(i - 1, j)
+	var dz := get_vertex_height(i, j + 1) - get_vertex_height(i, j - 1)
+	return Vector3(-dx, 2.0 * cell_size, -dz).normalized()
+
+
+## Placeholder ground colouring by height and slope, until the terrain gets
+## a proper splat-map shader and textures (see AGENTS.md).
+func _ground_color(p: Vector3, n: Vector3) -> Color:
+	var v := _tint_noise.get_noise_2d(p.x, p.z) * 0.5 + 0.5
+	var sea_bed := Color(0.40, 0.38, 0.29)
+	var sand := Color(0.83, 0.75, 0.53)
+	var grass := Color(0.33, 0.50, 0.17).lerp(Color(0.42, 0.56, 0.20), v)
+	var high_grass := Color(0.27, 0.38, 0.17)
+	var rock := Color(0.45, 0.42, 0.39).lerp(Color(0.55, 0.52, 0.47), v)
+	var c := sea_bed.lerp(sand, smoothstep(-6.0, -0.5, p.y))
+	c = c.lerp(grass, smoothstep(1.2, 2.8, p.y))
+	c = c.lerp(high_grass, smoothstep(18.0, 40.0, p.y))
+	c = c.lerp(rock, 1.0 - smoothstep(0.66, 0.8, n.y))
+	c = c.lerp(rock, smoothstep(48.0, 62.0, p.y))
+	return c
+
+
+func _build_collider() -> void:
+	var old := get_node_or_null("Collider")
+	if old:
+		old.free()
+	var body := StaticBody3D.new()
+	body.name = "Collider"
+	body.collision_layer = COLLISION_LAYER
+	body.collision_mask = 0
+	var data := PackedFloat32Array()
+	data.resize(heights.size())
+	# The shape spaces samples 1 unit apart, so it is scaled up uniformly by
+	# cell_size and the heights are divided to compensate.
+	for k: int in heights.size():
+		data[k] = heights[k] / cell_size
+	_shape.map_width = verts_per_side
+	_shape.map_depth = verts_per_side
+	_shape.map_data = data
+	var collision := CollisionShape3D.new()
+	collision.shape = _shape
+	collision.scale = Vector3.ONE * cell_size
+	body.add_child(collision)
+	add_child(body)

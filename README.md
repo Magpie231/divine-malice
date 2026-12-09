@@ -1,0 +1,26 @@
+# Divine Malice
+
+An evil god game. Rule an island of terrified mortals, breed them, build their city, and spend them on rituals, sacrifice and war, while stamping out the smug good gods next door.
+
+Built with Godot 4.5. Early prototype.
+
+## Play
+
+Open the folder in Godot 4.5 or later and press Play.
+
+| Control | Action |
+|---|---|
+| Left mouse (hold) | Grab a rock or tree. Release to drop, or flick to throw. |
+| Left mouse drag on ground | Drag the land |
+| Double-click | Fly there |
+| Middle mouse drag | Rotate and tilt |
+| Wheel | Zoom |
+| WASD / arrows | Pan |
+| Q / E | Rotate |
+| Home | Return home |
+
+## Documents
+
+- [`docs/bible.md`](docs/bible.md): vision, tone, style and conventions
+- [`docs/design.md`](docs/design.md): systems, controls and build order
+- [`AGENTS.md`](AGENTS.md): how to work in this repository, and the art work items
