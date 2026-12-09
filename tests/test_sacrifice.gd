@@ -241,3 +241,16 @@ func test_hellfire_consumes_the_ring() -> void:
 			if fire.is_burning(t):
 				burning += 1
 		check(burning >= 2, "and sets the land below alight (%d trees)" % burning)
+
+
+func test_a_freed_victim_is_forgotten() -> void:
+	var w := _world()
+	var altar: Altar = w.altar
+	var victim := _villager(w.settlement, Vector3(0, 5, 6), "Vanished")
+	await tree.process_frame
+	_hand_drop(victim, altar.global_position)
+	_run([victim], altar, 0.5)
+	check(altar.has_victim(victim), "the victim is on the altar")
+	victim.free()  # Gone mid-ceremony.
+	altar._physics_process(0.1)
+	check(altar._victims.is_empty(), "and forgotten once freed, without errors")

@@ -120,10 +120,12 @@ func step(dt: float) -> void:
 		_rehash()
 	var to_spread: Array[Node3D] = []
 	var doused: Array[Node3D] = []
-	for node: Node3D in _burning.keys():
-		if not is_instance_valid(node):
-			_burning.erase(node)
+	# Untyped: a burning thing may have been freed since the last tick.
+	for key in _burning.keys():
+		if not is_instance_valid(key):
+			_burning.erase(key)
 			continue
+		var node := key as Node3D
 		var entry: Dictionary = _burning[node]
 		# Rain shortens fires, puts them out and stops them spreading.
 		var wet := wetness_at(node.global_position)

@@ -246,3 +246,23 @@ func test_casting_pestilence_and_raise_dead() -> void:
 	check(caster.cast(Vector3(-30, 5, -30)) != null, "Pestilence releases a miasma")
 	check(w.pestilence.miasma_count() == 1, "there it is")
 	check_near(settlement.belief, 200.0 - Balance.PESTILENCE_COST, 0.01, "for its cost")
+
+
+func test_a_cleared_plague_corpse_is_forgotten() -> void:
+	var w := _world()
+	var pestilence: Pestilence = w.pestilence
+	var victim := _person(w.settlement, Vector3(0, 5, 0), "Gone")
+	var other := _person(w.settlement, Vector3(30, 5, 30), "Other")
+	await tree.process_frame
+	pestilence.infect(victim)
+	victim.health = Villager.Health.SICK
+	victim.health_time = 0.0
+	victim.is_child = true
+	victim.hunger = 5.0
+	pestilence.step(0.1)
+	_pin(victim)
+	check(pestilence._corpses.has(victim), "the plague corpse is remembered")
+	victim.free()  # Cleared away early, as a decayed or expired body is.
+	_step(pestilence, 2.0)
+	check(pestilence._corpses.is_empty(), "and forgotten once it is gone, without errors")
+	check(other.health == Villager.Health.WELL, "nobody far off caught anything")

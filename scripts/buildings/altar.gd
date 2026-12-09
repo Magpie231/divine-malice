@@ -150,8 +150,13 @@ func receive(villager: Villager, settlement: Settlement, crude: bool) -> float:
 func _physics_process(delta: float) -> void:
 	glut = maxf(glut - Balance.ALTAR_GLUT_RECOVERY * delta, 0.0)
 	var done: Array[Villager] = []
-	for v: Villager in _victims.keys():
-		if not is_instance_valid(v) or not v.is_alive() or not v.is_offered():
+	# Untyped: a victim may have been freed since the last tick.
+	for key in _victims.keys():
+		if not is_instance_valid(key):
+			_victims.erase(key)
+			continue
+		var v := key as Villager
+		if not v.is_alive() or not v.is_offered():
 			_victims.erase(v)
 			continue
 		_victims[v] -= delta

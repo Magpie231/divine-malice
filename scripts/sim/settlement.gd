@@ -308,8 +308,25 @@ func assign_homes() -> void:
 					best_d = d
 					best = house
 		if best == null:
-			return
+			break
 		best.move_in(villager)
+	_match_lonely()
+
+
+## Adults living alone move in together, so that a thinned-out village
+## still has couples to breed.
+func _match_lonely() -> void:
+	var lonely: Array[House] = []
+	for house in houses():
+		if house.adult_count() == 1 and house.has_room():
+			lonely.append(house)
+	while lonely.size() >= 2:
+		var host: House = lonely.pop_back()
+		var other: House = lonely.pop_back()
+		for resident in other.residents:
+			if not resident.is_child:
+				host.move_in(resident)
+				break
 
 
 ## A new child, born at [param house]'s door.

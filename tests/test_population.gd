@@ -86,6 +86,22 @@ func test_a_couple_with_food_has_children() -> void:
 	check(a.is_alive() and b.is_alive(), "the parents are fed")
 
 
+func test_lonely_adults_move_in_together() -> void:
+	var w := _world()
+	var settlement: Settlement = w.settlement
+	var east := settlement.build_house(Vector3(20, 5, 0))
+	var west := settlement.build_house(Vector3(-20, 5, 0))
+	var a := settlement.spawn_villager(Vector3(18, 5, 4), Jobs.Job.NONE, "Agnes")
+	var b := settlement.spawn_villager(Vector3(-18, 5, 4), Jobs.Job.NONE, "Bram")
+	await tree.process_frame
+	settlement.assign_homes()
+	check(a.home != null and a.home == b.home, "the last two adults share a house, not one each")
+	check(east.adult_count() + west.adult_count() == 2, "and both are still housed")
+	settlement.add_resource("food", 200)
+	_live(settlement, Balance.BIRTH_INTERVAL * 1.4)
+	check(settlement.child_count() >= 1, "so the village can still grow")
+
+
 func test_no_children_without_food_or_home() -> void:
 	var w := _world()
 	var settlement: Settlement = w.settlement

@@ -83,9 +83,10 @@ func step(dt: float) -> void:
 		var v := node as Villager
 		if v and v.is_alive() and v.health in [Villager.Health.INCUBATING, Villager.Health.SICK]:
 			_advance_illness(v, dt)
-	for corpse: Villager in _corpses.keys():
+	# Untyped: a body may have been cleared away (freed) since it died.
+	for corpse in _corpses.keys():
 		_corpses[corpse] -= dt
-		if not is_instance_valid(corpse) or corpse.is_alive() or _corpses[corpse] <= 0.0:
+		if not is_instance_valid(corpse) or (corpse as Villager).is_alive() or _corpses[corpse] <= 0.0:
 			_corpses.erase(corpse)
 	_tick -= dt
 	if _tick <= 0.0:
@@ -159,9 +160,9 @@ func _spread(people: Array, dt: float) -> void:
 			sources.append({"at": v.global_position, "strength": 1.0})
 		elif v.health == Villager.Health.INCUBATING:
 			sources.append({"at": v.global_position, "strength": INCUBATING_SHARE})
-	for corpse: Villager in _corpses:
+	for corpse in _corpses:
 		if is_instance_valid(corpse):
-			sources.append({"at": corpse.global_position, "strength": 1.0})
+			sources.append({"at": (corpse as Node3D).global_position, "strength": 1.0})
 	if sources.is_empty():
 		return
 	var wind := Weather.current.wind if Weather.current else Vector2.ZERO

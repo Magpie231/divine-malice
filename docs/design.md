@@ -34,7 +34,7 @@ The tension: terror increases output now, but despair lowers the birth rate. Squ
 
 ### Population
 - **Meals:** every villager eats 3 food from the store every 90 seconds, wherever they are. With the store empty they go hungry, and after three missed meals they starve.
-- **Homes:** villagers move into the nearest house with a free bed (4 per house). The village starts with three houses, leaving two spare beds so that children start arriving straight away.
+- **Homes:** villagers move into the nearest house with a free bed (4 per house). Adults left living alone move in together, so a thinned-out village still has couples. The village starts with three houses, leaving two spare beds so that children start arriving straight away.
 - **Births:** a house with at least two adults and a free bed has a child roughly every 75 seconds, as long as the store holds 12 food (a birth costs 6). Despair slows this down.
 - **Children** are small, can't take jobs (orders only move them) and grow up after 4 minutes. They can still be picked up, thrown and, later, spent.
 
