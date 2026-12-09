@@ -259,3 +259,60 @@ func test_casting_costs_belief_and_needs_influence() -> void:
 	check_near(settlement.belief, 100.0, 0.01, "and a failed cast costs nothing")
 	caster.select(caster.selected)
 	check(caster.selected == -1, "choosing it again puts it away")
+
+
+func test_switching_miracle_stops_repeat_strikes() -> void:
+	var w := _world()
+	var settlement: Settlement = w.settlement
+	var caster := MiracleCaster.new()
+	caster.settlement = settlement
+	add(caster)
+	await tree.process_frame
+	settlement.belief = 200.0
+	caster.select(MiracleDefs.BAR.find(MiracleDefs.Kind.LIGHTNING))
+	caster._striking = true  # As if the button were held.
+	caster.select(MiracleDefs.BAR.find(MiracleDefs.Kind.FIREBALL))
+	for _k: int in 5:
+		caster._process(0.5)
+	check_near(settlement.belief, 200.0, 0.01, "taking up another miracle mid-strike casts nothing")
+
+
+func test_a_burning_villager_keeps_running_whatever_happens() -> void:
+	var w := _world()
+	var settlement: Settlement = w.settlement
+	var fire: FireSystem = w.fire
+	var v := _fed(settlement, Vector3(-10, 5, 0), "Hob")
+	var tree_prop := _tree_at(Vector3(-30, 5, 10))
+	await tree.process_frame
+	fire.ignite(v)
+	v.set_job(Jobs.Job.WOODCUTTER, tree_prop.global_position)
+	check(v.state == Villager.State.MOVING and v.work_target == null, "a new job doesn't stop them panicking")
+	v.knock(Vector3(0, 4, 0))
+	v._stand_up()
+	check(v.burning and v.state == Villager.State.MOVING and v.work_target == null, "nor does landing after being knocked down")
+
+
+func test_villagers_at_the_waters_edge_dont_catch_fire() -> void:
+	var w := _world()
+	var fire: FireSystem = w.fire
+	var fisher := _fed(w.settlement, Vector3(48, 5, 0), "Kit")
+	await tree.process_frame
+	check(not fire.ignite(fisher), "someone with a foot in the sea won't burn")
+
+
+func test_fire_goes_out_in_the_sea_and_doesnt_jump_up() -> void:
+	var w := _world()
+	var fire: FireSystem = w.fire
+	var log_prop := _tree_at(Vector3(-20, 5, -20))
+	var torch := _tree_at(Vector3(10, 5, -20))
+	var below := _tree_at(Vector3(10, 5, -18))
+	await tree.process_frame
+	fire.ignite(log_prop)
+	log_prop.global_position = Vector3(60, -4, 0)
+	fire.step(0.25)
+	check(not fire.is_burning(log_prop) and not log_prop.charred, "a burning log thrown in the sea goes out")
+	fire.ignite(torch)
+	torch.global_position = Vector3(10, 30, -20)
+	for _k: int in 40:
+		fire.step(0.25)
+	check(not below.charred and not fire.is_burning(below), "a burning tree held high doesn't set fire to what's below")

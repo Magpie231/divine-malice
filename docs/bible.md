@@ -80,8 +80,12 @@ Budgets are targets, not hard limits. Go over them when it visibly improves some
 | Fire | `#FF8C26` | Flames and the fireball. Hot and yellow at the base, red at the tips, with dark smoke |
 | Lightning | `#BFCCFF` | Cold blue-white. Miracles of the sky are cold, miracles of fire are warm |
 | Burnt | `#171214` | Charred trees and corpses, scorched ground. Close to black, a touch warm |
+| Cloud | `#B3B3B3` | Plain clouds are a dull grey, never white: this is a storm-lit island |
+| Rain cloud | `#73757F` | |
+| Storm cloud | `#30303D` | Nearly black, with a cold violet cast |
+| Rain | `#B3BFD9` | Thin, cold streaks |
 
-**Job colours** (cloth accents and placeholder tunics):
+**Job colours** (cloth accents; on the placeholder villager, the wrap and headband):
 
 | Job | Colour |
 |---|---|
@@ -122,6 +126,7 @@ Corruption uses purple-black scorch and mauve ash. Exact shader and material val
 - Villagers are hard to see from the default camera height. Check whether silhouettes, cloth accents and loads are clear in the approved style. Use the results to tune contrast or camera zoom.
 - Do the good gods have a visible avatar, or only their followers and glowing works?
 - Music and sound direction.
+- Villager names (`scripts/sim/names.gd`) are still the early Anglo-rustic list (Agnes, Bartholomew…), which doesn't fit the approved African-inspired setting. The culture is fictional, so its naming should be designed rather than borrowed wholesale from one real language. Magpie to decide the approach.
 
 ## Change log
 
@@ -133,6 +138,8 @@ Corruption uses purple-black scorch and mauve ash. Exact shader and material val
 - **2026-12-10:** Magpie asked to retain the landscape and redesign the settlement as a fictional African-inspired culture with Black villagers. Revised all four frames around a red-earth coastal village with woven roofs, lankier proportions and mostly undyed fibre clothing. The revised frames and corruption palette await approval.
 - **2026-12-10:** Refined WI-05 after Magpie’s review. The villagers have much deeper brown skin and show awe and fear through expressive poses. The revised frames propose a darker, visibly faceted late-1990s and early-2000s PC aesthetic with dry humour in the villagers’ behaviour.
 - **2026-12-10:** Magpie approved the four WI-05 frames as the visual style and tone reference. The approval opens the remaining art work items.
+- **2026-12-10:** Placeholder art moved towards the approved frames: villagers have deep brown skin, lean long-limbed bodies and an undyed fibre skirt, with the job colour on a wrap and headband. Houses and the granary are red clay on dark stone plinths under scooped reed roofs, with cobalt jars; fields are millet on red earth; broadleaf trees have flat, acacia-like crowns. Raised the villager names as an open question.
+- **2026-12-10:** Step 8 (weather). Cloud, rain-cloud, storm-cloud and rain colours. Clouds are see-through and thin out when the camera comes close, so weather never hides the village for long. Deadpan for the weather: people blown over by a gale ("The wind is not sorry.") and crops failing in drought.
 - **2026-12-10:** Palette table updated to the darker, olive land and dark teal sea used since the style frames were approved.
 - **2026-12-10:** Step 7 (miracles and fire). Fire, lightning and burnt colours added. Fire's comedy is in the villagers: a burning villager drops what they're carrying and runs for the sea, and the deadpan reports what was lost ("A house has burned down. Its family is now outdoors, and nervous.").
 - **2026-12-10:** Steps 4 to 6 (population, faith, fear). Worshipper colour and the rule that the god's red marks everything that belongs to the god (temple eye, influence edge). Mood is shown on the villagers themselves: fear makes them flinch and tremble, despair drains the colour from their clothes, and broken villagers hang their heads. New deadpan lines for births, growing up, starvation, a terrified village and broken villagers.

@@ -47,28 +47,37 @@ The tension: terror increases output now, but despair lowers the birth rate. Squ
 ### Miracles (first set)
 - **Fireball (25 belief):** appears in the hand and is thrown like anything else; a gentle release just drops it. It bursts on whatever it hits first. Villagers at the centre burn to death; those nearby are flung through the air (and may die on landing); loose rocks and logs are thrown about; everything flammable in the blast catches fire. In the sea it fizzles.
 - **Lightning (12 belief a strike):** strikes where the hand points; hold the button to keep striking. Kills whoever it hits, knocks down those beside them and sets things alight.
-- Casting needs the hand to be inside the god's influence, and enough belief. Every miracle frightens everyone who sees it (fear 0.3 within 50 m).
+- Casting needs the hand to be inside the god's influence, and enough belief. Every miracle frightens everyone who sees it (fear up to 0.3, less towards the edge of 50 m).
+- **Rain (15):** a rain cloud appears over the hand.
+- **Storm (40):** a storm cloud appears over the hand. It rains hard and throws down lightning of its own every five to ten seconds, wherever it drifts.
+- **Wind (10):** drag across the land the way the wind should blow. The longer the drag, the stronger the wind (8 to 30 m/s, gale force from 18). It blows for 45 seconds on top of the natural wind, then dies away.
+- **Heatwave (30):** 90 seconds of heat over the whole island. Clouds burn off, fields and the climate dry out, and everything burns more easily.
 - **Pestilence:** spreads from villager to villager.
 - **Raise the Dead:** corpses become undead labourers.
 
-### Weather and the elements (draft)
-Weather is a major system. It is always there, the player shapes it directly, and it combines with miracles.
+### Weather and the elements
+Weather is a major system. It is always there, the player shapes it directly, and it combines with miracles. Step 8 built the first version; the items marked *later* are still to come.
 
-- **The weather simulation:** a global wind (direction and strength), plus moving weather objects such as clouds, rain clouds and storm fronts, carried by the wind. Moisture and temperature set the general climate: wet, dry, hot, cold.
+- **The weather simulation:**
+  - **Wind:** one wind over the whole island, wandering in direction and strength (1 to 9 m/s) every minute or so. The interface shows it ("Wind 6 m/s from the west").
+  - **Clouds** drift on the wind, coming in from upwind and blowing off the far side of the island. Plain clouds thin away after a few minutes. Rain clouds rain until they run dry (about a minute and a half) and become plain clouds. Storm clouds rain harder and throw down lightning.
+  - **Moisture** (0 to 1) is the climate. It wanders between wet and dry spells every few minutes. Rain nudges it up and heat dries it out. Wetter weather brings more clouds and more rain clouds, and storms come only in a wet spell. Below 0.3 the island is in **drought**.
+  - **The light** follows the sky: the more cloud, the dimmer the sun and the thicker the haze. A heatwave brightens it.
+  - *Later:* temperature, cold snaps, fog, seasons.
 - **Direct influence:** the god can push the weather around:
-  - Grab a cloud with the hand and drag it somewhere.
-  - Summon wind in a chosen direction.
-  - Seed rain or a storm.
-  - Bring on a heatwave or a cold snap.
+  - Grab a cloud with the hand and drag it somewhere; flick it and it sails off before the wind takes it back. This is free. If something grabbable is directly under the pointer, the hand takes that instead.
+  - Summon wind in a chosen direction (Wind miracle).
+  - Seed rain or a storm (Rain and Storm miracles).
+  - Bring on a heatwave (Heatwave miracle). *Later:* a cold snap.
   Physical first: clouds are objects the hand can take hold of.
 - **Combinations:** the point of the system is that elements multiply each other:
-  - Wind fans fire. Flames spread downwind, faster in strong wind.
-  - Drought makes everything burn and makes crops fail. Rain puts fires out and waters fields.
-  - A storm cloud plus Lightning gives free, repeated strikes.
-  - Wind carries Pestilence downwind, through villages.
-  - A gale knocks villagers over and blows thrown objects further.
-  - Fog hides your work from onlookers: less awe, but quieter cruelty.
-  - Freezing turns the sea's edge to ice villagers can walk on, or fall through.
+  - Wind fans fire. Flames reach further downwind and hardly at all upwind.
+  - Drought and heatwaves make everything burn more easily, and fields dry out: a parched field yields a quarter of a normal harvest, a well-watered one a quarter more. Rain puts fires out, stops them spreading and waters the fields under it.
+  - A storm cloud throws down lightning on its own, and the god's own Lightning is free under one.
+  - A gale (18 m/s and up) knocks villagers off their feet and carries thrown things further downwind. Everything flying through the air drifts with the wind.
+  - *Later:* wind carries Pestilence downwind, through villages (step 10).
+  - *Later:* fog hides your work from onlookers: less awe, but quieter cruelty.
+  - *Later:* freezing turns the sea's edge to ice villagers can walk on, or fall through.
 - **Fire** is a system of its own (step 7). Anything flammable burns for a while, then burns out; while it burns it can set its neighbours alight. The chance depends on their flammability and distance, the wind (fire reaches further downwind and hardly at all upwind), dryness (drought) and wetness (rain, which also shortens fires). What burning does:
   - **Trees** (very flammable) end as black, leafless snags with a third of their wood.
   - **Fields** burn quickly and lie fallow for a few minutes before the crops come back.
@@ -78,7 +87,7 @@ Weather is a major system. It is always there, the player shapes it directly, an
   - **The temple** is stone and doesn't burn.
   - **Villagers** catch from flames beside them. A burning villager drops everything and runs, for the sea if it's near enough to see, otherwise wherever panic takes them. Reaching the water puts them out; otherwise they die after about seven seconds. Everyone nearby is frightened.
 - **Weather as a resource:** a good god's village in a drought is ripe for a fire. Your own fields need rain. Timing your weather is part of being a competent tyrant.
-- **Open questions:** which weather is free to change and which costs belief? How fast should weather change on its own? Are there seasons?
+- **Open questions for Magpie:** the first version makes moving clouds by hand free and charges belief for summoning weather. Is that the right split? How fast should weather change on its own (now: wind every minute or so, wet and dry spells every few minutes)? Are there seasons?
 
 ### Rival good gods
 - Their villages have **devotion** to their god.
@@ -106,10 +115,15 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - WASD or arrow keys pan. Q/E rotate. Home returns home.
 
 **Miracles**
-- The miracle bar sits bottom left. 1 takes up Fireball, 2 Lightning; pressing the same key again puts it away, as do right-click and Esc. While a miracle is in hand the hand glows its colour and the influence edge is shown.
+- The miracle bar sits at the bottom centre. 1 to 6 take up Fireball, Lightning, Rain, Storm, Wind and Heatwave; pressing the same key again puts it away, as do right-click and Esc. While a miracle is in hand the hand glows its colour and the influence edge is shown.
 - Fireball: left-click to make one in the hand, then throw it (or let go to drop it).
 - Lightning: left-click to strike under the hand; hold to keep striking.
+- Rain, Storm, Heatwave: left-click to cast where the hand is.
+- Wind: hold the left button and drag across the land the way the wind should blow; an arrow shows it.
 - The build menu's number keys take priority while it is open.
+
+**Weather**
+- Grab a cloud with the left mouse to drag it; let go with a flick to send it sailing.
 
 **Planned**
 - Ctrl+1 to 9 saves a control group (the number keys are now the miracle bar; control groups will need another binding).
@@ -124,7 +138,7 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - [x] **5. Faith.** Temple, worshippers, belief (with a passive trickle from everyone), influence and its outline.
 - [x] **6. Fear and despair.** Witnessed deaths, grabs and crashes frighten villagers; fear speeds work and worship; lasting fear becomes despair, which slows births and breaks people.
 - [x] **7. First miracles and fire.** Fireball and Lightning on a miracle bar, paid for with belief and limited to the influence. Fire spreads through trees, fields, buildings and villagers, with wind, dryness and wetness hooks ready for the weather. Burning villagers run for the sea.
-- [ ] **8. Weather.** Wind, clouds, rain, storms, drought. The hand can move clouds; weather combines with fire and lightning.
+- [x] **8. Weather.** A wandering wind, drifting clouds, rain, storms with their own lightning, wet and dry spells, drought and heatwaves. The hand drags clouds; Rain, Storm, Wind and Heatwave miracles. Weather drives the fire, waters or parches the fields, knocks people over in a gale and dims the light.
 - [ ] **9. Sacrifice.** The altar and group rituals.
 - [ ] **10. Plague and undeath.** Pestilence (carried by the wind) and Raise the Dead.
 - [ ] **11. The good god.** Rival villages, awe and conversion.
@@ -133,7 +147,8 @@ Weather is a major system. It is always there, the player shapes it directly, an
 
 **Known gaps**
 - Felled trees don't grow back yet, and burnt trees stay as snags until they are chopped.
-- Nobody fights fires yet. Villagers could carry water, or the god could drop rain on purpose (step 8).
+- Nobody fights fires yet, apart from the god dragging a rain cloud over them. Villagers could carry water.
+- Rain doesn't send villagers indoors and storms don't frighten them beyond their lightning. Weather has no sound yet.
 - Miracle effects are particles and lights; there is no sound yet.
 - Production is generous: the store fills far faster than the village can use it. Rebalance once miracles and sacrifice give belief and people a use.
 - Villagers eat from the store wherever they are. Walking home or to the store to eat would be more physical, at the cost of a lot of walking.

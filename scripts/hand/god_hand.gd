@@ -165,6 +165,11 @@ func _find_grabbable(screen_pos: Vector2) -> Grabbable:
 	var result := get_world_3d().direct_space_state.intersect_ray(query)
 	if not result.is_empty() and result.collider is Grabbable and result.collider.can_grab():
 		return result.collider
+	# Pointing at a cloud with nothing directly under the pointer: the cloud.
+	var sky := PhysicsRayQueryParameters3D.create(from, to, Cloud.CLOUD_LAYER)
+	var cloud_hit := get_world_3d().direct_space_state.intersect_ray(sky)
+	if not cloud_hit.is_empty() and cloud_hit.collider is Cloud and cloud_hit.collider.can_grab():
+		return cloud_hit.collider
 	# Forgiving fallback: the nearest grabbable close to the pointer.
 	var best: Grabbable = null
 	var best_d := grab_radius * hand_scale

@@ -21,6 +21,8 @@ const FIREBALL := "res://assets/models/miracles/fireball.glb"
 const FX_FIRE := "res://assets/effects/fire.tscn"
 const FX_EXPLOSION := "res://assets/effects/explosion.tscn"
 const FX_LIGHTNING := "res://assets/effects/lightning.tscn"
+const FX_RAIN := "res://assets/effects/rain.tscn"
+const CLOUD := "res://assets/models/weather/cloud.glb"
 
 var _cache := {}
 

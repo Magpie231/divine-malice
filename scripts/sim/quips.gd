@@ -73,6 +73,18 @@ static func burned_down(building_name: String) -> String:
 	return "%s has burned down." % building_name
 
 
+static func blown_over(villager_name: String) -> String:
+	return "%s has been blown over. The wind is not sorry." % villager_name
+
+
+static func crops_failed() -> String:
+	return "The crops are failing in the drought. The farmers are watering them with their tears, which is not enough."
+
+
+static func wind_needs_drag() -> String:
+	return "Drag across the land to show the wind which way to blow."
+
+
 static func terrified() -> String:
 	return "The village is terrified. Productivity has never been better."
 

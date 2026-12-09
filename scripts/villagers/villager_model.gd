@@ -1,7 +1,9 @@
 class_name VillagerModel
 extends Node3D
-## How a villager looks: a placeholder figure in a tunic coloured by job,
-## with whatever they carry held above their head so it reads from the sky.
+## How a villager looks: a lean, long-limbed placeholder figure with deep
+## brown skin, an undyed fibre skirt, and a wrap and headband in the job's
+## colour (the accents that read from the sky). Whatever they carry is held
+## above their head.
 ## Animation is procedural until an artist's model fills the Assets.VILLAGER
 ## slot (see AGENTS.md for the animation names it must provide).
 
@@ -16,7 +18,9 @@ const JOB_COLORS := {
 	Jobs.Job.BUILDER: Color(0.78, 0.40, 0.18),
 	Jobs.Job.WORSHIPPER: Color(0.37, 0.17, 0.45),
 }
-const SKIN := Color(0.88, 0.70, 0.56)
+const SKIN := Color(0.22, 0.13, 0.09)
+## Undyed barkcloth and plant fibre.
+const CLOTH := Color(0.58, 0.48, 0.32)
 const DEAD_TINT := Color(0.45, 0.47, 0.42)
 
 var walking := false
@@ -27,7 +31,11 @@ var despair := 0.0
 var broken := false
 
 var _rig: Node3D
+## The job-coloured wrap and headband.
 var _body_material := StandardMaterial3D.new()
+var _cloth_material := StandardMaterial3D.new()
+var _legs: Array[Node3D] = []
+var _arms: Array[Node3D] = []
 var _skin_material := StandardMaterial3D.new()
 var _carry: Dictionary = {}  # kind -> Node3D
 var _ring: MeshInstance3D
@@ -86,6 +94,9 @@ func _apply_tunic() -> void:
 func set_carry(kind: String) -> void:
 	for k: String in _carry:
 		_carry[k].visible = (k == kind)
+	# Arms up to hold the load overhead, or down at their sides.
+	for k: int in _arms.size():
+		_arms[k].rotation.z = (PI * 0.9 if kind != "" else 0.12) * (1.0 if k == 0 else -1.0)
 
 
 func set_selected(on: bool) -> void:
@@ -97,13 +108,15 @@ func set_selected(on: bool) -> void:
 func set_charred() -> void:
 	var soot := Color(0.07, 0.06, 0.06)
 	_body_material.albedo_color = soot
+	_cloth_material.albedo_color = soot
 	_skin_material.albedo_color = soot
 
 
 func set_dead() -> void:
 	pose = Pose.DEAD
 	_body_material.albedo_color = _body_material.albedo_color.lerp(DEAD_TINT, 0.7)
-	_skin_material.albedo_color = SKIN.lerp(DEAD_TINT, 0.8)
+	_cloth_material.albedo_color = CLOTH.lerp(DEAD_TINT, 0.5)
+	_skin_material.albedo_color = SKIN.lerp(DEAD_TINT, 0.35)
 	set_carry("")
 	set_selected(false)
 
@@ -140,6 +153,10 @@ func _process(delta: float) -> void:
 				_phase += delta * 9.0
 				_rig.position.y = absf(sin(_phase)) * 0.12
 				_rig.rotation.z = sin(_phase) * 0.06
+		# Legs stride while walking and stand still otherwise.
+	var stride := sin(_phase) * 0.6 if walking and pose == Pose.NORMAL else 0.0
+	for k: int in _legs.size():
+		_legs[k].rotation.x = stride * (1.0 if k == 0 else -1.0)
 
 
 func _play_custom() -> void:
@@ -169,38 +186,64 @@ func _any_carry_visible() -> bool:
 
 func _build_placeholder() -> void:
 	_body_material.roughness = 0.9
+	_cloth_material.albedo_color = CLOTH
+	_cloth_material.roughness = 1.0
 	_skin_material.albedo_color = SKIN
-	_skin_material.roughness = 0.8
+	_skin_material.roughness = 0.7
 	_rig = Node3D.new()
 	add_child(_rig)
-	var body := MeshInstance3D.new()
-	var tunic := CylinderMesh.new()
-	tunic.top_radius = 0.2
-	tunic.bottom_radius = 0.36
-	tunic.height = 1.15
-	tunic.radial_segments = 8
-	body.mesh = tunic
-	body.material_override = _body_material
-	body.position.y = 0.62
-	_rig.add_child(body)
-	var head := MeshInstance3D.new()
-	var sphere := SphereMesh.new()
-	sphere.radius = 0.24
-	sphere.height = 0.48
-	sphere.radial_segments = 10
-	sphere.rings = 6
-	head.mesh = sphere
-	head.material_override = _skin_material
-	head.position.y = 1.45
-	_rig.add_child(head)
+	# Long thin legs, pivoting at the hip.
+	for side: float in [-1.0, 1.0]:
+		var hip := Node3D.new()
+		hip.position = Vector3(0.1 * side, 0.62, 0.0)
+		_rig.add_child(hip)
+		_limb(hip, 0.075, 0.62, _skin_material)
+		_legs.append(hip)
+	_part(_cylinder(0.19, 0.30, 0.48), Vector3(0.0, 0.78, 0.0), _cloth_material)  # Skirt.
+	_part(_cylinder(0.23, 0.17, 0.5), Vector3(0.0, 1.24, 0.0), _body_material)  # Wrap, in the job's colour.
+	# Arms, pivoting at the shoulder.
+	for side: float in [1.0, -1.0]:
+		var shoulder := Node3D.new()
+		shoulder.position = Vector3(0.27 * side, 1.44, 0.0)
+		shoulder.rotation.z = 0.12 * side
+		_rig.add_child(shoulder)
+		_limb(shoulder, 0.055, 0.62, _skin_material)
+		_arms.append(shoulder)
+	_part(_cylinder(0.07, 0.08, 0.12), Vector3(0.0, 1.53, 0.0), _skin_material)  # Neck.
+	var head := SphereMesh.new()
+	head.radius = 0.17
+	head.height = 0.38
+	head.radial_segments = 8
+	head.rings = 5
+	_part(head, Vector3(0.0, 1.7, 0.0), _skin_material)
+	_part(_cylinder(0.175, 0.175, 0.07), Vector3(0.0, 1.76, 0.0), _body_material)  # Headband.
 	# A nose, so you can tell which way they're facing (-Z).
-	var nose := MeshInstance3D.new()
-	var nose_box := BoxMesh.new()
-	nose_box.size = Vector3(0.08, 0.08, 0.14)
-	nose.mesh = nose_box
-	nose.material_override = _skin_material
-	nose.position = Vector3(0.0, 1.43, -0.25)
-	_rig.add_child(nose)
+	var nose := BoxMesh.new()
+	nose.size = Vector3(0.07, 0.08, 0.1)
+	_part(nose, Vector3(0.0, 1.68, -0.17), _skin_material)
+
+
+func _part(mesh: Mesh, at: Vector3, material: Material, parent: Node3D = null) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.mesh = mesh
+	instance.material_override = material
+	instance.position = at
+	(parent if parent else _rig).add_child(instance)
+	return instance
+
+
+## A limb hanging down from [param joint].
+func _limb(joint: Node3D, radius: float, length: float, material: Material) -> void:
+	_part(_cylinder(radius, radius * 0.8, length), Vector3(0.0, -length * 0.5, 0.0), material, joint)
+
+
+static func _cylinder(top: float, bottom: float, height: float) -> CylinderMesh:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = top
+	mesh.bottom_radius = bottom
+	mesh.height = height
+	mesh.radial_segments = 7
+	return mesh
 
 
 func _build_carry_items() -> void:

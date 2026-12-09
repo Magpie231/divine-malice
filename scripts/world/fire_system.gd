@@ -18,6 +18,9 @@ const CELL := 8.0
 const TICK := 0.25
 ## Neighbours within this distance (plus their size) can catch.
 const SPREAD_RADIUS := 6.0
+## Fire only spreads between things within this height of each other, so a
+## burning tree carried low over a village sets it alight, but not high up.
+const SPREAD_HEIGHT := 10.0
 ## How often the spatial hash is rebuilt while anything burns (seconds).
 const REHASH_INTERVAL := 3.0
 
@@ -116,22 +119,31 @@ func step(dt: float) -> void:
 	if _hash_age >= REHASH_INTERVAL:
 		_rehash()
 	var to_spread: Array[Node3D] = []
+	var doused: Array[Node3D] = []
 	for node: Node3D in _burning.keys():
 		if not is_instance_valid(node):
 			_burning.erase(node)
 			continue
 		var entry: Dictionary = _burning[node]
-		# Rain shortens fires as well as stopping them spreading.
-		entry.time -= dt * (1.0 + wetness * 3.0)
-		if entry.time <= 0.0:
+		# Rain shortens fires, puts them out and stops them spreading.
+		var wet := wetness_at(node.global_position)
+		if node.global_position.y < Terrain.SEA_LEVEL - 0.3:
+			doused.append(node)  # Thrown in the sea.
+			continue
+		entry.time -= dt * (1.0 + wet * 3.0)
+		if wet > 0.3 and _rng.randf() < wet * Balance.RAIN_PUTS_OUT * dt:
+			doused.append(node)
+		elif entry.time <= 0.0:
 			_burning.erase(node)
 			if is_instance_valid(entry.effect):
 				entry.effect.queue_free()
 			node.burn_out()
 		else:
 			to_spread.append(node)
+	for node in doused:
+		extinguish(node)
 	for node in to_spread:
-		if is_instance_valid(node):
+		if is_instance_valid(node) and _burning.has(node):
 			_spread_from(node, dt)
 
 
@@ -145,6 +157,8 @@ func _spread_from(source: Node3D, dt: float) -> void:
 			continue
 		var offset := Vector2(node.global_position.x - origin.x, node.global_position.z - origin.z)
 		var d := offset.length()
+		if absf(node.global_position.y - origin.y) > SPREAD_HEIGHT:
+			continue  # Flames don't jump far up or down: a torch held high is safe.
 		var along := offset.dot(wind_dir) / maxf(d, 0.01)
 		# Downwind, flames reach further.
 		var reach := SPREAD_RADIUS + maxf(along, 0.0) * wind_strength * 0.6
@@ -153,9 +167,16 @@ func _spread_from(source: Node3D, dt: float) -> void:
 		var wind_factor := clampf(1.0 + along * wind_strength * 0.15, 0.15, 4.0)
 		var close := 1.0 - clampf(d / (reach + _size_of(node) + _size_of(source)), 0.0, 1.0)
 		var chance: float = node.flammability() * Balance.FIRE_SPREAD_RATE * wind_factor * (0.4 + close) * dt
-		chance *= (1.0 - wetness * 0.9) * (1.0 + dryness)
+		chance *= (1.0 - wetness_at(node.global_position) * 0.9) * (1.0 + dryness)
 		if _rng.randf() < chance:
 			ignite(node)
+
+
+## How wet it is at [param point], 0 to 1: the island's wetness or the
+## rain falling there, whichever is more.
+func wetness_at(point: Vector3) -> float:
+	var rain := Weather.current.rain_at(point) if Weather.current else 0.0
+	return maxf(wetness, rain)
 
 
 func _rehash() -> void:

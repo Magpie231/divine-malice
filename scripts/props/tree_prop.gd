@@ -84,6 +84,9 @@ func _build_placeholder() -> Node3D:
 	trunk.mesh = _trunk_mesh
 	trunk.material_override = _trunk_material
 	trunk.position.y = 2.0
+	if kind == Kind.BROADLEAF:
+		trunk.scale.y = 1.15  # Up into the flat crown.
+		trunk.position.y = 2.3
 	root.add_child(trunk)
 	if kind == Kind.PINE:
 		var heights := [3.4, 4.9, 6.2]
@@ -94,10 +97,11 @@ func _build_placeholder() -> Node3D:
 			cone.position.y = heights[k]
 			root.add_child(cone)
 	else:
+		# Acacia-like: a broad, flat crown on a tall trunk.
 		var crown := MeshInstance3D.new()
 		crown.mesh = _broadleaf_mesh
 		crown.material_override = _broadleaf_material
-		crown.position.y = 4.8
+		crown.position.y = 5.3
 		root.add_child(crown)
 	return root
 
@@ -125,10 +129,11 @@ func burn_out() -> void:
 	wood = maxi(1, wood / 3)
 	for node in find_children("*", "MeshInstance3D", true, false):
 		var mesh_instance := node as MeshInstance3D
-		# Leaves burn away; the trunk is left black.
-		if mesh_instance.material_override == _trunk_material:
-			mesh_instance.material_override = _char_material
-		elif mesh_instance.material_override in [_pine_material, _broadleaf_material]:
+		# Leaves burn away; the trunk is left black. In artists' models the
+		# leaves are the meshes named "leaves..." (see AGENTS.md, WI-02).
+		var leafy := mesh_instance.material_override in [_pine_material, _broadleaf_material] \
+			or String(mesh_instance.name).to_lower().begins_with("leaves")
+		if leafy:
 			mesh_instance.visible = false
 		else:
 			mesh_instance.material_override = _char_material
@@ -150,8 +155,8 @@ static func _ensure_placeholders() -> void:
 		cone.radial_segments = 8
 		_pine_meshes.append(cone)
 	_broadleaf_mesh = SphereMesh.new()
-	_broadleaf_mesh.radius = 2.1
-	_broadleaf_mesh.height = 3.4
+	_broadleaf_mesh.radius = 2.6
+	_broadleaf_mesh.height = 1.9
 	_broadleaf_mesh.radial_segments = 10
 	_broadleaf_mesh.rings = 6
 	_trunk_material = _flat(Color(0.33, 0.22, 0.15))

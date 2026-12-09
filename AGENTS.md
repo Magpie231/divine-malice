@@ -85,7 +85,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Status:** open
 - **Slots:** `assets/models/props/tree_pine.glb`, `assets/models/props/tree_broadleaf.glb`
 - **What:** the island's two tree types. The hand can rip them out and throw them, and woodcutters chop them for wood.
-- **Spec:** origin at the base of the trunk. About 7 to 8 m tall. Keep the trunk and crown within a capsule of radius 0.7 m and height 6.5 m, which is the collision shape the code uses. The game varies scale by ±25%.
+- **Spec:** origin at the base of the trunk. About 7 to 8 m tall. Keep the trunk and crown within a capsule of radius 0.7 m and height 6.5 m, which is the collision shape the code uses. The game varies scale by ±25%. When a tree burns, meshes whose names start with `leaves` are hidden and the rest turns black, so keep foliage in separate meshes named `leaves…`.
 - **Budget:** see the bible (tree row). Hundreds are on screen at once.
 
 ### WI-03 · Boulders
@@ -124,7 +124,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 ### WI-08 · Field
 - **Status:** open
 - **Slot:** `assets/models/buildings/field.glb`
-- **What:** a crop plot of 14 × 10 m, origin at the centre. Ground-hugging: the code drapes the placeholder over uneven terrain, so keep the art low and let the soil be a texture.
+- **What:** a crop plot of 14 × 10 m, origin at the centre. Ground-hugging: the code drapes the placeholder over uneven terrain, so keep the art low and let the soil be a texture. Put the crops in a child node named `Crops`: the game hides it while a burnt field lies fallow.
 - **Budget:** see the bible (field row).
 
 ### WI-09 · House
@@ -162,5 +162,18 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **What:** the ball of fire that appears in the god's hand. About 1.4 m across, origin at the centre. Emissive and roiling: an `AnimationPlayer` animation named `loop` is welcome, and the game plays it on repeat. The game adds its own light.
 - **Budget:** under 1,000 triangles.
 
+### WI-14 · Cloud
+- **Status:** open
+- **Slot:** `assets/models/weather/cloud.glb`
+- **What:** one cloud, used for plain, rain and storm clouds. Model it for a **1 m** radius (about 2 m across, 1 m tall), origin at the centre: the game scales it to each cloud's radius (11 to 17 m) and floats it 38 m up.
+- **Material:** the game replaces the material on every mesh with its own see-through one, to tint the cloud by kind (bible colours) and fade it near the camera. So the shape carries the look: a lumpy, painterly silhouette that reads from above. Prefer a single closed mesh, because overlapping parts show seams when see-through.
+- **Budget:** under 1,500 triangles. A dozen may be in the sky at once.
+
+### WI-15 · Rain
+- **Status:** open
+- **Slot:** `assets/effects/rain.tscn`
+- **What:** rain falling from under a cloud, looping. Build it for a **1 m** radius: the game scales it on X and Z to the cloud's radius, and adds it 2 m below the cloud's centre. The drops must reach the ground about 36 m below (the scene isn't scaled on Y). Storm clouds use the same scene. It must work on the Compatibility renderer.
+- **Budget:** a few hundred particles per cloud at most.
+
 ### Coming later (not ready yet)
-The altar, the quarry, the woodcutter's camp, animals, weather (clouds, rain, storms, fog), further miracle effects, and interface art (including miracle icons for the bar). Each gets a work item with a slot and specs once its system exists in code.
+The altar, the quarry, the woodcutter's camp, animals, fog, further miracle effects, and interface art (including miracle icons for the bar). Each gets a work item with a slot and specs once its system exists in code.

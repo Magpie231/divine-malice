@@ -1,0 +1,244 @@
+extends TestCase
+## Wind, clouds, rain, storms, drought, and the weather miracles.
+
+
+func _world() -> Dictionary:
+	var terrain := Terrain.new()
+	terrain.cells = 64
+	terrain.cell_size = 2.0
+	terrain.verts_per_side = 65
+	terrain.half_extent = 64.0
+	terrain.heights.resize(65 * 65)
+	for j: int in 65:
+		for i: int in 65:
+			var p := Vector2(i * 2.0 - 64.0, j * 2.0 - 64.0)
+			terrain.heights[j * 65 + i] = clampf((50.0 - p.length()) * 0.5, -10.0, 5.0)
+	add(terrain)
+	var settlement := Settlement.new()
+	settlement.terrain = terrain
+	settlement.set_physics_process(false)
+	add(settlement)
+	settlement.build_storehouse(Vector3(0, 5, 0))
+	var fire := FireSystem.new()
+	fire.set_physics_process(false)
+	fire._rng.seed = 11
+	add(fire)
+	var weather := Weather.new()
+	weather.natural = false
+	weather.terrain = terrain
+	weather.fire = fire
+	weather.set_physics_process(false)
+	add(weather)
+	weather._rng.seed = 5
+	_set_wind(weather, Vector2.ZERO)
+	return {"terrain": terrain, "settlement": settlement, "fire": fire, "weather": weather}
+
+
+## Pins the natural wind (it would otherwise wander).
+func _set_wind(weather: Weather, w: Vector2) -> void:
+	weather._base_wind = w
+	weather._wind_target = w
+	weather._wind_timer = 1.0e9
+	weather.wind = w
+
+
+func _fed(settlement: Settlement, at: Vector3, villager_name: String) -> Villager:
+	var v := settlement.spawn_villager(at, Jobs.Job.NONE, villager_name)
+	v.hunger = -1000.0
+	return v
+
+
+func _tree_at(p: Vector3) -> TreeProp:
+	var tree_prop := TreeProp.new()
+	tree_prop.position = p
+	add(tree_prop)
+	return tree_prop
+
+
+func _run(weather: Weather, fire: FireSystem, seconds: float, dt := 0.25) -> void:
+	var t := 0.0
+	while t < seconds:
+		weather.step(dt)
+		fire.step(dt)
+		t += dt
+
+
+func test_clouds_drift_on_the_wind_and_blow_away() -> void:
+	var w := _world()
+	var weather: Weather = w.weather
+	_set_wind(weather, Vector2(6.0, 0.0))
+	var cloud := weather.spawn_cloud(Cloud.Kind.PLAIN, Vector3(-20, 0, 0))
+	await tree.process_frame
+	check_near(cloud.global_position.y, Cloud.ALTITUDE, 0.01, "clouds float at their altitude")
+	weather.step(10.0)
+	check_near(cloud.global_position.x, 40.0, 0.5, "and drift downwind")
+	for _k: int in 20:
+		weather.step(1.0)
+	check(not is_instance_valid(cloud) or cloud.is_queued_for_deletion(), "until they leave the island behind")
+	check(weather.clouds.is_empty(), "and are forgotten")
+
+
+func test_weather_drives_the_fire() -> void:
+	var w := _world()
+	var weather: Weather = w.weather
+	var fire: FireSystem = w.fire
+	_set_wind(weather, Vector2(-4.0, 3.0))
+	weather.step(0.1)
+	check(fire.wind == weather.wind, "the fire feels the weather's wind")
+	weather.heatwave()
+	weather.step(0.1)
+	check(weather.dryness >= 0.6 and fire.dryness == weather.dryness, "and its dryness in a heatwave")
+
+
+func test_rain_puts_fires_out() -> void:
+	var w := _world()
+	var weather: Weather = w.weather
+	var fire: FireSystem = w.fire
+	var trees: Array[TreeProp] = []
+	for k: int in 6:
+		trees.append(_tree_at(Vector3(-10 + k * 4.0, 5, 20)))
+	await tree.process_frame
+	weather.spawn_cloud(Cloud.Kind.RAIN, Vector3(0, 0, 20), 18.0)
+	check(weather.rain_at(Vector3(0, 5, 20)) > 0.5, "it is raining under the cloud")
+	check(weather.rain_at(Vector3(0, 5, -30)) == 0.0, "and not elsewhere")
+	fire.ignite(trees[0])
+	_run(weather, fire, 60.0)
+	var charred := 0
+	for t in trees:
+		if t.charred:
+			charred += 1
+	check(fire.burning_count() == 0, "the fire is out")
+	check(charred <= 1, "before it could spread (%d burned)" % charred)
+
+
+func test_storm_clouds_throw_lightning() -> void:
+	var w := _world()
+	var settlement: Settlement = w.settlement
+	var weather: Weather = w.weather
+	var witness := _fed(settlement, Vector3(-30, 5, -10), "Peg")
+	await tree.process_frame
+	weather.spawn_cloud(Cloud.Kind.STORM, Vector3(-20, 0, -10), 14.0)
+	check(weather.storm_at(Vector3(-20, 5, -10)), "there is a storm overhead")
+	_run(weather, w.fire, 20.0)
+	check(witness.fear > 0.1, "its lightning frightens the people below (%.2f)" % witness.fear)
+
+
+func test_rain_clouds_run_dry() -> void:
+	var w := _world()
+	var weather: Weather = w.weather
+	var cloud := weather.spawn_cloud(Cloud.Kind.RAIN, Vector3(0, 0, 0))
+	await tree.process_frame
+	check(cloud.is_raining(), "a rain cloud rains")
+	var moisture := weather.moisture
+	weather.step(30.0)
+	check(weather.moisture > moisture, "and wets the island")
+	for _k: int in 10:
+		weather.step(10.0)
+	check(not cloud.is_raining() and cloud.kind == Cloud.Kind.PLAIN, "until it runs dry")
+
+
+func test_fields_need_water() -> void:
+	var w := _world()
+	var settlement: Settlement = w.settlement
+	var weather: Weather = w.weather
+	var wet := settlement.build_field(Vector3(-20, 5, 15))
+	var dry := settlement.build_field(Vector3(20, 5, -15))
+	await tree.process_frame
+	weather.spawn_cloud(Cloud.Kind.RAIN, Vector3(-20, 0, 15), 16.0)
+	weather.heatwave(1000.0)
+	for _k: int in 60:
+		weather.step(1.0)
+	check(wet.moisture > 0.8, "a field in the rain is soaked (%.2f)" % wet.moisture)
+	check(dry.moisture < 0.25, "one in the heatwave is parched (%.2f)" % dry.moisture)
+	check(wet.yield_factor() > 1.0 and dry.yield_factor() < 0.6, "and harvests follow (%.2f vs %.2f)" % [wet.yield_factor(), dry.yield_factor()])
+	check(weather.target_cloud_count() <= 1, "a heatwave clears the sky")
+
+
+func test_the_hand_drags_clouds() -> void:
+	var w := _world()
+	var weather: Weather = w.weather
+	var cloud := weather.spawn_cloud(Cloud.Kind.RAIN, Vector3(0, 0, 0))
+	await tree.process_frame
+	check(cloud.can_grab(), "a cloud can be grabbed")
+	cloud.grab()
+	cloud.follow(Vector3(25, 12, -10))
+	check_near(cloud.global_position.y, Cloud.ALTITUDE, 0.01, "dragged, it stays in the sky")
+	check_near(cloud.global_position.x, 25.0, 0.01, "under the hand")
+	_set_wind(weather, Vector2(10, 0))
+	weather.step(5.0)
+	check_near(cloud.global_position.x, 25.0, 0.01, "the wind can't take it from the hand")
+	_set_wind(weather, Vector2.ZERO)
+	cloud.release(Vector3(0, 0, 20))
+	weather.step(1.0)
+	check(cloud.global_position.z > -5.0, "flicked, it sails off the way it was thrown")
+
+
+func test_a_gale_blows_people_over() -> void:
+	var w := _world()
+	var settlement: Settlement = w.settlement
+	var weather: Weather = w.weather
+	var people: Array[Villager] = []
+	for k: int in 10:
+		var v := _fed(settlement, Vector3(-20 + k * 4.0, 5, 10), "V%d" % k)
+		v.set_physics_process(false)
+		people.append(v)
+	await tree.process_frame
+	_set_wind(weather, Vector2(36.0, 0.0))
+	check(weather.is_gale(), "this is a gale")
+	weather.step(0.5)
+	var knocked := 0
+	for _k: int in 20:
+		weather.step(0.5)
+	for v in people:
+		if v.state == Villager.State.AIRBORNE:
+			knocked += 1
+	check(knocked >= 1, "people are blown off their feet (%d of 10)" % knocked)
+
+
+func test_the_wind_carries_thrown_things() -> void:
+	var w := _world()
+	var weather: Weather = w.weather
+	weather.set_physics_process(false)
+	_set_wind(weather, Vector2(30.0, 0.0))
+	var rock := Boulder.new()
+	rock.radius = 0.8
+	rock.position = Vector3(-10, 40, -20)
+	add(rock)
+	await physics_frames(2)
+	rock.grab()
+	rock.release(Vector3.ZERO)
+	await physics_frames(150)
+	check(rock.global_position.x > -6.0, "a dropped rock is blown downwind (x %.1f)" % rock.global_position.x)
+
+
+func test_weather_miracles() -> void:
+	var w := _world()
+	var settlement: Settlement = w.settlement
+	var weather: Weather = w.weather
+	var caster := MiracleCaster.new()
+	caster.settlement = settlement
+	add(caster)
+	await tree.process_frame
+	settlement.belief = 200.0
+	caster.select(MiracleDefs.BAR.find(MiracleDefs.Kind.RAIN))
+	var rain = caster.cast(Vector3(10, 5, 10))
+	check(rain is Cloud and rain.kind == Cloud.Kind.RAIN, "Rain makes a rain cloud")
+	check_near(settlement.belief, 200.0 - Balance.RAIN_COST, 0.01, "for its price")
+	caster.select(MiracleDefs.BAR.find(MiracleDefs.Kind.STORM))
+	var storm = caster.cast(Vector3(-15, 5, -15))
+	check(storm is Cloud and storm.kind == Cloud.Kind.STORM, "Storm makes a storm cloud")
+	caster.select(MiracleDefs.BAR.find(MiracleDefs.Kind.LIGHTNING))
+	var before := settlement.belief
+	caster.cast(Vector3(-15, 5, -15))
+	check_near(settlement.belief, before, 0.01, "lightning under a storm is free")
+	caster.cast(Vector3(25, 5, 25))
+	check_near(settlement.belief, before - Balance.LIGHTNING_COST, 0.01, "but not under a clear sky")
+	caster.select(MiracleDefs.BAR.find(MiracleDefs.Kind.WIND))
+	check(caster.cast(Vector3.ZERO) == null, "wind needs a drag, not a click")
+	check(not caster.cast_wind(Vector3(0, 5, 0), Vector3(1, 5, 0)), "a tiny drag does nothing")
+	check(caster.cast_wind(Vector3(0, 5, 0), Vector3(0, 5, 40)), "a long drag summons a wind")
+	weather.step(0.5)
+	check(weather.wind.y > Balance.GUST_MIN and absf(weather.wind.x) < 1.0, "blowing the way it was dragged (%s)" % weather.wind)
+	caster.select(MiracleDefs.BAR.find(MiracleDefs.Kind.HEATWAVE))
+	caster.cast(Vector3(5, 5, 5))
+	check(weather.is_heatwave(), "Heatwave brings the heat")

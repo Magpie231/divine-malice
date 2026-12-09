@@ -8,7 +8,8 @@ Left mouse: grab / throw · drag the land · double-click to fly
 Right mouse: select a follower · drag a box to select many (Shift adds)
   Then right-click a tree, rock, field, building site, the sea or the ground to give orders · Esc clears
 B: build menu (then 1, 2 … to choose, R to rotate, left click to plan it)
-1 / 2: take up Fireball / Lightning, then left click to cast (right click or Esc puts it away)
+1 to 6: Fireball, Lightning, Rain, Storm, Wind, Heatwave; left click to cast (right click or Esc puts it away)
+Grab a cloud with the left mouse to drag it somewhere else
 Middle mouse: rotate and tilt · Wheel: zoom
 WASD / arrows: pan · Q / E: rotate · Home: return home
 F1: hide this help"""
@@ -29,7 +30,7 @@ var _messages: Array[Dictionary] = []  # {label, age}
 
 func _ready() -> void:
 	_help = _label(HELP, 14)
-	_help.position = Vector2(16, 12)
+	_help.position = Vector2(16, 110)  # Below the resource lines.
 	add_child(_help)
 
 	_resources = _label("", 22)
@@ -70,6 +71,8 @@ func _process(delta: float) -> void:
 		var broken := settlement.broken_count()
 		if broken > 0:
 			text += "     Broken %d" % broken
+		if Weather.current and is_instance_valid(settlement.storehouse):
+			text += "\n" + Weather.current.describe(settlement.storehouse.global_position)
 		_resources.text = text
 		_resources.size.x = 0  # Let it re-fit, then re-centre.
 		_resources.position.x = (get_viewport().get_visible_rect().size.x - _resources.size.x) * 0.5

@@ -255,8 +255,9 @@ func knock(velocity: Vector3) -> void:
 func flammability() -> float:
 	if not is_alive() or is_held or terrain == null:
 		return 0.0
-	if terrain.height_at(global_position.x, global_position.z) < 0.2:
-		return 0.0  # Standing in the sea.
+	var p := global_position
+	if terrain.height_at(p.x, p.z) < 0.2 or terrain.is_near_water(p.x, p.z, 4.0):
+		return 0.0  # In the sea or close enough to jump in: the same test that puts them out.
 	return Balance.VILLAGER_FLAMMABILITY
 
 
@@ -433,12 +434,23 @@ func tick(delta: float) -> void:
 			_tick_placing(delta)
 
 
+## Standing or walking about (not held, flying or dead).
+func is_on_foot() -> bool:
+	return _is_on_foot()
+
+
 func _is_on_foot() -> bool:
 	return state in [State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.MOVING, State.FETCHING, State.DELIVERING]
 
 
 func _next_task() -> void:
 	_wandering = false
+	if burning:
+		# On fire, nothing else matters: keep running.
+		if _is_on_foot():
+			state = State.MOVING
+		_panic_target()
+		return
 	if carrying != "":
 		_go_to_store()
 		return
@@ -482,7 +494,8 @@ func _finish_work() -> void:
 		Jobs.Job.FISHER:
 			got = Balance.FISH_LOAD
 		Jobs.Job.FARMER:
-			got = Balance.FARM_LOAD
+			var field := work_target as Field
+			got = roundi(Balance.FARM_LOAD * (field.yield_factor() if field and is_instance_valid(field) else 1.0))
 		_:
 			if _site_valid() and work_target.has_method("take"):
 				got = work_target.take(Balance.CARRY_CAPACITY)

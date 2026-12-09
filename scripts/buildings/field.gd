@@ -5,7 +5,8 @@ extends StaticBody3D
 ## fallow for a while afterwards.
 
 const COLLISION_LAYER := 8
-const SOIL_COLOR := Color(0.40, 0.27, 0.16)
+## Red earth, as in the style frames.
+const SOIL_COLOR := Color(0.42, 0.22, 0.13)
 
 @export var size := Vector2(14.0, 10.0)
 
@@ -13,6 +14,8 @@ var terrain: Terrain
 var work_slots := WorkSlots.new(Balance.FIELD_WORKERS)
 ## Seconds until a burnt field has crops again. 0 when growing.
 var fallow_time := 0.0
+## How well watered the crops are, 0 (parched) to 1 (soaked).
+var moisture := Balance.MOISTURE_BASE
 
 var _crops: Node3D
 var _soil_material: StandardMaterial3D
@@ -37,6 +40,26 @@ func footprint_radius() -> float:
 
 func can_be_worked() -> bool:
 	return fallow_time <= 0.0
+
+
+## How much a harvest from this field yields, compared with normal.
+func yield_factor() -> float:
+	return lerpf(Balance.FIELD_YIELD_DRY, Balance.FIELD_YIELD_WET, clampf(moisture / 0.8, 0.0, 1.0))
+
+
+## Rain waters the field; otherwise it follows the island's climate, and
+## dries out fast in a heatwave. Called by the weather.
+func weather(rain: float, climate: float, heat: bool, dt: float) -> void:
+	if rain > 0.0:
+		moisture += rain * Balance.FIELD_RAIN_RATE * dt
+	else:
+		var goal := 0.0 if heat else climate
+		var rate := Balance.FIELD_DRYING_RATE * (3.0 if heat else 1.0)
+		moisture = move_toward(moisture, goal, rate * dt)
+	moisture = clampf(moisture, 0.0, 1.0)
+	if _soil_material and fallow_time <= 0.0:
+		# Wet soil is darker; parched soil pales.
+		_soil_material.albedo_color = SOIL_COLOR.lerp(Color(0.60, 0.45, 0.32), clampf(0.5 - moisture, 0.0, 0.5) * 2.0).darkened(clampf(moisture - 0.5, 0.0, 0.5) * 0.6)
 
 
 func _physics_process(delta: float) -> void:
@@ -92,7 +115,8 @@ func _build_placeholder() -> void:
 	var custom := Assets.instance_or_null(Assets.FIELD)
 	if custom:
 		add_child(custom)
-		_crops = custom
+		# The artist's crops are a child named "Crops" (see AGENTS.md, WI-08).
+		_crops = custom.find_child("Crops", true, false) as Node3D
 		return
 	# Soil: a grid that follows the ground, lifted slightly.
 	var st := SurfaceTool.new()
@@ -118,8 +142,9 @@ func _build_placeholder() -> void:
 	soil.material_override = _soil_material
 	add_child(soil)
 	# Crops: rows of small tufts.
+	# Millet: tall thin stalks with a heavy golden head.
 	var tuft := BoxMesh.new()
-	tuft.size = Vector3(0.45, 0.7, 0.45)
+	tuft.size = Vector3(0.3, 1.1, 0.3)
 	var crops := MultiMesh.new()
 	crops.transform_format = MultiMesh.TRANSFORM_3D
 	crops.mesh = tuft
@@ -132,11 +157,11 @@ func _build_placeholder() -> void:
 			var x := -size.x * 0.5 + 0.6 + c * 0.9
 			var z := -size.y * 0.5 + 0.7 + r * 1.25
 			var basis := Basis(Vector3.UP, float(k) * 1.7).scaled(Vector3.ONE * (0.8 + 0.4 * fmod(k * 0.618, 1.0)))
-			crops.set_instance_transform(k, Transform3D(basis, Vector3(x, _ground(x, z) + 0.35, z)))
+			crops.set_instance_transform(k, Transform3D(basis, Vector3(x, _ground(x, z) + 0.5, z)))
 			k += 1
 	var crop_instance := MultiMeshInstance3D.new()
 	crop_instance.multimesh = crops
-	crop_instance.material_override = _material(Color(0.62, 0.62, 0.22))
+	crop_instance.material_override = _material(Color(0.62, 0.50, 0.24))
 	add_child(crop_instance)
 	_crops = crop_instance
 

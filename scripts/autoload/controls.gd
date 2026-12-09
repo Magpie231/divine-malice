@@ -26,6 +26,8 @@ const DEFAULT_KEYS := {
 	"miracle_2": [KEY_2],
 	"miracle_3": [KEY_3],
 	"miracle_4": [KEY_4],
+	"miracle_5": [KEY_5],
+	"miracle_6": [KEY_6],
 }
 
 const DEFAULT_MOUSE := {

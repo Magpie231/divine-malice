@@ -8,7 +8,8 @@ extends Node3D
 ## Thrown miracles (the fireball) appear in the hand and are thrown like
 ## anything else: the god hand handles the release. Aimed miracles
 ## (lightning) strike where the hand points, again and again while the
-## button is held.
+## button is held. Placed miracles (rain, storm, heatwave) happen once
+## where the hand points. Wind is dragged across the land.
 
 const TEXT_COLOR := Color(0.96, 0.92, 0.86)
 const DIM_COLOR := Color(0.55, 0.52, 0.50)
@@ -31,6 +32,9 @@ var _bar_labels: Array[Label] = []
 var _hint: Label
 var _influence: InfluenceView
 var _glow: OmniLight3D
+var _dragging := false
+var _drag_from := Vector3.ZERO
+var _arrow: MeshInstance3D
 
 
 func _ready() -> void:
@@ -38,9 +42,11 @@ func _ready() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	_bar = HBoxContainer.new()
-	_bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	# Bottom centre: the selection panel has the bottom left, messages the right.
+	_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_bar.position += Vector2(16, -16)
+	_bar.position.y -= 16
 	_bar.add_theme_constant_override("separation", 18)
 	layer.add_child(_bar)
 	for k: int in MiracleDefs.BAR.size():
@@ -58,7 +64,7 @@ func _ready() -> void:
 	_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_hint.position.y -= 24
+	_hint.position.y -= 52  # Above the bar.
 	_hint.visible = false
 	layer.add_child(_hint)
 	_influence = InfluenceView.new()
@@ -72,6 +78,19 @@ func _ready() -> void:
 		god_hand.add_child(_glow)
 	else:
 		add_child(_glow)
+	_arrow = MeshInstance3D.new()
+	var arrow_mesh := BoxMesh.new()
+	arrow_mesh.size = Vector3(0.8, 0.3, 1.0)
+	_arrow.mesh = arrow_mesh
+	var arrow_material := StandardMaterial3D.new()
+	arrow_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	arrow_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	arrow_material.albedo_color = Color(0.85, 0.9, 0.85, 0.6)
+	_arrow.material_override = arrow_material
+	_arrow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_arrow.top_level = true
+	_arrow.visible = false
+	add_child(_arrow)
 	_refresh_bar()
 
 
@@ -81,12 +100,26 @@ func select(index: int) -> void:
 	if index == selected or index < 0 or index >= MiracleDefs.BAR.size():
 		deselect()
 		return
+	# Whatever the old miracle was doing stops; a held button's release is
+	# still swallowed (_took_primary stays set).
+	_striking = false
+	_dragging = false
+	_arrow.visible = false
 	if build_placer:
 		build_placer.close_menu()
 		build_placer.stop_placing()
 	selected = index
 	var kind: MiracleDefs.Kind = MiracleDefs.BAR[index]
-	var verb := "throw it" if MiracleDefs.cast_style(kind) == MiracleDefs.Cast.THROWN else "strike (hold to keep striking)"
+	var verb := ""
+	match MiracleDefs.cast_style(kind):
+		MiracleDefs.Cast.THROWN:
+			verb = "make one, then throw it"
+		MiracleDefs.Cast.AIMED:
+			verb = "strike (hold to keep striking; free under a storm cloud)"
+		MiracleDefs.Cast.DRAG:
+			verb = "drag across the land the way the wind should blow"
+		_:
+			verb = "cast it here"
 	_hint.text = "%s   ·   Left click: %s   ·   Right click / Esc: put it away" % [MiracleDefs.display_name(kind), verb]
 	_hint.visible = true
 	_influence.show_influence(true)
@@ -98,6 +131,8 @@ func select(index: int) -> void:
 func deselect() -> void:
 	selected = -1
 	_striking = false
+	_dragging = false
+	_arrow.visible = false
 	_hint.visible = false
 	_influence.show_influence(false)
 	_glow.light_energy = 0.0
@@ -108,6 +143,17 @@ func selected_kind() -> int:
 	return MiracleDefs.BAR[selected] if selected >= 0 else -1
 
 
+## What the selected miracle costs at [param point]. Lightning is free
+## under a storm cloud: the storm is doing the work.
+func cost_at(point: Vector3) -> float:
+	if selected < 0:
+		return 0.0
+	var kind: MiracleDefs.Kind = MiracleDefs.BAR[selected]
+	if kind == MiracleDefs.Kind.LIGHTNING and Weather.current and Weather.current.storm_at(point):
+		return 0.0
+	return MiracleDefs.cost(kind)
+
+
 ## Why the selected miracle can't be cast at [param point] now, or "".
 func check(point: Vector3) -> String:
 	if selected < 0 or settlement == null:
@@ -115,8 +161,10 @@ func check(point: Vector3) -> String:
 	var kind: MiracleDefs.Kind = MiracleDefs.BAR[selected]
 	if not settlement.in_influence(point):
 		return Quips.out_of_reach()
-	if settlement.belief < MiracleDefs.cost(kind):
+	if settlement.belief < cost_at(point):
 		return Quips.no_belief(MiracleDefs.display_name(kind), roundi(MiracleDefs.cost(kind)))
+	if kind in [MiracleDefs.Kind.RAIN, MiracleDefs.Kind.STORM, MiracleDefs.Kind.WIND, MiracleDefs.Kind.HEATWAVE] and Weather.current == null:
+		return "The sky is not listening."
 	return ""
 
 
@@ -129,20 +177,49 @@ func cast(point: Vector3) -> Variant:
 		Events.say(reason)
 		return null
 	var kind: MiracleDefs.Kind = MiracleDefs.BAR[selected]
-	settlement.spend_belief(MiracleDefs.cost(kind))
+	if kind == MiracleDefs.Kind.WIND:
+		return null  # Wind needs a direction: see cast_wind.
+	settlement.spend_belief(cost_at(point))
 	_refresh_bar()
 	match kind:
 		MiracleDefs.Kind.FIREBALL:
 			var ball := Fireball.new()
+			# Placed before it enters the tree (the world root sits at the origin).
+			ball.position = god_hand.hold_point() if god_hand else point + Vector3.UP * 6.0
 			_world().add_child(ball)
-			ball.global_position = god_hand.hold_point() if god_hand else point + Vector3.UP * 6.0
 			if god_hand:
 				god_hand.grab(ball)
 			return ball
 		MiracleDefs.Kind.LIGHTNING:
 			MiracleEffects.lightning_strike(_world(), point, _rng)
 			return true
+		MiracleDefs.Kind.RAIN:
+			return Weather.current.spawn_cloud(Cloud.Kind.RAIN, point)
+		MiracleDefs.Kind.STORM:
+			Events.terrify(point, Balance.FEAR_OF_MIRACLE * 0.5, Balance.MIRACLE_FEAR_RADIUS)
+			return Weather.current.spawn_cloud(Cloud.Kind.STORM, point)
+		MiracleDefs.Kind.HEATWAVE:
+			Weather.current.heatwave()
+			return true
 	return null
+
+
+## Summons a wind blowing from [param from] towards [param to]: the longer
+## the drag, the stronger the wind. Returns whether it worked.
+func cast_wind(from: Vector3, to: Vector3) -> bool:
+	var reason := check(from)
+	if reason != "":
+		Events.say(reason)
+		return false
+	var drag := Vector2(to.x - from.x, to.z - from.z)
+	if drag.length() < 3.0:
+		Events.say(Quips.wind_needs_drag())
+		return false
+	settlement.spend_belief(cost_at(from))
+	_refresh_bar()
+	var strength := clampf(drag.length() * 0.4, Balance.GUST_MIN, Balance.GUST_MAX)
+	Weather.current.gust(drag, strength)
+	return true
 
 
 func _world() -> Node:
@@ -156,7 +233,15 @@ func _process(delta: float) -> void:
 	if build_placer and (build_placer.placing or build_placer.menu_open):
 		deselect()
 		return
-	if _striking:
+	if _dragging and god_hand:
+		var to := god_hand.pointer
+		var span := Vector3(to.x - _drag_from.x, 0.0, to.z - _drag_from.z)
+		_arrow.visible = span.length() > 1.0
+		if _arrow.visible:
+			var forward := span.normalized()
+			var side := Vector3.UP.cross(forward).normalized()
+			_arrow.global_transform = Transform3D(Basis(side, Vector3.UP, forward).scaled_local(Vector3(1.0, 1.0, span.length())), _drag_from.lerp(to, 0.5) + Vector3.UP * 1.0)
+	if _striking and MiracleDefs.cast_style(MiracleDefs.BAR[selected]) == MiracleDefs.Cast.AIMED:
 		_strike_timer -= delta
 		if _strike_timer <= 0.0:
 			_strike_timer = Balance.LIGHTNING_REPEAT
@@ -173,6 +258,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_released("hand_primary") and _took_primary:
 		_took_primary = false
 		_striking = false
+		if _dragging:
+			_dragging = false
+			_arrow.visible = false
+			cast_wind(_drag_from, god_hand.pointer if god_hand else _drag_from)
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_released("hand_command") and _took_command:
@@ -186,8 +275,20 @@ func _unhandled_input(event: InputEvent) -> void:
 			return  # Already holding something: let the hand deal with it.
 		var kind: MiracleDefs.Kind = MiracleDefs.BAR[selected]
 		var point: Vector3 = god_hand.pointer if god_hand else Vector3.ZERO
-		if MiracleDefs.cast_style(kind) == MiracleDefs.Cast.THROWN:
+		var style := MiracleDefs.cast_style(kind)
+		if style == MiracleDefs.Cast.THROWN:
 			# The hand now holds the fireball and handles the release itself.
+			cast(point)
+		elif style == MiracleDefs.Cast.DRAG:
+			_took_primary = true
+			var reason := check(point)
+			if reason != "":
+				Events.say(reason)
+			else:
+				_dragging = true
+				_drag_from = point
+		elif style == MiracleDefs.Cast.PLACED:
+			_took_primary = true
 			cast(point)
 		else:
 			_took_primary = true
@@ -212,6 +313,8 @@ func _refresh_bar() -> void:
 		var kind: MiracleDefs.Kind = MiracleDefs.BAR[k]
 		var label := _bar_labels[k]
 		var cost := MiracleDefs.cost(kind)
+		if k == selected and god_hand:
+			cost = cost_at(god_hand.pointer)
 		var text := "%d  %s  (%d)" % [k + 1, MiracleDefs.display_name(kind), roundi(cost)]
 		label.text = "[ %s ]" % text if k == selected else text
 		var color := MiracleDefs.color(kind) if k == selected else TEXT_COLOR

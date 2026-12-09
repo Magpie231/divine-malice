@@ -35,10 +35,7 @@ static func fireball_blast(parent: Node, point: Vector3) -> void:
 ## A fireball that came down in the sea: a hiss of steam and nothing else.
 static func fizzle(parent: Node, point: Vector3) -> void:
 	Events.terrify(point, Balance.FEAR_OF_MIRACLE * 0.3, Balance.MIRACLE_FEAR_RADIUS * 0.5)
-	var steam := Effects.flames(Vector3(3.0, 1.0, 3.0))
-	parent.add_child(steam)
-	steam.global_position = point
-	steam.get_tree().create_timer(1.2).timeout.connect(steam.queue_free)
+	Effects.steam(parent, point)
 
 
 ## A lightning strike at [param point].

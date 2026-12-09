@@ -6,6 +6,7 @@ class_name Effects
 const FLAME_COLOR := Color(1.0, 0.55, 0.15)
 const SMOKE_COLOR := Color(0.18, 0.16, 0.18, 0.55)
 const BOLT_COLOR := Color(0.75, 0.80, 1.0)
+const RAIN_COLOR := Color(0.70, 0.75, 0.85, 0.45)
 
 
 ## Flames sized to [param extent] (metres), to add as a child of whatever
@@ -54,6 +55,62 @@ static func flames(extent: Vector3) -> Node3D:
 	return root
 
 
+## A puff of steam where something hot met the sea. Frees itself.
+static func steam(parent: Node, point: Vector3) -> Node3D:
+	var puff := CPUParticles3D.new()
+	puff.one_shot = true
+	puff.explosiveness = 0.8
+	puff.amount = 16
+	puff.lifetime = 1.5
+	puff.direction = Vector3.UP
+	puff.spread = 30.0
+	puff.gravity = Vector3(0.0, 2.0, 0.0)
+	puff.initial_velocity_min = 2.0
+	puff.initial_velocity_max = 4.0
+	puff.scale_amount_min = 1.5
+	puff.scale_amount_max = 3.0
+	puff.color_ramp = _gradient([Color(0.9, 0.92, 0.95, 0.7), Color(0.9, 0.92, 0.95, 0.0)])
+	puff.mesh = _quad(2.0, false)
+	puff.emitting = true
+	parent.add_child(puff)
+	puff.global_position = point
+	puff.get_tree().create_timer(2.0).timeout.connect(puff.queue_free)
+	return puff
+
+
+## Rain falling from a cloud of [param radius] metres, to add as a child of
+## the cloud just below its base. Heavier from storm clouds.
+static func rain(radius: float, heavy: bool) -> Node3D:
+	var custom := Assets.instance_or_null(Assets.FX_RAIN)
+	if custom:
+		custom.scale = Vector3(radius, 1.0, radius)
+		return custom
+	var drops := CPUParticles3D.new()
+	drops.name = "Rain"
+	drops.amount = clampi(roundi(radius * radius * (1.0 if heavy else 0.6)), 40, 400)
+	drops.lifetime = 1.6
+	drops.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	drops.emission_sphere_radius = radius * 0.8
+	drops.direction = Vector3.DOWN
+	drops.spread = 3.0
+	drops.gravity = Vector3.ZERO
+	drops.initial_velocity_min = 22.0
+	drops.initial_velocity_max = 26.0
+	drops.color = RAIN_COLOR
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.08, 1.8)
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	material.billboard_keep_scale = true
+	material.vertex_color_use_as_albedo = true
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	quad.material = material
+	drops.mesh = quad
+	drops.local_coords = false
+	return drops
+
+
 ## A black scorch mark on the ground where something burned down. Fades
 ## away over [param seconds].
 static func scorch(parent: Node, point: Vector3, size: Vector2, seconds := 90.0) -> Node3D:
@@ -79,11 +136,13 @@ static func scorch(parent: Node, point: Vector3, size: Vector2, seconds := 90.0)
 ## A fiery blast at [param point], added to [param parent]. Frees itself.
 static func explosion(parent: Node, point: Vector3, radius: float) -> Node3D:
 	var custom := Assets.instance_or_null(Assets.FX_EXPLOSION)
-	var root: Node3D = custom if custom else Node3D.new()
+	# An unscaled root, so the flash isn't stretched along with the art.
+	var root := Node3D.new()
 	parent.add_child(root)
 	root.global_position = point
 	if custom:
 		custom.scale = Vector3.ONE * radius
+		root.add_child(custom)
 	else:
 		var burst := CPUParticles3D.new()
 		burst.one_shot = true
@@ -119,11 +178,12 @@ static func explosion(parent: Node, point: Vector3, radius: float) -> Node3D:
 ## Frees itself after a moment.
 static func bolt(parent: Node, from: Vector3, to: Vector3, seed_value: int) -> Node3D:
 	var custom := Assets.instance_or_null(Assets.FX_LIGHTNING)
-	var root: Node3D = custom if custom else Node3D.new()
+	var root := Node3D.new()
 	parent.add_child(root)
 	root.global_position = to
 	if custom:
 		custom.scale = Vector3(1.0, from.distance_to(to), 1.0)
+		root.add_child(custom)
 	else:
 		var mesh_instance := MeshInstance3D.new()
 		mesh_instance.mesh = _bolt_mesh(from - to, seed_value)

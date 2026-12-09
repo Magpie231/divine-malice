@@ -108,6 +108,57 @@ const FIELD_REGROW_TIME := 150.0
 const STOREHOUSE_FIRE_LOSS := 0.4
 const FEAR_OF_FIRE := 0.15
 
+# Weather (wind in metres per second)
+const WIND_MIN := 1.0
+const WIND_MAX := 9.0
+## Roughly how often the natural wind picks a new heading and strength.
+const WIND_CHANGE_TIME := 70.0
+## Above this the wind knocks people over and fire runs wild.
+const GALE_STRENGTH := 18.0
+## Chance per second, at twice gale strength, that someone outdoors is blown over.
+const GALE_KNOCK_RATE := 0.08
+## How strongly the wind pushes things flying through the air.
+const WIND_DRAG := 0.08
+const MOISTURE_BASE := 0.45
+## The climate wanders between wet and dry spells: the moisture it settles
+## towards moves this far either side of the base, every few minutes.
+const CLIMATE_SWING := 0.3
+const CLIMATE_CHANGE_TIME := 300.0
+## Moisture each raining cloud adds per second. Kept small: more moisture
+## brings more rain clouds, and too strong a loop soaks the island for good.
+const MOISTURE_PER_RAIN := 0.00015
+## Moisture drifts back to normal over roughly this many seconds.
+const MOISTURE_RELAX_TIME := 300.0
+const HEATWAVE_DRYING := 0.006
+const HEATWAVE_TIME := 90.0
+## Below this moisture the island is in drought.
+const DROUGHT_BELOW := 0.3
+const CLOUDS_BASE := 3
+const CLOUDS_PER_MOISTURE := 8
+const CLOUD_SPAWN_INTERVAL := 20.0
+const NATURAL_STORM_CHANCE := 0.12
+## Seconds between lightning strikes from a storm cloud.
+const STORM_STRIKE_MIN := 5.0
+const STORM_STRIKE_MAX := 11.0
+## Chance per second that heavy rain puts out something burning.
+const RAIN_PUTS_OUT := 0.6
+## Field moisture gained per second in full rain, and how fast it follows
+## the climate otherwise.
+const FIELD_RAIN_RATE := 0.05
+const FIELD_DRYING_RATE := 0.004
+## Harvest multiplier for a parched field and a well-watered one.
+const FIELD_YIELD_DRY := 0.25
+const FIELD_YIELD_WET := 1.25
+
+# Weather miracles (costs in belief)
+const RAIN_COST := 15.0
+const STORM_COST := 40.0
+const WIND_COST := 10.0
+const HEATWAVE_COST := 30.0
+const GUST_MIN := 8.0
+const GUST_MAX := 30.0
+const GUST_TIME := 45.0
+
 # Fear and despair (fear and despair run from 0 to 1)
 ## How far away villagers notice something terrible.
 const WITNESS_RADIUS := 35.0
