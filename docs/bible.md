@@ -27,7 +27,7 @@ The living reference for what this game *is*: its vision, tone, look and convent
 
 ## Visual style
 
-**Status: draft, awaiting Magpie's approval.** Sol/Astra: treat this as the brief for the style frames (WI-05), not as final.
+**Status: Agreed** (Magpie, 2026-12-09): stylised, chunky proportions and painterly textures. The style frames (WI-05) turn this into pictures; once Magpie approves them, they are the reference for everything else.
 
 - **Readable from the sky.** The camera is usually high. Silhouettes, colour and contrast matter more than fine detail. Mortals, their loads and their jobs must read at a glance from 60 m up.
 - **Stylised, slightly chunky forms.** Exaggerated proportions are welcome: big heads and hands on villagers, fat-trunked trees, buildings that lean a little. Realism is not the goal; believable materials are.
@@ -39,13 +39,13 @@ The living reference for what this game *is*: its vision, tone, look and convent
 
 ## Fidelity and budgets
 
-**Status: draft, awaiting Magpie's approval.**
+**Status: Agreed** (Magpie, 2026-12-09): the remaster approach.
 
 **Target:** detail comparable to Black & White 2 (Lionhead, 2005), a high-end PC game of its year. That means 2005-level geometry and texture resolution, so models stay chunky and readable, and hundreds of villagers can share the screen.
 
 **Where the numbers come from:** Lionhead never published Black & White 2's budgets, so the table below is estimated from typical high-end PC games of 2004 and 2005. The one community-reported figure is that the game's creatures used 512 × 512 textures and the evil hand 1024 × 1024. Black & White 2's own materials already used diffuse, normal, specular and light maps, according to community documentation of its model format, so modern PBR materials (albedo, normal, roughness) are a like-for-like update rather than a jump in fidelity.
 
-**Proposed approach (recommended):** 2005 geometry and texture budgets, with modern materials and lighting: PBR, real-time shadows, ambient occlusion and fog. The game would read as a "remaster" of a 2005 game rather than a museum piece. Textures can go to twice the listed size where it visibly helps, since the target GPU has plenty of memory.
+**Approach: the remaster.** 2005 geometry and texture budgets, with modern materials and lighting: PBR, real-time shadows, ambient occlusion and fog. The game would read as a "remaster" of a 2005 game rather than a museum piece. Textures can go to twice the listed size where it visibly helps, since the target GPU has plenty of memory.
 
 | Asset | Triangles | Textures (per set) |
 |---|---|---|
@@ -119,3 +119,4 @@ The palette for the god's corruption is still to be defined.
 
 - **2026-12-09:** Bible created. Hook, pillars, tone (dark comedy), evil-only, no creature or gestures, and the two-hand controls set by Magpie. Placeholder palette and scale written down. Visual style drafted, pending style frames.
 - **2026-12-09:** Fidelity target set by Magpie: detail comparable to Black & White 2 (2005). Draft budgets estimated from that era and a draft visual style written, both pending approval. Visual work items put on hold until the style is agreed. Job colours added. Weather named as a major part of the look.
+- **2026-12-09:** Magpie approved the visual style and fidelity: the remaster approach (2005 budgets with modern PBR materials and lighting), stylised chunky proportions, and painterly textures. Both sections are now marked Agreed. Visual work items are open, starting with the style frames.
