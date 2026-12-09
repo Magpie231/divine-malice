@@ -16,7 +16,7 @@ The living reference for what this game *is*: its vision, tone, look and convent
 
 ## Tone
 
-**Dark comedy.** The horror is real but played for laughs, in the style of a cheerful village fete held in the shadow of a volcano. The comedy comes from the contrast between a bright, wholesome world and the awful things you do to it, and from mortals reacting to it in ordinary, petty, very human ways.
+**Dark comedy.** Villagers live in awe and fear of the god. The humour is dry and comes from what people do under pressure. A fisher may hold up his catch like an offering while the rest of the village freezes. Their faces and bodies still show how much danger they think they are in.
 
 - Villagers are not faceless. They grumble, gossip, panic and make excuses. Their reactions are the punchline.
 - The good gods are funny because they're smug and sanctimonious, not because they're weak.
@@ -27,30 +27,32 @@ The living reference for what this game *is*: its vision, tone, look and convent
 
 ## Visual style
 
-**Status: Agreed** (Magpie, 2026-12-09): stylised, chunky proportions and painterly textures. The style frames (WI-05) turn this into pictures; once Magpie approves them, they are the reference for everything else.
+**Status: Approved** (Magpie, 2026-12-10). The [four WI-05 style frames](art/README.md) establish the visual style and tone for future art.
 
 - **Readable from the sky.** The camera is usually high. Silhouettes, colour and contrast matter more than fine detail. Mortals, their loads and their jobs must read at a glance from 60 m up.
-- **Stylised, slightly chunky forms.** Exaggerated proportions are welcome: big heads and hands on villagers, fat-trunked trees, buildings that lean a little. Realism is not the goal; believable materials are.
+- **Stylised, slightly chunky forms.** Exaggerated proportions are welcome: long-limbed villagers with expressive faces, fat-trunked trees and buildings with distinctive rooflines. Realism is not the goal; believable materials are.
 - **Painterly, not photographic.** Textures are hand-painted or painted-over, with visible brushwork at close range and clean, flat colour from far away.
-- **Bright world, dark god.** The untouched island is warm, saturated and pastoral. The god's influence visibly corrupts it: desaturated, purple-black, scorched. The contrast between the two is both the joke and the feedback.
+- **A dark pastoral world.** The coast keeps its warm earth, cool sea and olive grass under low storm light. Corruption reads locally in purple-black scorch, burnt reed and ash. Keep enough light on worker silhouettes and tools to read their reactions.
 - **The hand is the main character.** It's what the player looks at most. It is gaunt and clawed, with menace and personality.
 - **Weather is a character too.** Skies, clouds, rain, storms and fog are a large part of the look and change it a lot (see the weather system in `design.md`). Art for these comes later, but the palette has to work under both sun and storm.
-- **Our own look.** The fidelity target below is borrowed from a 2005-era game; the aesthetic is not. Don't reference any existing game's art directly.
+- **Setting and villagers.** The setting is an original fictional African-inspired island society. Preserve the coastal landforms, water and vegetation. Build the settlement around rammed earth, sculptural woven roofs and indigo pottery. Villagers are Black, with very deep brown skin and lean, long-limbed silhouettes. Acting uses tense stances, flinches and carefully exaggerated shifts of weight. The larger gestures carry the joke while the expressions convey fear and awe. Their workwear uses predominantly undyed natural fibres, overlapping woven panels and cord belts. Identify jobs through small cloth accents and distinctive tools and loads.
+- **Period PC rendering.** Use a late-1990s and early-2000s PC look through faceted geometry, broad hand-painted textures, simple diffuse light and restrained fog.
+- **Our own look.** Use the approved frames as the visual reference. The budget estimates below come from period hardware and games.
 
 ## Fidelity and budgets
 
 **Status: Agreed** (Magpie, 2026-12-09): the remaster approach.
 
-**Target:** detail comparable to Black & White 2 (Lionhead, 2005), a high-end PC game of its year. That means 2005-level geometry and texture resolution, so models stay chunky and readable, and hundreds of villagers can share the screen.
+**Target:** the late-1990s and early-2000s PC look of the approved frames. Use the early-2000s asset budget estimates below to keep silhouettes readable with hundreds of villagers on screen.
 
 **Where the numbers come from:** Lionhead never published Black & White 2's budgets, so the table below is estimated from typical high-end PC games of 2004 and 2005. The one community-reported figure is that the game's creatures used 512 × 512 textures and the evil hand 1024 × 1024. Black & White 2's own materials already used diffuse, normal, specular and light maps, according to community documentation of its model format, so modern PBR materials (albedo, normal, roughness) are a like-for-like update rather than a jump in fidelity.
 
-**Approach: the remaster.** 2005 geometry and texture budgets, with modern materials and lighting: PBR, real-time shadows, ambient occlusion and fog. The game would read as a "remaster" of a 2005 game rather than a museum piece. Textures can go to twice the listed size where it visibly helps, since the target GPU has plenty of memory.
+**Approach: the remaster.** Use angular geometry and broad painted texture detail to establish the period look. Use PBR materials, real-time shadows, ambient occlusion and fog to support the subdued lighting in the frames. Textures can go to twice the listed size where it visibly helps.
 
 | Asset | Triangles | Textures (per set) |
 |---|---|---|
 | God hand | 4,000 to 8,000 | 1024² |
-| Villager | 600 to 1,500 | 512² shared atlas, tintable tunic |
+| Villager | 600 to 1,500 | 512² shared atlas, tintable cloth accents |
 | Animal | 800 to 2,000 | 512² |
 | Tree | 800 to 2,500, leaf cards included | 512² bark, 512² leaf atlas |
 | Boulder | 150 to 600 | 512² shared rock set |
@@ -75,7 +77,7 @@ Budgets are targets, not hard limits. Go over them when it visibly improves some
 | Claws | `#380A12` | Dried-blood dark |
 | Selection ring | `#F2334D` | The god's red |
 
-**Job colours** (villager tunics, readable from the sky):
+**Job colours** (cloth accents and placeholder tunics):
 
 | Job | Colour |
 |---|---|
@@ -86,7 +88,7 @@ Budgets are targets, not hard limits. Go over them when it visibly improves some
 | Fisher | `#3D75B8` sea blue |
 | Builder | `#C7662E` rust orange |
 
-The palette for the god's corruption is still to be defined.
+Corruption uses purple-black scorch and mauve ash. Exact shader and material values remain open.
 
 ## Scale and units
 
@@ -111,8 +113,8 @@ The palette for the god's corruption is still to be defined.
 ## Open questions
 
 - What does the player's god look like beyond the hand? Is it ever seen?
-- What does corruption look like on terrain, buildings and villagers?
-- Villagers are hard to see from the default camera height. Fix this through art (bigger heads, brighter tunics, outlines) or through gameplay (zoom, highlights)?
+- How should corruption spread through terrain and buildings, and how should it affect villagers?
+- Villagers are hard to see from the default camera height. Check whether silhouettes, cloth accents and loads are clear in the approved style. Use the results to tune contrast or camera zoom.
 - Do the good gods have a visible avatar, or only their followers and glowing works?
 - Music and sound direction.
 
@@ -122,3 +124,7 @@ The palette for the god's corruption is still to be defined.
 - **2026-12-09:** Fidelity target set by Magpie: detail comparable to Black & White 2 (2005). Draft budgets estimated from that era and a draft visual style written, both pending approval. Visual work items put on hold until the style is agreed. Job colours added. Weather named as a major part of the look.
 - **2026-12-09:** Magpie approved the visual style and fidelity: the remaster approach (2005 budgets with modern PBR materials and lighting), stylised chunky proportions, and painterly textures. Both sections are now marked Agreed. Visual work items are open, starting with the style frames.
 - **2026-12-09:** Step 3 (construction). Builder job colour added. Building placement shows a green or red ghost with a plain-language reason. New quips for finished buildings and stalled sites follow the usual deadpan.
+- **2026-12-10:** Added the first four WI-05 concept frames for Magpie’s review. The village pair proposed a localized purple-black scorch with mauve ash and intact job colours.
+- **2026-12-10:** Magpie asked to retain the landscape and redesign the settlement as a fictional African-inspired culture with Black villagers. Revised all four frames around a red-earth coastal village with woven roofs, lankier proportions and mostly undyed fibre clothing. The revised frames and corruption palette await approval.
+- **2026-12-10:** Refined WI-05 after Magpie’s review. The villagers have much deeper brown skin and show awe and fear through expressive poses. The revised frames propose a darker, visibly faceted late-1990s and early-2000s PC aesthetic with dry humour in the villagers’ behaviour.
+- **2026-12-10:** Magpie approved the four WI-05 frames as the visual style and tone reference. The approval opens the remaining art work items.
