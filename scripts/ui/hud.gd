@@ -6,7 +6,8 @@ const HELP := """DIVINE MALICE (prototype)
 Left mouse: grab / throw · drag the land · double-click to fly
   Set a follower down gently by a tree, rock, field or the sea to give them that job
 Right mouse: select a follower · drag a box to select many (Shift adds)
-  Then right-click a tree, rock, field, the sea or the ground to give orders · Esc clears
+  Then right-click a tree, rock, field, building site, the sea or the ground to give orders · Esc clears
+B: build menu (then 1, 2 … to choose, R to rotate, left click to plan it)
 Middle mouse: rotate and tilt · Wheel: zoom
 WASD / arrows: pan · Q / E: rotate · Home: return home
 F1: hide this help"""

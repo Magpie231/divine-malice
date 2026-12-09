@@ -84,6 +84,7 @@ Budgets are targets, not hard limits. Go over them when it visibly improves some
 | Quarrier | `#808594` slate grey |
 | Farmer | `#DBB338` wheat yellow |
 | Fisher | `#3D75B8` sea blue |
+| Builder | `#C7662E` rust orange |
 
 The palette for the god's corruption is still to be defined.
 
@@ -120,3 +121,4 @@ The palette for the god's corruption is still to be defined.
 - **2026-12-09:** Bible created. Hook, pillars, tone (dark comedy), evil-only, no creature or gestures, and the two-hand controls set by Magpie. Placeholder palette and scale written down. Visual style drafted, pending style frames.
 - **2026-12-09:** Fidelity target set by Magpie: detail comparable to Black & White 2 (2005). Draft budgets estimated from that era and a draft visual style written, both pending approval. Visual work items put on hold until the style is agreed. Job colours added. Weather named as a major part of the look.
 - **2026-12-09:** Magpie approved the visual style and fidelity: the remaster approach (2005 budgets with modern PBR materials and lighting), stylised chunky proportions, and painterly textures. Both sections are now marked Agreed. Visual work items are open, starting with the style frames.
+- **2026-12-09:** Step 3 (construction). Builder job colour added. Building placement shows a green or red ghost with a plain-language reason. New quips for finished buildings and stalled sites follow the usual deadpan.

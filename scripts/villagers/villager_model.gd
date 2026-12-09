@@ -13,6 +13,7 @@ const JOB_COLORS := {
 	Jobs.Job.QUARRIER: Color(0.50, 0.52, 0.58),
 	Jobs.Job.FARMER: Color(0.86, 0.70, 0.22),
 	Jobs.Job.FISHER: Color(0.24, 0.46, 0.72),
+	Jobs.Job.BUILDER: Color(0.78, 0.40, 0.18),
 }
 const SKIN := Color(0.88, 0.70, 0.56)
 const DEAD_TINT := Color(0.45, 0.47, 0.42)

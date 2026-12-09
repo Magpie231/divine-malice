@@ -15,6 +15,13 @@ const DEFAULT_KEYS := {
 	"cam_home": [KEY_HOME],
 	"toggle_help": [KEY_F1],
 	"clear_selection": [KEY_ESCAPE],
+	"build_menu": [KEY_B],
+	"build_rotate": [KEY_R],
+	"build_choice_1": [KEY_1],
+	"build_choice_2": [KEY_2],
+	"build_choice_3": [KEY_3],
+	"build_choice_4": [KEY_4],
+	"build_choice_5": [KEY_5],
 }
 
 const DEFAULT_MOUSE := {

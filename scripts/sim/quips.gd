@@ -46,4 +46,30 @@ static func order(count: int, job_name: String) -> String:
 			return "%s sent to the fields." % who
 		"Fisher":
 			return "%s sent fishing." % who
+		"Builder":
+			return "%s sent to build." % who
 	return "%s on the move." % who
+
+
+static func built(building_name: String) -> String:
+	match building_name:
+		"House":
+			return "A house is finished. Somebody will have to live in it."
+		"Field":
+			return "A new field is ready. The soil has no idea what's coming."
+	return "%s finished." % building_name
+
+
+static func site_placed(building_name: String, builders: int) -> String:
+	if builders <= 0:
+		return "%s planned. Nobody is free to build it; assign some builders." % building_name
+	var who := "1 idle follower is" if builders == 1 else "%d idle followers are" % builders
+	return "%s planned. %s now a builder." % [building_name, who]
+
+
+static func shortage(kind: String) -> String:
+	return "Construction has stalled: no %s in the store." % kind
+
+
+static func site_delivery(kind: String, amount: int) -> String:
+	return "Building materials delivered by hand. +%d %s on site." % [amount, kind]

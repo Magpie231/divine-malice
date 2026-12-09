@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/world/terrain.gd" id="2_terrain"]
@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="6_hud"]
 [ext_resource type="Script" path="res://scripts/sim/settlement.gd" id="7_settlement"]
 [ext_resource type="Script" path="res://scripts/hand/command_hand.gd" id="8_command"]
+[ext_resource type="Script" path="res://scripts/ui/build_placer.gd" id="9_build"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
 sky_top_color = Color(0.32, 0.45, 0.68, 1)
@@ -74,3 +75,8 @@ settlement = NodePath("../Settlement")
 script = ExtResource("6_hud")
 settlement = NodePath("../Settlement")
 command_hand = NodePath("../CommandHand")
+
+[node name="BuildPlacer" type="Node3D" parent="." node_paths=PackedStringArray("god_camera", "settlement")]
+script = ExtResource("9_build")
+god_camera = NodePath("../GodCamera")
+settlement = NodePath("../Settlement")

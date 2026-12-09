@@ -13,6 +13,8 @@ const BOULDER := "res://assets/models/props/boulder_%d.glb"
 const VILLAGER := "res://assets/models/villagers/villager.glb"
 const STOREHOUSE := "res://assets/models/buildings/storehouse.glb"
 const FIELD := "res://assets/models/buildings/field.glb"
+const HOUSE := "res://assets/models/buildings/house.glb"
+const SCAFFOLD := "res://assets/models/buildings/scaffold.glb"
 
 var _cache := {}
 

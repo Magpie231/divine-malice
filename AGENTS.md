@@ -126,5 +126,18 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **What:** a crop plot of 14 × 10 m, origin at the centre. Ground-hugging: the code drapes the placeholder over uneven terrain, so keep the art low and let the soil be a texture.
 - **Budget:** see the bible (field row).
 
+### WI-09 · House
+- **Status:** open after style frames
+- **Slot:** `assets/models/buildings/house.glb`
+- **What:** a family cottage for up to four villagers. Footprint 6 × 5 m (long side along X), about 5 m to the ridge, door on the +Z side. Origin at ground level in the centre. Hundreds may exist, so it should be cheap, and a couple of material or roof variations would help later.
+- **Construction:** while a house is being built, the game shows this same model squashed vertically from 0 to full height. If that looks bad with the real model, say so; a separate build-stage model or a `build` animation (0 s bare foundation to 1 s finished) can be added.
+- **Budget:** see the bible (small building row).
+
+### WI-10 · Construction site
+- **Status:** open after style frames
+- **Slot:** `assets/models/buildings/scaffold.glb`
+- **What:** marker stakes, string and bare earth for a planned building. Modelled for a **1 × 1 m** footprint with the origin at ground level in the centre: the game stretches it on X and Z to fit each building. Keep the corner stakes thin so stretching doesn't distort them badly. Material piles (logs and stones) are separate placeholders for now.
+- **Budget:** under 500 triangles.
+
 ### Coming later (not ready yet)
-Houses, the temple, the altar, the quarry, the woodcutter's camp, animals, weather (clouds, rain, storms, fog), miracle and fire effects, and interface art. Each gets a work item with a slot and specs once its system exists in code.
+The temple, the altar, the quarry, the woodcutter's camp, animals, weather (clouds, rain, storms, fog), miracle and fire effects, and interface art. Each gets a work item with a slot and specs once its system exists in code.

@@ -5,13 +5,19 @@ extends Grabbable
 ## throw them; a hard landing, a deep sea or a flying boulder kills them.
 ##
 ## Walking villagers are frozen kinematic bodies moved along the terrain by
-## tick(). Only a thrown villager is handed to the physics engine.
+## tick(), following paths from the terrain's NavGrid. Only a thrown
+## villager is handed to the physics engine.
+##
+## Builders fetch materials from the store (FETCHING), carry them to their
+## construction site (DELIVERING), and work there once everything is in.
 
 signal died(villager: Villager, cause: String)
 
-enum State { IDLE, TO_WORK, WORKING, TO_STORE, MOVING, PLACING, HELD, AIRBORNE, DEAD }
+enum State { IDLE, TO_WORK, WORKING, TO_STORE, MOVING, FETCHING, DELIVERING, PLACING, HELD, AIRBORNE, DEAD }
 
 const ARRIVE_DISTANCE := 0.6
+## How close a walker gets to a path corner before heading for the next.
+const WAYPOINT_DISTANCE := 0.9
 const PLACE_TIME := 0.35
 ## Probe directions (degrees) tried when the way ahead is water.
 const STEER_ANGLES := [0.0, 35.0, -35.0, 70.0, -70.0, 105.0, -105.0]
@@ -31,6 +37,12 @@ var selected := false
 var cause_of_death := ""
 
 var _dest := Vector3.ZERO
+var _path := PackedVector3Array()
+var _path_index := 0
+var _path_dest := Vector3.INF
+var _path_version := -1
+var _fetch_kind := ""
+var _fetch_amount := 0
 var _timer := 0.0
 var _search_cooldown := 0.0
 var _wandering := false
@@ -217,6 +229,9 @@ func tick(delta: float) -> void:
 				_next_task()
 				return
 			_model.working = true
+			if job == Jobs.Job.BUILDER:
+				_tick_building(delta)
+				return
 			_timer -= delta
 			if _timer <= 0.0:
 				_finish_work()
@@ -233,12 +248,22 @@ func tick(delta: float) -> void:
 			if _walk(delta, Balance.WALK_SPEED):
 				state = State.IDLE
 				_timer = _rng.randf_range(2.0, 5.0)
+		State.FETCHING:
+			if not _site_valid() or settlement == null or not is_instance_valid(settlement.storehouse):
+				_next_task()
+			elif _walk(delta, Balance.WALK_SPEED):
+				_pick_up_materials()
+		State.DELIVERING:
+			if not _site_valid():
+				_next_task()  # Carrying, so this takes the load back to the store.
+			elif _walk(delta, Balance.CARRY_SPEED):
+				_hand_over_materials()
 		State.PLACING:
 			_tick_placing(delta)
 
 
 func _is_on_foot() -> bool:
-	return state in [State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.MOVING]
+	return state in [State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.MOVING, State.FETCHING, State.DELIVERING]
 
 
 func _next_task() -> void:
@@ -249,6 +274,9 @@ func _next_task() -> void:
 	if job == Jobs.Job.NONE or not _find_work():
 		state = State.IDLE
 		_search_cooldown = Balance.WORK_RETRY_DELAY
+		return
+	if job == Jobs.Job.BUILDER:
+		_plan_building()
 		return
 	state = State.TO_WORK
 
@@ -291,6 +319,73 @@ func _finish_work() -> void:
 		_next_task()
 
 
+# --- Building -----------------------------------------------------------
+
+## Decides what a builder with a site does next: fetch whatever is still
+## missing, or go and build if everything is there (or on its way).
+func _plan_building() -> void:
+	var site := work_target as ConstructionSite
+	var need := "" if site.materials_complete() else site.next_need()
+	if need == "":
+		_dest = Jobs.work_position(site, global_position, _rng)
+		state = State.TO_WORK
+		return
+	if settlement == null or not is_instance_valid(settlement.storehouse):
+		state = State.IDLE
+		_search_cooldown = Balance.WORK_RETRY_DELAY
+		return
+	if settlement.stock.get(need, 0) <= 0:
+		_wait_for(need)
+		return
+	_fetch_kind = need
+	_fetch_amount = mini(Balance.CARRY_CAPACITY, site.unclaimed(need))
+	site.reserve(self, _fetch_kind, _fetch_amount)
+	_dest = settlement.storehouse.deposit_point(global_position)
+	state = State.FETCHING
+
+
+func _pick_up_materials() -> void:
+	var site := work_target as ConstructionSite
+	var got := settlement.take_resource(_fetch_kind, _fetch_amount)
+	if got <= 0:
+		site.cancel(self)
+		_wait_for(_fetch_kind)
+		return
+	site.reserve(self, _fetch_kind, got)
+	carrying = _fetch_kind
+	carry_amount = got
+	_model.set_carry(carrying)
+	_dest = Jobs.work_position(site, global_position, _rng)
+	state = State.DELIVERING
+
+
+func _hand_over_materials() -> void:
+	var site := work_target as ConstructionSite
+	var used := site.deliver(self, carrying, carry_amount)
+	carry_amount -= used
+	if carry_amount <= 0:
+		carrying = ""
+		carry_amount = 0
+		_model.set_carry("")
+	_face(site.global_position)
+	_next_task()  # Any surplus goes back to the store.
+
+
+func _tick_building(delta: float) -> void:
+	var site := work_target as ConstructionSite
+	if site.materials_complete():
+		site.add_work(delta)
+	elif site.next_need() != "":
+		_next_task()  # Nobody is bringing what's missing; go and get it.
+
+
+## The store is out of [param resource]: stand about and try again later.
+func _wait_for(resource: String) -> void:
+	state = State.IDLE
+	_search_cooldown = Balance.WORK_RETRY_DELAY
+	settlement.report_shortage(resource)
+
+
 func _go_to_store() -> void:
 	if settlement == null or not is_instance_valid(settlement.storehouse):
 		state = State.IDLE
@@ -329,19 +424,38 @@ func _tick_placing(delta: float) -> void:
 		_stand_up()
 
 
-## Walks towards _dest. Returns true on arrival (or on giving up).
+## Walks towards _dest along a path. Returns true on arrival (or on
+## giving up).
 func _walk(delta: float, speed: float) -> bool:
 	var pos := global_position
-	var to := Vector2(_dest.x - pos.x, _dest.z - pos.z)
+	var nav := terrain.nav()
+	if _path_dest != _dest or _path_version != nav.version:
+		_path = nav.find_path(pos, _dest)
+		_path_index = 0
+		_path_dest = _dest
+		_path_version = nav.version
+	var target := _dest
+	var last_leg := true
+	while _path_index < _path.size():
+		target = _path[_path_index]
+		last_leg = _path_index == _path.size() - 1
+		if last_leg or Vector2(target.x - pos.x, target.z - pos.z).length() > WAYPOINT_DISTANCE:
+			break
+		_path_index += 1
+	var to := Vector2(target.x - pos.x, target.z - pos.z)
 	var dist := to.length()
-	if dist <= ARRIVE_DISTANCE:
+	if last_leg and dist <= ARRIVE_DISTANCE:
 		_stuck_time = 0.0
+		_path_dest = Vector3.INF
 		return true
-	var dir := _steer(to / dist, pos)
+	var dir := to / dist
+	if _path.is_empty() or last_leg:
+		dir = _steer(dir, pos)
 	if dir == Vector2.ZERO:
 		_stuck_time += delta
 		if _stuck_time > 2.0:
 			_stuck_time = 0.0
+			_path_dest = Vector3.INF
 			return true
 		return false
 	var step := minf(speed * delta, dist)
@@ -421,6 +535,8 @@ func _claim(site: Node3D) -> void:
 
 func _release_site() -> void:
 	if work_target and is_instance_valid(work_target):
+		if work_target is ConstructionSite:
+			(work_target as ConstructionSite).cancel(self)
 		var slots: WorkSlots = work_target.get("work_slots")
 		if slots:
 			slots.release(self)

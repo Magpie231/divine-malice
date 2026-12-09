@@ -1,0 +1,82 @@
+class_name BuildingDefs
+## Everything the player can build: name, footprint, cost and how much
+## work it takes. Construction sites, the build menu and the settlement's
+## placement checks all read from here. Tuning numbers live in Balance.
+
+enum Kind { HOUSE, FIELD }
+
+const DEFS := {
+	Kind.HOUSE: {
+		"name": "House",
+		"size": Vector2(6.0, 5.0),
+		"height": 4.6,
+		"cost": {"wood": Balance.HOUSE_WOOD, "stone": Balance.HOUSE_STONE},
+		"work": Balance.HOUSE_BUILD_TIME,
+		"blocks": true,
+	},
+	Kind.FIELD: {
+		"name": "Field",
+		"size": Vector2(14.0, 10.0),
+		"height": 0.4,
+		"cost": {"wood": Balance.FIELD_WOOD},
+		"work": Balance.FIELD_BUILD_TIME,
+		"blocks": false,
+	},
+}
+
+## The order of the build menu.
+const MENU := [Kind.HOUSE, Kind.FIELD]
+
+
+static func display_name(kind: Kind) -> String:
+	return DEFS[kind].name
+
+
+static func size(kind: Kind) -> Vector2:
+	return DEFS[kind].size
+
+
+static func height(kind: Kind) -> float:
+	return DEFS[kind].height
+
+
+static func cost(kind: Kind) -> Dictionary:
+	return DEFS[kind].cost
+
+
+static func work(kind: Kind) -> float:
+	return DEFS[kind].work
+
+
+## Whether the finished building is solid to walkers.
+static func blocks(kind: Kind) -> bool:
+	return DEFS[kind].blocks
+
+
+## "20 wood, 10 stone"
+static func cost_text(kind: Kind) -> String:
+	var parts: Array[String] = []
+	var c := cost(kind)
+	for resource: String in c:
+		parts.append("%d %s" % [c[resource], resource])
+	return ", ".join(parts)
+
+
+## The world-space (x/z) rectangle covered by a footprint of [param footprint]
+## centred on [param center], turned by [param quarter] quarter-turns.
+static func footprint_rect(center: Vector3, footprint: Vector2, quarter: int) -> Rect2:
+	var s := footprint if quarter % 2 == 0 else Vector2(footprint.y, footprint.x)
+	return Rect2(Vector2(center.x, center.z) - s * 0.5, s)
+
+
+## A new, finished building of [param kind] (not yet in the tree).
+static func create(kind: Kind, terrain: Terrain) -> Node3D:
+	match kind:
+		Kind.HOUSE:
+			return House.new()
+		Kind.FIELD:
+			var field := Field.new()
+			field.size = size(kind)
+			field.terrain = terrain
+			return field
+	return null
