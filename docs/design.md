@@ -15,14 +15,16 @@ The tension: terror increases output now, but despair lowers the birth rate. Squ
 ## Systems
 
 ### Belief and influence
-- **Belief** is the god's mana. Worshippers praying at the temple produce it, and fear multiplies how much they produce.
-- **Influence** is the area around your worshippers' settlements. Miracles can only be cast inside it.
+- **Belief** is the god's mana. Worshippers praying at the temple produce most of it, and fear multiplies how much they produce (up to three times for a terrified worshipper). Every adult also mutters a little belief your way, temple or not.
+- **The temple** is unique, expensive (40 wood, 60 stone) and holds up to 12 worshippers. Order followers to it, or drop them by it, to make them worshippers.
+- **Influence** is the area within 45 m of any of the village's buildings, and 90 m of the temple. You can only build inside it, and miracles will only work inside it. A red ribbon on the ground shows its edge while placing buildings.
 
 ### Fear and despair
-- Every villager has **fear** and **despair**.
-- Fear raises worship and work output.
-- Despair builds up under sustained terror. Despairing villagers have fewer children, defect to the good gods, or riot.
-- Broken villagers make the most valuable sacrifices.
+- Every villager has **fear** and **despair**, from 0 to 1.
+- **Fear** comes from what villagers see: a death nearby (starvation frightens less than a splat), a neighbour picked up by the hand, being picked up themselves, or something thrown crashing down near them. Miracles will add more. Fear fades over a few minutes.
+- Fear makes villagers work and walk up to 60% faster and pray up to three times as hard. Frightened villagers flinch and tremble.
+- **Despair** grows while fear stays above half, and fades slowly once it drops. It drains the colour from a villager's clothes and lowers their house's birth rate (to a tenth at full despair).
+- At 85% despair a villager **breaks**: they drop their work and sit staring until despair falls to 60%. Later: despairing villagers defect to the good gods or riot, and broken villagers make the most valuable sacrifices.
 
 ### Economy and city-building
 - **Resources:** wood (from forests, which grow back slowly; the hand can also deliver uprooted trees), stone (quarries and outcrops; the hand can carry boulders), food (fields and fishing).
@@ -31,8 +33,10 @@ The tension: terror increases output now, but despair lowers the birth rate. Squ
 - **Construction:** place a blueprint, then builders deliver materials and build it. The hand can drop materials straight onto the site.
 
 ### Population
-- Couples living in houses have children while there is spare housing and food.
-- Children grow up over a few minutes before they can work or be spent.
+- **Meals:** every villager eats 3 food from the store every 90 seconds, wherever they are. With the store empty they go hungry, and after three missed meals they starve.
+- **Homes:** villagers move into the nearest house with a free bed (4 per house). The village starts with three houses, leaving two spare beds so that children start arriving straight away.
+- **Births:** a house with at least two adults and a free bed has a child roughly every 75 seconds, as long as the store holds 12 food (a birth costs 6). Despair slows this down.
+- **Children** are small, can't take jobs (orders only move them) and grow up after 4 minutes. They can still be picked up, thrown and, later, spent.
 
 ### Spending people
 - **Sacrifice:** one villager on the altar gives a burst of belief.
@@ -82,7 +86,7 @@ Weather is a major system. It is always there, the player shapes it directly, an
 
 **Right mouse: the commanding hand**
 - Click a follower to select them. Drag a box to select a group. Shift adds to the selection. Esc clears it.
-- With followers selected, right-click a target to give the obvious order: a tree, a boulder, a field, the sea, the storehouse, or open ground to walk there and wait.
+- With followers selected, right-click a target to give the obvious order: a tree, a boulder, a field, a building site, the temple, the sea, the storehouse, or open ground to walk there and wait.
 
 **Building**
 - B opens the build menu. Pick a building with its button or number key.
@@ -103,9 +107,9 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - [x] **1. Island, camera and hand.** Procedural island with water, a god camera, and a hand that grabs and throws boulders and uproots trees. Asset slots for the hand, trees and boulders.
 - [x] **2. Villagers and jobs.** Woodcutters, quarriers, farmers and fishers gather into the storehouse. The hand can grab villagers, drop them onto a job or throw them: hard landings, deep water and flying boulders are fatal. The commanding hand selects and orders. Resource bar, selection panel and message feed. *Awaiting Magpie's playtest.*
 - [x] **3. Construction.** Build menu and placement ghost, construction sites, builders fetching and delivering materials, houses and new fields. Grid pathfinding: villagers walk around buildings and water.
-- [ ] **4. Population.** Eating, births, children growing up, the housing limit.
-- [ ] **5. Faith.** Temple, worship, belief, influence.
-- [ ] **6. Fear and despair.**
+- [x] **4. Population.** Meals from the store, starvation, homes, births, children growing up, the housing limit. Three starting houses.
+- [x] **5. Faith.** Temple, worshippers, belief (with a passive trickle from everyone), influence and its outline.
+- [x] **6. Fear and despair.** Witnessed deaths, grabs and crashes frighten villagers; fear speeds work and worship; lasting fear becomes despair, which slows births and breaks people.
 - [ ] **7. First miracles and fire.** Fireball and Lightning, and fire spreading through trees, fields and buildings.
 - [ ] **8. Weather.** Wind, clouds, rain, storms, drought. The hand can move clouds; weather combines with fire and lightning.
 - [ ] **9. Sacrifice.** The altar and group rituals.
@@ -116,5 +120,6 @@ Weather is a major system. It is always there, the player shapes it directly, an
 
 **Known gaps**
 - Felled trees don't grow back yet.
-- Food has no use yet: eating arrives in step 4. Production rates will need rebalancing then.
+- Production is generous: the store fills far faster than the village can use it. Rebalance once miracles and sacrifice give belief and people a use.
+- Villagers eat from the store wherever they are. Walking home or to the store to eat would be more physical, at the cost of a lot of walking.
 - Paths use a 2 m grid, so walkers keep a little more clearance from walls than they need. Villagers don't avoid each other.

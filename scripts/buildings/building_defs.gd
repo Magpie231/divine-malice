@@ -3,7 +3,7 @@ class_name BuildingDefs
 ## work it takes. Construction sites, the build menu and the settlement's
 ## placement checks all read from here. Tuning numbers live in Balance.
 
-enum Kind { HOUSE, FIELD }
+enum Kind { HOUSE, FIELD, TEMPLE }
 
 const DEFS := {
 	Kind.HOUSE: {
@@ -22,10 +22,19 @@ const DEFS := {
 		"work": Balance.FIELD_BUILD_TIME,
 		"blocks": false,
 	},
+	Kind.TEMPLE: {
+		"name": "Temple",
+		"size": Vector2(10.0, 8.0),
+		"height": 9.0,
+		"cost": {"wood": Balance.TEMPLE_WOOD, "stone": Balance.TEMPLE_STONE},
+		"work": Balance.TEMPLE_BUILD_TIME,
+		"blocks": true,
+		"unique": true,
+	},
 }
 
 ## The order of the build menu.
-const MENU := [Kind.HOUSE, Kind.FIELD]
+const MENU := [Kind.HOUSE, Kind.FIELD, Kind.TEMPLE]
 
 
 static func display_name(kind: Kind) -> String:
@@ -53,6 +62,21 @@ static func blocks(kind: Kind) -> bool:
 	return DEFS[kind].blocks
 
 
+## Whether a settlement can only have one.
+static func unique(kind: Kind) -> bool:
+	return DEFS[kind].get("unique", false)
+
+
+## The finished building's look, for the construction site to raise.
+static func make_visual(kind: Kind) -> Node3D:
+	match kind:
+		Kind.HOUSE:
+			return House.make_visual()
+		Kind.TEMPLE:
+			return Temple.make_visual()
+	return null
+
+
 ## "20 wood, 10 stone"
 static func cost_text(kind: Kind) -> String:
 	var parts: Array[String] = []
@@ -69,6 +93,18 @@ static func footprint_rect(center: Vector3, footprint: Vector2, quarter: int) ->
 	return Rect2(Vector2(center.x, center.z) - s * 0.5, s)
 
 
+## Whether [param building] is a finished building of [param kind].
+static func is_kind(building: Node, kind: Kind) -> bool:
+	match kind:
+		Kind.HOUSE:
+			return building is House
+		Kind.FIELD:
+			return building is Field
+		Kind.TEMPLE:
+			return building is Temple
+	return false
+
+
 ## A new, finished building of [param kind] (not yet in the tree).
 static func create(kind: Kind, terrain: Terrain) -> Node3D:
 	match kind:
@@ -79,4 +115,6 @@ static func create(kind: Kind, terrain: Terrain) -> Node3D:
 			field.size = size(kind)
 			field.terrain = terrain
 			return field
+		Kind.TEMPLE:
+			return Temple.new()
 	return null

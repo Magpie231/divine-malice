@@ -35,6 +35,19 @@ var carrying := ""
 var carry_amount := 0
 var selected := false
 var cause_of_death := ""
+## 0 just fed, 1 due a meal; starving past Balance.STARVE_AFTER_MEALS.
+var hunger := 0.0
+var is_child := false
+## 0 calm to 1 terrified. Makes them work and pray harder.
+var fear := 0.0
+## 0 to 1. Builds up under lasting terror; fewer children, and at the top
+## they break.
+var despair := 0.0
+## Broken villagers have given up: they don't work until despair eases.
+var broken := false
+## Seconds lived as a child.
+var age := 0.0
+var home: House
 
 var _dest := Vector3.ZERO
 var _path := PackedVector3Array()
@@ -52,10 +65,12 @@ var _landed := false
 var _place_from := Vector3.ZERO
 var _place_to := Vector3.ZERO
 var _model: VillagerModel
+var _shape_node: CollisionShape3D
 var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
+	idle_when_still = false  # Villagers walk by script, frozen or not.
 	super()
 	add_to_group("villagers")
 	collision_layer = VILLAGER_LAYER
@@ -67,15 +82,18 @@ func _ready() -> void:
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.35
 	capsule.height = 1.8
-	var shape := CollisionShape3D.new()
-	shape.shape = capsule
-	shape.position.y = 0.9
-	add_child(shape)
+	_shape_node = CollisionShape3D.new()
+	_shape_node.shape = capsule
+	_shape_node.position.y = 0.9
+	add_child(_shape_node)
 	_model = VillagerModel.new()
 	add_child(_model)
 	_model.set_job(job)
 	_rng.seed = hash(villager_name) ^ get_instance_id()
 	_timer = _rng.randf_range(0.0, 2.0)
+	hunger = _rng.randf_range(0.0, 0.5)
+	if is_child:
+		_apply_size()
 
 
 func is_alive() -> bool:
@@ -86,11 +104,51 @@ func can_grab() -> bool:
 	return not is_held and state != State.PLACING
 
 
+func has_home() -> bool:
+	return home != null and is_instance_valid(home) and not home.is_queued_for_deletion()
+
+
+func add_fear(amount: float) -> void:
+	if not is_alive():
+		return
+	fear = clampf(fear + amount, 0.0, 1.0)
+	if amount >= 0.05:
+		_model.flinch()
+
+
+func set_broken(on: bool) -> void:
+	broken = on
+	if on and is_alive() and _is_on_foot():
+		# Down tools; whatever they carry goes back to the store first.
+		_release_site()
+		_next_task()
+
+
+## Becomes an adult: full size, and able to take a job.
+func grow_up() -> void:
+	if not is_child:
+		return
+	is_child = false
+	_apply_size()
+
+
+## Children are smaller. Physics bodies can't be scaled, so the model and
+## the collision shape are scaled instead.
+func _apply_size() -> void:
+	var s := Balance.CHILD_SCALE if is_child else 1.0
+	_model.scale = Vector3.ONE * s
+	_shape_node.scale = Vector3.ONE * s
+	_shape_node.position.y = 0.9 * s
+	hold_offset = 1.7 * s
+
+
 ## Gives this villager a job to do around [param center], optionally at a
 ## particular [param site].
 func set_job(new_job: Jobs.Job, center: Vector3, site: Node3D = null) -> void:
 	if not is_alive():
 		return
+	if is_child and new_job != Jobs.Job.NONE:
+		return  # Too small to work. They can still be told where to go.
 	_release_site()
 	job = new_job
 	work_center = center
@@ -126,9 +184,20 @@ func set_selected(on: bool) -> void:
 func describe() -> String:
 	if not is_alive():
 		return "%s (dead)" % villager_name
-	var text := "%s, %s" % [villager_name, Jobs.job_name(job).to_lower()]
+	var role := "child" if is_child else Jobs.job_name(job).to_lower()
+	var text := "%s, %s" % [villager_name, role]
 	if carrying != "":
 		text += ", carrying %d %s" % [carry_amount, carrying]
+	if broken:
+		text += ", broken"
+	elif fear >= 0.6:
+		text += ", terrified"
+	elif fear >= 0.3:
+		text += ", nervous"
+	if hunger >= 1.0:
+		text += ", starving" if hunger >= Balance.STARVE_AFTER_MEALS - 1.0 else ", hungry"
+	if not has_home():
+		text += ", homeless"
 	return text
 
 
@@ -138,6 +207,7 @@ func die(cause: String) -> void:
 	_release_site()
 	state = State.DEAD
 	cause_of_death = cause
+	Events.terrify(global_position, Balance.FEAR_OF_DEATH * (0.4 if cause == "starved" else 1.0), Balance.WITNESS_RADIUS)
 	carrying = ""
 	carry_amount = 0
 	remove_from_group("villagers")
@@ -162,6 +232,9 @@ func grab() -> void:
 	_release_site()
 	_wandering = false
 	super()
+	if is_alive():
+		Events.terrify(global_position, Balance.FEAR_OF_GRAB_ONLOOKERS, Balance.WITNESS_RADIUS)
+		add_fear(Balance.FEAR_OF_GRAB)
 	if is_alive():
 		state = State.HELD
 		_model.pose = VillagerModel.Pose.HELD
@@ -213,6 +286,7 @@ func _physics_process(delta: float) -> void:
 func tick(delta: float) -> void:
 	_model.walking = false
 	_model.working = false
+	_model.set_mood(fear, despair, broken)
 	match state:
 		State.IDLE:
 			_tick_idle(delta)
@@ -225,14 +299,18 @@ func tick(delta: float) -> void:
 				if work_target:
 					_face(work_target.global_position)
 		State.WORKING:
-			if job != Jobs.Job.FISHER and not _site_valid():
+			if broken or (job != Jobs.Job.FISHER and not _site_valid()):
 				_next_task()
 				return
 			_model.working = true
 			if job == Jobs.Job.BUILDER:
 				_tick_building(delta)
 				return
-			_timer -= delta
+			if job == Jobs.Job.WORSHIPPER:
+				_face(work_target.global_position)
+				settlement.add_belief(Balance.BELIEF_PER_WORSHIPPER * settlement.worship_multiplier(self) * delta)
+				return
+			_timer -= delta * _work_rate()
 			if _timer <= 0.0:
 				_finish_work()
 		State.TO_STORE:
@@ -270,6 +348,9 @@ func _next_task() -> void:
 	_wandering = false
 	if carrying != "":
 		_go_to_store()
+		return
+	if broken and carrying == "":
+		state = State.IDLE
 		return
 	if job == Jobs.Job.NONE or not _find_work():
 		state = State.IDLE
@@ -374,9 +455,14 @@ func _hand_over_materials() -> void:
 func _tick_building(delta: float) -> void:
 	var site := work_target as ConstructionSite
 	if site.materials_complete():
-		site.add_work(delta)
+		site.add_work(delta * _work_rate())
 	elif site.next_need() != "":
 		_next_task()  # Nobody is bringing what's missing; go and get it.
+
+
+## Fear makes people hurry.
+func _work_rate() -> float:
+	return settlement.work_multiplier(self) if settlement else 1.0
 
 
 ## The store is out of [param resource]: stand about and try again later.
@@ -395,6 +481,8 @@ func _go_to_store() -> void:
 
 
 func _tick_idle(delta: float) -> void:
+	if broken:
+		return  # Sits and stares.
 	if job != Jobs.Job.NONE:
 		_search_cooldown -= delta
 		if _search_cooldown <= 0.0:
@@ -458,7 +546,7 @@ func _walk(delta: float, speed: float) -> bool:
 			_path_dest = Vector3.INF
 			return true
 		return false
-	var step := minf(speed * delta, dist)
+	var step := minf(speed * _work_rate() * delta, dist)
 	var next := Vector3(pos.x + dir.x * step, 0.0, pos.z + dir.y * step)
 	next.y = terrain.height_at(next.x, next.z)
 	global_position = next

@@ -18,12 +18,52 @@ const DEATHS := {
 	"bowled": [
 		"%s was bowled over by a flying colleague.",
 	],
+	"starved": [
+		"%s has starved. The store was empty and so, now, is %s's bed.",
+		"%s starved to death. Food would have helped.",
+	],
 }
+
+const BIRTHS := [
+	"A child is born: %s. Mostly mouth, for now.",
+	"%s is born. Another pair of hands, eventually.",
+	"Welcome, %s. Nobody has told them yet.",
+]
 
 
 static func death(villager_name: String, cause: String) -> String:
 	var lines: Array = DEATHS.get(cause, ["%s has died."])
-	return lines[randi() % lines.size()] % villager_name
+	var line: String = lines[randi() % lines.size()]
+	# Lines may name the villager more than once.
+	return line.replace("%s", villager_name)
+
+
+static func birth(villager_name: String) -> String:
+	return BIRTHS[randi() % BIRTHS.size()] % villager_name
+
+
+static func grown_up(villager_name: String) -> String:
+	return "%s has grown up and is ready for work. Or whatever else you have in mind." % villager_name
+
+
+static func terrified() -> String:
+	return "The village is terrified. Productivity has never been better."
+
+
+static func calm() -> String:
+	return "The village has calmed down. Standards are slipping."
+
+
+static func despairing() -> String:
+	return "Despair is setting in. Fewer children are being made."
+
+
+static func broken(villager_name: String) -> String:
+	return "%s has given up on life. Handy, if you need someone for the altar." % villager_name
+
+
+static func hunger() -> String:
+	return "The store has no food. Your followers are getting thin."
 
 
 static func delivery(kind: String, amount: int) -> String:
@@ -48,6 +88,8 @@ static func order(count: int, job_name: String) -> String:
 			return "%s sent fishing." % who
 		"Builder":
 			return "%s sent to build." % who
+		"Worshipper":
+			return "%s sent to pray. Loudly." % who
 	return "%s on the move." % who
 
 

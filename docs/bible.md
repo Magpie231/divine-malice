@@ -76,6 +76,7 @@ Budgets are targets, not hard limits. Go over them when it visibly improves some
 | Hand skin | `#765F80` | Grey-violet |
 | Claws | `#380A12` | Dried-blood dark |
 | Selection ring | `#F2334D` | The god's red |
+| Temple glow, influence edge | `#F2334D` | The god's red again: anything that belongs to the god glows this colour |
 
 **Job colours** (cloth accents and placeholder tunics):
 
@@ -87,6 +88,7 @@ Budgets are targets, not hard limits. Go over them when it visibly improves some
 | Farmer | `#DBB338` wheat yellow |
 | Fisher | `#3D75B8` sea blue |
 | Builder | `#C7662E` rust orange |
+| Worshipper | `#5E2B73` deep violet |
 
 Corruption uses purple-black scorch and mauve ash. Exact shader and material values remain open.
 
@@ -128,3 +130,4 @@ Corruption uses purple-black scorch and mauve ash. Exact shader and material val
 - **2026-12-10:** Magpie asked to retain the landscape and redesign the settlement as a fictional African-inspired culture with Black villagers. Revised all four frames around a red-earth coastal village with woven roofs, lankier proportions and mostly undyed fibre clothing. The revised frames and corruption palette await approval.
 - **2026-12-10:** Refined WI-05 after Magpie’s review. The villagers have much deeper brown skin and show awe and fear through expressive poses. The revised frames propose a darker, visibly faceted late-1990s and early-2000s PC aesthetic with dry humour in the villagers’ behaviour.
 - **2026-12-10:** Magpie approved the four WI-05 frames as the visual style and tone reference. The approval opens the remaining art work items.
+- **2026-12-10:** Steps 4 to 6 (population, faith, fear). Worshipper colour and the rule that the god's red marks everything that belongs to the god (temple eye, influence edge). Mood is shown on the villagers themselves: fear makes them flinch and tremble, despair drains the colour from their clothes, and broken villagers hang their heads. New deadpan lines for births, growing up, starvation, a terrified village and broken villagers.

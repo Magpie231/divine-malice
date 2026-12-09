@@ -56,8 +56,20 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if settlement:
-		_resources.text = "Wood %d     Stone %d     Food %d     Followers %d" % [
-			settlement.stock.wood, settlement.stock.stone, settlement.stock.food, settlement.living_count()]
+		var text := "Belief %d     Wood %d     Stone %d     Food %d     Followers %d" % [
+			floori(settlement.belief), settlement.stock.wood, settlement.stock.stone, settlement.stock.food, settlement.living_count()]
+		var children := settlement.child_count()
+		if children > 0:
+			text += " (%d young)" % children
+		text += "     Beds %d/%d" % [settlement.housed_count(), settlement.housing_capacity()]
+		var hungry := settlement.hungry_count()
+		if hungry > 0:
+			text += "     Hungry %d" % hungry
+		text += "\nFear %d%%     Despair %d%%" % [roundi(settlement.average_fear() * 100.0), roundi(settlement.average_despair() * 100.0)]
+		var broken := settlement.broken_count()
+		if broken > 0:
+			text += "     Broken %d" % broken
+		_resources.text = text
 		_resources.size.x = 0  # Let it re-fit, then re-centre.
 		_resources.position.x = (get_viewport().get_visible_rect().size.x - _resources.size.x) * 0.5
 	_selection.text = _selection_text()

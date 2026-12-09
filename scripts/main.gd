@@ -63,6 +63,8 @@ func _found_village(start: Vector3) -> void:
 	settlement.build_storehouse(start)
 	settlement.add_resource("wood", Balance.STARTING_WOOD)
 	settlement.add_resource("stone", Balance.STARTING_STONE)
+	settlement.add_resource("food", Balance.STARTING_FOOD)
+	settlement.add_belief(Balance.STARTING_BELIEF)
 	# The field goes on whichever nearby side of the storehouse is flattest.
 	var best := start + Vector3(18.0, 0.0, 0.0)
 	var best_rough := INF
@@ -78,12 +80,30 @@ func _found_village(start: Vector3) -> void:
 			best = Vector3(p.x, h, p.z)
 	terrain.flatten(best, 7.0, best.y)
 	settlement.build_field(best)
+	# Three houses for ten people: a couple of spare beds, so the first
+	# children arrive without the player having to build first.
+	_build_starting_houses(start, 3)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = terrain.map_seed + 505
 	for k: int in STARTING_JOBS.size():
 		var a := k * TAU / STARTING_JOBS.size()
 		var p := start + Vector3(cos(a), 0.0, sin(a)) * rng.randf_range(6.5, 9.0)
 		settlement.spawn_villager(p, STARTING_JOBS[k], Names.pick(rng))
+
+
+## A couple of cottages on whichever spots near the store are free.
+func _build_starting_houses(start: Vector3, count: int) -> void:
+	var built := 0
+	for ring: float in [13.0, 17.0, 21.0]:
+		for k: int in 12:
+			if built >= count:
+				return
+			var a := k * TAU / 12.0 + PI * 0.75
+			var p := start + Vector3(cos(a), 0.0, sin(a)) * ring
+			p.y = terrain.height_at(p.x, p.z)
+			if settlement.can_place(BuildingDefs.Kind.HOUSE, p) == "":
+				settlement.build_house(p)
+				built += 1
 
 
 func _populate(start: Vector3) -> void:

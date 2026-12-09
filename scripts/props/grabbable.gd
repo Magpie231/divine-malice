@@ -17,11 +17,16 @@ const FALL_OUT_DEPTH := -60.0
 @export var throw_multiplier := 1.0
 ## How far below the hand's hold point this body's origin hangs.
 @export var hold_offset := 0.0
+## Skip per-tick script work while frozen or asleep. There are thousands
+## of props, and almost all of them are standing still.
+var idle_when_still := true
 
 var is_held := false
 
 ## Speed during the last physics tick, before any collision slowed it.
 var _last_speed := 0.0
+## Whether this throw's crash has frightened anyone yet.
+var _impact_reported := false
 
 
 func _ready() -> void:
@@ -32,6 +37,8 @@ func _ready() -> void:
 	contact_monitor = true
 	max_contacts_reported = 4
 	body_entered.connect(_on_body_entered)
+	sleeping_state_changed.connect(_update_processing)
+	_update_processing.call_deferred()
 
 
 func can_grab() -> bool:
@@ -42,6 +49,7 @@ func grab() -> void:
 	is_held = true
 	freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 	freeze = true
+	_update_processing()
 	grabbed.emit()
 
 
@@ -60,6 +68,8 @@ func release(velocity: Vector3) -> void:
 	angular_velocity = Vector3(randf_range(-spin, spin), randf_range(-spin, spin), randf_range(-spin, spin))
 	# Anything let go may fall on someone.
 	collision_mask = RESTING_MASK | VILLAGER_LAYER
+	_impact_reported = false
+	_update_processing()
 	released.emit(velocity)
 
 
@@ -83,6 +93,15 @@ func _physics_process(_delta: float) -> void:
 	angular_damp = 2.5 if underwater else 0.0
 
 
+func _update_processing() -> void:
+	if idle_when_still and is_inside_tree():
+		set_physics_process(is_held or not (freeze or sleeping))
+
+
 func _on_body_entered(body: Node) -> void:
 	if body is Villager and _last_speed > Balance.CRUSH_SPEED:
 		(body as Villager).die("crushed")
+	if not _impact_reported and _last_speed > Balance.CRUSH_SPEED and not self is Villager:
+		# Thrown things crashing down are frightening to be near.
+		_impact_reported = true
+		Events.terrify(global_position, Balance.FEAR_OF_IMPACT, Balance.IMPACT_RADIUS)
