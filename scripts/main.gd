@@ -1,6 +1,7 @@
 extends Node3D
-## Root of a running game: places the sun, populates the island with trees
-## and boulders, and points the camera at the starting plain.
+## Root of a running game: places the sun, founds the player's village on
+## the starting plain, populates the island with trees and boulders, and
+## points the camera at it.
 
 @export var tree_attempts := 2500
 @export var boulder_count := 90
@@ -12,14 +13,22 @@ extends Node3D
 @onready var props: Node3D = $Props
 @onready var god_camera: GodCamera = $GodCamera
 @onready var sun: DirectionalLight3D = $Sun
+@onready var settlement: Settlement = $Settlement
+
+## The opening workforce: two of each trade, plus a few idle hands.
+const STARTING_JOBS := [
+	Jobs.Job.WOODCUTTER, Jobs.Job.WOODCUTTER, Jobs.Job.QUARRIER, Jobs.Job.QUARRIER,
+	Jobs.Job.FARMER, Jobs.Job.FARMER, Jobs.Job.FISHER, Jobs.Job.NONE, Jobs.Job.NONE, Jobs.Job.NONE,
+]
 
 
 func _ready() -> void:
 	sun.rotation_degrees = Vector3(-48.0, -35.0, 0.0)
 	var start := find_start_point()
+	_found_village(start)
 	_populate(start)
 	god_camera.home_focus = start
-	god_camera.snap(start, 35.0, 48.0, 120.0)
+	god_camera.snap(start, 35.0, 50.0, 75.0)
 	if hide_os_cursor and DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 
@@ -46,6 +55,33 @@ func find_start_point() -> Vector3:
 			z += step
 		x += step
 	return best
+
+
+func _found_village(start: Vector3) -> void:
+	settlement.terrain = terrain
+	terrain.flatten(start, 6.0, start.y)
+	settlement.build_storehouse(start)
+	# The field goes on whichever nearby side of the storehouse is flattest.
+	var best := start + Vector3(18.0, 0.0, 0.0)
+	var best_rough := INF
+	for k: int in 8:
+		var a := k * TAU / 8.0
+		var p := start + Vector3(cos(a), 0.0, sin(a)) * 18.0
+		var h := terrain.height_at(p.x, p.z)
+		var rough := absf(h - start.y)
+		for o: Vector2 in [Vector2(7, 5), Vector2(-7, 5), Vector2(7, -5), Vector2(-7, -5)]:
+			rough += absf(terrain.height_at(p.x + o.x, p.z + o.y) - h)
+		if h > 1.0 and rough < best_rough:
+			best_rough = rough
+			best = Vector3(p.x, h, p.z)
+	terrain.flatten(best, 7.0, best.y)
+	settlement.build_field(best)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = terrain.map_seed + 505
+	for k: int in STARTING_JOBS.size():
+		var a := k * TAU / STARTING_JOBS.size()
+		var p := start + Vector3(cos(a), 0.0, sin(a)) * rng.randf_range(6.5, 9.0)
+		settlement.spawn_villager(p, STARTING_JOBS[k], Names.pick(rng))
 
 
 func _populate(start: Vector3) -> void:

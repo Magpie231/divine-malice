@@ -1,0 +1,432 @@
+class_name Villager
+extends Grabbable
+## A mortal follower. Walks the island doing their job and carries goods to
+## the storehouse. The hand can pick them up, drop them onto a new job, or
+## throw them; a hard landing, a deep sea or a flying boulder kills them.
+##
+## Walking villagers are frozen kinematic bodies moved along the terrain by
+## tick(). Only a thrown villager is handed to the physics engine.
+
+signal died(villager: Villager, cause: String)
+
+enum State { IDLE, TO_WORK, WORKING, TO_STORE, MOVING, PLACING, HELD, AIRBORNE, DEAD }
+
+const ARRIVE_DISTANCE := 0.6
+const PLACE_TIME := 0.35
+## Probe directions (degrees) tried when the way ahead is water.
+const STEER_ANGLES := [0.0, 35.0, -35.0, 70.0, -70.0, 105.0, -105.0]
+
+@export var villager_name := "Nobody"
+
+var settlement: Settlement
+var terrain: Terrain
+var job := Jobs.Job.NONE
+var state := State.IDLE
+## Where this villager was told to work; they look for work around it.
+var work_center := Vector3.ZERO
+var work_target: Node3D = null
+var carrying := ""
+var carry_amount := 0
+var selected := false
+var cause_of_death := ""
+
+var _dest := Vector3.ZERO
+var _timer := 0.0
+var _search_cooldown := 0.0
+var _wandering := false
+var _stuck_time := 0.0
+var _rest_time := 0.0
+var _landed := false
+var _place_from := Vector3.ZERO
+var _place_to := Vector3.ZERO
+var _model: VillagerModel
+var _rng := RandomNumberGenerator.new()
+
+
+func _ready() -> void:
+	super()
+	add_to_group("villagers")
+	collision_layer = VILLAGER_LAYER
+	collision_mask = 0  # Walking villagers don't push anything around.
+	freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+	freeze = true
+	mass = 70.0
+	hold_offset = 1.7
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.35
+	capsule.height = 1.8
+	var shape := CollisionShape3D.new()
+	shape.shape = capsule
+	shape.position.y = 0.9
+	add_child(shape)
+	_model = VillagerModel.new()
+	add_child(_model)
+	_model.set_job(job)
+	_rng.seed = hash(villager_name) ^ get_instance_id()
+	_timer = _rng.randf_range(0.0, 2.0)
+
+
+func is_alive() -> bool:
+	return state != State.DEAD
+
+
+func can_grab() -> bool:
+	return not is_held and state != State.PLACING
+
+
+## Gives this villager a job to do around [param center], optionally at a
+## particular [param site].
+func set_job(new_job: Jobs.Job, center: Vector3, site: Node3D = null) -> void:
+	if not is_alive():
+		return
+	_release_site()
+	job = new_job
+	work_center = center
+	if _model:
+		_model.set_job(job)
+	if site and Jobs.can_work(site, self):
+		_claim(site)
+	_search_cooldown = 0.0
+	if _is_on_foot():
+		_next_task()
+
+
+## Walk to [param point] and wait there.
+func order_move(point: Vector3) -> void:
+	if not is_alive():
+		return
+	_release_site()
+	job = Jobs.Job.NONE
+	work_center = point
+	if _model:
+		_model.set_job(job)
+	if _is_on_foot() and carrying == "":
+		_dest = point
+		state = State.MOVING
+
+
+func set_selected(on: bool) -> void:
+	selected = on and is_alive()
+	if _model:
+		_model.set_selected(selected)
+
+
+func describe() -> String:
+	if not is_alive():
+		return "%s (dead)" % villager_name
+	var text := "%s, %s" % [villager_name, Jobs.job_name(job).to_lower()]
+	if carrying != "":
+		text += ", carrying %d %s" % [carry_amount, carrying]
+	return text
+
+
+func die(cause: String) -> void:
+	if not is_alive():
+		return
+	_release_site()
+	state = State.DEAD
+	cause_of_death = cause
+	carrying = ""
+	carry_amount = 0
+	remove_from_group("villagers")
+	add_to_group("corpses")
+	set_selected(false)
+	_model.set_dead()
+	if not is_held:
+		# Topple over and let physics settle the body.
+		if freeze:
+			rotation.x = PI * 0.5
+			global_position += Vector3.UP * 0.4
+		freeze = false
+		sleeping = false
+		collision_mask = RESTING_MASK
+	get_tree().create_timer(Balance.CORPSE_LIFETIME).timeout.connect(_on_corpse_expired)
+	died.emit(self, cause)
+
+
+# --- The hand -----------------------------------------------------------
+
+func grab() -> void:
+	_release_site()
+	_wandering = false
+	super()
+	if is_alive():
+		state = State.HELD
+		_model.pose = VillagerModel.Pose.HELD
+		_model.walking = false
+		_model.working = false
+
+
+func release(velocity: Vector3) -> void:
+	super(velocity)
+	if not is_alive():
+		return
+	state = State.AIRBORNE
+	_rest_time = 0.0
+	_landed = false
+	_model.pose = VillagerModel.Pose.FLAIL
+	collision_mask = RESTING_MASK | VILLAGER_LAYER
+
+
+## Set down gently by the hand: float to the ground, then get on with it.
+func drop_at(point: Vector3) -> void:
+	if not is_alive():
+		super(point)
+		return
+	is_held = false
+	_place_from = global_position
+	_place_to = Vector3(point.x, terrain.height_at(point.x, point.z), point.z)
+	_timer = PLACE_TIME
+	state = State.PLACING
+
+
+# --- Simulation ---------------------------------------------------------
+
+func _physics_process(delta: float) -> void:
+	if state == State.AIRBORNE or (state == State.DEAD and not freeze):
+		super(delta)
+		if state == State.AIRBORNE:
+			if _landed:
+				# Tumbling bodies would roll on for ages; let them skid to a halt.
+				linear_damp = maxf(linear_damp, 2.0)
+				angular_damp = maxf(angular_damp, 6.0)
+			_check_rest(delta)
+		return
+	if is_held or not is_alive():
+		return
+	tick(delta)
+
+
+## Advances this villager's behaviour by [param delta] seconds.
+func tick(delta: float) -> void:
+	_model.walking = false
+	_model.working = false
+	match state:
+		State.IDLE:
+			_tick_idle(delta)
+		State.TO_WORK:
+			if job != Jobs.Job.FISHER and not _site_valid():
+				_next_task()
+			elif _walk(delta, Balance.WALK_SPEED):
+				state = State.WORKING
+				_timer = Jobs.work_time(job)
+				if work_target:
+					_face(work_target.global_position)
+		State.WORKING:
+			if job != Jobs.Job.FISHER and not _site_valid():
+				_next_task()
+				return
+			_model.working = true
+			_timer -= delta
+			if _timer <= 0.0:
+				_finish_work()
+		State.TO_STORE:
+			if settlement == null or not is_instance_valid(settlement.storehouse):
+				state = State.IDLE
+			elif _walk(delta, Balance.CARRY_SPEED):
+				settlement.add_resource(carrying, carry_amount)
+				carrying = ""
+				carry_amount = 0
+				_model.set_carry("")
+				_next_task()
+		State.MOVING:
+			if _walk(delta, Balance.WALK_SPEED):
+				state = State.IDLE
+				_timer = _rng.randf_range(2.0, 5.0)
+		State.PLACING:
+			_tick_placing(delta)
+
+
+func _is_on_foot() -> bool:
+	return state in [State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.MOVING]
+
+
+func _next_task() -> void:
+	_wandering = false
+	if carrying != "":
+		_go_to_store()
+		return
+	if job == Jobs.Job.NONE or not _find_work():
+		state = State.IDLE
+		_search_cooldown = Balance.WORK_RETRY_DELAY
+		return
+	state = State.TO_WORK
+
+
+func _find_work() -> bool:
+	if job == Jobs.Job.FISHER:
+		# Spread fishers out along the coast near their work centre.
+		var around := work_center + Vector3(_rng.randf_range(-12, 12), 0.0, _rng.randf_range(-12, 12))
+		var spot := terrain.nearest_shore(around, Balance.FISH_SEARCH_RADIUS)
+		if spot == Vector3.INF:
+			return false
+		_dest = spot
+		return true
+	if not _site_valid():
+		_release_site()
+		var site := Jobs.find_site(get_tree(), job, work_center, Balance.WORK_SEARCH_RADIUS, self)
+		if site == null:
+			return false
+		_claim(site)
+	_dest = Jobs.work_position(work_target, global_position, _rng)
+	return true
+
+
+func _finish_work() -> void:
+	var got := 0
+	match job:
+		Jobs.Job.FISHER:
+			got = Balance.FISH_LOAD
+		Jobs.Job.FARMER:
+			got = Balance.FARM_LOAD
+		_:
+			if _site_valid() and work_target.has_method("take"):
+				got = work_target.take(Balance.CARRY_CAPACITY)
+	if got > 0:
+		carrying = Jobs.resource_of(job)
+		carry_amount = got
+		_model.set_carry(carrying)
+		_go_to_store()
+	else:
+		_next_task()
+
+
+func _go_to_store() -> void:
+	if settlement == null or not is_instance_valid(settlement.storehouse):
+		state = State.IDLE
+		return
+	_dest = settlement.storehouse.deposit_point(global_position)
+	state = State.TO_STORE
+
+
+func _tick_idle(delta: float) -> void:
+	if job != Jobs.Job.NONE:
+		_search_cooldown -= delta
+		if _search_cooldown <= 0.0:
+			_next_task()
+			if state != State.IDLE:
+				return
+	if _wandering:
+		if _walk(delta, Balance.WANDER_SPEED):
+			_wandering = false
+		return
+	_timer -= delta
+	if _timer <= 0.0:
+		_timer = _rng.randf_range(3.0, 7.0)
+		var a := _rng.randf() * TAU
+		var r := _rng.randf() * Balance.WANDER_RADIUS
+		var p := work_center + Vector3(cos(a) * r, 0.0, sin(a) * r)
+		if terrain.height_at(p.x, p.z) > 0.2:
+			_dest = p
+			_wandering = true
+
+
+func _tick_placing(delta: float) -> void:
+	_timer -= delta
+	var t := 1.0 - clampf(_timer / PLACE_TIME, 0.0, 1.0)
+	global_position = _place_from.lerp(_place_to, t * t)
+	if _timer <= 0.0:
+		_stand_up()
+
+
+## Walks towards _dest. Returns true on arrival (or on giving up).
+func _walk(delta: float, speed: float) -> bool:
+	var pos := global_position
+	var to := Vector2(_dest.x - pos.x, _dest.z - pos.z)
+	var dist := to.length()
+	if dist <= ARRIVE_DISTANCE:
+		_stuck_time = 0.0
+		return true
+	var dir := _steer(to / dist, pos)
+	if dir == Vector2.ZERO:
+		_stuck_time += delta
+		if _stuck_time > 2.0:
+			_stuck_time = 0.0
+			return true
+		return false
+	var step := minf(speed * delta, dist)
+	var next := Vector3(pos.x + dir.x * step, 0.0, pos.z + dir.y * step)
+	next.y = terrain.height_at(next.x, next.z)
+	global_position = next
+	rotation = Vector3(0.0, atan2(-dir.x, -dir.y), 0.0)
+	_model.walking = true
+	return false
+
+
+## Keeps walkers out of the sea: if the way ahead is water, try turning.
+func _steer(dir: Vector2, pos: Vector3) -> Vector2:
+	if terrain.height_at(pos.x, pos.z) < 0.1:
+		return dir  # Already wet: wade straight on.
+	for angle: float in STEER_ANGLES:
+		var d := dir.rotated(deg_to_rad(angle))
+		var probe := Vector2(pos.x, pos.z) + d * 2.0
+		if terrain.height_at(probe.x, probe.y) > 0.1:
+			return d
+	return Vector2.ZERO
+
+
+func _face(point: Vector3) -> void:
+	var d := Vector2(point.x - global_position.x, point.z - global_position.z)
+	if d.length() > 0.01:
+		d = d.normalized()
+		rotation = Vector3(0.0, atan2(-d.x, -d.y), 0.0)
+
+
+func _check_rest(delta: float) -> void:
+	if linear_velocity.length() < 0.6 and angular_velocity.length() < 1.5:
+		_rest_time += delta
+	else:
+		_rest_time = 0.0
+	if _rest_time > 0.3 or sleeping:
+		_stand_up()
+
+
+## Back on their feet after a throw or a drop, or drowned if it was deep.
+func _stand_up() -> void:
+	var p := global_position
+	var ground := terrain.height_at(p.x, p.z)
+	if ground < -Balance.DROWN_DEPTH:
+		die("drowned")
+		return
+	freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+	freeze = true
+	linear_velocity = Vector3.ZERO
+	angular_velocity = Vector3.ZERO
+	collision_mask = 0
+	global_position = Vector3(p.x, ground, p.z)
+	rotation = Vector3(0.0, rotation.y, 0.0)
+	_model.pose = VillagerModel.Pose.NORMAL
+	state = State.IDLE
+	_next_task()
+
+
+func _on_body_entered(body: Node) -> void:
+	if state != State.AIRBORNE:
+		return
+	_landed = true
+	if body is Villager and (body as Villager).is_alive() and _last_speed > Balance.CRUSH_SPEED:
+		(body as Villager).die("bowled")
+	if _last_speed > Balance.LETHAL_IMPACT_SPEED:
+		die("splat")
+
+
+func _site_valid() -> bool:
+	return work_target != null and Jobs.can_work(work_target, self)
+
+
+func _claim(site: Node3D) -> void:
+	work_target = site
+	(site.get("work_slots") as WorkSlots).claim(self)
+
+
+func _release_site() -> void:
+	if work_target and is_instance_valid(work_target):
+		var slots: WorkSlots = work_target.get("work_slots")
+		if slots:
+			slots.release(self)
+	work_target = null
+
+
+func _on_corpse_expired() -> void:
+	if is_instance_valid(self) and not is_held:
+		queue_free()

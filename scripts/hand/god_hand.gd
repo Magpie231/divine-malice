@@ -2,11 +2,12 @@ class_name GodHand
 extends Node3D
 ## The physical (left mouse) hand. Hovers over whatever is under the cursor,
 ## grabs and throws things, and drags the land to move the camera.
-## Double-clicking the ground flies the camera there.
+## Double-clicking the ground flies the camera there. A villager set down
+## gently takes the job of whatever they land next to.
 
 enum Mode { HOVER, HOLDING, DRAGGING_LAND }
 
-const PROPS_MASK := 2
+const GRAB_MASK := 2 | 4  # props and villagers
 ## How much hand movement history is used to work out a throw, in seconds.
 const THROW_WINDOW := 0.1
 
@@ -26,6 +27,8 @@ var hover_target: Grabbable = null
 ## Point on the ground or sea under the cursor.
 var pointer := Vector3.ZERO
 var pointer_normal := Vector3.UP
+## True when the pointer is on the sea rather than land.
+var pointer_on_water := false
 var hand_scale := 1.0
 
 var _history: Array[Vector4] = []  # xyz = hold point, w = physics time
@@ -76,7 +79,14 @@ func grab(target: Grabbable) -> void:
 
 func release() -> void:
 	if held and is_instance_valid(held):
-		held.release(throw_velocity(estimate_velocity(_history)))
+		var velocity := throw_velocity(estimate_velocity(_history))
+		if velocity != Vector3.ZERO:
+			held.release(velocity)
+		else:
+			var villager := held as Villager
+			if villager and villager.is_alive():
+				Jobs.assign_from_drop(villager, pointer, pointer_on_water)
+			held.drop_at(pointer)
 	held = null
 	mode = Mode.HOVER
 
@@ -89,6 +99,7 @@ func _process(delta: float) -> void:
 	if not hit.is_empty():
 		pointer = hit.position
 		pointer_normal = hit.normal
+		pointer_on_water = hit.water
 	hand_scale = clampf(god_camera.distance / scale_reference_distance, 0.4, 12.0)
 	hover_target = _find_grabbable(mouse) if mode == Mode.HOVER else null
 
@@ -148,7 +159,7 @@ func _find_grabbable(screen_pos: Vector2) -> Grabbable:
 	var cam := god_camera.camera
 	var from := cam.project_ray_origin(screen_pos)
 	var to := from + cam.project_ray_normal(screen_pos) * 5000.0
-	var query := PhysicsRayQueryParameters3D.create(from, to, PROPS_MASK)
+	var query := PhysicsRayQueryParameters3D.create(from, to, GRAB_MASK)
 	var result := get_world_3d().direct_space_state.intersect_ray(query)
 	if not result.is_empty() and result.collider is Grabbable and result.collider.can_grab():
 		return result.collider

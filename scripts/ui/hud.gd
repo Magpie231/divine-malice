@@ -1,26 +1,113 @@
 extends CanvasLayer
-## Minimal on-screen help until the real interface exists.
+## Prototype interface: resource bar, selection panel, message feed and help.
+## Placeholder look until the interface gets proper art (see AGENTS.md).
 
 const HELP := """DIVINE MALICE (prototype)
 Left mouse: grab / throw · drag the land · double-click to fly
+  Set a follower down gently by a tree, rock, field or the sea to give them that job
+Right mouse: select a follower · drag a box to select many (Shift adds)
+  Then right-click a tree, rock, field, the sea or the ground to give orders · Esc clears
 Middle mouse: rotate and tilt · Wheel: zoom
 WASD / arrows: pan · Q / E: rotate · Home: return home
 F1: hide this help"""
 
-var _label: Label
+const MESSAGE_LIFETIME := 8.0
+const MAX_MESSAGES := 6
+const TEXT_COLOR := Color(0.96, 0.92, 0.86)
+
+@export var settlement: Settlement
+@export var command_hand: CommandHand
+
+var _help: Label
+var _resources: Label
+var _selection: Label
+var _feed: VBoxContainer
+var _messages: Array[Dictionary] = []  # {label, age}
 
 
 func _ready() -> void:
-	_label = Label.new()
-	_label.text = HELP
-	_label.position = Vector2(16, 12)
-	_label.add_theme_color_override("font_color", Color(0.95, 0.9, 0.85))
-	_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
-	_label.add_theme_constant_override("shadow_offset_x", 1)
-	_label.add_theme_constant_override("shadow_offset_y", 1)
-	add_child(_label)
+	_help = _label(HELP, 14)
+	_help.position = Vector2(16, 12)
+	add_child(_help)
+
+	_resources = _label("", 22)
+	_resources.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_resources.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_resources.position.y = 10
+	add_child(_resources)
+
+	_selection = _label("", 16)
+	_selection.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	_selection.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_selection.position += Vector2(16, -16)
+	add_child(_selection)
+
+	_feed = VBoxContainer.new()
+	_feed.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	_feed.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_feed.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_feed.position += Vector2(-16, -16)
+	_feed.alignment = BoxContainer.ALIGNMENT_END
+	add_child(_feed)
+
+	Events.message.connect(_on_message)
+
+
+func _process(delta: float) -> void:
+	if settlement:
+		_resources.text = "Wood %d     Stone %d     Food %d     Followers %d" % [
+			settlement.stock.wood, settlement.stock.stone, settlement.stock.food, settlement.living_count()]
+		_resources.size.x = 0  # Let it re-fit, then re-centre.
+		_resources.position.x = (get_viewport().get_visible_rect().size.x - _resources.size.x) * 0.5
+	_selection.text = _selection_text()
+	for k: int in range(_messages.size() - 1, -1, -1):
+		var m := _messages[k]
+		m.age += delta
+		var label: Label = m.label
+		label.modulate.a = clampf((MESSAGE_LIFETIME - m.age) / 1.5, 0.0, 1.0)
+		if m.age > MESSAGE_LIFETIME:
+			label.queue_free()
+			_messages.remove_at(k)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_help"):
-		_label.visible = not _label.visible
+		_help.visible = not _help.visible
+
+
+func _selection_text() -> String:
+	if command_hand == null or command_hand.selection.is_empty():
+		return ""
+	var selection := command_hand.selection
+	if selection.size() == 1:
+		return selection[0].describe()
+	var counts := {}
+	for villager in selection:
+		var job_name := Jobs.job_name(villager.job)
+		counts[job_name] = counts.get(job_name, 0) + 1
+	var parts: Array[String] = []
+	for job_name: String in counts:
+		parts.append("%d %s" % [counts[job_name], job_name.to_lower()])
+	return "%d followers selected: %s" % [selection.size(), ", ".join(parts)]
+
+
+func _on_message(text: String) -> void:
+	var label := _label(text, 16)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_feed.add_child(label)
+	_messages.append({"label": label, "age": 0.0})
+	while _messages.size() > MAX_MESSAGES:
+		(_messages[0].label as Label).queue_free()
+		_messages.remove_at(0)
+
+
+func _label(text: String, font_size: int) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", TEXT_COLOR)
+	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
+	label.add_theme_constant_override("shadow_offset_x", 1)
+	label.add_theme_constant_override("shadow_offset_y", 1)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return label

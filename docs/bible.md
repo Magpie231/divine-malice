@@ -27,12 +27,40 @@ The living reference for what this game *is*: its vision, tone, look and convent
 
 ## Visual style
 
-*Being drafted. Sol/Astra is to propose style frames (AGENTS.md, WI-05). Agree changes with Magpie.*
+**Status: draft, awaiting Magpie's approval.** Sol/Astra: treat this as the brief for the style frames (WI-05), not as final.
 
-- **Readable from the sky.** The camera is usually high. Silhouettes, colour and contrast matter more than fine detail.
-- **Stylised, slightly chunky forms.** Exaggerated proportions are welcome. Realism is not the goal.
+- **Readable from the sky.** The camera is usually high. Silhouettes, colour and contrast matter more than fine detail. Mortals, their loads and their jobs must read at a glance from 60 m up.
+- **Stylised, slightly chunky forms.** Exaggerated proportions are welcome: big heads and hands on villagers, fat-trunked trees, buildings that lean a little. Realism is not the goal; believable materials are.
+- **Painterly, not photographic.** Textures are hand-painted or painted-over, with visible brushwork at close range and clean, flat colour from far away.
 - **Bright world, dark god.** The untouched island is warm, saturated and pastoral. The god's influence visibly corrupts it: desaturated, purple-black, scorched. The contrast between the two is both the joke and the feedback.
 - **The hand is the main character.** It's what the player looks at most. It is gaunt and clawed, with menace and personality.
+- **Weather is a character too.** Skies, clouds, rain, storms and fog are a large part of the look and change it a lot (see the weather system in `design.md`). Art for these comes later, but the palette has to work under both sun and storm.
+- **Our own look.** The fidelity target below is borrowed from a 2005-era game; the aesthetic is not. Don't reference any existing game's art directly.
+
+## Fidelity and budgets
+
+**Status: draft, awaiting Magpie's approval.**
+
+**Target:** detail comparable to Black & White 2 (Lionhead, 2005), a high-end PC game of its year. That means 2005-level geometry and texture resolution, so models stay chunky and readable, and hundreds of villagers can share the screen.
+
+**Where the numbers come from:** Lionhead never published Black & White 2's budgets, so the table below is estimated from typical high-end PC games of 2004 and 2005. The one community-reported figure is that the game's creatures used 512 × 512 textures and the evil hand 1024 × 1024. Black & White 2's own materials already used diffuse, normal, specular and light maps, according to community documentation of its model format, so modern PBR materials (albedo, normal, roughness) are a like-for-like update rather than a jump in fidelity.
+
+**Proposed approach (recommended):** 2005 geometry and texture budgets, with modern materials and lighting: PBR, real-time shadows, ambient occlusion and fog. The game would read as a "remaster" of a 2005 game rather than a museum piece. Textures can go to twice the listed size where it visibly helps, since the target GPU has plenty of memory.
+
+| Asset | Triangles | Textures (per set) |
+|---|---|---|
+| God hand | 4,000 to 8,000 | 1024² |
+| Villager | 600 to 1,500 | 512² shared atlas, tintable tunic |
+| Animal | 800 to 2,000 | 512² |
+| Tree | 800 to 2,500, leaf cards included | 512² bark, 512² leaf atlas |
+| Boulder | 150 to 600 | 512² shared rock set |
+| Small building (house, store) | 1,000 to 3,000 | 512², plus shared trim sheets |
+| Large building (temple, wonder) | 4,000 to 12,000 | 1024² |
+| Field | 200 to 800 | 512² |
+| Terrain | n/a | 512² to 1024² tiling sets, blended by splat map |
+| Effects (fire, rain, miracles) | n/a | 256² to 512² sprite sheets |
+
+Budgets are targets, not hard limits. Go over them when it visibly improves something the player looks at a lot, such as the hand.
 
 ### Palette (current placeholders)
 
@@ -45,6 +73,17 @@ The living reference for what this game *is*: its vision, tone, look and convent
 | Deep sea | `#0A2B52` | |
 | Hand skin | `#765F80` | Grey-violet |
 | Claws | `#380A12` | Dried-blood dark |
+| Selection ring | `#F2334D` | The god's red |
+
+**Job colours** (villager tunics, readable from the sky):
+
+| Job | Colour |
+|---|---|
+| Idle | `#CCB88F` undyed linen |
+| Woodcutter | `#94572B` brown |
+| Quarrier | `#808594` slate grey |
+| Farmer | `#DBB338` wheat yellow |
+| Fisher | `#3D75B8` sea blue |
 
 The palette for the god's corruption is still to be defined.
 
@@ -72,9 +111,11 @@ The palette for the god's corruption is still to be defined.
 
 - What does the player's god look like beyond the hand? Is it ever seen?
 - What does corruption look like on terrain, buildings and villagers?
+- Villagers are hard to see from the default camera height. Fix this through art (bigger heads, brighter tunics, outlines) or through gameplay (zoom, highlights)?
 - Do the good gods have a visible avatar, or only their followers and glowing works?
 - Music and sound direction.
 
 ## Change log
 
 - **2026-12-09:** Bible created. Hook, pillars, tone (dark comedy), evil-only, no creature or gestures, and the two-hand controls set by Magpie. Placeholder palette and scale written down. Visual style drafted, pending style frames.
+- **2026-12-09:** Fidelity target set by Magpie: detail comparable to Black & White 2 (2005). Draft budgets estimated from that era and a draft visual style written, both pending approval. Visual work items put on hold until the style is agreed. Job colours added. Weather named as a major part of the look.

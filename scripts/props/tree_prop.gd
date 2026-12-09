@@ -1,7 +1,8 @@
 class_name TreeProp
 extends Grabbable
 ## A tree. Rooted (static) until the hand rips it out of the ground, after
-## which it is an ordinary physics object. Later: a source of wood.
+## which it is an ordinary physics object. Woodcutters chop it for wood,
+## standing or fallen; when the wood runs out it is gone.
 
 enum Kind { PINE, BROADLEAF }
 
@@ -9,6 +10,8 @@ enum Kind { PINE, BROADLEAF }
 @export var size := 1.0
 
 var rooted := true
+var wood := 0
+var work_slots := WorkSlots.new(Balance.TREE_WORKERS)
 
 static var _trunk_mesh: CylinderMesh
 static var _pine_meshes: Array[CylinderMesh] = []
@@ -20,6 +23,8 @@ static var _broadleaf_material: StandardMaterial3D
 
 func _ready() -> void:
 	super()
+	add_to_group("trees")
+	wood = maxi(1, roundi(Balance.WOOD_PER_TREE * size))
 	freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
 	freeze = true
 	_ensure_placeholders()
@@ -47,6 +52,26 @@ func _ready() -> void:
 func grab() -> void:
 	rooted = false
 	super()
+
+
+func can_be_worked() -> bool:
+	return not is_held and wood > 0 and (rooted or linear_velocity.length() < 0.5)
+
+
+## Chops off up to [param amount] wood. The tree disappears when it runs out.
+func take(amount: int) -> int:
+	var got := mini(amount, wood)
+	wood -= got
+	if wood <= 0:
+		queue_free()
+	return got
+
+
+## Beside the trunk, on the side the woodcutter comes from.
+func work_position(from: Vector3, _rng: RandomNumberGenerator) -> Vector3:
+	var flat := Vector2(from.x - global_position.x, from.z - global_position.z)
+	var dir := flat.normalized() if flat.length() > 0.01 else Vector2(1.0, 0.0)
+	return global_position + Vector3(dir.x, 0.0, dir.y) * 1.3 * size
 
 
 func _build_placeholder() -> Node3D:

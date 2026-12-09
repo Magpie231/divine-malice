@@ -1,0 +1,157 @@
+class_name Jobs
+## Jobs, what they produce, where they are done, and how the player's
+## orders (a right-click command or a villager dropped by the hand) become
+## a job.
+
+enum Job { NONE, WOODCUTTER, QUARRIER, FARMER, FISHER }
+
+const NAMES := {
+	Job.NONE: "Idle",
+	Job.WOODCUTTER: "Woodcutter",
+	Job.QUARRIER: "Quarrier",
+	Job.FARMER: "Farmer",
+	Job.FISHER: "Fisher",
+}
+
+## Groups whose members can be worked, by job.
+const SITE_GROUPS := {
+	Job.WOODCUTTER: "trees",
+	Job.QUARRIER: "boulders",
+	Job.FARMER: "fields",
+}
+
+## How close to a work site a dropped villager must land to take that job.
+const DROP_SNAP_RADIUS := 5.0
+
+
+static func job_name(job: Job) -> String:
+	return NAMES[job]
+
+
+static func resource_of(job: Job) -> String:
+	match job:
+		Job.WOODCUTTER:
+			return "wood"
+		Job.QUARRIER:
+			return "stone"
+		Job.FARMER, Job.FISHER:
+			return "food"
+	return ""
+
+
+static func work_time(job: Job) -> float:
+	match job:
+		Job.WOODCUTTER:
+			return Balance.CHOP_TIME
+		Job.QUARRIER:
+			return Balance.MINE_TIME
+		Job.FARMER:
+			return Balance.FARM_TIME
+		Job.FISHER:
+			return Balance.FISH_TIME
+	return 1.0
+
+
+## Whether [param worker] may work [param site] right now.
+static func can_work(site: Node, worker: Node) -> bool:
+	if site == null or not is_instance_valid(site) or site.is_queued_for_deletion():
+		return false
+	if site.has_method("can_be_worked") and not site.can_be_worked():
+		return false
+	var slots: WorkSlots = site.get("work_slots")
+	return slots != null and slots.is_free_for(worker)
+
+
+## The best free site for [param job] near [param center], or null.
+static func find_site(tree: SceneTree, job: Job, center: Vector3, radius: float, worker: Node3D) -> Node3D:
+	if not SITE_GROUPS.has(job):
+		return null
+	var best: Node3D = null
+	var best_score := INF
+	for node in tree.get_nodes_in_group(SITE_GROUPS[job]):
+		var site := node as Node3D
+		var d := _flat_distance(site.global_position, center)
+		if d > radius or not can_work(site, worker):
+			continue
+		# Mostly "nearest to where I was told to work", partly "nearest to me".
+		var score := d + 0.5 * _flat_distance(site.global_position, worker.global_position)
+		if score < best_score:
+			best_score = score
+			best = site
+	return best
+
+
+## Where a worker should stand to work [param site].
+static func work_position(site: Node3D, from: Vector3, rng: RandomNumberGenerator) -> Vector3:
+	if site.has_method("work_position"):
+		return site.work_position(from, rng)
+	return site.global_position
+
+
+## The job an order on [param target] (or on the ground at [param point])
+## gives. [param on_water] is true when the order was given on the sea.
+static func job_for(target: Node, point: Vector3, on_water: bool, terrain: Terrain) -> Job:
+	if target is TreeProp:
+		return Job.WOODCUTTER
+	if target is Boulder:
+		return Job.QUARRIER
+	if target is Field:
+		return Job.FARMER
+	if target == null and (on_water or (terrain and terrain.is_shore(point))):
+		return Job.FISHER
+	return Job.NONE
+
+
+## A right-click order: work the target, idle at the storehouse, or walk to
+## the point and wait there.
+static func give_order(villager: Villager, target: Node, point: Vector3, on_water := false) -> Job:
+	if target is Storehouse:
+		villager.set_job(Job.NONE, (target as Node3D).global_position)
+		villager.order_move((target as Storehouse).deposit_point(villager.global_position))
+		return Job.NONE
+	var job := job_for(target, point, on_water, villager.terrain)
+	if job == Job.NONE:
+		villager.order_move(point)
+	else:
+		var site := target as Node3D
+		villager.set_job(job, site.global_position if site else point, site)
+	return job
+
+
+## A villager dropped gently by the hand takes the job of whatever they
+## land next to. Dropped on open ground they keep their job, but now look
+## for work around the new spot.
+static func assign_from_drop(villager: Villager, point: Vector3, on_water := false) -> Job:
+	var site := nearest_site(villager.get_tree(), point, DROP_SNAP_RADIUS)
+	if site is Storehouse:
+		villager.set_job(Job.NONE, site.global_position)
+		return Job.NONE
+	var job := job_for(site, point, on_water, villager.terrain)
+	if job != Job.NONE:
+		villager.set_job(job, site.global_position if site else point, site)
+		return job
+	villager.set_job(villager.job, point)
+	return villager.job
+
+
+## The nearest work site or storehouse within [param radius] of [param point].
+static func nearest_site(tree: SceneTree, point: Vector3, radius: float) -> Node3D:
+	var best: Node3D = null
+	var best_d := radius
+	for group: String in ["trees", "boulders", "fields", "storehouses"]:
+		for node in tree.get_nodes_in_group(group):
+			var site := node as Node3D
+			if site.get("is_held") == true:
+				continue
+			# Distance to the site's edge, so big buildings are easy to hit.
+			var d := _flat_distance(site.global_position, point)
+			if site.has_method("footprint_radius"):
+				d -= site.footprint_radius()
+			if d < best_d:
+				best_d = d
+				best = site
+	return best
+
+
+static func _flat_distance(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()

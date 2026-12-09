@@ -46,6 +46,28 @@ The tension: terror increases output now, but despair lowers the birth rate. Squ
 - **Pestilence:** spreads from villager to villager.
 - **Raise the Dead:** corpses become undead labourers.
 
+### Weather and the elements (draft)
+Weather is a major system. It is always there, the player shapes it directly, and it combines with miracles.
+
+- **The weather simulation:** a global wind (direction and strength), plus moving weather objects such as clouds, rain clouds and storm fronts, carried by the wind. Moisture and temperature set the general climate: wet, dry, hot, cold.
+- **Direct influence:** the god can push the weather around:
+  - Grab a cloud with the hand and drag it somewhere.
+  - Summon wind in a chosen direction.
+  - Seed rain or a storm.
+  - Bring on a heatwave or a cold snap.
+  Physical first: clouds are objects the hand can take hold of.
+- **Combinations:** the point of the system is that elements multiply each other:
+  - Wind fans fire. Flames spread downwind, faster in strong wind.
+  - Drought makes everything burn and makes crops fail. Rain puts fires out and waters fields.
+  - A storm cloud plus Lightning gives free, repeated strikes.
+  - Wind carries Pestilence downwind, through villages.
+  - A gale knocks villagers over and blows thrown objects further.
+  - Fog hides your work from onlookers: less awe, but quieter cruelty.
+  - Freezing turns the sea's edge to ice villagers can walk on, or fall through.
+- **Fire** becomes a system of its own when Fireball arrives: trees, fields and buildings have flammability, and burning spreads to neighbours based on wind and dryness.
+- **Weather as a resource:** a good god's village in a drought is ripe for a fire. Your own fields need rain. Timing your weather is part of being a competent tyrant.
+- **Open questions:** which weather is free to change and which costs belief? How fast should weather change on its own? Are there seasons?
+
 ### Rival good gods
 - Their villages have **devotion** to their god.
 - Your displays of power, seen by their villagers, build **awe** of you. When awe overtakes devotion, the village converts.
@@ -54,13 +76,13 @@ The tension: terror increases output now, but despair lowers the birth rate. Squ
 ## Controls
 
 **Left mouse: the physical hand**
-- Hold on an object to grab it. Release to drop it, or flick the mouse to throw.
-- Drag on empty ground to drag the land.
-- Double-click to fly the camera there.
+- Hold on an object or a villager to grab it. Release to drop it, or flick the mouse to throw.
+- Set a villager down gently next to a tree, boulder, field, the storehouse or the sea, and they take that job. On open ground they keep their job and look for work around the new spot.
+- Drag on empty ground to drag the land. Double-click to fly the camera there.
 
-**Right mouse: the commanding hand** (planned)
-- Click to select. Drag a box to select a group.
-- Right-click a target to give the obvious order.
+**Right mouse: the commanding hand**
+- Click a follower to select them. Drag a box to select a group. Shift adds to the selection. Esc clears it.
+- With followers selected, right-click a target to give the obvious order: a tree, a boulder, a field, the sea, the storehouse, or open ground to walk there and wait.
 
 **Camera**
 - Middle-drag rotates and tilts. The wheel zooms towards the cursor.
@@ -74,15 +96,21 @@ The tension: terror increases output now, but despair lowers the birth rate. Squ
 
 ## Build order
 
-- [x] **1. Island, camera and hand.** Procedural island with water, a god camera, and a hand that grabs and throws boulders and uproots trees. Asset slots for the hand, trees and boulders. *Awaiting Magpie's playtest.*
-- [ ] **2. Villagers and jobs.** Gathering wood, stone and food into the storehouse. The commanding hand: selecting and ordering.
+- [x] **1. Island, camera and hand.** Procedural island with water, a god camera, and a hand that grabs and throws boulders and uproots trees. Asset slots for the hand, trees and boulders.
+- [x] **2. Villagers and jobs.** Woodcutters, quarriers, farmers and fishers gather into the storehouse. The hand can grab villagers, drop them onto a job or throw them: hard landings, deep water and flying boulders are fatal. The commanding hand selects and orders. Resource bar, selection panel and message feed. *Awaiting Magpie's playtest.*
 - [ ] **3. Construction.** Placing blueprints, builders delivering materials, houses.
 - [ ] **4. Population.** Eating, births, children growing up, the housing limit.
 - [ ] **5. Faith.** Temple, worship, belief, influence.
 - [ ] **6. Fear and despair.**
-- [ ] **7. First miracles.** Fireball and Lightning.
-- [ ] **8. Sacrifice.** The altar and group rituals.
-- [ ] **9. Plague and undeath.** Pestilence and Raise the Dead.
-- [ ] **10. The good god.** Rival villages, awe and conversion.
-- [ ] **11. War.** Barracks, soldiers, attacking villages.
-- [ ] **12. First complete loop.** On-screen interface, winning and losing, a tuning pass.
+- [ ] **7. First miracles and fire.** Fireball and Lightning, and fire spreading through trees, fields and buildings.
+- [ ] **8. Weather.** Wind, clouds, rain, storms, drought. The hand can move clouds; weather combines with fire and lightning.
+- [ ] **9. Sacrifice.** The altar and group rituals.
+- [ ] **10. Plague and undeath.** Pestilence (carried by the wind) and Raise the Dead.
+- [ ] **11. The good god.** Rival villages, awe and conversion.
+- [ ] **12. War.** Barracks, soldiers, attacking villages.
+- [ ] **13. First complete loop.** On-screen interface, winning and losing, a tuning pass.
+
+**Known gaps from step 2**
+- Villagers walk in straight lines and steer only around water. They walk through buildings and get stuck in tight coves. Real pathfinding comes with construction.
+- Felled trees don't grow back yet.
+- Food has no use yet: eating arrives in step 4. Production rates will need rebalancing then.

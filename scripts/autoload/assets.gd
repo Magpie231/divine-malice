@@ -10,6 +10,9 @@ const HAND := "res://assets/models/hand/god_hand.glb"
 const TREE_PINE := "res://assets/models/props/tree_pine.glb"
 const TREE_BROADLEAF := "res://assets/models/props/tree_broadleaf.glb"
 const BOULDER := "res://assets/models/props/boulder_%d.glb"
+const VILLAGER := "res://assets/models/villagers/villager.glb"
+const STOREHOUSE := "res://assets/models/buildings/storehouse.glb"
+const FIELD := "res://assets/models/buildings/field.glb"
 
 var _cache := {}
 

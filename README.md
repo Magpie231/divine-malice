@@ -10,7 +10,10 @@ Open the folder in Godot 4.5 or later and press Play.
 
 | Control | Action |
 |---|---|
-| Left mouse (hold) | Grab a rock or tree. Release to drop, or flick to throw. |
+| Left mouse (hold) | Grab a rock, tree or follower. Release to drop, or flick to throw. |
+| Set a follower down by a tree, rock, field or the sea | They take that job |
+| Right-click a follower, or right-drag a box | Select (Shift adds, Esc clears) |
+| Right-click a tree, rock, field, the sea or the ground | Order the selected followers |
 | Left mouse drag on ground | Drag the land |
 | Double-click | Fly there |
 | Middle mouse drag | Rotate and tilt |

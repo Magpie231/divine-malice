@@ -18,8 +18,8 @@ func _run() -> void:
 	main.set("hide_os_cursor", false)
 	root.add_child(main)
 	await process_frame
-	var rig: GodCamera = main.get_node("GodCamera")
-	var focus := rig.home_focus
+	var rig = main.get_node("GodCamera")
+	var focus: Vector3 = rig.home_focus
 	if args.size() >= 6:
 		focus = Vector3(float(args[4]), 0.0, float(args[5]))
 	if args.size() >= 4:

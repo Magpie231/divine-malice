@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/world/terrain.gd" id="2_terrain"]
@@ -6,6 +6,8 @@
 [ext_resource type="Script" path="res://scripts/camera/god_camera.gd" id="4_camera"]
 [ext_resource type="Script" path="res://scripts/hand/god_hand.gd" id="5_hand"]
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="6_hud"]
+[ext_resource type="Script" path="res://scripts/sim/settlement.gd" id="7_settlement"]
+[ext_resource type="Script" path="res://scripts/hand/command_hand.gd" id="8_command"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
 sky_top_color = Color(0.32, 0.45, 0.68, 1)
@@ -48,6 +50,10 @@ terrain = NodePath("../Terrain")
 
 [node name="Props" type="Node3D" parent="."]
 
+[node name="Settlement" type="Node3D" parent="." node_paths=PackedStringArray("terrain")]
+script = ExtResource("7_settlement")
+terrain = NodePath("../Terrain")
+
 [node name="GodCamera" type="Node3D" parent="." node_paths=PackedStringArray("terrain")]
 script = ExtResource("4_camera")
 terrain = NodePath("../Terrain")
@@ -59,5 +65,12 @@ current = true
 script = ExtResource("5_hand")
 god_camera = NodePath("../GodCamera")
 
-[node name="HUD" type="CanvasLayer" parent="."]
+[node name="CommandHand" type="Node" parent="." node_paths=PackedStringArray("god_camera", "settlement")]
+script = ExtResource("8_command")
+god_camera = NodePath("../GodCamera")
+settlement = NodePath("../Settlement")
+
+[node name="HUD" type="CanvasLayer" parent="." node_paths=PackedStringArray("settlement", "command_hand")]
 script = ExtResource("6_hud")
+settlement = NodePath("../Settlement")
+command_hand = NodePath("../CommandHand")

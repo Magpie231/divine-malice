@@ -14,6 +14,7 @@ const DEFAULT_KEYS := {
 	"cam_rotate_right": [KEY_E],
 	"cam_home": [KEY_HOME],
 	"toggle_help": [KEY_F1],
+	"clear_selection": [KEY_ESCAPE],
 }
 
 const DEFAULT_MOUSE := {

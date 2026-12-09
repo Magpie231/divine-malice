@@ -27,6 +27,7 @@ var _chunks_per_side: int = 0
 var _shape := HeightMapShape3D.new()
 var _material := StandardMaterial3D.new()
 var _tint_noise := FastNoiseLite.new()
+var _shore_points := PackedVector3Array()
 
 
 func _ready() -> void:
@@ -163,6 +164,72 @@ func raycast(origin: Vector3, direction: Vector3, max_distance := 4000.0) -> Dic
 		if dir.y >= 0.0 and p.y > max_hill_height + 50.0:
 			break
 	return {}
+
+
+## True if (x, z) is land within [param radius] metres of the sea.
+func is_near_water(x: float, z: float, radius: float) -> bool:
+	for k: int in 8:
+		var a := k * TAU / 8.0
+		if height_at(x + cos(a) * radius, z + sin(a) * radius) < -0.3:
+			return true
+	return false
+
+
+## True if [param point] is low ground right by the sea (good for fishing).
+func is_shore(point: Vector3) -> bool:
+	var h := height_at(point.x, point.z)
+	return h < 2.5 and is_near_water(point.x, point.z, 8.0)
+
+
+## The nearest spot on the water's edge to [param from], or Vector3.INF.
+func nearest_shore(from: Vector3, max_distance: float) -> Vector3:
+	if _shore_points.is_empty():
+		_find_shore_points()
+	var best := Vector3.INF
+	var best_d := max_distance
+	for p in _shore_points:
+		var d := Vector2(p.x - from.x, p.z - from.z).length()
+		if d < best_d:
+			best_d = d
+			best = p
+	return best
+
+
+## Levels the ground around [param center] to [param height] within
+## [param radius] metres, blending back into the land over [param margin].
+## Rebuilds the affected meshes and the collider.
+func flatten(center: Vector3, radius: float, height: float, margin := 6.0) -> void:
+	var reach := radius + margin
+	var i0 := clampi(floori((center.x - reach + half_extent) / cell_size), 0, cells)
+	var i1 := clampi(ceili((center.x + reach + half_extent) / cell_size), 0, cells)
+	var j0 := clampi(floori((center.z - reach + half_extent) / cell_size), 0, cells)
+	var j1 := clampi(ceili((center.z + reach + half_extent) / cell_size), 0, cells)
+	for j: int in range(j0, j1 + 1):
+		for i: int in range(i0, i1 + 1):
+			var p := vertex_position(i, j)
+			var d := Vector2(p.x - center.x, p.z - center.z).length()
+			var w := 1.0 - smoothstep(radius, reach, d)
+			if w > 0.0:
+				heights[j * verts_per_side + i] = lerpf(p.y, height, w)
+	if _chunks.is_empty():
+		return
+	# Normals depend on neighbouring heights, so take one vertex extra each way.
+	var c0 := Vector2i(maxi(i0 - 1, 0) / CHUNK_CELLS, maxi(j0 - 1, 0) / CHUNK_CELLS)
+	var c1 := Vector2i(mini((i1 + 1) / CHUNK_CELLS, _chunks_per_side - 1), mini((j1 + 1) / CHUNK_CELLS, _chunks_per_side - 1))
+	for cz: int in range(c0.y, c1.y + 1):
+		for cx: int in range(c0.x, c1.x + 1):
+			_rebuild_chunk(cx, cz)
+	_build_collider()
+	_shore_points.clear()
+
+
+func _find_shore_points() -> void:
+	var stride := 2
+	for j: int in range(0, verts_per_side, stride):
+		for i: int in range(0, verts_per_side, stride):
+			var p := vertex_position(i, j)
+			if p.y > 0.3 and p.y < 1.5 and is_near_water(p.x, p.z, 4.0):
+				_shore_points.append(p)
 
 
 ## The heightmap as a single-channel float texture (used by the water shader).

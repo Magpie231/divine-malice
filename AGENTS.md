@@ -57,49 +57,74 @@ The game targets the Forward+ renderer. Shaders must still compile on Compatibil
 - Input: game code only refers to action names. Default bindings live in `scripts/autoload/controls.gd`.
 - **Art goes through asset slots.** Visuals are requested from `scripts/autoload/assets.gd`. If a file exists at a slot's path it is used; otherwise the code builds a procedural placeholder. Adding art never requires a code change, as long as it follows the slot's spec below.
 - Tests live in `tests/test_*.gd`, extend `TestCase`, and use methods named `test_*`.
+- Tuning numbers live in `scripts/sim/balance.gd`. Player-facing text, which must follow the bible's tone, lives in `scripts/sim/quips.gd` and `scripts/sim/names.gd`.
+- Scripts run with `-s` (the test runner, tools) are compiled before autoloads exist. Don't give them static types from game classes that use autoloads: load such scripts at runtime and use untyped variables.
 
 ## Work items for Sol/Astra
 
-Sol/Astra owns the visual assets. Each item below has a slot path: when the file appears at that path, the game uses it automatically. Change an item's **Status** when you start it (`in progress`) and when you finish it (`done`, with a one-line note). If a spec doesn't work for the art, propose a change in the item's notes rather than ignoring it.
+Sol/Astra owns the visual assets. **Don't start any visual work item until the bible's "Visual style" and "Fidelity and budgets" sections are marked _Agreed_.** Until then, the specs below are subject to change. Style frames (WI-05) are the exception: they help us agree the style.
+
+Each item below has a slot path: when the file appears at that path, the game uses it automatically. Change an item's **Status** when you start it (`in progress`) and when you finish it (`done`, with a one-line note). If a spec doesn't work for the art, propose a change in the item's notes rather than ignoring it.
 
 **General asset specs**
 - Format: glTF binary (`.glb`) for models; PNG for textures. Use 1 Godot unit = 1 metre, Y up, and models facing −Z.
-- Style: see the visual style section of the bible. Models must read clearly from a high god's-eye camera.
+- Style and budgets: follow the bible's "Visual style" and "Fidelity and budgets" sections. Every model must read clearly from a high god's-eye camera.
+- Materials: PBR (albedo, normal, roughness and, where needed, metallic and emission), unless the bible says otherwise.
 - Commit the source `.glb` and textures. If you can't run Godot, don't worry about `.import` files; they are generated the next time the project is opened.
-- Budgets are guides, not hard limits. Magpie's target machine has a 20 GB GPU, so choose quality over small memory savings, within reason.
 
 ### WI-01 · The god hand
-- **Status:** open
+- **Status:** on hold (style)
 - **Slot:** `assets/models/hand/god_hand.glb`
-- **What:** the player's left hand, the game's cursor and main character. Gaunt and clawed, with menace and some comedy. A grey-violet placeholder is in the game now; the look is open for proposals that fit the bible.
+- **What:** the player's left hand, the game's cursor and main character. Gaunt and clawed, with menace and some comedy.
 - **Orientation:** a left hand, palm down, fingers pointing along −Z, thumb on +X, forearm rising back and up towards +Z. Origin at the centre of the palm.
 - **Size:** palm about 1.7 m wide. The whole hand is about 4.5 m from wrist to fingertip. The game scales it with zoom.
-- **Rig and animation:** include an `AnimationPlayer` with an animation named `curl`. At 0 s the hand is flat and relaxed; at 1 s it is a closed grabbing fist. The game scrubs through it rather than playing it. Later animations can be added (pinch, point, slap); note them here.
-- **Budget:** 10 to 20 k triangles. PBR textures up to 4K.
+- **Rig and animation:** include an `AnimationPlayer` with an animation named `curl`. At 0 s the hand is flat and relaxed; at 1 s it is a closed grabbing fist. The game scrubs through it rather than playing it. Later animations (pinch, point, slap) will be added here.
+- **Budget:** see the bible (god hand row).
 
 ### WI-02 · Trees
-- **Status:** open
+- **Status:** on hold (style)
 - **Slots:** `assets/models/props/tree_pine.glb`, `assets/models/props/tree_broadleaf.glb`
-- **What:** the island's two tree types, which the hand can rip out and throw. Later they are the source of wood.
+- **What:** the island's two tree types. The hand can rip them out and throw them, and woodcutters chop them for wood.
 - **Spec:** origin at the base of the trunk. About 7 to 8 m tall. Keep the trunk and crown within a capsule of radius 0.7 m and height 6.5 m, which is the collision shape the code uses. The game varies scale by ±25%.
-- **Budget:** 1.5 to 4 k triangles each. Hundreds are on screen at once.
+- **Budget:** see the bible (tree row). Hundreds are on screen at once.
 
 ### WI-03 · Boulders
-- **Status:** open
+- **Status:** on hold (style)
 - **Slots:** `assets/models/props/boulder_0.glb` to `boulder_5.glb` (six variants)
-- **What:** rocks the hand can pick up and throw. Later they are a source of stone.
-- **Spec:** fits inside a sphere of radius 1 m, with the origin at the centre. The game scales boulders from 0.6 to 2.0. Collision currently uses the placeholder's shape, so keep the silhouette roughly round to slightly flattened.
-- **Budget:** 300 to 1,000 triangles each.
+- **What:** rocks the hand can throw and quarriers break up for stone. They shrink as they are quarried, so they must still look right scaled down to 35%.
+- **Spec:** fits inside a sphere of radius 1 m, with the origin at the centre. The game scales boulders from 0.6 to 2.0. Keep the silhouette roughly round to slightly flattened.
+- **Budget:** see the bible (boulder row).
 
 ### WI-04 · Ground textures
-- **Status:** open
+- **Status:** on hold (style)
 - **Path:** `assets/textures/terrain/` (sand, grass, lush grass, rock, sea bed; add dirt if useful)
-- **What:** tiling PBR sets (albedo, normal, roughness) at 2K. The terrain currently uses flat vertex colours. A splat-blending shader is a code task that will use these once they exist.
+- **What:** tiling PBR sets for the terrain. The terrain currently uses flat vertex colours. A splat-blending shader is a code task that will use these once they exist.
+- **Budget:** see the bible (terrain row).
 
 ### WI-05 · Style frames
 - **Status:** open
 - **Path:** `docs/art/`
-- **What:** a few concept images that pin down the look: the island in daylight, a corrupted village, the hand holding a villager. Agree the visual style section of the bible with Magpie before or alongside these.
+- **What:** a few concept images that pin down the look: the island in daylight, a village with its workers, the hand holding a villager, and the same village after the god has made an example of it. Use the draft "Visual style" section of the bible as the brief. Magpie approves the frames and the style section together.
+
+### WI-06 · Villager
+- **Status:** on hold (style)
+- **Slot:** `assets/models/villagers/villager.glb`
+- **What:** one rigged mortal, used for every follower. Job is shown by tunic colour (see the bible's palette), so the tunic needs to be tintable: a separate material, or a mask.
+- **Spec:** about 1.8 m tall, origin at the feet, facing −Z. Whatever they carry is held above the head, at about 1.95 m.
+- **Animations** in an `AnimationPlayer`: `idle`, `walk`, `carry` (walking with a load overhead), `work` (a generic chop/dig/haul loop), `held` (dangling and wriggling in the hand), `flail` (thrown through the air), `dead` (lying still).
+- **Budget:** see the bible (villager row). Hundreds can be on screen.
+
+### WI-07 · Storehouse
+- **Status:** on hold (style)
+- **Slot:** `assets/models/buildings/storehouse.glb`
+- **What:** the village store, where goods are delivered. Footprint 7 × 6 m, about 5.5 m to the ridge, with the door on the +Z side. Origin at ground level in the centre.
+- **Budget:** see the bible (small building row).
+
+### WI-08 · Field
+- **Status:** on hold (style)
+- **Slot:** `assets/models/buildings/field.glb`
+- **What:** a crop plot of 14 × 10 m, origin at the centre. Ground-hugging: the code drapes the placeholder over uneven terrain, so keep the art low and let the soil be a texture.
+- **Budget:** see the bible (field row).
 
 ### Coming later (not ready yet)
-Villagers (and their animation set), houses, the storehouse, the temple, the altar, fields, a quarry, the woodcutter's camp, miracle effects (fireball, lightning, pestilence, raising the dead), and interface art. Each gets a work item with a slot and specs once its system exists in code.
+Houses, the temple, the altar, the quarry, the woodcutter's camp, animals, weather (clouds, rain, storms, fog), miracle and fire effects, and interface art. Each gets a work item with a slot and specs once its system exists in code.
