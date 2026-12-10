@@ -102,7 +102,7 @@ static func raised(count: int) -> String:
 
 
 static func no_corpses() -> String:
-	return "Nobody here is dead enough. Bodies that burned, or came apart, won't rise."
+	return "Nobody here is dead enough. Bodies that burned, came apart or have been in the ground too long won't rise."
 
 
 ## A ring of [param count] celebrants was consumed for [param miracle_name].

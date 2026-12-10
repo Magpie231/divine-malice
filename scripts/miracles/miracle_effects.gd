@@ -78,13 +78,36 @@ static func raisable_corpses(tree: SceneTree, point: Vector3) -> Array[Villager]
 	return out
 
 
-## Raises every corpse that can rise near [param point]. Returns how many.
+## Fresh graves near [param point] whose occupant could still get up.
+static func raisable_graves(tree: SceneTree, point: Vector3) -> Array[Grave]:
+	var out: Array[Grave] = []
+	for node in tree.get_nodes_in_group("graves"):
+		var g := node as Grave
+		if g and g.can_rise() and Vector2(g.global_position.x - point.x, g.global_position.z - point.z).length() <= Balance.RAISE_RADIUS:
+			out.append(g)
+	return out
+
+
+## Whether Raise the Dead has anything to work on near [param point].
+static func anyone_to_raise(tree: SceneTree, point: Vector3) -> bool:
+	return not raisable_corpses(tree, point).is_empty() \
+		or (Settlement.player != null and not raisable_graves(tree, point).is_empty())
+
+
+## Raises every corpse that can rise near [param point], and the occupants
+## of fresh graves there, for the evil god. Returns how many.
 static func raise_dead(parent: Node, point: Vector3) -> int:
 	var raised := 0
 	for v in raisable_corpses(parent.get_tree(), point):
 		Effects.raise(parent, v.global_position)
 		v.rise()
 		raised += 1
+	if Settlement.player:
+		for g in raisable_graves(parent.get_tree(), point):
+			var at := g.global_position
+			if g.rise_for(Settlement.player):
+				Effects.raise(parent, at)
+				raised += 1
 	if raised > 0:
 		Events.terrify(point, Balance.FEAR_OF_MIRACLE, Balance.MIRACLE_FEAR_RADIUS)
 		Events.say(Quips.raised(raised))

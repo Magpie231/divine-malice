@@ -170,7 +170,7 @@ func check(point: Vector3) -> String:
 		return "The sky is not listening."
 	if kind == MiracleDefs.Kind.PESTILENCE and Pestilence.current == null:
 		return "Nothing here will catch."
-	if kind == MiracleDefs.Kind.RAISE_DEAD and MiracleEffects.raisable_corpses(get_tree(), point).is_empty():
+	if kind == MiracleDefs.Kind.RAISE_DEAD and not MiracleEffects.anyone_to_raise(get_tree(), point):
 		return Quips.no_corpses()
 	var souls := MiracleDefs.souls(kind)
 	if souls > 0:

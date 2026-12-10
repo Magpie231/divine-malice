@@ -48,6 +48,11 @@ const BURY_DELAY := 30.0
 const BURY_TIME := 8.0
 const BURY_RADIUS := 60.0
 const GRAVE_LIFETIME := 900.0
+## Raise the Dead still reaches a grave this young (seconds). What climbs
+## out has spent its time in the ground: it lasts this share of an undead
+## lifetime.
+const GRAVE_FRESH_TIME := 180.0
+const GRAVE_RISEN_LIFETIME := 0.5
 
 # The woodland growing back
 ## Seconds between seeds (one tree drops one, if the ground suits it).

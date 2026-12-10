@@ -65,7 +65,7 @@ The tension: terror increases output now, but despair lowers the birth rate. Squ
 - **Hellfire (great miracle: 60 belief and 6 celebrants):** for twelve seconds, sixteen burning stones rain down over 24 m around the hand, each bursting like a small fireball (4.5 m) and setting everything around it alight. The wind leans the fall. Stones that land in the sea fizzle.
 - *Later great miracles:* one for each step that adds a system (a plague, a rising of the dead, a war).
 - **Pestilence (35):** releases a miasma over the hand (see Plague and undeath).
-- **Raise the Dead (30):** every body within 15 m of the hand gets up again as an undead labourer. Burned bodies, children and the already-decayed stay down. With no bodies in reach it can't be cast.
+- **Raise the Dead (30):** every body within 15 m of the hand gets up again as an undead labourer. Burned bodies, children and the already-decayed stay down. Graves less than three minutes old break open too: their occupants climb out undead, but with half the usual time before they fall apart, so a body is worth more raised before the diggers reach it. With no bodies or fresh graves in reach it can't be cast.
 
 ### Weather and the elements
 Weather is a major system. It is always there, the player shapes it directly, and it combines with miracles. Step 8 built the first version; the items marked *later* are still to come.
@@ -112,7 +112,7 @@ Weather is a major system. It is always there, the player shapes it directly, an
 
 ### The woodland and the dead
 - **Trees grow back:** every six seconds one grown, living tree drops a seed 4 to 12 m away. A sapling comes up if the ground is dry, not too high or steep, at least 3.5 m from other trees, clear of rocks and at least 8 m from anything built. Saplings take five minutes to grow into a tree worth chopping, and the island never holds more trees than it started with. Saplings don't stop building: a building site tramples them. They aren't work sites either, so setting a follower down by one doesn't make them a woodcutter. A sapling pulled up by the hand, or a burnt stick with no wood left, rots away after 30 seconds on the ground.
-- **Burials:** a body that has lain still for 30 seconds inside a village's influence is buried by its nearest idle follower within 60 m (one digger a body; workers keep working). The digging takes eight seconds and leaves a grave mound that sinks away after fifteen minutes. A buried body is gone: it can't be raised, and a plague corpse stops spreading. The 30 seconds are the god's chance to raise or use it first, and they start again whenever the hand picks the body up. A body left on an altar or a roof stays there; the diggers don't climb. The burial is news only when the god's own people do it. Diggers can catch the plague from the body they are burying.
+- **Burials:** a body that has lain still for 30 seconds inside a village's influence is buried by its nearest idle follower within 60 m (one digger a body; workers keep working). The digging takes eight seconds and leaves a grave mound that sinks away after fifteen minutes. A buried body is mostly gone: a plague corpse stops spreading, and only Raise the Dead within three minutes can bring it back, at half its worth. The 30 seconds are the god's chance to raise or use it whole first, and they start again whenever the hand picks the body up. A body left on an altar or a roof stays there; the diggers don't climb. The burial is news only when the god's own people do it. Diggers can catch the plague from the body they are burying.
 
 ### Rival good gods
 - **Mercy Point** is founded at the start, at least 150 m from your village on the flattest open plain: a store, a field, three houses, a shrine, and nine people in bleached cloth, two of them at prayer. It lives by the same rules as your village (work, meals, births, fear) but its news only reaches you marked with its name, and only when it's yours to care about.
@@ -201,7 +201,7 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - Rain doesn't send villagers indoors. Weather has no sound yet.
 - Miracle effects are particles and lights; there is no sound yet.
 - Buildings now cost about three times as much (Magpie's call), so wood and stone are spent as fast as two gatherers each bring them in. Builders carry 20 at a time so the hauling doesn't take longer than the building.
-- Bodies outside every village's influence lie where they fall for five minutes. Graves are only scenery: Raise the Dead can't reach into them (a later great miracle could).
+- Bodies outside every village's influence lie where they fall for five minutes. Raise the Dead reaches only fresh graves; a great miracle that empties a whole graveyard is still to come.
 - The sick go home, but nobody nurses them and the family doesn't come home to them (villagers never go home). A quarantine the player orders, or the good god offers, could come next.
 - Villagers eat from the store wherever they are. Walking home or to the store to eat would be more physical, at the cost of a lot of walking.
 - **The first loop** (step 13 playthroughs; partly tuned since):

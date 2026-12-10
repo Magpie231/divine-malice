@@ -449,23 +449,42 @@ func can_rise() -> bool:
 		and not undead and not cause_of_death in ["burned", "lightning", "decayed"]
 
 
-## Gets up again, undead: a worker who never eats, sleeps, fears or prays,
-## and falls apart after a few minutes.
-func rise() -> void:
-	if not can_rise():
+## Climbs out of a fresh grave: someone just spawned for the god, made
+## undead, with less time left than a body raised where it fell.
+func rise_from_grave() -> void:
+	if not is_alive() or undead:
 		return
+	_become_undead(Balance.UNDEAD_LIFETIME * Balance.GRAVE_RISEN_LIFETIME)
+	state = State.IDLE
+	work_center = global_position
+	_model.set_undead()
+	_model.set_job(job)
+	_next_task()
+
+
+func _become_undead(lifetime: float) -> void:
 	undead = true
-	undead_time = Balance.UNDEAD_LIFETIME
+	undead_time = lifetime
 	health = Health.IMMUNE
 	health_time = 0.0
 	fear = 0.0
 	despair = 0.0
 	broken = false
 	hunger = 0.0
-	cause_of_death = ""
+	if has_home():
+		home.residents.erase(self)
 	home = null
 	job = Jobs.Job.NONE
 	work_target = null
+
+
+## Gets up again, undead: a worker who never eats, sleeps, fears or prays,
+## and falls apart after a few minutes.
+func rise() -> void:
+	if not can_rise():
+		return
+	_become_undead(Balance.UNDEAD_LIFETIME)
+	cause_of_death = ""
 	remove_from_group("corpses")
 	add_to_group("villagers")
 	add_to_group("flammable")
@@ -744,6 +763,7 @@ func lay_to_rest(digger: Villager) -> void:
 		at.y = terrain.height_at(at.x, at.z)
 	var grave := Grave.new()
 	grave.buried_name = villager_name
+	grave.risable = can_rise()
 	grave.position = at
 	grave.rotation.y = rotation.y
 	get_parent().add_child(grave)

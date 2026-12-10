@@ -218,6 +218,46 @@ func test_raise_the_dead() -> void:
 	check(living.is_alive(), "the living are unaffected")
 
 
+func test_raise_the_dead_reaches_fresh_graves() -> void:
+	var w := _world()
+	var settlement: Settlement = w.settlement
+	var buried := _person(settlement, Vector3(0, 5, 6), "Ndali")
+	var child := _person(settlement, Vector3(4, 5, 6), "Small")
+	child.is_child = true
+	var digger := _person(settlement, Vector3(30, 5, 30), "Digger")
+	await tree.process_frame
+	buried.die("splat")
+	child.die("splat")
+	_pin(buried)
+	_pin(child)
+	buried.lay_to_rest(digger)
+	child.lay_to_rest(digger)
+	await tree.process_frame
+	var graves := MiracleEffects.raisable_graves(tree, Vector3(0, 5, 5))
+	check(graves.size() == 1, "a fresh adult grave can be raised; a child's can't (%d)" % graves.size())
+	check(MiracleEffects.anyone_to_raise(tree, Vector3(0, 5, 5)), "so the miracle has something to work on")
+	var before := settlement.undead_count()
+	check(MiracleEffects.raise_dead(settlement, Vector3(0, 5, 5)) == 1, "the grave gives up its occupant")
+	check(settlement.undead_count() == before + 1, "who works for the god")
+	var risen: Villager = null
+	for v in settlement.villagers:
+		if v.undead:
+			risen = v
+	check(risen != null and risen.villager_name == "Ndali", "under the same name")
+	check(risen != null and risen.undead_time <= Balance.UNDEAD_LIFETIME * Balance.GRAVE_RISEN_LIFETIME + 0.01, "with less time left than a body raised where it fell")
+	await tree.process_frame
+	check(MiracleEffects.raisable_graves(tree, Vector3(0, 5, 5)).is_empty(), "the grave is empty now")
+	var old := _person(settlement, Vector3(-6, 5, 6), "Old")
+	await tree.process_frame
+	old.die("splat")
+	_pin(old)
+	old.lay_to_rest(digger)
+	await tree.process_frame
+	for g in tree.get_nodes_in_group("graves"):
+		g._age = Balance.GRAVE_FRESH_TIME + 1.0
+	check(not MiracleEffects.anyone_to_raise(tree, Vector3(0, 5, 5)), "an old grave stays shut")
+
+
 func test_the_undead_neither_pray_nor_please() -> void:
 	var w := _world()
 	var settlement: Settlement = w.settlement

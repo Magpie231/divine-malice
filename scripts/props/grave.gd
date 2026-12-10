@@ -7,7 +7,28 @@ const SIZE := Vector3(0.9, 0.35, 2.0)
 
 ## Who lies here.
 var buried_name := ""
+## Whether the body could have been raised when it went in (not a child,
+## not burned). Raise the Dead reaches it while the grave is fresh.
+var risable := false
 var _age := 0.0
+
+
+## Whether Raise the Dead can still pull someone out of this grave.
+func can_rise() -> bool:
+	return risable and _age < Balance.GRAVE_FRESH_TIME and not is_queued_for_deletion()
+
+
+## Breaks the grave open and returns its occupant, undead, working for
+## [param settlement]. Returns null if it can't rise.
+func rise_for(settlement: Settlement) -> Villager:
+	if not can_rise() or settlement == null:
+		return null
+	var v := settlement.spawn_villager(global_position, Jobs.Job.NONE, buried_name)
+	v.rotation.y = rotation.y
+	v.rise_from_grave()
+	risable = false
+	queue_free()
+	return v
 
 
 func _ready() -> void:
