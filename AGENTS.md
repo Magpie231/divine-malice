@@ -321,20 +321,20 @@ Each item below has a slot path: when the file appears at that path, the game us
 **Note on the Hellfire great miracle:** its burning stones reuse the fireball model (WI-13) at 0.8 scale, with the fire effect (WI-12) trailing behind them, and each stone bursts with the explosion effect at 4.5 m. No separate asset is needed unless the reuse looks wrong.
 
 ### WI-28 · Well
-- **Status:** open
+- **Status:** in progress
 - **Slot:** `assets/models/buildings/well.glb`
 - **What:** the village well, where firefighters fill their buckets. Footprint 3 × 3 m, origin at ground level in the centre. A ring of fitted stone about 2 m across and 0.9 m high with dark water inside, two posts and a crossbar with a rope and a bucket, and a scrap of reed roof, about 2.6 m to the top. Firefighters stand on any side to draw water, so keep the ring clear all round. The village's stone and reed; worn, much used.
 - **Damage:** buildings now break (see the design's "Buildings that break"): the game swaps a damaged building's materials for its own damage shader, copying the albedo, normal and roughness textures, roughness, metallic and emission. Keep to standard PBR materials (no custom shaders) so the damage shows.
 - **Budget:** under 1,500 triangles.
 
 ### WI-29 · Bucket
-- **Status:** open
+- **Status:** in progress
 - **Slot:** `assets/models/props/bucket.glb`
 - **What:** the wooden bucket a firefighter carries over their head, full of water. About 0.45 m across and 0.4 m tall, origin at the centre of its base; the game holds it at the villager's carry point (1.95 m, like the other loads in WI-06). Water at the brim. A rope handle is welcome.
 - **Budget:** under 300 triangles. Dozens may be carried at once.
 
 ### WI-30 · Splash effect
-- **Status:** open
+- **Status:** in progress
 - **Slot:** `assets/effects/splash.tscn`
 - **What:** a bucket of water thrown on a fire: a burst of drops arcing out and a puff of white steam, about 1.5 seconds. Built for a **1 m** scale with the origin where the water lands, about 1.6 m up the burning wall; the game doesn't scale it. One-shot and emitting on its own; the game removes it after 1.6 seconds. Cold, pale water colours against the fire's orange.
 - **Budget:** cheap, like WI-12. It must work on the Compatibility renderer.
