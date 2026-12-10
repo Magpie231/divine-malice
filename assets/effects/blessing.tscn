@@ -1,0 +1,96 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/effects/textures/spark.png" id="1_wowhw"]
+[ext_resource type="Texture2D" path="res://assets/effects/textures/haze.png" id="2_oo55r"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4tudh"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("1_wowhw")
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_2n2vy"]
+material = SubResource("StandardMaterial3D_4tudh")
+size = Vector2(0.145, 0.21)
+
+[sub_resource type="Curve" id="Curve_n7www"]
+_limits = [0.0, 2.0, 0.0, 1.0]
+_data = [Vector2(0, 0.51), 0.0, 0.0, 0, 0, Vector2(0.33333334, 1), 0.0, 0.0, 0, 0, Vector2(0.6666667, 0.7), 0.0, 0.0, 0, 0, Vector2(1, 0.13), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="Gradient" id="Gradient_odyfh"]
+offsets = PackedFloat32Array(0, 0.33333334, 0.6666667, 1)
+colors = PackedColorArray(1, 0.90619606, 0.6778039, 1, 1, 0.81960785, 0.38039216, 1, 0.63, 0.51635295, 0.23964706, 0.6, 1, 0.81960785, 0.38039216, 0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_77fjl"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("2_oo55r")
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_plc2g"]
+material = SubResource("StandardMaterial3D_77fjl")
+size = Vector2(0.29, 0.48)
+
+[sub_resource type="Curve" id="Curve_wjxu3"]
+_limits = [0.0, 2.0, 0.0, 1.0]
+_data = [Vector2(0, 0.56), 0.0, 0.0, 0, 0, Vector2(0.33333334, 0.81), 0.0, 0.0, 0, 0, Vector2(0.6666667, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.9), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="Gradient" id="Gradient_bjqh3"]
+offsets = PackedFloat32Array(0, 0.33333334, 0.6666667, 1)
+colors = PackedColorArray(1, 0.81960785, 0.38039216, 0, 1, 0.81960785, 0.38039216, 0.3, 0.73, 0.59831375, 0.2776863, 0.18, 1, 0.81960785, 0.38039216, 0)
+
+[node name="Blessing" type="Node3D" unique_id=420660330]
+
+[node name="RisingMotes" type="CPUParticles3D" parent="." unique_id=1327626966]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.31, 0)
+cast_shadow = 0
+amount = 24
+lifetime = 1.12
+one_shot = true
+explosiveness = 0.75
+local_coords = true
+mesh = SubResource("QuadMesh_2n2vy")
+emission_shape = 1
+emission_sphere_radius = 0.58
+direction = Vector3(0, 1, 0)
+spread = 43.0
+gravity = Vector3(0, 0.35, 0)
+initial_velocity_min = 0.25
+initial_velocity_max = 1.03
+scale_amount_min = 0.66
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("Curve_n7www")
+color_ramp = SubResource("Gradient_odyfh")
+
+[node name="FadingWake" type="CPUParticles3D" parent="." unique_id=2027658517]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.44, 0)
+cast_shadow = 0
+amount = 10
+lifetime = 1.4
+one_shot = true
+explosiveness = 0.9
+local_coords = true
+mesh = SubResource("QuadMesh_plc2g")
+emission_shape = 1
+emission_sphere_radius = 0.4814
+direction = Vector3(0, 1, 0)
+spread = 27.95
+gravity = Vector3(0, 0.12, 0)
+initial_velocity_min = 0.155
+initial_velocity_max = 0.6386
+scale_amount_min = 0.6
+scale_amount_max = 1.16
+scale_amount_curve = SubResource("Curve_wjxu3")
+color_ramp = SubResource("Gradient_bjqh3")

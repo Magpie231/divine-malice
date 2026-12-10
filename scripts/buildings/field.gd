@@ -18,7 +18,7 @@ var fallow_time := 0.0
 var moisture := Balance.MOISTURE_BASE
 
 var _crops: Node3D
-var _soil_material: StandardMaterial3D
+var _soil_materials: Dictionary[StandardMaterial3D, Color] = {}
 
 
 func _ready() -> void:
@@ -61,9 +61,8 @@ func weather(rain: float, climate: float, heat: bool, dt: float) -> void:
 		var rate := Balance.FIELD_DRYING_RATE * (3.0 if heat else 1.0)
 		moisture = move_toward(moisture, goal, rate * dt)
 	moisture = clampf(moisture, 0.0, 1.0)
-	if _soil_material and fallow_time <= 0.0:
-		# Wet soil is darker; parched soil pales.
-		_soil_material.albedo_color = SOIL_COLOR.lerp(Color(0.60, 0.45, 0.32), clampf(0.5 - moisture, 0.0, 0.5) * 2.0).darkened(clampf(moisture - 0.5, 0.0, 0.5) * 0.6)
+	if fallow_time <= 0.0:
+		_tint_soil()
 
 
 func _physics_process(delta: float) -> void:
@@ -74,8 +73,7 @@ func _physics_process(delta: float) -> void:
 		fallow_time = 0.0
 		if _crops:
 			_crops.visible = true
-		if _soil_material:
-			_soil_material.albedo_color = SOIL_COLOR
+		_tint_soil()
 
 
 # --- Fire ---------------------------------------------------------------
@@ -97,9 +95,17 @@ func burn_out() -> void:
 	fallow_time = Balance.FIELD_REGROW_TIME
 	if _crops:
 		_crops.visible = false
-	if _soil_material:
-		_soil_material.albedo_color = Color(0.10, 0.08, 0.07)
+	_tint_soil()
 	Settlement.tell_about(self, Quips.burned_down("Field"))
+
+
+func _tint_soil() -> void:
+	var dry := clampf(0.5 - moisture, 0.0, 0.5) * 2.0
+	var wet := clampf(moisture - 0.5, 0.0, 0.5) * 0.6
+	for material: StandardMaterial3D in _soil_materials:
+		var base := _soil_materials[material]
+		material.albedo_color = base * Color(0.26, 0.22, 0.23) if fallow_time > 0.0 \
+			else base.lerp(base.lightened(0.25), dry).darkened(wet)
 
 
 ## A random spot among the crops.
@@ -118,9 +124,24 @@ func _ground(local_x: float, local_z: float) -> float:
 func _build_placeholder() -> void:
 	var custom := Assets.instance_or_null(Assets.FIELD)
 	if custom:
+		custom.scale = Vector3(size.x / 14.0, 1.0, size.y / 10.0)
 		add_child(custom)
 		# The artist's crops are a child named "Crops" (see AGENTS.md, WI-08).
 		_crops = custom.find_child("Crops", true, false) as Node3D
+		if _crops:
+			_crops.visible = fallow_time <= 0.0
+		for instance: MeshInstance3D in custom.find_children("*", "MeshInstance3D", true, false):
+			if terrain:
+				_drape_mesh(instance)
+			if instance == _crops or (_crops != null and _crops.is_ancestor_of(instance)):
+				continue
+			for surface: int in instance.get_surface_override_material_count():
+				var material := instance.mesh.surface_get_material(surface) as StandardMaterial3D
+				if material:
+					var local := material.duplicate() as StandardMaterial3D
+					instance.set_surface_override_material(surface, local)
+					_soil_materials[local] = local.albedo_color
+		_tint_soil()
 		return
 	# Soil: a grid that follows the ground, lifted slightly.
 	var st := SurfaceTool.new()
@@ -142,8 +163,9 @@ func _build_placeholder() -> void:
 	st.generate_normals()
 	var soil := MeshInstance3D.new()
 	soil.mesh = st.commit()
-	_soil_material = _material(SOIL_COLOR)
-	soil.material_override = _soil_material
+	var soil_material := _material(SOIL_COLOR)
+	_soil_materials[soil_material] = SOIL_COLOR
+	soil.material_override = soil_material
 	add_child(soil)
 	# Crops: rows of small tufts.
 	# Millet: tall thin stalks with a heavy golden head.
@@ -168,6 +190,25 @@ func _build_placeholder() -> void:
 	crop_instance.material_override = _material(Color(0.62, 0.50, 0.24))
 	add_child(crop_instance)
 	_crops = crop_instance
+
+
+## Each plot has its own surface because the ground underneath can slope.
+func _drape_mesh(instance: MeshInstance3D) -> void:
+	var source := instance.mesh as ArrayMesh
+	if source == null:
+		return
+	var draped := ArrayMesh.new()
+	for surface: int in source.get_surface_count():
+		var arrays := source.surface_get_arrays(surface)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		for i: int in vertices.size():
+			var local := to_local(instance.to_global(vertices[i]))
+			local.y += _ground(local.x, local.z)
+			vertices[i] = instance.to_local(to_global(local))
+		arrays[Mesh.ARRAY_VERTEX] = vertices
+		draped.add_surface_from_arrays(source.surface_get_primitive_type(surface), arrays)
+		draped.surface_set_material(surface, source.surface_get_material(surface))
+	instance.mesh = draped
 
 
 func _material(color: Color) -> StandardMaterial3D:

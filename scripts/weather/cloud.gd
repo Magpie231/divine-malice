@@ -177,10 +177,13 @@ func _build_visual() -> void:
 	var custom := Assets.instance_or_null(Assets.CLOUD)
 	if custom:
 		custom.scale = Vector3.ONE * radius
-		for node in custom.find_children("*", "GeometryInstance3D", true, false):
-			(node as GeometryInstance3D).material_override = _material
 		_visual = custom
 		add_child(custom)
+		var shells := custom.find_children("*", "MeshInstance3D", true, false)
+		if custom is MeshInstance3D:
+			shells.append(custom)
+		for shell: MeshInstance3D in shells:
+			_apply_shell(shell)
 		return
 	_visual = Node3D.new()
 	add_child(_visual)
@@ -222,14 +225,18 @@ func _build_visual() -> void:
 	var mesh := st.commit()
 	var puffs := MeshInstance3D.new()
 	puffs.mesh = mesh
-	puffs.material_override = _material
-	puffs.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_visual.add_child(puffs)
+	_apply_shell(puffs)
+
+
+func _apply_shell(shell: MeshInstance3D) -> void:
+	shell.material_override = _material
+	shell.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# A see-through cloud casts no shadow, so an invisible solid twin does.
 	var shadow := MeshInstance3D.new()
-	shadow.mesh = mesh
+	shadow.mesh = shell.mesh
 	shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-	_visual.add_child(shadow)
+	shell.add_child(shadow)
 	_shadows.append(shadow)
 
 

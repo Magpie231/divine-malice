@@ -91,6 +91,9 @@ static func rain(radius: float, heavy: bool) -> Node3D:
 	var custom := Assets.instance_or_null(Assets.FX_RAIN)
 	if custom:
 		custom.scale = Vector3(radius, 1.0, radius)
+		var streaks := custom.get_node_or_null("Drops") as CPUParticles3D
+		if streaks:
+			streaks.amount = clampi(roundi(radius * radius * (1.0 if heavy else 0.6)), 40, 320)
 		return custom
 	var drops := CPUParticles3D.new()
 	drops.name = "Rain"
@@ -276,7 +279,10 @@ static func bolt(parent: Node, from: Vector3, to: Vector3, seed_value: int) -> N
 	parent.add_child(root)
 	root.global_position = to
 	if custom:
-		custom.scale = Vector3(1.0, from.distance_to(to), 1.0)
+		var span := from - to
+		custom.scale = Vector3(1.0, span.length(), 1.0)
+		if not span.is_zero_approx():
+			custom.quaternion = Quaternion(Vector3.UP, span.normalized())
 		root.add_child(custom)
 	else:
 		var mesh_instance := MeshInstance3D.new()

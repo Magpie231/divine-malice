@@ -800,6 +800,8 @@ func _lunge(point: Vector3, step: float) -> void:
 ## One blow at [param foe]: a fright, and often a death, unless their god
 ## turns it aside.
 func _strike(foe: Villager) -> void:
+	if _model:
+		_model.strike()
 	foe.add_fear(0.3)
 	if _rng.randf() >= Balance.STRIKE_KILL_CHANCE:
 		return

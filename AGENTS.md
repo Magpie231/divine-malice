@@ -73,7 +73,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - Commit the source `.glb` and textures. If you can't run Godot, don't worry about `.import` files; they are generated the next time the project is opened.
 
 ### WI-01 · The god hand
-- **Status:** open
+- **Status:** done (rigged left hand with a one-second curl clip)
 - **Slot:** `assets/models/hand/god_hand.glb`
 - **What:** the player's left hand, the game's cursor and main character. Gaunt and clawed, with menace and some comedy.
 - **Orientation:** a left hand, palm down, fingers pointing along −Z, thumb on +X, forearm rising back and up towards +Z. Origin at the centre of the palm.
@@ -82,21 +82,22 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (god hand row).
 
 ### WI-02 · Trees
-- **Status:** open
+- **Status:** done (pine and umbrella broadleaf with separately named, burnable foliage)
 - **Slots:** `assets/models/props/tree_pine.glb`, `assets/models/props/tree_broadleaf.glb`
 - **What:** the island's two tree types. The hand can rip them out and throw them, and woodcutters chop them for wood.
 - **Spec:** origin at the base of the trunk. About 7 to 8 m tall. Keep the trunk and crown within a capsule of radius 0.7 m and height 6.5 m, which is the collision shape the code uses. The game varies scale by ±25%. When a tree burns, meshes whose names start with `leaves` are hidden and the rest turns black, so keep foliage in separate meshes named `leaves…`.
 - **Budget:** see the bible (tree row). Hundreds are on screen at once.
+- **Collision note:** the canopy reaches beyond the 6.5 m trunk capsule to preserve the approved silhouette.
 
 ### WI-03 · Boulders
-- **Status:** open
+- **Status:** done (six faceted boulder models)
 - **Slots:** `assets/models/props/boulder_0.glb` to `boulder_5.glb` (six variants)
 - **What:** rocks the hand can throw and quarriers break up for stone. They shrink as they are quarried, so they must still look right scaled down to 35%.
 - **Spec:** fits inside a sphere of radius 1 m, with the origin at the centre. The game scales boulders from 0.6 to 2.0. Keep the silhouette roughly round to slightly flattened.
 - **Budget:** see the bible (boulder row).
 
 ### WI-04 · Ground textures
-- **Status:** open
+- **Status:** done (six tiling albedo, normal and roughness sets)
 - **Path:** `assets/textures/terrain/` (sand, grass, lush grass, rock, sea bed; add dirt if useful)
 - **What:** tiling PBR sets for the terrain. The terrain currently uses flat vertex colours. A splat-blending shader is a code task that will use these once they exist.
 - **Budget:** see the bible (terrain row).
@@ -107,48 +108,48 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **What:** four concept images establish the look of the storm-lit island, the working village, the god hand and the village aftermath.
 
 ### WI-06 · Villager
-- **Status:** open
+- **Status:** done (13 clips, tintable skin and cloth, and a soldier spear)
 - **Slot:** `assets/models/villagers/villager.glb`
 - **What:** one rigged mortal, used for every follower. Use the bible’s job colours for tintable cloth accents. A separate material or a mask keeps the woven workwear’s main colours consistent.
 - **Spec:** about 1.8 m tall, origin at the feet, facing −Z. Whatever they carry is held above the head, at about 1.95 m.
-- **Animations** in an `AnimationPlayer`: `idle`, `walk`, `carry` (walking with a load overhead), `work` (a generic chop/dig/haul loop), `held` (dangling and wriggling in the hand), `flail` (thrown through the air), `dead` (lying still). Useful later: `pray` (kneeling, for worshippers), `cower` (a frightened flinch) and `mope` (sitting, head down, for broken villagers); until then the code fakes these.
+- **Animations** in an `AnimationPlayer`: `idle`, `walk`, `carry` (walking with a load overhead), `work` (a generic chop/dig/haul loop), `held` (dangling and wriggling in the hand), `flail` (thrown through the air), `dead` (lying still). The rig also includes `pray`, `cower`, `mope`, `cough`, `shamble`, and `strike`.
 - **Children** use the same model scaled to 62%. If that looks wrong, a separate `villager_child.glb` slot can be added.
 - **Budget:** see the bible (villager row). Hundreds can be on screen.
 
 ### WI-07 · Storehouse
-- **Status:** open
+- **Status:** done (red-earth granary with three curved reed roofs)
 - **Slot:** `assets/models/buildings/storehouse.glb`
 - **What:** the village store, where goods are delivered. Footprint 7 × 6 m, about 5.5 m to the ridge, with the door on the +Z side. Origin at ground level in the centre.
 - **Budget:** see the bible (small building row).
 
 ### WI-08 · Field
-- **Status:** open
+- **Status:** done (terrain-conforming millet and soil with a separate Crops node)
 - **Slot:** `assets/models/buildings/field.glb`
 - **What:** a crop plot of 14 × 10 m, origin at the centre. Ground-hugging: the code drapes the placeholder over uneven terrain, so keep the art low and let the soil be a texture. Put the crops in a child node named `Crops`: the game hides it while a burnt field lies fallow.
 - **Budget:** see the bible (field row).
 
 ### WI-09 · House
-- **Status:** open
+- **Status:** done (red-earth family home with curved woven roof)
 - **Slot:** `assets/models/buildings/house.glb`
 - **What:** a family cottage for up to four villagers. Footprint 6 × 5 m (long side along X), about 5 m to the ridge, door on the +Z side. Origin at ground level in the centre. Hundreds may exist, so it should be cheap, and a couple of material or roof variations would help later.
 - **Construction:** while a house is being built, the game shows this same model squashed vertically from 0 to full height. If that looks bad with the real model, say so; a separate build-stage model or a `build` animation (0 s bare foundation to 1 s finished) can be added.
 - **Budget:** see the bible (small building row).
 
 ### WI-10 · Construction site
-- **Status:** open
+- **Status:** done (scaled site markings with stakes, fibre line and cleared soil)
 - **Slot:** `assets/models/buildings/scaffold.glb`
 - **What:** marker stakes, string and bare earth for a planned building. Modelled for a **1 × 1 m** footprint with the origin at ground level in the centre: the game stretches it on X and Z to fit each building. Keep the corner stakes thin so stretching doesn't distort them badly. Material piles (logs and stones) are separate placeholders for now.
 - **Budget:** under 500 triangles.
 
 ### WI-11 · Temple
-- **Status:** open after style frames
+- **Status:** done (basalt spires, a red emissive eye and an open forecourt)
 - **Slot:** `assets/models/buildings/temple.glb`
 - **What:** the god's house, and the most important building in the village. Footprint 10 × 8 m (long side along X), up to about 14 m with its spire, door on the +Z side, origin at ground level in the centre. Worshippers kneel in rows on the forecourt in front of the door, so leave that side open. It should look like it belongs to something malevolent, with a glowing element in the god's red (`#F2334D`, emissive).
 - **Construction:** like the house, it is shown squashed from 0 to full height while being built.
 - **Budget:** see the bible (large building row).
 
 ### WI-12 · Fire, explosion and lightning effects
-- **Status:** open
+- **Status:** done (layered fire, cinder burst and forked lightning scenes)
 - **Slots:** `assets/effects/fire.tscn`, `assets/effects/explosion.tscn`, `assets/effects/lightning.tscn`
 - **What:** the first miracle effects. These are Godot scenes (particles, meshes, lights), not models. Colours are in the bible (fire, lightning, burnt).
 - **fire.tscn:** flames and smoke for anything burning, looping. The game scales it to the burning thing's size: build it for a **1 × 1 × 1 m** box with the origin at the base, flames rising to about 1 m. It is scaled from a villager (0.8 × 1.9 × 0.8 m) up to a field (11 × 1.5 × 8 m), so it must still read when stretched flat. The game frees it when the fire goes out.
@@ -157,63 +158,63 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** particles must stay cheap: dozens of fires can burn at once in a forest. CPU or GPU particles are both fine, but the effects must also work on the Compatibility renderer.
 
 ### WI-13 · Fireball
-- **Status:** open
+- **Status:** done (faceted emissive fireball with a repeating roll)
 - **Slot:** `assets/models/miracles/fireball.glb`
 - **What:** the ball of fire that appears in the god's hand. About 1.4 m across, origin at the centre. Emissive and roiling: an `AnimationPlayer` animation named `loop` is welcome, and the game plays it on repeat. The game adds its own light.
 - **Budget:** under 1,000 triangles.
 
 ### WI-14 · Cloud
-- **Status:** open
+- **Status:** done (single closed cloud shell)
 - **Slot:** `assets/models/weather/cloud.glb`
 - **What:** one cloud, used for plain, rain and storm clouds. Model it for a **1 m** radius (about 2 m across, 1 m tall), origin at the centre: the game scales it to each cloud's radius (11 to 17 m) and floats it 38 m up.
 - **Material:** the game replaces the material on every mesh with its own see-through one, to tint the cloud by kind (bible colours) and fade it near the camera. So the shape carries the look: a lumpy, painterly silhouette that reads from above. Prefer a single closed mesh, because overlapping parts show seams when see-through.
 - **Budget:** under 1,500 triangles. A dozen may be in the sky at once.
 
 ### WI-15 · Rain
-- **Status:** open
+- **Status:** done (cold, scaled rain streaks for rain and storm clouds)
 - **Slot:** `assets/effects/rain.tscn`
 - **What:** rain falling from under a cloud, looping. Build it for a **1 m** radius: the game scales it on X and Z to the cloud's radius, and adds it 2 m below the cloud's centre. The drops must reach the ground about 36 m below (the scene isn't scaled on Y). Storm clouds use the same scene. It must work on the Compatibility renderer.
 - **Budget:** a few hundred particles per cloud at most.
 
 ### WI-16 · Altar
-- **Status:** open
+- **Status:** done (stepped clay and basalt altar with red ember bowls)
 - **Slot:** `assets/models/buildings/altar.glb`
 - **What:** the sacrificial altar. Footprint 5 × 5 m, origin at ground level in the centre. A low stepped plinth in the village's clay and stone with a dark basalt slab on top, its long side along Z, about 1.4 × 2.6 m, its top at **1.25 m** (victims are laid on it at that height, feet towards −Z). A stain or channel down the slab, and something that glows in the god's red (`#F2334D`, emissive), such as ember bowls. Keep the ground within 6 m of the centre clear: celebrants kneel in a ring there. It should look well used, and cheerfully so.
 - **Construction:** shown squashed from 0 to full height while being built, like the house.
 - **Budget:** see the bible (small building row).
 
 ### WI-17 · Sacrifice effect
-- **Status:** open
+- **Status:** done (rising red motes and a fading wake)
 - **Slot:** `assets/effects/sacrifice.tscn`
 - **What:** a soul torn out: a burst of the god's red rising from a body, about 1.5 seconds. Built for a **1 m** scale with the origin at the body; the game scales it uniformly (1 on the altar, 0.6 for each celebrant a ritual consumes, six at once). Particles must start on their own (one-shot, emitting). The game removes the scene after about 1.7 seconds and adds its own red flash. Keep it uncanny rather than gory.
 - **Budget:** cheap, like WI-12. It must work on the Compatibility renderer.
 
 ### WI-18 · Miasma
-- **Status:** open
+- **Status:** done (low yellow-green drifting haze)
 - **Slot:** `assets/effects/miasma.tscn`
 - **What:** the plague's haze: low, slow, sickly yellow-green (bible colours), clinging to the ground about 0.5 to 3 m up. Looping. Built for a **1 m** radius: the game scales it on X and Z to the miasma's radius (8 m) and moves it with the wind, so keep particles in local coordinates. The game frees it after about 45 seconds; a fade at the start is welcome.
 - **Budget:** a few dozen soft particles. It must work on the Compatibility renderer.
 
 ### WI-19 · Raising effect
-- **Status:** open
+- **Status:** done (rising cold-green wisps)
 - **Slot:** `assets/effects/raise.tscn`
 - **What:** a body getting up again: cold green sparks or wisps rising from it (bible "Raising" colour), about 1.5 seconds. Same rules as WI-17 (one-shot, emitting, origin at the body, built for 1 m; the game scales it by 0.8 and adds a green flash).
 - **Budget:** cheap, like WI-12.
 
 ### WI-20 · Shrine
-- **Status:** open
+- **Status:** done (whitewashed shrine, gold sun and open forecourt)
 - **Slot:** `assets/models/buildings/shrine.glb`
 - **What:** the good god's temple in a rival village. Same footprint and rules as the temple (WI-11): 10 × 8 m, door on +Z, origin at ground level in the centre, worshippers kneel on the forecourt in front of the door. The same village culture as the player's, but whitewashed and well kept, smug rather than grand: a gold dome or finial and a gold sun disc (`#FFD161`, emissive) over the door. When the village converts the game swaps it for the evil temple (WI-11), so the two should read as the same building type, one cared for, one corrupted.
 - **Budget:** see the bible (large building row).
 
 ### WI-21 · Blessing effect
-- **Status:** open
+- **Status:** done (gentle gold motes)
 - **Slot:** `assets/effects/blessing.tscn`
 - **What:** the good god healing someone: gold motes rising gently around a body, about 1.5 seconds. Same rules as WI-17 (one-shot, emitting, origin at the body, built for 1 m; the game scales it by 0.7 and adds a gold flash). Saccharine, not majestic.
 - **Budget:** cheap, like WI-12.
 
 ### WI-22 · Barracks
-- **Status:** open
+- **Status:** done (clay drill hall with stakes, spear rack and red pennants)
 - **Slot:** `assets/models/buildings/barracks.glb`
 - **What:** where soldiers drill. Footprint 8 × 6 m (long side along X), about 4.5 m to the ridge, door on the +Z side, origin at ground level in the centre. Soldiers drill in two ranks in the yard in front of the door, so keep that side open. The village's clay and stone, made martial and a little ridiculous: sharpened stakes, a weapon rack, and a banner in the god's red (`#F2334D`, emissive or bright). It doesn't burn.
 - **Construction:** shown squashed from 0 to full height while being built, like the house.
@@ -227,11 +228,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 
 **Note on WI-06 (villager), firefighting and burials:** firefighters beat at the flames and gravediggers dig, both using the `work` animation for now; `beat` and `dig` loops would be welcome. Saplings (WI-02) use the tree models scaled down to 15% and growing to full size, so trees must still read at a small scale.
 
-**Note on WI-06 (villager), soldiers:** soldiers wear black iron (bible job colours) and the placeholder gives them a tall spear held upright at the right side. A custom model needs a `spear` child (hidden unless the villager is a soldier) or a separate attachment slot, and the `work` animation doubles as drill and as a stabbing blow for now; a `strike` animation would be welcome.
-
-**Note on WI-06 (villager):** a good god's people wear bleached cloth (bible "Good villagers"), with the job colour washed out; on the placeholder the game tints the cloth and wrap. A custom model needs the same tintable `cloth` material, or a `bleached` variant.
-
-**Note on WI-06 (villager):** the plague and undeath change how villagers look. On the placeholder the game tints the skin sallow for the sick and grey-green for the undead, darkens the undead's cloth, holds their arms out in front, and makes them lurch. A custom villager model will need the same: either name its skin material `skin` and cloth material `cloth` so the game can tint them, or add `sick` and `undead` variants. Useful animations: `cough`, and `shamble` (the undead walk). Say which you prefer in WI-06's notes.
+**WI-06 variants:** the `spear` mesh appears on soldiers and animates with the `strike` clip. The `cloth` material takes the rival’s bleached colour and returns to barkcloth on conversion. The `skin` and `cloth` materials carry the sickness, undead and charred tints.
 
 **Note on the Hellfire great miracle:** its burning stones reuse the fireball model (WI-13) at 0.8 scale, with the fire effect (WI-12) trailing behind them, and each stone bursts with the explosion effect at 4.5 m. No separate asset is needed unless the reuse looks wrong.
 

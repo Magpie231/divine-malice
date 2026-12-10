@@ -1,11 +1,7 @@
 class_name VillagerModel
 extends Node3D
-## How a villager looks: a lean, long-limbed placeholder figure with deep
-## brown skin, an undyed fibre skirt, and a wrap and headband in the job's
-## colour (the accents that read from the sky). Whatever they carry is held
-## above their head.
-## Animation is procedural until an artist's model fills the Assets.VILLAGER
-## slot (see AGENTS.md for the animation names it must provide).
+## Drives the villager rig, job accents, and visible health states. The same
+## behaviours have a procedural visual when the asset slot is empty.
 
 enum Pose { NORMAL, HELD, FLAIL, DEAD }
 
@@ -50,11 +46,14 @@ var _phase := 0.0
 var _time := 0.0
 var _custom: Node3D
 var _anim: AnimationPlayer
+var _job := Jobs.Job.NONE
 var _job_color := Color.WHITE
 var _flinch := 0.0
 var _sick := false
 var _undead := false
 var _cough := 0.0
+var _cough_pose := 0.0
+var _striking := 0.0
 var _bleached := false
 var _spear: MeshInstance3D
 
@@ -70,6 +69,9 @@ func _ready() -> void:
 		add_child(_custom)
 		_rig = _custom
 		_anim = _custom.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		_spear = _custom.find_child("spear", true, false) as MeshInstance3D
+		_bind_custom_materials()
+		_show_spear(false)
 	else:
 		_build_placeholder()
 	_build_carry_items()
@@ -77,14 +79,17 @@ func _ready() -> void:
 
 
 func set_job(job: Jobs.Job) -> void:
+	_job = job
 	_job_color = JOB_COLORS.get(job, JOB_COLORS[Jobs.Job.NONE])
 	_apply_tunic()
 	_show_spear(job == Jobs.Job.SOLDIER)
 
 
-## Soldiers carry a tall spear upright at their side (placeholder only).
+## Soldiers carry a tall spear upright at their side.
 func _show_spear(on: bool) -> void:
 	if _custom:
+		if _spear:
+			_spear.visible = on
 		return
 	if on and _spear == null:
 		_spear = MeshInstance3D.new()
@@ -148,6 +153,8 @@ func set_bleached(on: bool) -> void:
 ## Sick with the plague: a sallow cast to the skin, and a cough now and then.
 func set_sick(on: bool) -> void:
 	_sick = on
+	if not on:
+		_cough_pose = 0.0
 	if not _undead and pose != Pose.DEAD:
 		_skin_material.albedo_color = SKIN.lerp(SICK_TINT, 0.5) if on else SKIN
 
@@ -157,7 +164,11 @@ func set_sick(on: bool) -> void:
 func set_undead() -> void:
 	_undead = true
 	_sick = false
+	_cough_pose = 0.0
 	pose = Pose.NORMAL
+	if _custom:
+		_custom.rotation = Vector3.ZERO
+		_custom.position = Vector3.ZERO
 	_skin_material.albedo_color = UNDEAD_SKIN
 	_cloth_material.albedo_color = CLOTH.darkened(0.45)
 	_apply_tunic()
@@ -192,20 +203,62 @@ func set_dead() -> void:
 	_body_material.albedo_color = _body_material.albedo_color.lerp(DEAD_TINT, 0.7)
 	_cloth_material.albedo_color = CLOTH.lerp(DEAD_TINT, 0.5)
 	_skin_material.albedo_color = SKIN.lerp(DEAD_TINT, 0.35)
+	if _anim and _anim.has_animation("dead"):
+		# The preview clip lies flat. The physics body already topples in play.
+		_custom.rotation.x = -PI * 0.5
+		_custom.position.z = 0.165
+	_show_spear(false)
 	set_carry("")
 	set_selected(false)
 
 
+## Play the optional soldier clip at the point the simulation strikes.
+func strike() -> void:
+	if _anim and _anim.has_animation("strike"):
+		_striking = _anim.get_animation("strike").length
+		_anim.play("strike")
+		_anim.seek(0.0, true)
+
+
+func _bind_custom_materials() -> void:
+	var overrides := {}
+	for instance: MeshInstance3D in _custom.find_children("*", "MeshInstance3D", true, false):
+		for index: int in instance.get_surface_override_material_count():
+			var material := instance.mesh.surface_get_material(index) as StandardMaterial3D
+			if material == null or material.resource_name not in ["JobAccent", "skin", "cloth"]:
+				continue
+			if not overrides.has(material.resource_name):
+				overrides[material.resource_name] = material.duplicate()
+			instance.set_surface_override_material(index, overrides[material.resource_name])
+	_body_material = overrides.get("JobAccent", _body_material)
+	_skin_material = overrides.get("skin", _skin_material)
+	_cloth_material = overrides.get("cloth", _cloth_material)
+	_skin_material.albedo_color = SKIN
+	_cloth_material.albedo_color = CLOTH
+
+
 func _process(delta: float) -> void:
 	_time += delta
+	_flinch = maxf(_flinch - delta, 0.0)
+	_cough_pose = maxf(_cough_pose - delta, 0.0)
+	_striking = maxf(_striking - delta, 0.0)
+	if _sick and pose == Pose.NORMAL:
+		_cough -= delta
+		if _cough <= 0.0:
+			_cough = randf_range(2.0, 5.0)
+			if _anim and _anim.has_animation("cough"):
+				_cough_pose = _anim.get_animation("cough").length
+			else:
+				_flinch = 0.3
+	var tremble := sin(_time * 40.0) * 0.06 * maxf(fear - 0.5, 0.0)
 	if _anim:
+		_custom.position.x = tremble if pose == Pose.NORMAL else 0.0
 		_play_custom()
 		return
 	if _rig == null:
 		return
 	_rig.position = Vector3.ZERO
 	_rig.rotation = Vector3.ZERO
-	_flinch = maxf(_flinch - delta, 0.0)
 	match pose:
 		Pose.HELD:
 			_rig.rotation.z = sin(_time * 12.0) * 0.35
@@ -215,15 +268,9 @@ func _process(delta: float) -> void:
 		Pose.DEAD:
 			pass
 		_:
-			if _sick:
-				_cough -= delta
-				if _cough <= 0.0:
-					_cough = randf_range(2.0, 5.0)
-					_flinch = 0.3  # A doubled-up cough.
 			if _flinch > 0.0:
 				_rig.position.y = -sin(_flinch / 0.5 * PI) * 0.35
-			if fear > 0.5:
-				_rig.position.x += sin(_time * 40.0) * 0.03 * (fear - 0.5) * 2.0
+			_rig.position.x = tremble
 			if broken and not walking:
 				_rig.rotation.x = -0.45  # Head hung.
 			elif working:
@@ -254,10 +301,24 @@ func _play_custom() -> void:
 		Pose.DEAD:
 			anim_name = "dead"
 		_:
-			if working:
-				anim_name = "work"
+			if _striking > 0.0:
+				anim_name = "strike"
+			elif _flinch > 0.0 and _anim.has_animation("cower"):
+				anim_name = "cower"
+			elif _cough_pose > 0.0:
+				anim_name = "cough"
+			elif broken and not walking and _anim.has_animation("mope"):
+				anim_name = "mope"
+			elif working:
+				var ritual := _job in [Jobs.Job.WORSHIPPER, Jobs.Job.CELEBRANT]
+				anim_name = "pray" if ritual and _anim.has_animation("pray") else "work"
 			elif walking:
-				anim_name = "carry" if _any_carry_visible() else "walk"
+				if _any_carry_visible():
+					anim_name = "carry"
+				else:
+					anim_name = "shamble" if _undead and _anim.has_animation("shamble") else "walk"
+	if anim_name == "dead" and _anim.assigned_animation == "dead":
+		return
 	if _anim.has_animation(anim_name) and _anim.current_animation != anim_name:
 		_anim.play(anim_name)
 
