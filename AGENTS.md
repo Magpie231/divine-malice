@@ -109,7 +109,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **What:** four concept images establish the look of the storm-lit island, the working village, the god hand and the village aftermath.
 
 ### WI-06 · Villager
-- **Status:** done (15 clips, tintable skin and cloth, and a soldier spear)
+- **Status:** done (15 clips, tintable skin and cloth, a soldier spear and a rigged head wrap)
 - **Slot:** `assets/models/villagers/villager.glb`
 - **What:** one rigged mortal, used for every follower. Use the bible’s job colours for tintable cloth accents. A separate material or a mask keeps the woven workwear’s main colours consistent.
 - **Spec:** about 1.8 m tall, origin at the feet, facing −Z. Whatever they carry is held above the head, at about 1.95 m.
@@ -230,17 +230,18 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** under 300 triangles.
 
 ### WI-24 · Nursery
-- **Status:** in progress
+- **Status:** done (low reed and clay nursery with a fenced play yard)
 - **Slot:** `assets/models/buildings/nursery.glb`
 - **What:** where the village keeps its children so their parents can get on with making more. Footprint 7 × 5 m (long side along X), about 4 m to the ridge, door on the +Z side, origin at ground level in the centre. The village's clay and reed, long and low, with small high windows and a wide doorway. Newborns burst out of the door and run into a yard that reaches about 9 m in front, so keep that side open. A low fence of posts around the yard is welcome in the model; the placeholder draws one about 9 × 8.5 m. Worn toys, a drying line of tiny wraps, scuffed earth. Cheerful neglect, not menace.
 - **Construction:** shown squashed from 0 to full height while being built, like the house.
 - **Budget:** see the bible (small building row).
 
 ### WI-25 · Pest house
-- **Status:** in progress
+- **Status:** done (six reed mats and a sickness pennant, with Olumbeni’s limewash and gate flowers)
 - **Slot:** `assets/models/buildings/pest_house.glb`
 - **What:** the quarantine, where the village's plague-sick lie out the illness away from their families. The whole compound is 10 × 9 m (X × Z), origin at ground level in the centre, gate on the +Z side. A small clay hut about 5 × 3 m and 2.6 m to the ridge sits at the back (−Z edge), with a low post fence (about 1.1 m) all round the yard and an open gate about 3 m wide in the middle of the +Z side. Six reed mats lie in the yard in two rows of three: mat *k* is centred at x = (k mod 3 − 1) × 2.8 m, z = 0.4 + (k div 3) × 2.2 m, each about 0.9 × 2 m along Z; the sick stand or lie on them, so keep them clear. A tall pole by the gate flying a yellow-green rag (bible sickness colour, `#8C9938`) says keep away. Shabby, hastily built, avoided: a jar of something, a heap of old wraps, no flowers. The game treats everything inside the fence as quarantined, so keep the fence on the 10 × 9 m line.
 - **Construction:** shown squashed from 0 to full height while being built, like the house. Walkers pass through the yard; only the hut is solid.
+- **Olumbeni:** shares the footprint and bed positions. Its version uses limewashed walls and flowers tied to the gate, visible as the hut rises and when it is finished.
 - **Budget:** see the bible (small building row).
 
 ### WI-26 · Sound effects
@@ -298,7 +299,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 
 **WI-06 work tools:** the `beat` loop equips a sack and the `dig` loop equips a spade. The tools are visible only during their matching clip. Saplings (WI-02) use the same trees scaled down to 15% before growing to full size.
 
-**WI-06 women:** every villager is a woman or a man, and the game tells them apart from above by a tall indigo head wrap on women. Until the model has one, the game builds a placeholder wrap and attaches it to the `Head` bone. To replace it, add a mesh named `head_wrap` to `villager.glb`, rigged to the `Head` bone and hidden by default; the game shows it on women and sets its material (bible colour, bleached for the rival, darkened for the undead). Other differences (a wrap skirt, a slighter build) are welcome if they share the rig and clips.
+**WI-06 women:** every villager is a woman or a man, and the game tells them apart from above by a tall indigo head wrap on women. The model includes the woven `head_wrap` mesh rigged to `Head`. The game hides it by default and shows it on women, with the bible colour, a bleached tint for the rival and a darkened tint for the undead. If the mesh is missing, the game builds a placeholder and attaches it to the same bone. Other differences (a wrap skirt, a slighter build) are welcome if they share the rig and clips.
 
 **WI-06 variants:** the `spear` mesh appears on soldiers, including the good god's defenders in bleached cloth, and animates with the `strike` clip. The `cloth` material takes the rival’s bleached colour and returns to barkcloth on conversion. The `skin` and `cloth` materials carry the sickness, undead and charred tints.
 

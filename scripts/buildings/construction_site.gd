@@ -29,6 +29,7 @@ var _finished := false
 var _intake: Area3D
 var _intake_timer := 0.0
 var _rising: Node3D
+var _whitewashed := false
 var _piles := {}  # resource -> MeshInstance3D
 
 
@@ -49,6 +50,7 @@ func _ready() -> void:
 	collision.shape = shape
 	collision.position.y = 0.3
 	add_child(collision)
+	_whitewashed = kind == BuildingDefs.Kind.PEST_HOUSE and settlement != null and settlement.good
 	_build_visual(footprint)
 	_intake = Area3D.new()
 	_intake.collision_layer = 0
@@ -210,6 +212,8 @@ func _complete() -> void:
 	_finished = true
 	_incoming.clear()
 	var building := BuildingDefs.create(kind, terrain)
+	if building is PestHouse:
+		building.whitewashed = _whitewashed
 	completed.emit(self, building)
 	queue_free()
 
@@ -253,7 +257,7 @@ func _build_visual(footprint: Vector2) -> void:
 		add_child(custom)
 	else:
 		add_child(_placeholder_frame(footprint))
-	_rising = BuildingDefs.make_visual(kind)
+	_rising = BuildingDefs.make_visual(kind, _whitewashed)
 	if _rising:
 		add_child(_rising)
 	var pile_colors := {"wood": Color(0.52, 0.34, 0.18), "stone": Color(0.55, 0.53, 0.50)}

@@ -80,6 +80,7 @@ func _ready() -> void:
 		_anim = _custom.find_child("AnimationPlayer", true, false) as AnimationPlayer
 		_spear = _custom.find_child("spear", true, false) as MeshInstance3D
 		_bind_custom_materials()
+		_bind_head_wrap()
 		_show_spear(false)
 		_bind_work_tool(&"beat", "FireSack")
 		_bind_work_tool(&"dig", "GraveSpade")
@@ -168,6 +169,19 @@ func set_woman(on: bool) -> void:
 	_apply_wrap()
 
 
+func _bind_head_wrap() -> void:
+	var authored := _custom.find_child("head_wrap", true, false) as MeshInstance3D
+	if authored == null:
+		return
+	var material := authored.get_active_material(0) as StandardMaterial3D
+	if material:
+		_wrap_material = material.duplicate() as StandardMaterial3D
+	authored.material_override = _wrap_material
+	_wrap = authored
+	_wrap.visible = _woman
+	_apply_wrap()
+
+
 func _apply_wrap() -> void:
 	if pose == Pose.DEAD:
 		return
@@ -179,15 +193,9 @@ func _apply_wrap() -> void:
 	_wrap_material.albedo_color = color
 
 
-## The model's own wrap mesh, or a placeholder: a tall, slightly tilted
-## cloth wrap on top of the head, following the head bone when there is one.
+## Placeholder cloth wrap, following the head bone when there is one.
 func _make_wrap() -> Node3D:
 	_wrap_material.roughness = 0.95
-	if _custom:
-		var own := _custom.find_child("head_wrap", true, false) as MeshInstance3D
-		if own:
-			own.material_override = _wrap_material
-			return own
 	var wrap := Node3D.new()
 	for k: int in 2:
 		var piece := MeshInstance3D.new()

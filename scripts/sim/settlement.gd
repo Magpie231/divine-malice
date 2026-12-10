@@ -934,6 +934,7 @@ func build_pest_house(at: Vector3, quarter := 0) -> PestHouse:
 	var rect := BuildingDefs.footprint_rect(at, BuildingDefs.size(BuildingDefs.Kind.PEST_HOUSE), quarter)
 	var ground := _level_ground(at, rect)
 	var pest_house := PestHouse.new()
+	pest_house.whitewashed = good
 	add_child(pest_house)
 	pest_house.global_transform = Transform3D(Basis(Vector3.UP, quarter * PI * 0.5), Vector3(at.x, ground, at.z))
 	_register(pest_house, rect, false)

@@ -16,6 +16,8 @@ const RAG := Color(0.55, 0.60, 0.22)
 
 ## The sick lying here, one per mat (null for a free mat).
 var patients: Array = []
+## The limewashed hut and flowers used by Olumbeni.
+var whitewashed := false
 
 
 func _init() -> void:
@@ -32,7 +34,7 @@ func _ready() -> void:
 	collision.shape = shape
 	collision.position = Vector3(0.0, HUT.y * 0.5, -SIZE.y * 0.5 + HUT.z * 0.5 + 0.3)
 	add_child(collision)
-	add_child(make_visual())
+	add_child(make_visual(whitewashed))
 
 
 func footprint_radius() -> float:
@@ -104,9 +106,13 @@ static func containing(scene_tree: SceneTree, point: Vector3) -> PestHouse:
 ## The artist's model, or a placeholder: a small clay hut with a reed roof
 ## at the back of a yard ringed by a post fence, open at the gate, with
 ## reed mats in the yard and a yellow-green rag on a tall pole by the gate.
-static func make_visual() -> Node3D:
+static func make_visual(use_whitewash := false) -> Node3D:
 	var custom := Assets.instance_or_null(Assets.PEST_HOUSE)
 	if custom:
+		for part_name: String in ["ClayWalls", "WhitewashedWalls", "GateFlowers"]:
+			var part := custom.find_child(part_name, true, false) as Node3D
+			if part:
+				part.visible = use_whitewash != (part_name == "ClayWalls")
 		return custom
 	var root := Node3D.new()
 	var hut := VillageStyle.clay_building(Vector2(HUT.x, HUT.z), 1.6, 0.8)
