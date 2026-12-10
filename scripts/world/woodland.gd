@@ -1,0 +1,128 @@
+class_name Woodland
+extends Node
+## The island's trees growing back. Every few seconds a grown, living tree
+## drops a seed a few metres away, and a sapling comes up there if the
+## ground suits it; saplings take some minutes to grow into a tree worth
+## chopping. Burnt snags stand for a while, then fall and leave a sapling.
+## The forest never grows past the number of trees the island started with.
+
+## Saplings grow, and snags age, in steps this long (seconds).
+const GROW_TICK := 1.0
+
+static var current: Woodland
+
+@export var terrain: Terrain
+## Where new trees go (the props node).
+@export var props: Node3D
+
+## The most trees the island holds; set from the trees there at the start.
+var max_trees := 0
+
+var _seed_timer := 0.0
+var _grow_timer := 0.0
+var _rng := RandomNumberGenerator.new()
+
+
+func _enter_tree() -> void:
+	current = self
+
+
+func _exit_tree() -> void:
+	if current == self:
+		current = null
+
+
+func _ready() -> void:
+	_rng.seed = (terrain.map_seed if terrain else 0) + 909
+	if max_trees <= 0:
+		max_trees = get_tree().get_nodes_in_group("trees").size()
+
+
+func _physics_process(delta: float) -> void:
+	step(delta)
+
+
+## Advances the woodland by [param dt] seconds.
+func step(dt: float) -> void:
+	_seed_timer -= dt
+	if _seed_timer <= 0.0:
+		_seed_timer = Balance.TREE_SEED_INTERVAL
+		try_seed()
+	_grow_timer += dt
+	if _grow_timer >= GROW_TICK:
+		_grow(_grow_timer)
+		_grow_timer = 0.0
+
+
+## Grows every sapling, and fells snags whose time has come.
+func _grow(dt: float) -> void:
+	for node in get_tree().get_nodes_in_group("trees"):
+		var tree_prop := node as TreeProp
+		if tree_prop == null or not tree_prop.rooted or tree_prop.is_queued_for_deletion():
+			continue
+		if tree_prop.growth < 1.0 and not tree_prop.charred:
+			tree_prop.set_growth(tree_prop.growth + dt / Balance.SAPLING_GROW_TIME)
+		elif tree_prop.charred:
+			tree_prop.snag_age += dt
+			if tree_prop.snag_age >= Balance.SNAG_FALL_TIME:
+				var at := tree_prop.global_position
+				var kind := tree_prop.kind
+				tree_prop.queue_free()
+				plant(at + Vector3.UP * 0.2, kind)  # The ash is good for it.
+
+
+## One seed from a random grown tree. Returns the sapling, or null if the
+## seed fell somewhere unsuitable (or the island is full).
+func try_seed() -> TreeProp:
+	var trees := get_tree().get_nodes_in_group("trees")
+	if trees.size() >= max_trees or trees.is_empty():
+		return null
+	var parent := trees[_rng.randi() % trees.size()] as TreeProp
+	if parent == null or not parent.rooted or parent.charred or parent.growth < 1.0:
+		return null
+	var a := _rng.randf() * TAU
+	var d := _rng.randf_range(Balance.TREE_SEED_MIN, Balance.TREE_SEED_MAX)
+	var at := parent.global_position + Vector3(cos(a), 0.0, sin(a)) * d
+	if not can_grow_at(at):
+		return null
+	return plant(at, parent.kind)
+
+
+## Whether a sapling can come up at [param at]: dry, not too high or steep,
+## clear of other trees, rocks and anything built.
+func can_grow_at(at: Vector3) -> bool:
+	if terrain == null:
+		return false
+	var h := terrain.height_at(at.x, at.z)
+	if h < 1.8 or h > 38.0 or terrain.normal_at(at.x, at.z).y < 0.86:
+		return false
+	var here := Vector2(at.x, at.z)
+	for node in get_tree().get_nodes_in_group("trees"):
+		var p := (node as Node3D).global_position
+		if here.distance_to(Vector2(p.x, p.z)) < Balance.TREE_SPACING:
+			return false
+	for node in get_tree().get_nodes_in_group("boulders"):
+		var p := (node as Node3D).global_position
+		if here.distance_to(Vector2(p.x, p.z)) < 2.5:
+			return false
+	for node in get_tree().get_nodes_in_group("settlements"):
+		var village := node as Settlement
+		for rect: Rect2 in village.all_footprints():
+			if rect.grow(Balance.TREE_BUILDING_CLEARANCE).has_point(here):
+				return false
+		break  # all_footprints covers every village.
+	return true
+
+
+## Plants a sapling of [param kind] at [param at] (its height is taken from
+## the ground).
+func plant(at: Vector3, kind: TreeProp.Kind) -> TreeProp:
+	var sapling := TreeProp.new()
+	sapling.kind = kind
+	sapling.size = _rng.randf_range(0.8, 1.25)
+	sapling.growth = Balance.SAPLING_START
+	var ground := terrain.height_at(at.x, at.z) if terrain else at.y
+	sapling.position = Vector3(at.x, ground - 0.2, at.z)
+	sapling.rotation.y = _rng.randf() * TAU
+	(props if props else get_parent()).add_child(sapling)
+	return sapling

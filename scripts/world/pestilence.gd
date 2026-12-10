@@ -161,12 +161,12 @@ func _spread(people: Array, dt: float) -> void:
 		if v == null or not v.is_alive():
 			continue
 		if v.health == Villager.Health.SICK:
-			sources.append({"at": v.global_position, "strength": 1.0})
+			sources.append({"at": v.global_position, "strength": 1.0, "seen": true})
 		elif v.health == Villager.Health.INCUBATING:
-			sources.append({"at": v.global_position, "strength": INCUBATING_SHARE})
+			sources.append({"at": v.global_position, "strength": INCUBATING_SHARE, "seen": false})
 	for corpse in _corpses:
 		if is_instance_valid(corpse):
-			sources.append({"at": (corpse as Node3D).global_position, "strength": 1.0})
+			sources.append({"at": (corpse as Node3D).global_position, "strength": 1.0, "seen": true})
 	if sources.is_empty():
 		return
 	var wind := Weather.current.wind if Weather.current else Vector2.ZERO
@@ -183,6 +183,10 @@ func _spread(people: Array, dt: float) -> void:
 			var d := offset.length()
 			if d < 0.01:
 				continue
+			# The well keep their distance from what they can see is catching.
+			if s.seen and d <= Balance.SHUN_RADIUS and target.shun(at) and _report_cooldown <= 0.0:
+				_report_cooldown = 15.0
+				Settlement.tell(target.settlement, Quips.shunned(target.villager_name))
 			var along := offset.dot(wind_dir)
 			var reach := Balance.PLAGUE_SPREAD_RADIUS + maxf(along, 0.0) / d * wind.length() * Balance.PLAGUE_WIND_REACH
 			if d <= reach:

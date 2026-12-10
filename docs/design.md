@@ -89,22 +89,28 @@ Weather is a major system. It is always there, the player shapes it directly, an
   - *Later:* fog hides your work from onlookers: less awe, but quieter cruelty.
   - *Later:* freezing turns the sea's edge to ice villagers can walk on, or fall through.
 - **Fire** is a system of its own (step 7). Anything flammable burns for a while, then burns out; while it burns it can set its neighbours alight. The chance depends on their flammability and distance, the wind (fire reaches further downwind and hardly at all upwind), dryness (drought) and wetness (rain, which also shortens fires). What burning does:
-  - **Trees** (very flammable) end as black, leafless snags with a third of their wood.
+  - **Trees** (very flammable) end as black, leafless snags with a third of their wood. A snag stands for four minutes, then falls and a sapling comes up where it stood.
   - **Fields** burn quickly and lie fallow for a few minutes before the crops come back.
   - **Houses** burn down, leaving a scorch mark and a homeless family.
   - **Construction sites** go up with everything delivered to them.
-  - **The storehouse** doesn't burn down (the village couldn't survive it) but loses 40% of its wood and food, and can't catch again for two minutes.
+  - **The storehouse** doesn't burn down (the village couldn't survive it) but loses 40% of its share of the village's wood and food (the goods are pooled across its stores), and can't catch again for two minutes.
   - **The temple** is stone and doesn't burn.
   - **Villagers** catch from flames beside them. A burning villager drops everything and runs, for the sea if it's near enough to see, otherwise wherever panic takes them. Reaching the water puts them out; otherwise they die after about seven seconds. Everyone nearby is frightened.
+- **Fighting fires:** when one of a village's buildings (a house, field, store or building site) catches, up to four of its followers within 50 m, the nearest first, run over and beat at the flames with sacks and earth. Worshippers and celebrants keep praying. While it is being fought a fire burns at half speed; about twelve person-seconds of beating puts out a house, up to four times that for a field. Firefighters catch fire a tenth as readily as anyone else, but they do catch, and a burning firefighter runs off and spreads it. Nobody fights tree fires.
 - **Weather as a resource:** a good god's village in a drought is ripe for a fire. Your own fields need rain. Timing your weather is part of being a competent tyrant.
 - **Open questions for Magpie:** the first version makes moving clouds by hand free and charges belief for summoning weather. Is that the right split? How fast should weather change on its own (now: wind every minute or so, wet and dry spells every few minutes)? Are there seasons?
 
 ### Plague and undeath
 - **Miasma:** the Pestilence miracle releases a low, sickly haze 16 m across (8 m radius). It drifts at a little over half the wind's speed for 45 seconds, and anyone it rolls over may catch the plague. Rain washes it away several times faster.
 - **The plague:** the infected carry it unknowing for about 20 seconds, then fall visibly sick (a sallow cast and a cough) for about a minute. The sick work and walk at half pace and slide into despair. Then they die (half of adults, more of the hungry, most children) or recover for good. Onlookers are frightened when someone falls sick.
-- **Spread:** the sick pass it to anyone within 3 m, and further downwind (the wind carries it about 0.3 m further per m/s). Those still incubating pass it on at a third of the rate, so it is in a village before anyone knows. Anyone who dies while sick (except by fire) leaves a body that stays catching for a minute.
+- **Spread:** the sick pass it to anyone within 3 m (at about 0.1 a second), and further downwind (the wind carries it about 0.3 m further per m/s). Those still incubating pass it on at a third of the rate, so it is in a village before anyone knows. Anyone who dies while sick (except by fire) leaves a body that stays catching for a minute.
+- **Shunning:** the well step 5 m away from anyone visibly sick, or a plague corpse, who comes within 3 m (at most every 15 seconds each). Carriers who don't show it yet aren't shunned, and the immune and undead don't bother. It costs a little work and slows the spread at work sites, so the plague spreads a little more readily to make up for it (0.1 a second at arm's length).
 - **The undead** don't eat, sleep in houses, breed, pray, fear or despair, and can't catch the plague. They take any job except worship and the ritual ring, at seven tenths of a living pace, and fall apart after eight minutes ("decayed"). However an undead falls, the body crumbles away soon after and can't be raised again. Sacrificing one gives nothing. They burn like anyone else.
 - *Later:* plague as a weapon against rival villages (step 11), a cure or quarantine the good god offers, and a great miracle that raises a whole graveyard.
+
+### The woodland and the dead
+- **Trees grow back:** every six seconds one grown, living tree drops a seed 4 to 12 m away. A sapling comes up if the ground is dry, not too high or steep, at least 3.5 m from other trees, clear of rocks and at least 8 m from anything built. Saplings take five minutes to grow into a tree worth chopping, and the island never holds more trees than it started with. Saplings don't stop building: a building site tramples them.
+- **Burials:** a body that has lain still for 30 seconds inside a village's influence is buried by its nearest idle follower within 60 m (one digger a body; workers keep working). The digging takes eight seconds and leaves a grave mound that sinks away after fifteen minutes. A buried body is gone: it can't be raised, and a plague corpse stops spreading. The 30 seconds are the god's chance to raise or use it first.
 
 ### Rival good gods
 - **Mercy Point** is founded at the start, at least 150 m from your village on the flattest open plain: a store, a field, three houses, a shrine, and nine people in bleached cloth, two of them at prayer. It lives by the same rules as your village (work, meals, births, fear) but its news only reaches you marked with its name, and only when it's yours to care about.
@@ -186,17 +192,16 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - [x] **13. First complete loop.** Winning and losing with an end screen and a restart, pause and game speed, a clickable miracle bar, the goal in the help, and a tuning pass: gatherers bring back less (one food worker feeds about four), and awe builds slower and fades faster.
 
 **Known gaps**
-- Felled trees don't grow back yet, and burnt trees stay as snags until they are chopped.
-- Nobody fights fires yet, apart from the god dragging a rain cloud over them. Villagers could carry water.
+- Firefighters beat flames out by hand. Carrying water would need wells (or a bucket chain from the sea, which is usually too far for a 25-second house fire).
 - Rain doesn't send villagers indoors and storms don't frighten them beyond their lightning. Weather has no sound yet.
 - Miracle effects are particles and lights; there is no sound yet.
 - After the step 13 tuning, food is tight but wood and stone still pile up in a village left alone: in a half-hour test about 530 wood and 550 stone went unspent. Uses for them (bigger buildings, upkeep, offerings) would help more than slower gathering.
-- Corpses lie where they fall for five minutes. Nobody buries them yet, and plague corpses are only dangerous for a minute.
-- Villagers don't avoid the sick, so the plague spreads through work sites and the storehouse door. Fleeing or shunning the sick would be more interesting.
+- Bodies outside every village's influence lie where they fall for five minutes. Graves are only scenery: Raise the Dead can't reach into them (a later great miracle could).
+- The sick keep working (at half pace); nobody goes home to be ill. A quarantine, or the sick being sent home to infect their families, would be the next step.
 - Villagers eat from the store wherever they are. Walking home or to the store to eat would be more physical, at the cost of a lot of walking.
 - **The first loop is lopsided** (step 13 playthroughs; for Magpie to decide, not yet tuned):
   - War is the quick win: five soldiers empty Mercy Point about a minute after the raid starts, a few minutes into the game. The good village has nine people, doesn't grow much, and its god can only shield.
   - Awe is the slow win: your influence has to reach Mercy Point first (it starts at least 150 m away).
   - The game is hard to lose. Nothing but the player threatens the village; missionaries take at most two of the despairing every two and a half minutes. Losing means spending everyone yourself, or starving them (eight soldiers out of eleven starved a village in seven minutes).
-- Wood runs out on a long game: about 4,500 on the island, felled trees don't grow back, burnt ones give a third.
+- Wood no longer runs out (trees grow back; in a 25-minute test the forest held at its starting size while two woodcutters worked), so wood and stone pile up all the more.
 - Paths use a 2 m grid, so walkers keep a little more clearance from walls than they need. Villagers don't avoid each other.

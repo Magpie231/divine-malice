@@ -15,7 +15,7 @@ signal died(villager: Villager, cause: String)
 ## A corpse got up again (Raise the Dead).
 signal risen(villager: Villager)
 
-enum State { IDLE, TO_WORK, WORKING, TO_STORE, MOVING, FETCHING, DELIVERING, PLACING, HELD, AIRBORNE, OFFERED, RAIDING, DEAD }
+enum State { IDLE, TO_WORK, WORKING, TO_STORE, MOVING, FETCHING, DELIVERING, PLACING, HELD, AIRBORNE, OFFERED, RAIDING, FIREFIGHTING, BURYING, DEAD }
 
 ## Plague: well, carrying it unknowing, sick, or recovered for good.
 enum Health { WELL, INCUBATING, SICK, IMMUNE }
@@ -75,6 +75,7 @@ var _fetch_kind := ""
 var _fetch_amount := 0
 var _timer := 0.0
 var _search_cooldown := 0.0
+var _shun_cooldown := 0.0
 var _wandering := false
 var _stuck_time := 0.0
 var _rest_time := 0.0
@@ -103,6 +104,13 @@ var _foe: Villager
 var _scan_timer := 0.0
 var _strike_timer := 0.0
 var _raid_quiet := 0.0
+## The burning building they are beating at.
+var fire_target: Node3D
+## The body they are burying (gravediggers), or who is burying this body.
+var grave_target: Villager
+var burier: Villager
+## Seconds since they died.
+var dead_for := 0.0
 ## The village a raid was sent against, if the raid point was in one.
 var _raid_target: Settlement
 ## Seconds since the hand last let go of them.
@@ -311,6 +319,8 @@ func die(cause: String) -> void:
 	if health == Health.SICK and not cause in ["burned", "lightning"] and Pestilence.current:
 		Pestilence.current.add_corpse(self)  # However they died, the plague is in them.
 	_corpse_id += 1
+	dead_for = 0.0
+	burier = null
 	# The risen dead crumble soon after they fall, however they fall.
 	var lifetime := 8.0 if cause == "decayed" or undead else Balance.CORPSE_LIFETIME
 	get_tree().create_timer(lifetime, false).timeout.connect(_on_corpse_expired.bind(_corpse_id))
@@ -337,6 +347,8 @@ func flammability() -> float:
 	var p := global_position
 	if terrain.height_at(p.x, p.z) < 0.2 or terrain.is_near_water(p.x, p.z, 4.0):
 		return 0.0  # In the sea or close enough to jump in: the same test that puts them out.
+	if is_fighting_fire():
+		return Balance.VILLAGER_FLAMMABILITY * Balance.FIREFIGHTER_CARE  # Wary, and wet.
 	return Balance.VILLAGER_FLAMMABILITY
 
 
@@ -455,6 +467,8 @@ func rise() -> void:
 
 func grab() -> void:
 	_release_site()
+	fire_target = null
+	grave_target = null
 	_pending_raid = Vector3.INF
 	_wandering = false
 	_leave_altar()
@@ -581,12 +595,147 @@ func raid(point: Vector3) -> bool:
 	return true
 
 
+## Sends them to beat out the fire on [param target] (one of their
+## village's buildings). Returns whether they went.
+func fight_fire(target: Node3D) -> bool:
+	if not is_alive() or burning or is_child or broken or state not in [State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.MOVING, State.FETCHING, State.DELIVERING]:
+		return false
+	_release_site()
+	_wandering = false
+	fire_target = target
+	_dest = _fire_spot(target)
+	state = State.FIREFIGHTING
+	return true
+
+
+func is_fighting_fire() -> bool:
+	return state == State.FIREFIGHTING and is_alive()
+
+
+## Just outside the flames on the side they come from.
+func _fire_spot(target: Node3D) -> Vector3:
+	var extent: Vector3 = target.fire_extent()
+	var reach := maxf(extent.x, extent.z) * 0.5 + 1.0
+	var flat := Vector2(global_position.x - target.global_position.x, global_position.z - target.global_position.z)
+	var dir := flat.normalized() if flat.length() > 0.01 else Vector2(1.0, 0.0)
+	var p := target.global_position + Vector3(dir.x, 0.0, dir.y) * reach
+	p.y = terrain.height_at(p.x, p.z) if terrain else p.y
+	return p
+
+
+func _tick_firefighting(delta: float) -> void:
+	var fire := FireSystem.current
+	if fire_target == null or not is_instance_valid(fire_target) or fire == null or not fire.is_burning(fire_target):
+		fire_target = null
+		_next_task()
+		return
+	if not _walk(delta, Balance.WALK_SPEED * Balance.PANIC_SPEED):
+		return
+	_face(fire_target.global_position)
+	_model.working = true
+	var target := fire_target
+	if fire.fight(target, delta * _work_rate()):
+		Settlement.tell_about(target, Quips.fire_beaten(Settlement.building_word(target), villager_name))
+		fire_target = null
+		_next_task()
+
+
+## Sends an idle follower to bury [param body]. Returns whether they went.
+func bury(body: Villager) -> bool:
+	if not is_alive() or burning or is_child or broken or state != State.IDLE:
+		return false
+	if not body.can_be_buried():
+		return false
+	_wandering = false
+	grave_target = body
+	body.burier = self
+	_dest = body.global_position
+	_timer = Balance.BURY_TIME
+	state = State.BURYING
+	return true
+
+
+func is_burying() -> bool:
+	return state == State.BURYING and is_alive()
+
+
+## A body that has lain long enough, still and on the ground, with nobody
+## already digging for it.
+func can_be_buried() -> bool:
+	if is_alive() or is_held or is_queued_for_deletion() or not is_in_group("corpses"):
+		return false
+	if dead_for < Balance.BURY_DELAY or linear_velocity.length() > 0.5:
+		return false
+	if burier and is_instance_valid(burier) and burier.is_burying() and burier.grave_target == self:
+		return false
+	return terrain == null or terrain.height_at(global_position.x, global_position.z) > 0.2
+
+
+func _tick_burying(delta: float) -> void:
+	var body := grave_target
+	if body == null or not is_instance_valid(body) or body.is_alive() or body.is_held or not body.is_in_group("corpses"):
+		grave_target = null
+		_next_task()
+		return
+	_dest = body.global_position
+	if _flat(global_position, body.global_position) > 1.4 and not _walk(delta, Balance.WALK_SPEED):
+		return
+	_face(body.global_position)
+	_model.working = true
+	_timer -= delta * _work_rate()
+	if _timer > 0.0:
+		return
+	grave_target = null
+	body.lay_to_rest(villager_name)
+	_next_task()
+
+
+## Buried by [param digger]: gone, with a grave where they lay.
+func lay_to_rest(digger: String) -> void:
+	var at := global_position
+	if terrain:
+		at.y = terrain.height_at(at.x, at.z)
+	var grave := Grave.new()
+	grave.buried_name = villager_name
+	grave.position = at
+	grave.rotation.y = rotation.y
+	get_parent().add_child(grave)
+	if settlement:
+		settlement.say(Quips.buried(villager_name, digger))
+	remove_from_group("corpses")
+	queue_free()
+
+
 func is_raiding() -> bool:
 	return state == State.RAIDING and is_alive()
 
 
 ## Runs from [param point] for a while, then gets back to work (a good
 ## villager seeing a raider).
+## Steps a few metres away from the visibly sick (or a plague corpse) at
+## [param point], dropping whatever they were doing for a moment. Returns
+## whether they did.
+func shun(point: Vector3) -> bool:
+	if not is_alive() or undead or broken or health in [Health.SICK, Health.IMMUNE] or _shun_cooldown > 0.0:
+		return false
+	if state not in [State.IDLE, State.MOVING, State.TO_WORK, State.WORKING, State.TO_STORE]:
+		return false
+	var away := Vector2(global_position.x - point.x, global_position.z - point.z)
+	away = away.normalized() if away.length() > 0.01 else Vector2.RIGHT.rotated(_rng.randf() * TAU)
+	for turn: float in [0.0, 0.6, -0.6, 1.2, -1.2]:
+		var d := away.rotated(turn) * Balance.SHUN_STEP
+		var p := Vector3(global_position.x + d.x, 0.0, global_position.z + d.y)
+		if terrain.height_at(p.x, p.z) > 0.5:
+			if state == State.WORKING:
+				_release_site()
+			_dest = p
+			_wandering = false
+			state = State.MOVING
+			_shun_cooldown = Balance.SHUN_COOLDOWN
+			return true
+	return false
+
+
 func flee_from(point: Vector3) -> void:
 	if not _is_on_foot() or state == State.RAIDING or broken:
 		return
@@ -701,6 +850,8 @@ static func _flat(a: Vector3, b: Vector3) -> float:
 func _physics_process(delta: float) -> void:
 	if not is_held:
 		_since_handled += delta
+	if state == State.DEAD:
+		dead_for += delta
 	if state == State.AIRBORNE or (state == State.DEAD and not freeze):
 		super(delta)
 		if state == State.AIRBORNE:
@@ -717,6 +868,7 @@ func _physics_process(delta: float) -> void:
 
 ## Advances this villager's behaviour by [param delta] seconds.
 func tick(delta: float) -> void:
+	_shun_cooldown -= delta
 	_model.walking = false
 	_model.working = false
 	_model.set_mood(fear, despair, broken)
@@ -762,6 +914,10 @@ func tick(delta: float) -> void:
 				carry_amount = 0
 				_model.set_carry("")
 				_next_task()
+		State.FIREFIGHTING:
+			_tick_firefighting(delta)
+		State.BURYING:
+			_tick_burying(delta)
 		State.MOVING:
 			if _walk(delta, Balance.WALK_SPEED):
 				state = State.IDLE
@@ -796,7 +952,7 @@ func is_on_foot() -> bool:
 
 
 func _is_on_foot() -> bool:
-	return state in [State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.MOVING, State.FETCHING, State.DELIVERING, State.RAIDING]
+	return state in [State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.MOVING, State.FETCHING, State.DELIVERING, State.RAIDING, State.FIREFIGHTING, State.BURYING]
 
 
 func _next_task() -> void:

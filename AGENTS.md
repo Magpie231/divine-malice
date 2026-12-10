@@ -219,6 +219,14 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Construction:** shown squashed from 0 to full height while being built, like the house.
 - **Budget:** see the bible (small building row).
 
+### WI-23 · Grave
+- **Status:** open
+- **Slot:** `assets/models/props/grave.glb`
+- **What:** where a follower was buried by their neighbours: a low mound of turned earth about 0.9 × 2 m and 0.35 m high, its long side along Z, with a rough wooden stake at the −Z end. Origin at ground level in the centre. Dug in a hurry, with no love: a crooked stake, maybe a dropped spade. Dozens may exist, and they sink away after fifteen minutes (the game removes them).
+- **Budget:** under 300 triangles.
+
+**Note on WI-06 (villager), firefighting and burials:** firefighters beat at the flames and gravediggers dig, both using the `work` animation for now; `beat` and `dig` loops would be welcome. Saplings (WI-02) use the tree models scaled down to 15% and growing to full size, so trees must still read at a small scale.
+
 **Note on WI-06 (villager), soldiers:** soldiers wear black iron (bible job colours) and the placeholder gives them a tall spear held upright at the right side. A custom model needs a `spear` child (hidden unless the villager is a soldier) or a separate attachment slot, and the `work` animation doubles as drill and as a stabbing blow for now; a `strike` animation would be welcome.
 
 **Note on WI-06 (villager):** a good god's people wear bleached cloth (bible "Good villagers"), with the job colour washed out; on the placeholder the game tints the cloth and wrap. A custom model needs the same tintable `cloth` material, or a `bleached` variant.

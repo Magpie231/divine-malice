@@ -20,6 +20,7 @@ const ALTAR := "res://assets/models/buildings/altar.glb"
 const SHRINE := "res://assets/models/buildings/shrine.glb"
 const BARRACKS := "res://assets/models/buildings/barracks.glb"
 const FIREBALL := "res://assets/models/miracles/fireball.glb"
+const GRAVE := "res://assets/models/props/grave.glb"
 ## Effect scenes (.tscn): see AGENTS.md for how each is scaled.
 const FX_FIRE := "res://assets/effects/fire.tscn"
 const FX_EXPLOSION := "res://assets/effects/explosion.tscn"

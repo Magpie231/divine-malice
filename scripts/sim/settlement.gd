@@ -41,6 +41,7 @@ var devotion := 0.0
 ## How much the evil god's displays have impressed a good village.
 var awe := 0.0
 ## Set once a good village has been absorbed; it is an empty husk after.
+var _fire_timer := 0.0
 var is_converted := false
 ## The good god watching over this village, if any (a [GoodGod]).
 var guardian: Node
@@ -85,6 +86,11 @@ func _physics_process(delta: float) -> void:
 
 ## Meals, growing up, homes and births, advanced by [param delta] seconds.
 func simulate_life(delta: float) -> void:
+	_fire_timer -= delta
+	if _fire_timer <= 0.0:
+		_fire_timer = 1.0
+		fight_fires()
+		bury_the_dead()
 	for villager in villagers.duplicate():
 		if not is_instance_valid(villager) or not villager.is_alive():
 			continue
@@ -542,6 +548,77 @@ func store_for(point: Vector3) -> Storehouse:
 
 ## The settlement that owns [param node] (a building or a site), or null
 ## for things that belong to nobody, such as trees.
+## Sends followers to beat out the fires in the village's own buildings:
+## up to a few for each, the nearest first. Worshippers keep praying.
+func fight_fires() -> void:
+	var fire := FireSystem.current
+	if fire == null or fire.burning_count() == 0:
+		return
+	for node in fire.burning_nodes():
+		if node is Villager or node is TreeProp or not _is_ours(node):
+			continue
+		var fighting := 0
+		for villager in villagers:
+			if villager.fire_target == node and villager.is_fighting_fire():
+				fighting += 1
+		var want := Balance.FIREFIGHTERS_PER_FIRE - fighting
+		if want <= 0:
+			continue
+		var candidates: Array[Villager] = []
+		for villager in villagers:
+			if villager.job in [Jobs.Job.WORSHIPPER, Jobs.Job.CELEBRANT] or villager.missionary or villager.is_fighting_fire():
+				continue
+			if _flat_distance(villager.global_position, node.global_position) <= Balance.FIREFIGHT_RADIUS:
+				candidates.append(villager)
+		var at: Vector3 = node.global_position
+		candidates.sort_custom(func(a: Villager, b: Villager) -> bool:
+			return _flat_distance(a.global_position, at) < _flat_distance(b.global_position, at))
+		for villager in candidates:
+			if want <= 0:
+				break
+			if villager.fight_fire(node):
+				want -= 1
+
+
+## Sends idle followers to bury the bodies lying in the village's
+## influence, one digger each, the nearest first.
+func bury_the_dead() -> void:
+	for node in get_tree().get_nodes_in_group("corpses"):
+		var body := node as Villager
+		if body == null or not body.can_be_buried() or not in_influence(body.global_position):
+			continue
+		var best: Villager = null
+		var best_d := Balance.BURY_RADIUS
+		for villager in villagers:
+			if villager.state != Villager.State.IDLE or villager.is_child or villager.broken or villager.missionary:
+				continue
+			var d := _flat_distance(villager.global_position, body.global_position)
+			if d < best_d:
+				best_d = d
+				best = villager
+		if best:
+			best.bury(body)
+
+
+func _is_ours(node: Node) -> bool:
+	if node is ConstructionSite:
+		return (node as ConstructionSite).settlement == self
+	return owner_of(node) == self
+
+
+## A plain word for a building, for messages.
+static func building_word(node: Node) -> String:
+	if node is House:
+		return "house"
+	if node is Field:
+		return "field"
+	if node is Storehouse:
+		return "storehouse"
+	if node is ConstructionSite:
+		return "building site"
+	return "building"
+
+
 static func owner_of(node: Node) -> Settlement:
 	if node == null or not is_instance_valid(node) or not node.has_meta("settlement"):
 		return null
@@ -624,7 +701,7 @@ func can_place(kind: BuildingDefs.Kind, at: Vector3, quarter := 0) -> String:
 	var clear := rect.grow(0.5)
 	for node in get_tree().get_nodes_in_group("trees"):
 		var p := (node as Node3D).global_position
-		if clear.has_point(Vector2(p.x, p.z)):
+		if clear.has_point(Vector2(p.x, p.z)) and (node as TreeProp).is_grown():
 			return "Trees are in the way. Remove them first."
 	for node in get_tree().get_nodes_in_group("boulders"):
 		var p := (node as Node3D).global_position
@@ -639,6 +716,10 @@ func place_site(kind: BuildingDefs.Kind, at: Vector3, quarter := 0) -> Construct
 	if can_place(kind, at, quarter) != "":
 		return null
 	var rect := BuildingDefs.footprint_rect(at, BuildingDefs.size(kind), quarter)
+	for node in get_tree().get_nodes_in_group("trees"):
+		var p := (node as Node3D).global_position
+		if rect.grow(0.5).has_point(Vector2(p.x, p.z)):
+			node.queue_free()  # Only saplings get this far: trampled.
 	var ground := _level_ground(at, rect) if BuildingDefs.blocks(kind) else _average_height(rect)
 	var site := ConstructionSite.new()
 	site.kind = kind

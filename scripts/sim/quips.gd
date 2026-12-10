@@ -126,6 +126,18 @@ static func out_of_reach() -> String:
 	return "Your influence does not reach that far."
 
 
+static func shunned(villager_name: String) -> String:
+	return "%s has remembered somewhere else to be." % villager_name
+
+
+static func buried(villager_name: String, digger: String) -> String:
+	return "%s has buried %s. Nobody said anything nice." % [digger, villager_name]
+
+
+static func fire_beaten(building: String, villager_name: String) -> String:
+	return "The fire at the %s is out. %s beat it to death with a sack." % [building, villager_name]
+
+
 static func fireball_out() -> String:
 	return "The fireball gutters out. Your influence does not reach that far."
 

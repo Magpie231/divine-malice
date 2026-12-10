@@ -58,6 +58,15 @@ func burning_count() -> int:
 	return _burning.size()
 
 
+## Everything burning now.
+func burning_nodes() -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	for key in _burning:
+		if is_instance_valid(key):
+			out.append(key as Node3D)
+	return out
+
+
 ## Positions of the things burning within [param radius] of [param point].
 func burning_near(point: Vector3, radius: float) -> Array[Vector3]:
 	var out: Array[Vector3] = []
@@ -79,7 +88,7 @@ func ignite(node: Node3D) -> bool:
 		return false
 	var effect := Effects.flames(node.fire_extent())
 	node.add_child(effect)
-	_burning[node] = {"time": node.burn_duration(), "effect": effect}
+	_burning[node] = {"time": node.burn_duration(), "effect": effect, "fought": 0.0, "fought_age": INF}
 	if node.has_method("on_ignite"):
 		node.on_ignite()
 	if not node.has_meta(&"fire_watched"):
@@ -100,6 +109,27 @@ func extinguish(node: Node3D) -> void:
 		entry.effect.queue_free()
 	if is_instance_valid(node) and node.has_method("on_extinguish"):
 		node.on_extinguish()
+
+
+## Someone beating at the flames on [param node] for [param effort]
+## person-seconds. While it is fought it burns at half speed; enough effort
+## (more for bigger fires) puts it out. Returns whether that did it.
+func fight(node: Node3D, effort: float) -> bool:
+	if not _burning.has(node):
+		return false
+	var entry: Dictionary = _burning[node]
+	entry.fought += effort
+	entry.fought_age = 0.0
+	if entry.fought >= effort_to_put_out(node):
+		extinguish(node)
+		return true
+	return false
+
+
+## Person-seconds of beating it takes to put out [param node].
+func effort_to_put_out(node: Node3D) -> float:
+	var extent: Vector3 = node.fire_extent()
+	return Balance.FIRE_FIGHT_EFFORT * clampf(extent.x * extent.z / 30.0, 1.0, 4.0)
 
 
 ## Sets light to everything flammable within [param radius] of [param point].
@@ -143,7 +173,9 @@ func step(dt: float) -> void:
 		if node.global_position.y < Terrain.SEA_LEVEL - 0.3:
 			doused.append(node)  # Thrown in the sea.
 			continue
-		entry.time -= dt * (1.0 + wet * 3.0)
+		var fought := 0.5 if entry.fought_age < 1.0 else 1.0
+		entry.fought_age += dt
+		entry.time -= dt * (1.0 + wet * 3.0) * fought
 		if wet > 0.3 and _rng.randf() < wet * Balance.RAIN_PUTS_OUT * dt:
 			doused.append(node)
 		elif entry.time <= 0.0:

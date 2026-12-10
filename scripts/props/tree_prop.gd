@@ -2,7 +2,8 @@ class_name TreeProp
 extends Grabbable
 ## A tree. Rooted (static) until the hand rips it out of the ground, after
 ## which it is an ordinary physics object. Woodcutters chop it for wood,
-## standing or fallen; when the wood runs out it is gone.
+## standing or fallen; when the wood runs out it is gone. A sapling (see
+## Woodland) grows to full size before it has any wood.
 
 enum Kind { PINE, BROADLEAF }
 
@@ -13,6 +14,10 @@ var rooted := true
 var wood := 0
 ## Burnt: a black, leafless snag with a little wood left in it.
 var charred := false
+## How grown it is, from a sapling (small) to 1 (a full tree).
+var growth := 1.0
+## Seconds since it burned (snags fall in the end).
+var snag_age := 0.0
 var work_slots := WorkSlots.new(Balance.TREE_WORKERS)
 
 static var _trunk_mesh: CylinderMesh
@@ -23,12 +28,15 @@ static var _pine_material: StandardMaterial3D
 static var _broadleaf_material: StandardMaterial3D
 static var _char_material: StandardMaterial3D
 
+var _visual: Node3D
+var _collision: CollisionShape3D
+
 
 func _ready() -> void:
 	super()
 	add_to_group("trees")
 	add_to_group("flammable")
-	wood = maxi(1, roundi(Balance.WOOD_PER_TREE * size))
+	wood = _full_wood() if growth >= 1.0 else 0
 	freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
 	freeze = true
 	_ensure_placeholders()
@@ -36,21 +44,45 @@ func _ready() -> void:
 	var visual := Assets.instance_or_null(slot)
 	if visual == null:
 		visual = _build_placeholder()
-	visual.scale = Vector3.ONE * size
+	_visual = visual
 	add_child(visual)
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.7
 	capsule.height = 6.5
-	var collision := CollisionShape3D.new()
-	collision.shape = capsule
-	collision.position = Vector3(0.0, 3.25, 0.0)
-	collision.scale = Vector3.ONE * size
-	collision.position *= size
-	add_child(collision)
-	mass = 150.0 * size
+	_collision = CollisionShape3D.new()
+	_collision.shape = capsule
+	add_child(_collision)
 	throw_multiplier = 0.8
+	_apply_scale()
+
+
+## Grows (or shrinks) it to [param value] of a full tree. At full size it
+## has its wood.
+func set_growth(value: float) -> void:
+	var was_grown := growth >= 1.0
+	growth = clampf(value, 0.0, 1.0)
+	if growth >= 1.0 and not was_grown and not charred:
+		wood = _full_wood()
+	if is_inside_tree():
+		_apply_scale()
+
+
+func is_grown() -> bool:
+	return growth >= 1.0
+
+
+func _full_wood() -> int:
+	return maxi(1, roundi(Balance.WOOD_PER_TREE * size))
+
+
+func _apply_scale() -> void:
+	var s := size * growth
+	_visual.scale = Vector3.ONE * s
+	_collision.scale = Vector3.ONE * s
+	_collision.position = Vector3(0.0, 3.25, 0.0) * s
+	mass = 150.0 * s
 	# The hand holds a tree a little above the middle of the trunk.
-	hold_offset = 4.0 * size
+	hold_offset = 4.0 * s
 
 
 func grab() -> void:
@@ -59,7 +91,7 @@ func grab() -> void:
 
 
 func can_be_worked() -> bool:
-	return not is_held and wood > 0 and (rooted or linear_velocity.length() < 0.5)
+	return not is_held and wood > 0 and is_grown() and (rooted or linear_velocity.length() < 0.5)
 
 
 ## Chops off up to [param amount] wood. The tree disappears when it runs out.
@@ -111,22 +143,23 @@ func _build_placeholder() -> Node3D:
 func flammability() -> float:
 	if charred or is_held or global_position.y < Terrain.SEA_LEVEL:
 		return 0.0
-	return 0.8
+	return 0.8 * maxf(growth, 0.3)  # Green saplings catch less readily.
 
 
 func burn_duration() -> float:
-	return 16.0 * size
+	return 16.0 * size * maxf(growth, 0.3)
 
 
 func fire_extent() -> Vector3:
-	return Vector3(4.2, 7.0, 4.2) * size
+	return Vector3(4.2, 7.0, 4.2) * size * maxf(growth, 0.3)
 
 
 ## Burnt out: charred black, most of its wood gone.
 func burn_out() -> void:
 	charred = true
+	snag_age = 0.0
 	remove_from_group("flammable")
-	wood = maxi(1, wood / 3)
+	wood = maxi(1, wood / 3) if is_grown() else 0
 	for node in find_children("*", "MeshInstance3D", true, false):
 		var mesh_instance := node as MeshInstance3D
 		# Leaves burn away; the trunk is left black. In artists' models the

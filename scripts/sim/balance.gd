@@ -30,6 +30,42 @@ const WORK_RETRY_DELAY := 3.0
 const WOOD_PER_TREE := 20.0  # multiplied by the tree's size
 const STONE_PER_RADIUS_CUBED := 30.0
 
+# Fighting fires
+## Person-seconds of beating it takes to put out a house-sized fire (bigger
+## fires take up to four times as long).
+const FIRE_FIGHT_EFFORT := 12.0
+## How many followers fight one fire, and how far they come from.
+const FIREFIGHTERS_PER_FIRE := 4
+const FIREFIGHT_RADIUS := 50.0
+## How much less readily a firefighter catches fire than anyone else.
+const FIREFIGHTER_CARE := 0.1
+
+# Burying the dead
+## How long a body lies before anyone buries it (time to raise it or use
+## it), how long the digging takes, how far a gravedigger comes, and how
+## long a grave shows (seconds, metres).
+const BURY_DELAY := 30.0
+const BURY_TIME := 8.0
+const BURY_RADIUS := 60.0
+const GRAVE_LIFETIME := 900.0
+
+# The woodland growing back
+## Seconds between seeds (one tree drops one, if the ground suits it).
+const TREE_SEED_INTERVAL := 6.0
+## How far from its tree a seed lands, and how close to another tree a
+## sapling may come up (metres).
+const TREE_SEED_MIN := 4.0
+const TREE_SEED_MAX := 12.0
+const TREE_SPACING := 3.5
+## Saplings keep this far from anything built (metres).
+const TREE_BUILDING_CLEARANCE := 8.0
+## A sapling starts at this share of a tree's size and takes this long to
+## grow into one worth chopping (seconds).
+const SAPLING_START := 0.15
+const SAPLING_GROW_TIME := 300.0
+## A burnt snag stands this long before it falls and a sapling comes up.
+const SNAG_FALL_TIME := 240.0
+
 # How many villagers can work one site at once
 const TREE_WORKERS := 1
 const BOULDER_WORKERS := 2
@@ -227,7 +263,7 @@ const PLAGUE_SPREAD_RADIUS := 3.0
 ## ...this much further downwind per metre per second of wind...
 const PLAGUE_WIND_REACH := 0.3
 ## ...at roughly this chance per second, for one sick neighbour at arm's length.
-const PLAGUE_SPREAD_RATE := 0.06
+const PLAGUE_SPREAD_RATE := 0.1
 ## Plague corpses stay catching this long.
 const PLAGUE_CORPSE_TIME := 60.0
 ## The sick work and walk at this share of their pace.
@@ -236,6 +272,12 @@ const PLAGUE_WORK_RATE := 0.5
 const PLAGUE_DESPAIR := 0.004
 ## Fear for those who see someone fall sick.
 const FEAR_OF_PLAGUE := 0.12
+## The well keep away from the visibly sick and plague corpses: anyone
+## within this distance steps this far away, at most this often
+## (metres, metres, seconds).
+const SHUN_RADIUS := 3.0
+const SHUN_STEP := 5.0
+const SHUN_COOLDOWN := 15.0
 
 # Undeath
 const RAISE_DEAD_COST := 30.0

@@ -50,6 +50,11 @@ func _ready() -> void:
 		_found_rival(rival_start)
 		_clearings.append(rival_start)
 	_populate()
+	var woodland := Woodland.new()
+	woodland.name = "Woodland"
+	woodland.terrain = terrain
+	woodland.props = props
+	add_child(woodland)
 	var game := GameState.new()
 	game.name = "GameState"
 	game.settlement = settlement
