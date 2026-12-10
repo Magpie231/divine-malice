@@ -25,7 +25,7 @@ func _world() -> Dictionary:
 	player.build_storehouse(Vector3(-45, 5, 0))
 	var rival := Settlement.new()
 	rival.good = true
-	rival.village_name = "Mercy Point"
+	rival.village_name = "Olumbeni"
 	rival.terrain = terrain
 	rival.set_physics_process(false)
 	add(rival)
@@ -229,7 +229,7 @@ func test_rival_news_is_marked() -> void:
 	rival.say("Grumble.")
 	Settlement.tell(rival, "A thing happened.")
 	Events.message.disconnect(listen)
-	check(heard.size() == 1 and heard[0].begins_with("In Mercy Point"), "a rival's grumbles stay home, its news is marked (%s)" % [heard])
+	check(heard.size() == 1 and heard[0].begins_with("In Olumbeni"), "a rival's grumbles stay home, its news is marked (%s)" % [heard])
 
 
 func test_a_missionary_goes_back_to_work_and_defectors_find_work() -> void:

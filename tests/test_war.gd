@@ -28,7 +28,7 @@ func _world() -> Dictionary:
 	site.queue_free()
 	var rival := Settlement.new()
 	rival.good = true
-	rival.village_name = "Mercy Point"
+	rival.village_name = "Olumbeni"
 	rival.terrain = terrain
 	rival.set_physics_process(false)
 	add(rival)

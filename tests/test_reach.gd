@@ -22,7 +22,7 @@ func _world() -> Dictionary:
 	player.build_storehouse(Vector3(-45, 5, 0))
 	var rival := Settlement.new()
 	rival.good = true
-	rival.village_name = "Mercy Point"
+	rival.village_name = "Olumbeni"
 	rival.terrain = terrain
 	rival.set_physics_process(false)
 	add(rival)

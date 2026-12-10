@@ -27,7 +27,7 @@ func _world() -> Dictionary:
 func _rival(w: Dictionary) -> Settlement:
 	var rival := Settlement.new()
 	rival.good = true
-	rival.village_name = "Mercy Point"
+	rival.village_name = "Olumbeni"
 	rival.terrain = w.terrain
 	rival.set_physics_process(false)
 	add(rival)

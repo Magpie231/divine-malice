@@ -27,7 +27,7 @@ const RIVAL_JOBS := [
 	Jobs.Job.FARMER, Jobs.Job.FARMER, Jobs.Job.FISHER, Jobs.Job.WOODCUTTER, Jobs.Job.QUARRIER,
 	Jobs.Job.WORSHIPPER, Jobs.Job.WORSHIPPER, Jobs.Job.NONE, Jobs.Job.NONE,
 ]
-const RIVAL_NAME := "Mercy Point"
+const RIVAL_NAME := "Olumbeni"
 
 ## The good god's village, and the good god looking after it.
 var rival: Settlement

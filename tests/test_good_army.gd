@@ -29,7 +29,7 @@ func _world() -> Dictionary:
 	site.queue_free()
 	var rival := Settlement.new()
 	rival.good = true
-	rival.village_name = "Mercy Point"
+	rival.village_name = "Olumbeni"
 	rival.terrain = terrain
 	rival.set_physics_process(false)
 	add(rival)
@@ -340,3 +340,26 @@ func test_raids_grow_with_the_evil_village() -> void:
 	check(god.army_target() > calm_army, "and the good god wants a bigger army (%d, from %d)" % [god.army_target(), calm_army])
 	god._notice_threat()
 	check(rival.villagers.size() == people + Balance.THREAT_VOLUNTEERS * 2, "but only once per level")
+
+
+func test_a_farmer_armed_leaves_his_field_to_a_woman() -> void:
+	var w := _world()
+	var rival: Settlement = w.rival
+	var god: GoodGod = w.god
+	await tree.process_frame
+	god.set_physics_process(false)
+	rival.add_resource("food", 200)
+	rival.belief = 200.0
+	var farmer := _person(rival, Vector3(45, 5, 6), "Farmer", 0)
+	farmer.set_job(Jobs.Job.FARMER, Vector3(50, 5, 10))
+	var woodcutter := _person(rival, Vector3(47, 5, 6), "Woodcutter", 0)
+	woodcutter.set_job(Jobs.Job.WOODCUTTER, Vector3(40, 5, 10))
+	var wife := _person(rival, Vector3(49, 5, 6), "Wife", 1)
+	var worshipper := _person(rival, Vector3(51, 5, 6), "Pious", 1)
+	worshipper.set_job(Jobs.Job.WORSHIPPER, Vector3(45, 5, -4))
+	for k: int in 4:
+		_person(rival, Vector3(45 + k * 2, 5, 12), "Child%d" % k).is_child = true
+	check(god.train_defender() == woodcutter, "the woodcutter is armed before the farmer")
+	check(god.army_target() > 1, "room for two (%d of %d adults)" % [god.army_target(), rival.adult_count()])
+	check(god.train_defender() == farmer, "then the farmer")
+	check(wife.job == Jobs.Job.FARMER and wife.work_center.distance_to(Vector3(50, 5, 10)) < 0.5, "and his field passes to a woman")
