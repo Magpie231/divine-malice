@@ -48,6 +48,11 @@ const DEFAULT_KEYS := {
 	"speed_down": [KEY_MINUS, KEY_KP_SUBTRACT],
 	"restart": [KEY_ENTER, KEY_KP_ENTER],
 	"mute_sound": [KEY_M],
+	# Esc opens the menu when nothing else needs it; F10 always does.
+	"game_menu": [KEY_ESCAPE, KEY_F10],
+	"game_menu_always": [KEY_F10],
+	"quick_save": [KEY_F9],
+	"quick_load": [KEY_F12],
 }
 
 const DEFAULT_MOUSE := {

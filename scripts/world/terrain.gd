@@ -19,6 +19,9 @@ const COLLISION_LAYER := 1
 ## Vertex heights, row-major: index = j * verts_per_side + i, where i runs
 ## along +X and j along +Z.
 var heights := PackedFloat32Array()
+## The next terrain made takes its island from here instead of generating
+## one: a saved game's seed, heights and wear (see SaveGame).
+static var pending_load: Dictionary = {}
 var verts_per_side: int = 0
 var half_extent: float = 0.0
 
@@ -37,6 +40,15 @@ var _nav: NavGrid
 
 
 func _ready() -> void:
+	var saved := pending_load
+	pending_load = {}
+	if heights.is_empty() and not saved.is_empty():
+		# Loading a saved game: the island as it was left, dug and flattened.
+		map_seed = saved.seed
+		verts_per_side = cells + 1
+		half_extent = cells * cell_size * 0.5
+		heights = saved.heights
+		wear = saved.wear
 	if heights.is_empty():
 		generate()
 	build()

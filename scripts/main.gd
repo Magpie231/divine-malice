@@ -37,6 +37,14 @@ var _clearings: Array[Vector3] = []
 
 func _ready() -> void:
 	sun.rotation_degrees = Vector3(-48.0, -35.0, 0.0)
+	if not SaveGame.pending.is_empty():
+		var data := SaveGame.pending
+		SaveGame.pending = {}
+		SaveGame.restore(self, data)
+		_start_systems(data.camera.home)
+		SaveGame.restore_late(data)
+		Events.say("The game is as you left it. So are they.")
+		return
 	var start := find_start_point()
 	_found_village(start)
 	_clearings.append(start)
@@ -50,6 +58,12 @@ func _ready() -> void:
 		_found_rival(rival_start)
 		_clearings.append(rival_start)
 	_populate()
+	god_camera.snap(start, 35.0, 50.0, 75.0)
+	_start_systems(start)
+
+
+## The woodland, the game's rules and the menu, for a new game or a loaded one.
+func _start_systems(home: Vector3) -> void:
 	var woodland := Woodland.new()
 	woodland.name = "Woodland"
 	woodland.terrain = terrain
@@ -59,8 +73,10 @@ func _ready() -> void:
 	game.name = "GameState"
 	game.settlement = settlement
 	add_child(game)
-	god_camera.home_focus = start
-	god_camera.snap(start, 35.0, 50.0, 75.0)
+	var menu := GameMenu.new()
+	menu.name = "GameMenu"
+	add_child(menu)
+	god_camera.home_focus = home
 	if hide_os_cursor and DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 

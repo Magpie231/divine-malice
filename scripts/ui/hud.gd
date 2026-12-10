@@ -19,6 +19,7 @@ Grab a cloud with the left mouse to drag it somewhere else
 Middle mouse: rotate and tilt · Wheel: zoom
 WASD / arrows: pan · Q / E: rotate · Home: return home
 P: pause · = and -: game speed · M: mute · H: hide this help
+Esc or F10: menu (save, load, options) · F9: quick save · F12: quick load
 To win, turn every good village: frighten its people until their awe of you
   outweighs their devotion, or leave nobody in it"""
 

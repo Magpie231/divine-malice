@@ -149,6 +149,8 @@ const INFLUENCE_RADIUS := 45.0
 ## ...and this far from the temple.
 const TEMPLE_INFLUENCE_RADIUS := 90.0
 const STARTING_BELIEF := 50.0
+## Game seconds between automatic saves.
+const AUTOSAVE_INTERVAL := 300.0
 
 # Miracles (costs in belief)
 const FIREBALL_COST := 25.0

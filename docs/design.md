@@ -147,6 +147,12 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - **Lose** when your village has nobody left in it, living or undead.
 - Either way a verdict and a short tally (minutes played, followers sacrificed, others lost, enemies speared) cover the screen. Enter starts a new island; Esc dismisses it and the game carries on.
 
+### Saving and options
+- **Saving:** the game menu (Esc, or F10 if Esc is busy putting something away) saves into one of five slots; F9 saves to a quick slot and F12 loads it. The game saves itself every five minutes of play into an autosave slot ("Saved (automatically). The god takes notes."). Each slot shows when it was saved, how long the game had run and how many followers there were.
+- **What a save holds:** the whole island and everything on it: the land's heights and wear, every tree, sapling and boulder, both villages (stock, belief, devotion and awe, every building and building site with its state, graves), every person alive or dead (job, home, hunger, fear, despair, sickness, undeath, what they carry, raids in progress), fires, plague hazes and catching corpses, the weather and its clouds, the good god's plans, the clock and tally, and the camera. A save is a compressed file in the user's data folder (`user://saves/*.dmsave`), written to a temporary file first so a crash can't leave half a save. A save from another version of the save format is refused rather than half-loaded.
+- **Loading** rebuilds the scene from the save, so nothing of the old game lingers. For a moment after a load the world's sounds are held back, so the rebuilt fires and screams don't all start at once.
+- **Options:** volume of everything, of the sound effects and of the music (each on its own bus), mute, and full screen. They are kept between games in `user://settings.cfg`.
+
 ## Controls
 
 **Left mouse: the physical hand**
@@ -184,11 +190,13 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - The miracle bar's entries can also be clicked.
 - F1 to F8 are control groups: Ctrl and the key stores the selection, the key alone selects that group again, and pressing it twice flies the camera to them.
 - H hides the help.
+- Esc opens the game menu when nothing is selected, in hand or being placed; F10 always opens it. F9 saves quickly, F12 loads the quick save.
 
 **Weather**
 - Grab a cloud by its middle with the left mouse to drag it; let go with a flick to send it sailing.
 
 **Planned**
+- Low-resolution land deformation (Magpie's call): raising and lowering the ground in real time, for extreme miracles such as a volcano. Everything standing on the land follows it.
 - Control groups (the number keys are now the miracle bar, so these will need another binding).
 - Every binding can be remapped.
 
@@ -207,6 +215,7 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - [x] **11. The good god.** A rival village with devotion, awe and conversion; ownership of buildings, several stores, kidnapping; the good god heals, rains on fires and sends missionaries who lure away the despairing.
 - [x] **12. War.** Barracks and soldiers; raids on rival villages with chasing, killing blows and fleeing villagers; the good god's shields.
 - [x] **13. First complete loop.** Winning and losing with an end screen and a restart, pause and game speed, a clickable miracle bar, the goal in the help, and a tuning pass: gatherers bring back less (one food worker feeds about four), and awe builds slower and fades faster.
+- [x] **14. Saving and options.** Save slots, quick save and load, autosave, an options menu with volumes, mute and full screen.
 
 **Known gaps**
 - Firefighters beat flames out by hand. Carrying water would need wells (or a bucket chain from the sea, which is usually too far for a 25-second house fire).

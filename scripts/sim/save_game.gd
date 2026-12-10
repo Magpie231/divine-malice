@@ -1,0 +1,622 @@
+class_name SaveGame
+extends RefCounted
+## Saving and loading a whole game. [method capture] turns the running game
+## into plain data (dictionaries, arrays, numbers, vectors); [method write]
+## stores it compressed in user://saves/; loading reads it into
+## [member pending] and reloads the main scene, which rebuilds the world
+## from it with [method restore] instead of founding a new one.
+##
+## Everything that refers to something else (a villager's home, a worker's
+## tree, a burning house) is saved as an id, and joined up again once every
+## object exists. What's in the middle of happening is mostly let go: a
+## villager in the hand or in the air lands where they were, couples and
+## ceremonies start over, builders fetch their loads again, a missionary
+## goes home. Everyone then picks up their work as if nothing happened.
+
+const VERSION := 1
+const DIR := "user://saves/"
+const EXTENSION := ".dmsave"
+const QUICK_SLOT := "quick"
+const AUTO_SLOT := "auto"
+## Manual slots offered in the menu.
+const SLOTS := ["slot1", "slot2", "slot3", "slot4", "slot5"]
+
+## A save waiting to be loaded into the next main scene.
+static var pending: Dictionary = {}
+
+
+# --- Files --------------------------------------------------------------
+
+static func path_for(slot: String) -> String:
+	return DIR + slot + EXTENSION
+
+
+## Saves [param data] (from [method capture]) to [param slot].
+static func write(slot: String, data: Dictionary) -> Error:
+	DirAccess.make_dir_recursive_absolute(DIR)
+	var tmp := path_for(slot) + ".tmp"
+	var file := FileAccess.open_compressed(tmp, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
+	if file == null:
+		return FileAccess.get_open_error()
+	file.store_var(data)
+	file.close()
+	# Swap the finished file in, so a crash mid-save never spoils the old one.
+	return DirAccess.rename_absolute(tmp, path_for(slot))
+
+
+## The save in [param slot], or an empty dictionary if there is none or it
+## can't be read.
+static func read(slot: String) -> Dictionary:
+	var path := path_for(slot)
+	if not FileAccess.file_exists(path):
+		return {}
+	var file := FileAccess.open_compressed(path, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
+	if file == null:
+		return {}
+	var data: Variant = file.get_var()
+	file.close()
+	if not data is Dictionary or int((data as Dictionary).get("version", 0)) != VERSION:
+		return {}
+	return data
+
+
+static func exists(slot: String) -> bool:
+	return FileAccess.file_exists(path_for(slot))
+
+
+## A one-line description of the save in [param slot] for the menu, or ""
+## if the slot is empty.
+static func describe(slot: String) -> String:
+	var data := read(slot)
+	if data.is_empty():
+		return ""
+	var meta: Dictionary = data.get("meta", {})
+	return "%s · %d min · %d followers" % [meta.get("saved_at", "?"), int(meta.get("minutes", 0)), int(meta.get("followers", 0))]
+
+
+## Saves the running game in [param main] to [param slot].
+static func save(main: Node, slot: String) -> Error:
+	return write(slot, capture(main))
+
+
+## Loads [param slot]: the current scene is replaced by the saved game.
+## Returns false if there's nothing there to load.
+static func load_slot(tree: SceneTree, slot: String) -> bool:
+	var data := read(slot)
+	if data.is_empty():
+		return false
+	pending = data
+	Terrain.pending_load = data.terrain
+	tree.paused = false
+	Engine.time_scale = 1.0
+	tree.reload_current_scene()
+	return true
+
+
+# --- Capture ------------------------------------------------------------
+
+## The running game in [param main] as plain data.
+static func capture(main: Node) -> Dictionary:
+	var ids := {}
+	var next := [0]
+	var id := func(node: Variant) -> int:
+		if node == null or not is_instance_valid(node):
+			return -1
+		if not ids.has(node):
+			ids[node] = next[0]
+			next[0] += 1
+		return ids[node]
+	var terrain: Terrain = main.terrain
+	var villages: Array = []
+	for node in main.get_tree().get_nodes_in_group("settlements"):
+		villages.append(node)
+	# The player's village first, so it's always index 0.
+	villages.erase(main.settlement)
+	villages.push_front(main.settlement)
+	var data := {
+		"version": VERSION,
+		"meta": {},
+		"terrain": {"seed": terrain.map_seed, "heights": terrain.heights, "wear": terrain.wear},
+		"trees": [],
+		"boulders": [],
+		"villages": [],
+		"graves": [],
+	}
+	for node in main.get_tree().get_nodes_in_group("trees"):
+		var tree := node as TreeProp
+		if tree.is_queued_for_deletion():
+			continue
+		data.trees.append({"id": id.call(tree), "kind": tree.kind, "size": tree.size, "at": tree.global_transform,
+			"rooted": tree.rooted, "wood": tree.wood, "charred": tree.charred, "growth": tree.growth, "snag_age": tree.snag_age})
+	for node in main.get_tree().get_nodes_in_group("boulders"):
+		var boulder := node as Boulder
+		if boulder.is_queued_for_deletion():
+			continue
+		data.boulders.append({"id": id.call(boulder), "radius": boulder.radius, "variant": boulder.variant,
+			"at": boulder.global_transform, "stone": boulder.stone, "full": boulder._full_stone})
+	for village: Settlement in villages:
+		data.villages.append(_capture_village(village, id))
+	for node in main.get_tree().get_nodes_in_group("graves"):
+		var grave := node as Grave
+		if grave.is_queued_for_deletion():
+			continue
+		data.graves.append({"village": villages.find(grave.get_parent()),
+			"name": grave.buried_name, "female": grave.female, "risable": grave.risable, "age": grave._age, "at": grave.global_transform})
+	# Villagers last: they refer to everything else.
+	for k: int in villages.size():
+		data.villages[k]["people"] = _capture_people(villages[k], villages, id)
+	data["fire"] = _capture_fire(id)
+	data["plague"] = _capture_plague(id)
+	data["weather"] = _capture_weather()
+	if main.good_god:
+		data["good_god"] = _capture_good_god(main.good_god, id)
+	var game := GameState.current
+	if game:
+		data["game"] = {"outcome": game.outcome, "elapsed": game.elapsed, "deaths": game.deaths.duplicate(),
+			"slain": game.enemies_slain, "speed": game.speed_index}
+	var woodland := Woodland.current
+	if woodland:
+		data["woodland"] = {"max": woodland.max_trees, "seed": woodland._seed_timer, "grow": woodland._grow_timer}
+	var cam: GodCamera = main.god_camera
+	data["camera"] = {"focus": cam.focus, "yaw": cam.yaw, "pitch": cam.pitch, "distance": cam.distance, "home": cam.home_focus}
+	var minutes := game.elapsed / 60.0 if game else 0.0
+	data.meta = {"saved_at": Time.get_datetime_string_from_system(false, true), "minutes": minutes,
+		"followers": (main.settlement as Settlement).living_count()}
+	return data
+
+
+static func _capture_village(village: Settlement, id: Callable) -> Dictionary:
+	var out := {
+		"name": village.village_name, "good": village.good, "converted": village.is_converted,
+		"stock": village.stock.duplicate(), "belief": village.belief, "devotion": village.devotion, "awe": village.awe,
+		"housing_timer": village._housing_timer,
+		"buildings": [], "sites": [],
+	}
+	var all: Array = []
+	all.append_array(village.stores)
+	for b in village.buildings:
+		if not all.has(b):
+			all.append(b)
+	for building: Node3D in all:
+		if not is_instance_valid(building) or building.is_queued_for_deletion():
+			continue
+		var entry := {"id": id.call(building), "type": _type_of(building), "at": building.global_transform,
+			"rect": village._footprints.get(building, Rect2())}
+		if building is House:
+			entry["birth_timer"] = (building as House).birth_timer
+		if building is Field:
+			var field := building as Field
+			entry["size"] = field.size
+			entry["fallow"] = field.fallow_time
+			entry["moisture"] = field.moisture
+		if building is Storehouse:
+			entry["scorched"] = (building as Storehouse)._scorched
+		if building is Altar:
+			entry["glut"] = (building as Altar).glut
+		if building is Temple:
+			entry["good"] = (building as Temple).good
+		if building is PestHouse:
+			entry["whitewashed"] = (building as PestHouse).whitewashed
+		out.buildings.append(entry)
+	for site: ConstructionSite in village.sites:
+		if not is_instance_valid(site) or site.is_queued_for_deletion():
+			continue
+		out.sites.append({"id": id.call(site), "kind": site.kind, "quarter": site.quarter, "at": site.global_position,
+			"rect": village._footprints.get(site, Rect2()), "delivered": site.delivered.duplicate(), "work": site.work_done})
+	return out
+
+
+## The building's type, as [method _make_building] knows it.
+static func _type_of(building: Node3D) -> String:
+	if building is Storehouse: return "store"
+	if building is Field: return "field"
+	if building is Nursery: return "nursery"
+	if building is House: return "house"
+	if building is PestHouse: return "pest_house"
+	if building is Altar: return "altar"
+	if building is Temple: return "temple"
+	if building is Barracks: return "barracks"
+	return ""
+
+
+static func _capture_people(village: Settlement, villages: Array, id: Callable) -> Array:
+	var people: Array = []
+	var seen := {}
+	var everyone: Array = village.villagers.duplicate()
+	# The dead stay where they fell, under the village they belonged to.
+	for child in village.get_children():
+		if child is Villager and not (child as Villager).is_alive() and not everyone.has(child):
+			everyone.append(child)
+	for v: Villager in everyone:
+		if not is_instance_valid(v) or v.is_queued_for_deletion() or seen.has(v):
+			continue
+		seen[v] = true
+		var p := v.global_position
+		var entry := {
+			"id": id.call(v), "name": v.villager_name, "female": v.female, "child": v.is_child, "age": v.age,
+			"at": p, "yaw": v.rotation.y, "alive": v.is_alive(), "cause": v.cause_of_death, "dead_for": v.dead_for,
+			"job": v.job, "center": v.work_center, "target": id.call(v.work_target),
+			"home": id.call(v.home) if v.has_home() else -1, "sickbed": id.call(v.sickbed),
+			"hunger": v.hunger, "rations": v.rations, "fear": v.fear, "despair": v.despair, "broken": v.broken,
+			"health": v.health, "health_time": v.health_time, "undead": v.undead, "undead_time": v.undead_time,
+			"carrying": v.carrying, "carry_amount": v.carry_amount, "fear_before_hand": v.fear_before_hand,
+			"since_handled": v._since_handled if is_finite(v._since_handled) else -1.0,
+			"airborne": v.state in [Villager.State.AIRBORNE, Villager.State.HELD] or v.is_held,
+		}
+		if v.is_raiding():
+			entry["raid"] = {"point": v._raid_point, "against": villages.find(v._raid_target), "quota": v.raid_quota,
+				"limit": v.raid_time_limit, "age": v._raid_age, "kills": v._raid_kills}
+		people.append(entry)
+	return people
+
+
+static func _capture_fire(id: Callable) -> Array:
+	var out: Array = []
+	var fire := FireSystem.current
+	if fire == null:
+		return out
+	for node: Node3D in fire._burning:
+		if is_instance_valid(node) and not node.is_queued_for_deletion():
+			out.append({"id": id.call(node), "time": float(fire._burning[node].time)})
+	return out
+
+
+static func _capture_plague(id: Callable) -> Dictionary:
+	var out := {"miasmas": [], "corpses": []}
+	var plague := Pestilence.current
+	if plague == null:
+		return out
+	for m: Dictionary in plague._miasmas:
+		out.miasmas.append({"at": m.at, "age": m.age, "radius": m.radius})
+	for body: Node in plague._corpses:
+		if is_instance_valid(body):
+			out.corpses.append({"id": id.call(body), "time": float(plague._corpses[body])})
+	return out
+
+
+static func _capture_weather() -> Dictionary:
+	var w := Weather.current
+	if w == null:
+		return {}
+	var clouds: Array = []
+	for cloud in w.clouds:
+		if is_instance_valid(cloud) and not cloud.is_queued_for_deletion() and not cloud._fading:
+			clouds.append({"kind": cloud.kind, "radius": cloud.radius, "water": cloud.water, "drift": cloud.drift,
+				"age": cloud.age, "strike": cloud.strike_timer, "at": cloud.global_position})
+	return {
+		"wind": w.wind, "moisture": w.moisture, "dryness": w.dryness, "overcast": w.overcast,
+		"base_wind": w._base_wind, "wind_target": w._wind_target, "wind_timer": w._wind_timer,
+		"gust": w._gust, "gust_time": w._gust_time, "heat_time": w._heat_time, "spawn_timer": w._spawn_timer,
+		"climate": w._climate, "climate_timer": w._climate_timer, "drought_announced": w._drought_announced,
+		"clouds": clouds,
+	}
+
+
+static func _capture_good_god(god: GoodGod, _id: Callable) -> Dictionary:
+	return {
+		"heal": god._heal_timer, "rain": god._rain_timer, "mission": god._mission_timer, "train": god._train_timer,
+		"raid": god._raid_timer, "raids_sent": god.raids_sent, "threat": god._announced_threat,
+	}
+
+
+# --- Restore ------------------------------------------------------------
+
+## Rebuilds the saved game [param data] into [param main], whose terrain
+## has already taken the saved heights.
+static func restore(main: Node, data: Dictionary) -> void:
+	Sound.hush(1.0)  # Fires catching again and the like are old news.
+	var nodes := {}  # id -> Node
+	var props: Node3D = main.props
+	for t: Dictionary in data.trees:
+		var tree := TreeProp.new()
+		tree.kind = t.kind
+		tree.size = t.size
+		tree.growth = t.growth
+		tree.transform = t.at
+		props.add_child(tree)
+		tree.wood = t.wood
+		tree.snag_age = t.snag_age
+		if not t.rooted:
+			tree.rooted = false
+			tree.freeze = false
+		if t.charred:
+			tree.burn_out()
+			tree.wood = t.wood
+		nodes[int(t.id)] = tree
+	for b: Dictionary in data.boulders:
+		var boulder := Boulder.new()
+		boulder.radius = b.radius
+		boulder.variant = b.variant
+		boulder.transform = b.at
+		props.add_child(boulder)
+		boulder._full_stone = b.full
+		boulder.stone = b.stone
+		boulder._apply_size()
+		boulder.sleeping = true
+		nodes[int(b.id)] = boulder
+	# The villages: the player's is already in the scene; a rival is made.
+	var villages: Array[Settlement] = []
+	for k: int in data.villages.size():
+		var v: Dictionary = data.villages[k]
+		var village: Settlement
+		if k == 0:
+			village = main.settlement
+		else:
+			village = Settlement.new()
+			village.name = "Rival" if k == 1 else "Rival%d" % k
+			village.good = v.good
+			village.village_name = v.name
+			village.terrain = main.terrain
+			main.add_child(village)
+			if k == 1:
+				main.rival = village
+		villages.append(village)
+		_restore_village(village, v, nodes)
+	for g: Dictionary in data.graves:
+		var grave := Grave.new()
+		grave.buried_name = g.name
+		grave.female = g.female
+		grave.risable = g.risable
+		grave.transform = g.at
+		var parent: Node = villages[int(g.village)] if int(g.village) >= 0 and int(g.village) < villages.size() else main.props
+		parent.add_child(grave)
+		grave._age = g.age
+	# People, then everything that refers to them.
+	var raids: Array = []
+	for k: int in data.villages.size():
+		for p: Dictionary in data.villages[k].get("people", []):
+			var v := _make_person(villages[k], p)
+			nodes[int(p.id)] = v
+			if p.has("raid"):
+				raids.append([v, p.raid])
+	for k: int in data.villages.size():
+		for p: Dictionary in data.villages[k].get("people", []):
+			_join_person(nodes[int(p.id)], p, nodes)
+	for village in villages:
+		village.assign_homes()
+	for r: Array in raids:
+		var v: Villager = r[0]
+		var raid: Dictionary = r[1]
+		var against: Settlement = villages[int(raid.against)] if int(raid.against) >= 0 and int(raid.against) < villages.size() else null
+		if v.is_alive() and v.raid(raid.point, against):
+			v.raid_quota = raid.quota
+			v.raid_time_limit = raid.limit
+			v._raid_age = raid.age
+			v._raid_kills = raid.kills
+	if data.has("good_god") and main.rival:
+		var god := GoodGod.new()
+		god.name = "GoodGod"
+		god.settlement = main.rival
+		main.add_child(god)
+		main.good_god = god
+		var g: Dictionary = data.good_god
+		god._heal_timer = g.heal
+		god._rain_timer = g.rain
+		god._mission_timer = g.mission
+		god._train_timer = g.train
+		god._raid_timer = g.raid
+		god.raids_sent = g.raids_sent
+		god._announced_threat = g.threat
+	_restore_fire(data.get("fire", []), nodes)
+	_restore_plague(data.get("plague", {}), nodes)
+	_restore_weather.call_deferred(data.get("weather", {}))
+	var cam: GodCamera = main.god_camera
+	var c: Dictionary = data.camera
+	cam.home_focus = c.home
+	cam.snap(c.focus, c.yaw, c.pitch, c.distance)
+
+
+## Settings a [GameState] and [Woodland] made fresh by the main scene pick
+## up from the save.
+static func restore_late(data: Dictionary) -> void:
+	var game := GameState.current
+	if game and data.has("game"):
+		var g: Dictionary = data.game
+		game.outcome = g.outcome
+		game.elapsed = g.elapsed
+		game.deaths = g.deaths
+		game.enemies_slain = g.slain
+		game.set_speed(g.speed)
+	var woodland := Woodland.current
+	if woodland and data.has("woodland"):
+		woodland.max_trees = data.woodland.max
+		woodland._seed_timer = data.woodland.seed
+		woodland._grow_timer = data.woodland.grow
+
+
+static func _restore_village(village: Settlement, v: Dictionary, nodes: Dictionary) -> void:
+	village.stock = v.stock.duplicate()
+	village.belief = v.belief
+	village.devotion = v.devotion
+	village.awe = v.awe
+	village.is_converted = v.converted
+	village._housing_timer = v.housing_timer
+	for b: Dictionary in v.buildings:
+		var building := _make_building(village, b)
+		if building:
+			nodes[int(b.id)] = building
+	for s: Dictionary in v.sites:
+		var site := ConstructionSite.new()
+		site.kind = s.kind
+		site.quarter = s.quarter
+		site.settlement = village
+		site.terrain = village.terrain
+		village.add_child(site)
+		site.global_position = s.at
+		village._register(site, s.rect, false)
+		for resource: String in s.delivered:
+			site.delivered[resource] = s.delivered[resource]
+		site.work_done = s.work
+		site._update_visual()
+		nodes[int(s.id)] = site
+	for kind: String in village.stock:
+		village.stock_changed.emit(kind, village.stock[kind])
+
+
+static func _make_building(village: Settlement, b: Dictionary) -> Node3D:
+	var building: Node3D
+	match String(b.type):
+		"store":
+			building = Storehouse.new()
+			(building as Storehouse).settlement = village
+		"field":
+			var field := Field.new()
+			field.size = b.size
+			field.terrain = village.terrain
+			field.fallow_time = b.fallow
+			field.moisture = b.moisture
+			building = field
+		"house":
+			building = House.new()
+		"nursery":
+			building = Nursery.new()
+		"pest_house":
+			building = PestHouse.new()
+			(building as PestHouse).whitewashed = b.whitewashed
+		"altar":
+			building = Altar.new()
+		"temple":
+			building = Temple.new()
+			(building as Temple).good = b.good
+		"barracks":
+			building = Barracks.new()
+		_:
+			return null
+	building.transform = village.global_transform.affine_inverse() * (b.at as Transform3D)
+	village.add_child(building)
+	var solid := not (building is Field or building is PestHouse)
+	village._register(building, b.rect, solid)
+	if building is House:
+		(building as House).birth_timer = b.birth_timer
+	if building is Storehouse:
+		(building as Storehouse)._scorched = b.scorched
+	if building is Altar:
+		(building as Altar).glut = b.glut
+	return building
+
+
+static func _make_person(village: Settlement, p: Dictionary) -> Villager:
+	var v := village.spawn_villager(p.at, Jobs.Job.NONE, p.name, p.child, 1 if p.female else 0)
+	v.rotation.y = p.yaw
+	v.age = p.age
+	v.hunger = p.hunger
+	v.rations = p.rations
+	v.fear = p.fear
+	v.despair = p.despair
+	v.fear_before_hand = p.fear_before_hand
+	v._since_handled = INF if float(p.since_handled) < 0.0 else float(p.since_handled)
+	if p.undead:
+		v._become_undead(p.undead_time)
+		v._model.set_undead()
+	v.health = p.health
+	v.health_time = p.health_time
+	if v.health == Villager.Health.SICK:
+		v._model.set_sick(true)
+	if p.carrying != "":
+		v.carrying = p.carrying
+		v.carry_amount = p.carry_amount
+		v._model.set_carry(p.carrying)
+	if not p.alive:
+		_lay_out_corpse(v, p.cause, p.dead_for)
+	return v
+
+
+## Makes [param v] the body they were when the game was saved, without the
+## fuss of dying again.
+static func _lay_out_corpse(v: Villager, cause: String, dead_for: float) -> void:
+	v.state = Villager.State.DEAD
+	v.cause_of_death = cause
+	v.dead_for = dead_for
+	v.remove_from_group("villagers")
+	v.remove_from_group("flammable")
+	v.add_to_group("corpses")
+	v.settlement.villagers.erase(v)
+	v._model.set_dead()
+	if cause in ["burned", "lightning"]:
+		v._model.set_charred()
+	v.rotation.x = PI * 0.5
+	v.global_position += Vector3.UP * 0.4
+	v.freeze = false
+	v.collision_mask = Grabbable.RESTING_MASK
+	v._corpse_id += 1
+	var lifetime := 8.0 if cause == "decayed" or v.undead else Balance.CORPSE_LIFETIME
+	v.get_tree().create_timer(maxf(lifetime - dead_for, 1.0), false).timeout.connect(v._on_corpse_expired.bind(v._corpse_id))
+
+
+static func _join_person(v: Villager, p: Dictionary, nodes: Dictionary) -> void:
+	if not v.is_alive():
+		return
+	var home: House = nodes.get(int(p.home)) as House
+	if home and not v.undead:
+		v.home = home
+		if not home.residents.has(v):
+			home.residents.append(v)
+	var bed: PestHouse = nodes.get(int(p.sickbed)) as PestHouse
+	if bed and v.health == Villager.Health.SICK and bed.admit(v) >= 0:
+		v.sickbed = bed
+	var target: Node3D = nodes.get(int(p.target)) as Node3D
+	var job: Jobs.Job = p.job
+	if job != Jobs.Job.NONE:
+		v.set_job(job, p.center, target)
+	else:
+		v.work_center = p.center
+	if p.broken:
+		v.set_broken(true)
+	if p.airborne:
+		# Put down where they were, on the ground beneath.
+		var at := v.global_position
+		v.global_position = Vector3(at.x, v.terrain.height_at(at.x, at.z), at.z)
+	v._next_task()
+
+
+static func _restore_fire(entries: Array, nodes: Dictionary) -> void:
+	var fire := FireSystem.current
+	if fire == null:
+		return
+	for e: Dictionary in entries:
+		var node: Node3D = nodes.get(int(e.id)) as Node3D
+		if node and fire.ignite(node):
+			fire._burning[node].time = e.time
+
+
+static func _restore_plague(p: Dictionary, nodes: Dictionary) -> void:
+	var plague := Pestilence.current
+	if plague == null:
+		return
+	for m: Dictionary in p.get("miasmas", []):
+		plague.release_miasma(m.at, m.radius)
+		plague._miasmas[-1].age = m.age
+	for c: Dictionary in p.get("corpses", []):
+		var body: Villager = nodes.get(int(c.id)) as Villager
+		if body:
+			plague._corpses[body] = c.time
+
+
+static func _restore_weather(w: Dictionary) -> void:
+	var weather := Weather.current
+	if weather == null or w.is_empty():
+		return
+	for cloud in weather.clouds:
+		if is_instance_valid(cloud):
+			cloud.queue_free()
+	weather.clouds.clear()
+	weather.wind = w.wind
+	weather.moisture = w.moisture
+	weather.dryness = w.dryness
+	weather.overcast = w.overcast
+	weather._base_wind = w.base_wind
+	weather._wind_target = w.wind_target
+	weather._wind_timer = w.wind_timer
+	weather._gust = w.gust
+	weather._gust_time = w.gust_time
+	weather._heat_time = w.heat_time
+	weather._spawn_timer = w.spawn_timer
+	weather._climate = w.climate
+	weather._climate_timer = w.climate_timer
+	weather._drought_announced = w.drought_announced
+	for c: Dictionary in w.clouds:
+		var cloud := weather.spawn_cloud(c.kind, c.at, c.radius)
+		cloud.water = c.water
+		cloud.drift = c.drift
+		cloud.age = c.age
+		cloud.strike_timer = c.strike

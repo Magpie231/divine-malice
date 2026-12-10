@@ -41,6 +41,7 @@ var _pool_3d: Array[AudioStreamPlayer3D] = []
 var _pool_2d: Array[AudioStreamPlayer] = []
 var _last_start := {}
 var _plays := 0
+var _hushed_until := 0
 var _loops := {}  # name -> Array of the loop players attached in the world
 var _ambient := {}  # name -> AudioStreamPlayer
 var _warm: Thread
@@ -50,8 +51,11 @@ var _warmed := {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS  # The menu still clicks while paused.
+	Settings.load_and_apply()
+	muted = bool(Settings.get_value("muted"))
 	for k: int in POOL_3D:
 		var p := AudioStreamPlayer3D.new()
+		p.bus = &"SFX"
 		p.unit_size = UNIT_SIZE
 		p.max_distance = MAX_DISTANCE
 		p.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE
@@ -60,6 +64,7 @@ func _ready() -> void:
 		_pool_3d.append(p)
 	for k: int in POOL_2D:
 		var p := AudioStreamPlayer.new()
+		p.bus = &"SFX"
 		add_child(p)
 		_pool_2d.append(p)
 	Events.message.connect(func(_text: String) -> void: play(&"message"))
@@ -127,6 +132,8 @@ func play(sound: StringName, at := Vector3.INF, volume_db := 0.0, pitch_jitter :
 ## As [method play], but returns a handle for [method stop] (empty if the
 ## sound was skipped): a scream can be cut short when the screamer lands.
 func start(sound: StringName, at := Vector3.INF, volume_db := 0.0, pitch_jitter := 0.08, pitch := 1.0) -> Array:
+	if Time.get_ticks_msec() < _hushed_until:
+		return []
 	var mix := _mix(sound)
 	var now := Time.get_ticks_msec() / 1000.0
 	if now - float(_last_start.get(sound, -INF)) < float(mix[1]):
@@ -158,6 +165,12 @@ func start(sound: StringName, at := Vector3.INF, volume_db := 0.0, pitch_jitter 
 	return [free, _plays]
 
 
+## Plays no one-shots for [param seconds] (real time): a loaded game
+## doesn't scream about fires that were already burning.
+func hush(seconds: float) -> void:
+	_hushed_until = Time.get_ticks_msec() + int(seconds * 1000.0)
+
+
 ## Cuts short a sound [method start] began, if it is still the one playing.
 func stop(handle: Array) -> void:
 	if handle.size() != 2 or not is_instance_valid(handle[0]):
@@ -181,6 +194,7 @@ func attach_loop(owner: Node3D, sound: StringName, volume_db := 0.0) -> AudioStr
 	if s == null:
 		return null
 	var p := AudioStreamPlayer3D.new()
+	p.bus = &"SFX"
 	p.stream = s
 	p.unit_size = UNIT_SIZE
 	p.max_distance = MAX_DISTANCE
@@ -200,6 +214,7 @@ func set_ambient(sound: StringName, level: float) -> void:
 		if s == null:
 			return
 		p = AudioStreamPlayer.new()
+		p.bus = &"SFX"
 		p.stream = s
 		add_child(p)
 		_ambient[sound] = p
@@ -213,7 +228,7 @@ func set_ambient(sound: StringName, level: float) -> void:
 
 func set_muted(on: bool) -> void:
 	muted = on
-	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Master"), on)
+	Settings.set_value("muted", on)
 
 
 func _unhandled_input(event: InputEvent) -> void:

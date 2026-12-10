@@ -556,9 +556,13 @@ func _shriek_witness() -> void:
 			best = v
 			best_d = d
 	if best:
-		get_tree().create_timer(_rng.randf_range(0.15, 0.4), false).timeout.connect(func() -> void:
-			if is_instance_valid(best) and best.is_alive():
-				best.say(&"shriek"))
+		# Bound to the witness, so the call is dropped if they are freed first.
+		get_tree().create_timer(_rng.randf_range(0.15, 0.4), false).timeout.connect(best._shriek)
+
+
+func _shriek() -> void:
+	if is_alive():
+		say(&"shriek")
 
 
 ## How high this villager's voice is: women's higher than men's, children's
