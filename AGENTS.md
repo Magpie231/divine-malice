@@ -227,6 +227,13 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **What:** where a follower was buried by their neighbours: a low mound of turned earth about 0.9 × 2 m and 0.35 m high, its long side along Z, with a rough wooden stake at the −Z end. Origin at ground level in the centre. Dug in a hurry, with no love: a crooked stake, maybe a dropped spade. Dozens may exist, and they sink away after fifteen minutes (the game removes them).
 - **Budget:** under 300 triangles.
 
+### WI-24 · Nursery
+- **Status:** open
+- **Slot:** `assets/models/buildings/nursery.glb`
+- **What:** where the village keeps its children so their parents can get on with making more. Footprint 7 × 5 m (long side along X), about 4 m to the ridge, door on the +Z side, origin at ground level in the centre. The village's clay and reed, long and low, with small high windows and a wide doorway. Newborns burst out of the door and run into a yard that reaches about 9 m in front, so keep that side open. A low fence of posts around the yard is welcome in the model; the placeholder draws one about 9 × 8.5 m. Worn toys, a drying line of tiny wraps, scuffed earth. Cheerful neglect, not menace.
+- **Construction:** shown squashed from 0 to full height while being built, like the house.
+- **Budget:** see the bible (small building row).
+
 **Note on WI-06 (villager), firefighting and burials:** firefighters beat at the flames and gravediggers dig, both using the `work` animation for now; `beat` and `dig` loops would be welcome. Saplings (WI-02) use the tree models scaled down to 15% and growing to full size, so trees must still read at a small scale.
 
 **WI-06 variants:** the `spear` mesh appears on soldiers and animates with the `strike` clip. The `cloth` material takes the rival’s bleached colour and returns to barkcloth on conversion. The `skin` and `cloth` materials carry the sickness, undead and charred tints.

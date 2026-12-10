@@ -102,6 +102,8 @@ func _process(delta: float) -> void:
 		elif undead > 0:
 			text += " (%d undead)" % undead
 		text += "     Beds %d/%d" % [settlement.housed_count(), settlement.housing_capacity()]
+		if settlement.cot_count() > 0:
+			text += "     Cots %d/%d" % [settlement.cots_used(), settlement.cot_count()]
 		var hungry := settlement.hungry_count()
 		if hungry > 0:
 			text += "     Hungry %d" % hungry

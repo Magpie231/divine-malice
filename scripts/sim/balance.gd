@@ -336,6 +336,14 @@ const BIRTH_MIN_FOOD := 12
 ## Seconds a child takes to grow up and become useful (or usefully spent).
 const CHILD_GROWTH_TIME := 240.0
 const CHILD_SCALE := 0.62
+## The nursery: cots for children, how far its help reaches (houses within
+## this many metres), how much faster those houses breed, and its cost.
+const NURSERY_COTS := 8
+const NURSERY_RADIUS := 45.0
+const NURSERY_BIRTH_BOOST := 2.0
+const NURSERY_WOOD := 80
+const NURSERY_STONE := 60
+const NURSERY_BUILD_TIME := 30.0
 
 # Settlement
 const STARTING_VILLAGERS := 10

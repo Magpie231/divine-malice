@@ -53,6 +53,12 @@ const BIRTHS := [
 	"Welcome, %s. Nobody has told them yet.",
 ]
 
+const NURSERY_BIRTHS := [
+	"%s is born, and is out of the nursery door before anyone can stop them.",
+	"%s arrives at the nursery. The yard is louder already.",
+	"A new one for the nursery: %s. The parents have gone back to work.",
+]
+
 
 static func death(villager_name: String, cause: String) -> String:
 	var lines: Array = DEATHS.get(cause, ["%s has died."])
@@ -114,6 +120,10 @@ static func birth(villager_name: String) -> String:
 	return BIRTHS[randi() % BIRTHS.size()] % villager_name
 
 
+static func nursery_birth(villager_name: String) -> String:
+	return NURSERY_BIRTHS[randi() % NURSERY_BIRTHS.size()] % villager_name
+
+
 static func grown_up(villager_name: String) -> String:
 	return "%s has grown up and is ready for work. Or whatever else you have in mind." % villager_name
 
@@ -150,6 +160,8 @@ static func burned_down(building_name: String) -> String:
 			return "A field has burned. The ash will grow something, eventually."
 		"Storehouse":
 			return "The storehouse caught fire. Some of the stock is now smoke."
+		"Nursery":
+			return "The nursery has burned down. The children are now everyone's problem."
 	return "%s has burned down." % building_name
 
 
@@ -231,6 +243,8 @@ static func built(building_name: String) -> String:
 			return "The altar is finished. It is very clean. That won't last."
 		"Field":
 			return "A new field is ready. The soil has no idea what's coming."
+		"Nursery":
+			return "The nursery is finished. The families have been told to get on with it."
 	return "%s finished." % building_name
 
 

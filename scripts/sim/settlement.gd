@@ -316,12 +316,36 @@ func undead_count() -> int:
 	return n
 
 
+## The family homes (not the nurseries).
 func houses() -> Array[House]:
 	var list: Array[House] = []
 	for building in buildings:
-		if building is House and is_instance_valid(building) and not building.is_queued_for_deletion():
+		if building is House and not building is Nursery and is_instance_valid(building) and not building.is_queued_for_deletion():
 			list.append(building)
 	return list
+
+
+func nurseries() -> Array[Nursery]:
+	var list: Array[Nursery] = []
+	for building in buildings:
+		if building is Nursery and is_instance_valid(building) and not building.is_queued_for_deletion():
+			list.append(building)
+	return list
+
+
+## The nearest nursery within reach of [param house]; with [param need_cot],
+## only one with a free cot. Null if there is none.
+func nursery_for(house: House, need_cot := false) -> Nursery:
+	var best: Nursery = null
+	var best_d := Balance.NURSERY_RADIUS
+	for nursery in nurseries():
+		if need_cot and not nursery.has_cot():
+			continue
+		var d := _flat_distance(nursery.global_position, house.global_position)
+		if d <= best_d:
+			best_d = d
+			best = nursery
+	return best
 
 
 func housing_capacity() -> int:
@@ -331,11 +355,28 @@ func housing_capacity() -> int:
 	return total
 
 
+## Villagers with a bed in a house (children in nursery cots not counted).
 func housed_count() -> int:
 	var n := 0
 	for villager in villagers:
-		if villager.has_home():
+		if villager.has_home() and not villager.home is Nursery:
 			n += 1
+	return n
+
+
+## Children in nursery cots, and how many cots there are.
+func cots_used() -> int:
+	var n := 0
+	for nursery in nurseries():
+		nursery.prune()
+		n += nursery.residents.size()
+	return n
+
+
+func cot_count() -> int:
+	var n := 0
+	for nursery in nurseries():
+		n += nursery.capacity
 	return n
 
 
@@ -355,15 +396,33 @@ func child_count() -> int:
 	return n
 
 
-## Gives every homeless villager a bed in the nearest house with room.
+## Gives every homeless villager a bed in the nearest house with room (a
+## child takes a nursery cot first, if there is one), and moves grown-up
+## children out of the nursery.
 func assign_homes() -> void:
 	for house in houses():
 		house.prune()
+	for nursery in nurseries():
+		nursery.prune()
+		for child in nursery.residents.duplicate():
+			if not child.is_child:
+				nursery.residents.erase(child)
+				child.home = null
 	for villager in villagers:
 		if villager.has_home() or not villager.is_alive() or villager.undead:
 			continue
 		var best: House = null
 		var best_d := INF
+		if villager.is_child:
+			for nursery in nurseries():
+				if nursery.has_cot():
+					var d := _flat_distance(nursery.global_position, villager.global_position)
+					if d < best_d:
+						best_d = d
+						best = nursery
+			if best:
+				best.move_in(villager)
+				continue
 		for house in houses():
 			if house.has_room():
 				var d := _flat_distance(house.global_position, villager.global_position)
@@ -416,13 +475,20 @@ func _spare_adult(all_houses: Array[House], target: House, lonely_ok: bool) -> V
 	return null
 
 
-## A new child, born at [param house]'s door.
-func spawn_child(house: House) -> Villager:
-	var at := house.door_point()
+## A new child of [param house]. With a [param nursery] (one with a free
+## cot), it comes out of the nursery's front door, runs off into the yard
+## and sleeps there; otherwise it is born at the house's door.
+func spawn_child(house: House, nursery: Nursery = null) -> Villager:
+	var at := nursery.door_point() if nursery else house.door_point()
 	var child := spawn_villager(at, Jobs.Job.NONE, Names.pick(_rng), true)
-	house.move_in(child)
+	if nursery:
+		nursery.move_in(child)
+		child.order_move(nursery.yard_point(_rng))
+		say(Quips.nursery_birth(child.villager_name))
+	else:
+		house.move_in(child)
+		say(Quips.birth(child.villager_name))
 	villager_born.emit(child)
-	say(Quips.birth(child.villager_name))
 	return child
 
 
@@ -438,10 +504,14 @@ func _feed(villager: Villager, delta: float) -> void:
 		villager.die("starved")
 
 
-## A house with a couple and a free bed has a child now and then, as long
-## as the store can spare the food.
+## A house with a couple and a free bed (or a free cot in a nursery
+## nearby) has a child now and then, as long as the store can spare the
+## food.
 func _breed(house: House, delta: float) -> void:
-	if house.adult_count() < 2 or not house.has_room():
+	if house.adult_count() < 2:
+		return
+	var nursery := nursery_for(house, true)
+	if nursery == null and not house.has_room():
 		return
 	house.birth_timer -= delta * birth_rate(house)
 	if house.birth_timer > 0.0:
@@ -450,11 +520,11 @@ func _breed(house: House, delta: float) -> void:
 	if stock.food < Balance.BIRTH_MIN_FOOD:
 		return
 	take_resource("food", Balance.BIRTH_FOOD)
-	spawn_child(house)
+	spawn_child(house, nursery)
 
 
-## How fast [param house] produces children: slower the more its adults
-## despair.
+## How fast [param house] produces children: faster near a nursery, and
+## slower the more its adults despair.
 func birth_rate(house: House) -> float:
 	var total := 0.0
 	var adults := 0
@@ -463,7 +533,8 @@ func birth_rate(house: House) -> float:
 			total += villager.despair
 			adults += 1
 	var despair := total / adults if adults > 0 else 0.0
-	return maxf(1.0 - despair * Balance.DESPAIR_BIRTH_PENALTY, 0.0)
+	var boost := Balance.NURSERY_BIRTH_BOOST if nursery_for(house) else 1.0
+	return boost * maxf(1.0 - despair * Balance.DESPAIR_BIRTH_PENALTY, 0.0)
 
 
 func add_resource(kind: String, amount: int) -> void:
@@ -606,6 +677,8 @@ func _is_ours(node: Node) -> bool:
 
 ## A plain word for a building, for messages.
 static func building_word(node: Node) -> String:
+	if node is Nursery:
+		return "nursery"
 	if node is House:
 		return "house"
 	if node is Field:
@@ -645,6 +718,17 @@ func build_house(at: Vector3, quarter := 0) -> House:
 	house.global_transform = Transform3D(Basis(Vector3.UP, quarter * PI * 0.5), Vector3(at.x, ground, at.z))
 	_register(house, rect, true)
 	return house
+
+
+## A finished nursery, straight away (for tests).
+func build_nursery(at: Vector3, quarter := 0) -> Nursery:
+	var rect := BuildingDefs.footprint_rect(at, BuildingDefs.size(BuildingDefs.Kind.NURSERY), quarter)
+	var ground := _level_ground(at, rect)
+	var nursery := Nursery.new()
+	add_child(nursery)
+	nursery.global_transform = Transform3D(Basis(Vector3.UP, quarter * PI * 0.5), Vector3(at.x, ground, at.z))
+	_register(nursery, rect, true)
+	return nursery
 
 
 func build_altar(at: Vector3, quarter := 0) -> Altar:
@@ -920,8 +1004,13 @@ func spawn_villager(at: Vector3, job: Jobs.Job, villager_name: String, child := 
 	villager.terrain = terrain
 	villager.job = job
 	villager.work_center = at
+	var ground := Vector3(at.x, terrain.height_at(at.x, at.z) if terrain else at.y, at.z)
+	# Placed before it enters the tree: a frozen body moved afterwards, but
+	# outside a physics step, is put back where the physics server first
+	# saw it (the origin).
+	villager.position = global_transform.affine_inverse() * ground if is_inside_tree() else ground
 	add_child(villager)
-	villager.global_position = Vector3(at.x, terrain.height_at(at.x, at.z) if terrain else at.y, at.z)
+	villager.global_position = ground
 	_take_villager(villager)
 	return villager
 

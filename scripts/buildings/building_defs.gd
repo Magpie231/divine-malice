@@ -3,7 +3,7 @@ class_name BuildingDefs
 ## work it takes. Construction sites, the build menu and the settlement's
 ## placement checks all read from here. Tuning numbers live in Balance.
 
-enum Kind { HOUSE, FIELD, TEMPLE, ALTAR, BARRACKS }
+enum Kind { HOUSE, FIELD, TEMPLE, ALTAR, BARRACKS, NURSERY }
 
 const DEFS := {
 	Kind.HOUSE: {
@@ -47,10 +47,18 @@ const DEFS := {
 		"work": Balance.BARRACKS_BUILD_TIME,
 		"blocks": true,
 	},
+	Kind.NURSERY: {
+		"name": "Nursery",
+		"size": Vector2(7.0, 5.0),
+		"height": 4.0,
+		"cost": {"wood": Balance.NURSERY_WOOD, "stone": Balance.NURSERY_STONE},
+		"work": Balance.NURSERY_BUILD_TIME,
+		"blocks": true,
+	},
 }
 
 ## The order of the build menu.
-const MENU := [Kind.HOUSE, Kind.FIELD, Kind.TEMPLE, Kind.ALTAR, Kind.BARRACKS]
+const MENU := [Kind.HOUSE, Kind.FIELD, Kind.TEMPLE, Kind.ALTAR, Kind.BARRACKS, Kind.NURSERY]
 
 
 static func display_name(kind: Kind) -> String:
@@ -94,6 +102,8 @@ static func make_visual(kind: Kind) -> Node3D:
 			return Altar.make_visual()
 		Kind.BARRACKS:
 			return Barracks.make_visual()
+		Kind.NURSERY:
+			return Nursery.make_visual()
 	return null
 
 
@@ -117,7 +127,7 @@ static func footprint_rect(center: Vector3, footprint: Vector2, quarter: int) ->
 static func is_kind(building: Node, kind: Kind) -> bool:
 	match kind:
 		Kind.HOUSE:
-			return building is House
+			return building is House and not building is Nursery
 		Kind.FIELD:
 			return building is Field
 		Kind.TEMPLE:
@@ -126,6 +136,8 @@ static func is_kind(building: Node, kind: Kind) -> bool:
 			return building is Altar
 		Kind.BARRACKS:
 			return building is Barracks
+		Kind.NURSERY:
+			return building is Nursery
 	return false
 
 
@@ -145,4 +157,6 @@ static func create(kind: Kind, terrain: Terrain) -> Node3D:
 			return Altar.new()
 		Kind.BARRACKS:
 			return Barracks.new()
+		Kind.NURSERY:
+			return Nursery.new()
 	return null

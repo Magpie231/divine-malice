@@ -37,6 +37,7 @@ The tension: terror increases output now, but despair lowers the birth rate. Squ
 - **Meals:** every villager eats 3 food from the store every 90 seconds, wherever they are. With the store empty they go hungry, and after three missed meals they starve.
 - **Homes:** villagers move into the nearest house with a free bed (4 per house). Adults are spread out so that every house with a free bed has a couple where possible: someone living alone gets a partner from another lonely house, a full house or a crowded one, so a thinned-out village still breeds. The village starts with three houses, leaving two spare beds so that children start arriving straight away.
 - **Births:** a house with at least two adults and a free bed has a child roughly every 75 seconds, as long as the store holds 12 food (a birth costs 6). Despair slows this down.
+- **The nursery** (80 wood, 60 stone, 7 × 5 m) holds eight cots for children. Houses within 45 m of one breed twice as fast, and their newborns take a free cot instead of a family bed, so a full house can still have children. Each newborn comes out of the nursery's front door and runs off into the fenced yard, where the nursery's children play. Grown children move out to a house. Adults never live there. It burns like a house.
 - **Children** are small, can't take jobs (orders only move them) and grow up after 4 minutes. They can still be picked up, thrown and, later, spent.
 
 ### Spending people
