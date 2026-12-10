@@ -350,9 +350,17 @@ const FEAR_WORSHIP_BONUS := 2.0
 const DESPAIR_BIRTH_PENALTY := 0.9
 
 # Population
-## Seconds between meals. Each meal comes out of the store.
+## Seconds between meals. Each meal is eaten from the food a villager
+## carries, wherever they are.
 const MEAL_INTERVAL := 90.0
 const FOOD_PER_MEAL := 3
+## Villagers carry up to this many meals, collected at the store. With none
+## left and their next meal at least FETCH_FOOD_AT due (0 just fed, 1 due),
+## they go and get more; anyone passing the store tops up anyway.
+const RATION_MEALS := 3
+const FETCH_FOOD_AT := 0.5
+## How often (seconds) a villager at work checks whether to go for food.
+const FOOD_CHECK_INTERVAL := 2.0
 ## Missed meals before a villager starves to death.
 const STARVE_AFTER_MEALS := 3.0
 ## Average seconds between births in a house with a couple and a free bed.

@@ -34,16 +34,52 @@ func _live(settlement: Settlement, seconds: float, step := 0.5) -> void:
 		t += step
 
 
-func test_villagers_eat_from_the_store() -> void:
+func test_villagers_eat_what_they_carry() -> void:
 	var w := _world()
 	var settlement: Settlement = w.settlement
 	var v := settlement.spawn_villager(Vector3(5, 5, 5), Jobs.Job.NONE, "Agnes")
 	await tree.process_frame
 	v.hunger = 0.0
-	settlement.add_resource("food", 10)
+	v.rations = 2
 	_live(settlement, Balance.MEAL_INTERVAL * 2.0 + 1.0)
-	check(settlement.stock.food == 10 - 2 * Balance.FOOD_PER_MEAL, "two meals eaten (%d food left)" % settlement.stock.food)
-	check(v.hunger < 1.0, "and she is not hungry")
+	check(v.rations == 0, "two meals eaten from her own pocket (%d left)" % v.rations)
+	check(v.hunger < 1.0 and v.is_alive(), "and she is not hungry, store or no store")
+
+
+func test_the_hungry_fetch_food_from_the_store() -> void:
+	var w := _world()
+	var settlement: Settlement = w.settlement
+	var v := settlement.spawn_villager(Vector3(20, 5, 20), Jobs.Job.NONE, "Agnes")
+	await tree.process_frame
+	v.set_physics_process(false)
+	v.rations = 0
+	v.hunger = Balance.FETCH_FOOD_AT - 0.1
+	settlement.add_resource("food", 20)
+	_live(settlement, 1.0)
+	check(v.state != Villager.State.TO_STORE, "nobody goes for food before they are peckish")
+	v.hunger = Balance.FETCH_FOOD_AT
+	_live(settlement, Balance.FOOD_CHECK_INTERVAL + 0.5)
+	check(v.state == Villager.State.TO_STORE, "out of food, she walks to the store")
+	_live(settlement, 25.0)
+	check(v.rations == Balance.RATION_MEALS, "and fills her pockets (%d meals)" % v.rations)
+	check(settlement.stock.food == 20 - Balance.RATION_MEALS * Balance.FOOD_PER_MEAL, "from the store (%d left)" % settlement.stock.food)
+
+
+func test_workers_top_up_when_they_deliver() -> void:
+	var w := _world()
+	var settlement: Settlement = w.settlement
+	var v := settlement.spawn_villager(Vector3(12, 5, 12), Jobs.Job.NONE, "Kofi")
+	await tree.process_frame
+	v.set_physics_process(false)
+	v.hunger = -1000.0
+	v.rations = 1
+	settlement.add_resource("food", 30)
+	v.carrying = "wood"
+	v.carry_amount = 5
+	v._next_task()
+	_live(settlement, 25.0)
+	check(settlement.stock.wood == 5, "the wood is delivered")
+	check(v.rations == Balance.RATION_MEALS, "and lunch picked up on the way out (%d meals)" % v.rations)
 
 
 func test_starvation_kills() -> void:
@@ -52,6 +88,7 @@ func test_starvation_kills() -> void:
 	var v := settlement.spawn_villager(Vector3(5, 5, 5), Jobs.Job.NONE, "Ned")
 	await tree.process_frame
 	v.hunger = 0.0
+	v.rations = 0
 	_live(settlement, Balance.MEAL_INTERVAL * (Balance.STARVE_AFTER_MEALS - 0.2))
 	check(v.is_alive(), "hungry but still alive for a while")
 	_live(settlement, Balance.MEAL_INTERVAL * 0.5)

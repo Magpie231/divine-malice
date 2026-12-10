@@ -110,6 +110,8 @@ func test_quarrier_farmer_and_fisher_produce() -> void:
 	var quarrier := settlement.spawn_villager(Vector3(-4, 5, 0), Jobs.Job.QUARRIER, "Bram")
 	var farmer := settlement.spawn_villager(Vector3(0, 5, 8), Jobs.Job.FARMER, "Hilda")
 	var fisher := settlement.spawn_villager(Vector3(0, 5, -30), Jobs.Job.FISHER, "Osric")
+	for v in [quarrier, farmer, fisher]:
+		v.rations = Balance.RATION_MEALS  # Pockets full: every catch reaches the store.
 	await tree.process_frame
 	_simulate([quarrier, farmer, fisher], 60.0)
 	check(settlement.stock.stone > 0, "stone reached the store")

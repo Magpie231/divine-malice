@@ -39,6 +39,9 @@ var state := State.IDLE
 var work_center := Vector3.ZERO
 var work_target: Node3D = null
 var carrying := ""
+## Meals carried for the road, eaten wherever they are (see Settlement._feed).
+var rations := 0
+var _food_check := 0.0
 var carry_amount := 0
 var selected := false
 var cause_of_death := ""
@@ -168,6 +171,9 @@ func _ready() -> void:
 	_rng.seed = hash(villager_name) ^ get_instance_id()
 	_timer = _rng.randf_range(0.0, 2.0)
 	hunger = _rng.randf_range(0.0, 0.5)
+	if not undead:
+		rations = _rng.randi_range(1, Balance.RATION_MEALS)  # Nobody arrives empty-handed.
+	_food_check = _rng.randf() * Balance.FOOD_CHECK_INTERVAL
 	if is_child:
 		_apply_size()
 
@@ -378,6 +384,8 @@ func describe() -> String:
 		text += ", nervous"
 	if hunger >= 1.0:
 		text += ", starving" if hunger >= Balance.STARVE_AFTER_MEALS - 1.0 else ", hungry"
+	elif not undead and rations == 0:
+		text += ", out of food"
 	if not has_home():
 		text += ", homeless"
 	return text
@@ -1131,6 +1139,11 @@ func tick(delta: float) -> void:
 	if burning and _is_on_foot():
 		_tick_burning(delta)
 		return
+	_food_check -= delta
+	if _food_check <= 0.0:
+		_food_check = Balance.FOOD_CHECK_INTERVAL
+		if state in [State.IDLE, State.TO_WORK, State.WORKING] and needs_food():
+			_go_for_food()
 	match state:
 		State.IDLE:
 			_tick_idle(delta)
@@ -1164,11 +1177,12 @@ func tick(delta: float) -> void:
 		State.TO_STORE:
 			if settlement == null or settlement.store_for(global_position) == null:
 				state = State.IDLE
-			elif _walk(delta, Balance.CARRY_SPEED):
+			elif _walk(delta, Balance.CARRY_SPEED if carrying != "" else Balance.WALK_SPEED):
 				settlement.add_resource(carrying, carry_amount)
 				carrying = ""
 				carry_amount = 0
 				_model.set_carry("")
+				take_rations()
 				_next_task()
 		State.FIREFIGHTING:
 			_tick_firefighting(delta)
@@ -1227,6 +1241,9 @@ func _next_task() -> void:
 		return
 	if carrying != "":
 		_go_to_store()
+		return
+	if needs_food():
+		_go_for_food()
 		return
 	if broken and carrying == "":
 		state = State.IDLE
@@ -1316,6 +1333,7 @@ func _plan_building() -> void:
 
 
 func _pick_up_materials() -> void:
+	take_rations()  # Lunch, while they're here.
 	var site := work_target as ConstructionSite
 	var got := settlement.take_resource(_fetch_kind, _fetch_amount)
 	if got <= 0:
@@ -1365,6 +1383,39 @@ func _wait_for(resource: String) -> void:
 	state = State.IDLE
 	_search_cooldown = Balance.WORK_RETRY_DELAY
 	settlement.report_shortage(resource)
+
+
+## Out of food and getting peckish, with a store that has some: time to
+## fetch more. The undead, the sick abed, the offered, a missionary at work
+## and anyone indoors go without for now.
+func needs_food() -> bool:
+	if not is_alive() or undead or indoors or missionary or rations > 0 or hunger < Balance.FETCH_FOOD_AT:
+		return false
+	if is_held or _bedridden() or settlement == null:
+		return false
+	return settlement.stock.get("food", 0) >= Balance.FOOD_PER_MEAL and settlement.store_for(global_position) != null
+
+
+func _go_for_food() -> void:
+	_release_site()
+	_wandering = false
+	_go_to_store()  # Empty-handed: they collect their meals on arrival.
+
+
+## At the store: fills their pockets up to Balance.RATION_MEALS meals, as far
+## as the store goes. Returns how many meals they took.
+func take_rations() -> int:
+	if undead or settlement == null:
+		return 0
+	var want := Balance.RATION_MEALS - rations
+	if want <= 0:
+		return 0
+	var meals := mini(want, settlement.stock.get("food", 0) / Balance.FOOD_PER_MEAL)
+	if meals <= 0:
+		return 0
+	settlement.take_resource("food", meals * Balance.FOOD_PER_MEAL)
+	rations += meals
+	return meals
 
 
 func _go_to_store() -> void:

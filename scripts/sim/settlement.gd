@@ -589,14 +589,22 @@ func spawn_child(house: House, nursery: Nursery = null) -> Villager:
 	return child
 
 
+## A meal comes out of what [param villager] carries, eaten on the move. With
+## nothing on them they go hungry until they fetch more from the store (a
+## village with no store left eats straight from what it still has).
 func _feed(villager: Villager, delta: float) -> void:
 	villager.hunger += delta / Balance.MEAL_INTERVAL
 	if villager.hunger < 1.0:
 		return
-	if take_resource("food", Balance.FOOD_PER_MEAL) > 0:
+	if villager.rations > 0:
+		villager.rations -= 1
 		villager.hunger = maxf(villager.hunger - 1.0, 0.0)
 		return
-	report_shortage("food", Quips.hunger())
+	if store_for(villager.global_position) == null and take_resource("food", Balance.FOOD_PER_MEAL) > 0:
+		villager.hunger = maxf(villager.hunger - 1.0, 0.0)
+		return
+	if stock.get("food", 0) < Balance.FOOD_PER_MEAL:
+		report_shortage("food", Quips.hunger())
 	if villager.hunger >= Balance.STARVE_AFTER_MEALS:
 		villager.die("starved")
 
