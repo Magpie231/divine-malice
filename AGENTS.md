@@ -133,6 +133,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Slot:** `assets/models/buildings/house.glb`
 - **What:** a family cottage for up to four villagers. Footprint 6 × 5 m (long side along X), about 5 m to the ridge, door on the +Z side. Origin at ground level in the centre. Hundreds may exist, so it should be cheap, and a couple of material or roof variations would help later.
 - **Construction:** while a house is being built, the game shows this same model squashed vertically from 0 to full height. If that looks bad with the real model, say so; a separate build-stage model or a `build` animation (0 s bare foundation to 1 s finished) can be added.
+- **Rocking:** while a couple is inside making a child, the game rocks the whole model on its footings (a tilt of about 2° and a lift of a few centimetres, from the origin). Keep the house one rigid piece about its origin so it rocks as a whole; no extra art is needed.
 - **Budget:** see the bible (small building row).
 
 ### WI-10 · Construction site

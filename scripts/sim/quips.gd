@@ -124,6 +124,18 @@ static func birth(villager_name: String) -> String:
 	return BIRTHS[randi() % BIRTHS.size()] % villager_name
 
 
+const TRYSTS := [
+	"%s and %s have downed tools and gone home together. Their house is creaking.",
+	"A house is rocking on its posts. %s and %s are inside. Nobody mentions it.",
+	"%s and %s have been sent home to make you another follower. They are taking it seriously.",
+]
+
+
+## A couple, [param a] and [param b], called home to make a child.
+static func tryst(a: String, b: String) -> String:
+	return TRYSTS[randi() % TRYSTS.size()] % [a, b]
+
+
 static func nursery_birth(villager_name: String) -> String:
 	return NURSERY_BIRTHS[randi() % NURSERY_BIRTHS.size()] % villager_name
 

@@ -10,6 +10,13 @@ var capacity := Balance.HOUSE_CAPACITY
 var residents: Array[Villager] = []
 ## Counts down to the next birth while the house can have one.
 var birth_timer := Balance.BIRTH_INTERVAL
+## The couple called home to make the next child, while it is going on
+## ("woman", "man", "age", "together"); the settlement runs it.
+var tryst: Dictionary = {}
+var _visual: Node3D
+var _visual_rest := Transform3D.IDENTITY
+var _rocking := false
+var _rock_time := 0.0
 
 
 func _ready() -> void:
@@ -23,7 +30,33 @@ func _ready() -> void:
 	collision.shape = shape
 	collision.position.y = SIZE.y * 0.5
 	add_child(collision)
-	add_child(make_visual())
+	_visual = make_visual()
+	_visual_rest = _visual.transform
+	add_child(_visual)
+
+
+## The house rocks on its posts while a couple is inside making a child.
+func set_rocking(on: bool) -> void:
+	if on == _rocking:
+		return
+	_rocking = on
+	if not on and _visual:
+		_visual.transform = _visual_rest
+
+
+func is_rocking() -> bool:
+	return _rocking
+
+
+func _process(delta: float) -> void:
+	if not _rocking or _visual == null:
+		return
+	_rock_time += delta
+	# A steady, insistent rocking on its footings, big enough to read from
+	# the sky: nothing to see, everything to infer.
+	var tilt := Basis.from_euler(Vector3(sin(_rock_time * 11.0 + 1.0) * 0.015, 0.0, sin(_rock_time * 17.0) * 0.03))
+	var lift := Vector3(0.0, absf(sin(_rock_time * 17.0)) * 0.06, 0.0)
+	_visual.transform = Transform3D(tilt, lift) * _visual_rest
 
 
 func footprint_radius() -> float:

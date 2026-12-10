@@ -22,10 +22,15 @@ func _world() -> Dictionary:
 	return {"terrain": terrain, "settlement": settlement}
 
 
+## Runs the village for [param seconds], walking its people too, since a
+## child needs its parents to get home first.
 func _live(settlement: Settlement, seconds: float, step := 0.5) -> void:
 	var t := 0.0
 	while t < seconds:
 		settlement.simulate_life(step)
+		for villager in settlement.villagers.duplicate():
+			if is_instance_valid(villager) and villager.is_alive() and not villager.is_held:
+				villager.tick(step)
 		t += step
 
 
@@ -202,3 +207,102 @@ func test_the_village_keeps_its_women_and_men_even() -> void:
 	for k: int in 10:
 		settlement.spawn_villager(Vector3(k * 2.0 - 10.0, 5, 6), Jobs.Job.NONE, "P%d" % k)
 	check(settlement.women_count() == 5, "ten people, five of them women (%d)" % settlement.women_count())
+
+
+## A house with a woman and a man in it, both out at work in the yard.
+func _home_couple(settlement: Settlement) -> Dictionary:
+	var house := settlement.build_house(Vector3(15, 5, 0))
+	var woman := settlement.spawn_villager(Vector3(5, 5, 8), Jobs.Job.NONE, "Ama", false, 1)
+	var man := settlement.spawn_villager(Vector3(4, 5, 8), Jobs.Job.NONE, "Kofi", false, 0)
+	for v in [woman, man]:
+		v.set_physics_process(false)  # The test walks them.
+		v.hunger = -1000.0
+		house.move_in(v)
+	settlement.add_resource("food", 200)
+	return {"house": house, "woman": woman, "man": man}
+
+
+func _walk(people: Array, seconds: float, step := 0.1) -> void:
+	var t := 0.0
+	while t < seconds:
+		for v: Villager in people:
+			v.tick(step)
+		t += step
+
+
+func test_a_child_takes_a_couple_going_home_together() -> void:
+	var w := _world()
+	var settlement: Settlement = w.settlement
+	var c := _home_couple(settlement)
+	var house: House = c.house
+	var woman: Villager = c.woman
+	var man: Villager = c.man
+	await tree.process_frame
+	house.birth_timer = 0.0
+	settlement._breed(house, 0.1)
+	check(woman.state == Villager.State.TRYST and man.state == Villager.State.TRYST, "the birth timer calls the couple home")
+	check(settlement.child_count() == 0, "no child before they get there")
+	settlement._breed(house, Balance.TRYST_TIME + 1.0)
+	check(not house.is_rocking() and settlement.child_count() == 0, "nothing happens while they are still walking")
+	_walk([woman, man], 12.0)
+	check(woman.indoors and man.indoors, "both go inside")
+	check(not woman.visible and not man.visible and woman.collision_layer == 0, "out of sight and out of the hand's reach")
+	settlement._breed(house, 0.5)
+	check(house.is_rocking(), "the house rocks")
+	settlement._breed(house, Balance.TRYST_TIME)
+	check(settlement.child_count() == 1, "and then there is a child")
+	check(not house.is_rocking() and house.tryst.is_empty(), "the house is still again")
+	check(woman.visible and man.visible and not woman.indoors and woman.collision_layer != 0, "the parents come out")
+	check(woman.state != Villager.State.TRYST and man.tryst_house == null, "and go back to what they were doing")
+
+
+func test_a_tryst_is_off_if_one_of_them_dies() -> void:
+	var w := _world()
+	var settlement: Settlement = w.settlement
+	var c := _home_couple(settlement)
+	var house: House = c.house
+	var woman: Villager = c.woman
+	var man: Villager = c.man
+	await tree.process_frame
+	settlement.start_tryst(house)
+	_walk([woman, man], 12.0)
+	settlement._breed(house, 0.5)
+	check(house.is_rocking(), "under way")
+	man.die("test")
+	check(man.visible, "nobody dies unseen")
+	settlement._breed(house, 0.1)
+	check(house.tryst.is_empty() and not house.is_rocking(), "the house stops rocking")
+	check(not woman.indoors and woman.state != Villager.State.TRYST, "and she comes out")
+	check(settlement.child_count() == 0, "with no child")
+	check(house.birth_timer > 0.0, "and the house tries again later")
+
+
+func test_a_tryst_is_off_if_one_of_them_is_grabbed_on_the_way() -> void:
+	var w := _world()
+	var settlement: Settlement = w.settlement
+	var c := _home_couple(settlement)
+	var house: House = c.house
+	var woman: Villager = c.woman
+	var man: Villager = c.man
+	await tree.process_frame
+	settlement.start_tryst(house)
+	woman.grab()
+	woman.release(Vector3.ZERO)
+	_walk([man], 12.0)
+	settlement._breed(house, Balance.TRYST_TIME + 1.0)
+	check(house.tryst.is_empty() and not man.indoors, "he doesn't wait in there alone")
+	check(settlement.child_count() == 0, "and there is no child")
+
+
+func test_busy_people_are_not_called_home() -> void:
+	var w := _world()
+	var settlement: Settlement = w.settlement
+	var c := _home_couple(settlement)
+	var house: House = c.house
+	var man: Villager = c.man
+	await tree.process_frame
+	man.carrying = "wood"
+	check(not settlement.start_tryst(house), "a man with a load finishes the job first")
+	check(house.tryst.is_empty() and man.state != Villager.State.TRYST, "and nobody goes home yet")
+	man.carrying = ""
+	check(settlement.start_tryst(house), "once his hands are free, they go")

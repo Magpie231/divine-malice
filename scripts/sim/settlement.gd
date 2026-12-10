@@ -42,6 +42,7 @@ var devotion := 0.0
 var awe := 0.0
 var _fire_timer := 0.0
 var _guard_timer := 0.0
+var _tryst_quiet := 0.0
 var _rally_quiet := INF
 ## Set once a good village has been absorbed; it is an empty husk after.
 var is_converted := false
@@ -94,6 +95,7 @@ func simulate_life(delta: float) -> void:
 		fight_fires()
 		bury_the_dead()
 	_rally_quiet += delta
+	_tryst_quiet -= delta
 	_guard_timer -= delta
 	if _guard_timer <= 0.0 and guardian == null:
 		# A good village's god does this itself, and has its own things to say.
@@ -603,10 +605,12 @@ func _feed(villager: Villager, delta: float) -> void:
 ## nearby) has a child now and then, as long as the store can spare the
 ## food.
 func _breed(house: House, delta: float) -> void:
+	if not house.tryst.is_empty():
+		_tend_tryst(house, delta)
+		return
 	if not has_parents(house):
 		return
-	var nursery := nursery_for(house, true)
-	if nursery == null and not house.has_room():
+	if nursery_for(house, true) == null and not house.has_room():
 		return
 	house.birth_timer -= delta * birth_rate(house)
 	if house.birth_timer > 0.0:
@@ -614,8 +618,76 @@ func _breed(house: House, delta: float) -> void:
 	house.birth_timer = Balance.BIRTH_INTERVAL * _rng.randf_range(0.7, 1.3)
 	if stock.food < Balance.BIRTH_MIN_FOOD:
 		return
+	if not start_tryst(house):
+		house.birth_timer = Balance.TRYST_RETRY  # Nobody can be spared just now.
+
+
+## Calls a woman and a man of [param house] home to make a child. Returns
+## whether both were free to go.
+func start_tryst(house: House) -> bool:
+	var woman: Villager = null
+	var man: Villager = null
+	for resident in house.residents:
+		if not resident.can_tryst():
+			continue
+		if resident.female and woman == null:
+			woman = resident
+		elif not resident.female and man == null:
+			man = resident
+	if woman == null or man == null:
+		return false
+	house.tryst = {"woman": woman, "man": man, "age": 0.0, "together": 0.0}
+	woman.go_tryst(house)
+	man.go_tryst(house)
+	return true
+
+
+func _tend_tryst(house: House, delta: float) -> void:
+	var t := house.tryst
+	var on_fire := FireSystem.current != null and FireSystem.current.is_burning(house)
+	t.age += delta
+	if not (_keeping_tryst(t.woman, house) and _keeping_tryst(t.man, house)) or on_fire or t.age > Balance.TRYST_TIMEOUT:
+		end_tryst(house, false)
+		house.birth_timer = Balance.TRYST_RETRY
+		return
+	if t.woman.indoors and t.man.indoors:
+		if not house.is_rocking():
+			house.set_rocking(true)
+			_mention_tryst(t.woman, t.man)
+		t.together += delta
+		if t.together >= Balance.TRYST_TIME:
+			end_tryst(house, true)
+
+
+static func _keeping_tryst(v: Variant, house: House) -> bool:
+	if not is_instance_valid(v):
+		return false
+	var villager := v as Villager
+	return villager.is_alive() and villager.tryst_house == house and villager.state == Villager.State.TRYST and villager.home == house
+
+
+## Lets the couple out of [param house]; with [param conceived], a child
+## follows them (if there is still a bed or a cot, and food for it).
+func end_tryst(house: House, conceived: bool) -> Villager:
+	house.set_rocking(false)
+	for key: String in ["woman", "man"]:
+		var v: Variant = house.tryst.get(key)
+		if is_instance_valid(v) and (v as Villager).tryst_house == house:
+			(v as Villager).leave_house()
+	house.tryst = {}
+	if not conceived or stock.food < Balance.BIRTH_MIN_FOOD:
+		return null
+	var nursery := nursery_for(house, true)
+	if nursery == null and not house.has_room():
+		return null
 	take_resource("food", Balance.BIRTH_FOOD)
-	spawn_child(house, nursery)
+	return spawn_child(house, nursery)
+
+
+func _mention_tryst(woman: Villager, man: Villager) -> void:
+	if _tryst_quiet <= 0.0:
+		_tryst_quiet = Balance.TRYST_MESSAGE_INTERVAL
+		say(Quips.tryst(woman.villager_name, man.villager_name))
 
 
 ## How fast [param house] produces children: faster near a nursery, and

@@ -6,6 +6,16 @@ const WALK_SPEED := 3.2
 const CARRY_SPEED := 2.4
 const WANDER_SPEED := 1.4
 const WANDER_RADIUS := 7.0
+## Making a child: when a house's birth comes due, its woman and man are
+## called home from whatever they are doing (TRYST_TIMEOUT seconds to get
+## there and get on with it), spend TRYST_TIME inside while the house
+## rocks, and come out to a child. If they can't be spared, it waits
+## TRYST_RETRY seconds and asks again.
+const TRYST_TIME := 6.0
+const TRYST_TIMEOUT := 60.0
+const TRYST_RETRY := 10.0
+## At most one remark about a rocking house this often (seconds).
+const TRYST_MESSAGE_INTERVAL := 90.0
 ## Rain this heavy (0 to 1) sends anyone with nothing to do home to shelter
 ## by the door, at this share of a run.
 const SHELTER_RAIN := 0.3

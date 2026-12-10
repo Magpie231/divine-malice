@@ -15,7 +15,7 @@ signal died(villager: Villager, cause: String)
 ## A corpse got up again (Raise the Dead).
 signal risen(villager: Villager)
 
-enum State { IDLE, TO_WORK, WORKING, TO_STORE, MOVING, FETCHING, DELIVERING, PLACING, HELD, AIRBORNE, OFFERED, RAIDING, FIREFIGHTING, BURYING, DEAD }
+enum State { IDLE, TO_WORK, WORKING, TO_STORE, MOVING, FETCHING, DELIVERING, PLACING, HELD, AIRBORNE, OFFERED, RAIDING, FIREFIGHTING, BURYING, TRYST, DEAD }
 
 ## Plague: well, carrying it unknowing, sick, or recovered for good.
 enum Health { WELL, INCUBATING, SICK, IMMUNE }
@@ -49,6 +49,11 @@ var is_child := false
 ## child; the evil god's soldiers go for women first, and the good god's
 ## raiders never touch them.
 var female := false
+## The house they have been called home to, to make a child, and whether
+## they are inside it yet (hidden, out of the hand's reach).
+var tryst_house: House
+var indoors := false
+var _outdoor_layer := 0
 ## 0 calm to 1 terrified. Makes them work and pray harder.
 var fear := 0.0
 ## 0 to 1. Builds up under lasting terror; fewer children, and at the top
@@ -184,6 +189,68 @@ func is_woman() -> bool:
 	return female and not is_child
 
 
+# --- Making children -------------------------------------------------------
+
+## Whether they can be called home to make a child: a healthy, living adult
+## at home or at work, not busy with anything that can't wait.
+func can_tryst() -> bool:
+	if not is_alive() or is_child or undead or is_held or missionary or broken or indoors:
+		return false
+	if health == Health.SICK or burning or carrying != "":
+		return false
+	return state in [State.IDLE, State.TO_WORK, State.WORKING]
+
+
+## Drops what they are doing and heads home to [param house].
+func go_tryst(house: House) -> void:
+	_release_site()
+	_wandering = false
+	tryst_house = house
+	_dest = house.door_point()
+	state = State.TRYST
+
+
+func _tick_tryst(delta: float) -> void:
+	if tryst_house == null or not is_instance_valid(tryst_house) or tryst_house.is_queued_for_deletion():
+		leave_house()  # The house is gone, whether or not they were in it.
+		return
+	if indoors:
+		return
+	_dest = tryst_house.door_point()
+	if _flat(global_position, _dest) < 1.0 or _walk(delta, Balance.WALK_SPEED):
+		_go_inside()
+
+
+func _go_inside() -> void:
+	indoors = true
+	visible = false
+	_outdoor_layer = collision_layer
+	collision_layer = 0
+	remove_from_group("flammable")
+	if selected:
+		set_selected(false)
+
+
+## Out of the house again (or off the way there), back to what they were
+## doing.
+func leave_house() -> void:
+	_come_out()
+	tryst_house = null
+	if state == State.TRYST and is_alive():
+		state = State.IDLE
+		_next_task()
+
+
+func _come_out() -> void:
+	if not indoors:
+		return
+	indoors = false
+	visible = true
+	collision_layer = _outdoor_layer
+	if is_alive():
+		add_to_group("flammable")
+
+
 func can_grab() -> bool:
 	if is_held or state == State.PLACING:
 		return false
@@ -313,6 +380,8 @@ func describe() -> String:
 func die(cause: String) -> void:
 	if not is_alive():
 		return
+	_come_out()  # Nobody dies unseen.
+	tryst_house = null
 	_release_site()
 	state = State.DEAD
 	cause_of_death = cause
@@ -1014,7 +1083,7 @@ func is_armed_intruder_in(village: Settlement) -> bool:
 
 
 func _foe_valid(v: Villager) -> bool:
-	return v != null and is_instance_valid(v) and v.is_alive() and not v.is_held \
+	return v != null and is_instance_valid(v) and v.is_alive() and not v.is_held and not v.indoors \
 		and v.settlement != null and v.settlement != settlement
 
 
@@ -1115,6 +1184,8 @@ func tick(delta: float) -> void:
 			_tick_placing(delta)
 		State.RAIDING:
 			_tick_raid(delta)
+		State.TRYST:
+			_tick_tryst(delta)
 		State.OFFERED:
 			if not _altar_valid():
 				# The altar is gone (burned, demolished): climb down, and
@@ -1131,10 +1202,14 @@ func is_on_foot() -> bool:
 
 
 func _is_on_foot() -> bool:
-	return state in [State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.MOVING, State.FETCHING, State.DELIVERING, State.RAIDING, State.FIREFIGHTING, State.BURYING]
+	if indoors:
+		return false
+	return state in [State.TRYST, State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.MOVING, State.FETCHING, State.DELIVERING, State.RAIDING, State.FIREFIGHTING, State.BURYING]
 
 
 func _next_task() -> void:
+	if indoors:
+		return  # They'll see to it when they come out.
 	_wandering = false
 	if burning:
 		# On fire, nothing else matters: keep running.

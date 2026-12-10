@@ -29,6 +29,16 @@ func _couple(s: Settlement, house: House) -> void:
 		house.move_in(v)
 
 
+## Brings the couple of [param house] home and lets them get on with it.
+func _conceive(s: Settlement, house: House) -> void:
+	house.birth_timer = 0.0
+	s._breed(house, 0.1)
+	check(not house.tryst.is_empty(), "the couple are called home")
+	for key: String in ["woman", "man"]:
+		(house.tryst[key] as Villager).tick(0.1)  # They stand at the door already.
+	s._breed(house, Balance.TRYST_TIME + 0.1)
+
+
 func test_a_nursery_doubles_births_nearby() -> void:
 	var w := _world()
 	var s: Settlement = w.settlement
@@ -55,8 +65,7 @@ func test_newborns_run_out_of_the_nursery_into_the_yard() -> void:
 		house.move_in(v)
 	await tree.process_frame
 	check(not house.has_room(), "the house is full")
-	house.birth_timer = 0.0
-	s._breed(house, 0.1)
+	_conceive(s, house)
 	check(nursery.residents.size() == 1, "a full house still has a child, with a cot in the nursery")
 	var child: Villager = nursery.residents[0]
 	check(child.home == nursery and child.is_child, "the child sleeps in the nursery")
@@ -79,7 +88,7 @@ func test_no_cot_and_no_bed_means_no_child() -> void:
 	house.birth_timer = 0.0
 	var before := s.villagers.size()
 	s._breed(house, 0.1)
-	check(s.villagers.size() == before, "nowhere to sleep, no child")
+	check(s.villagers.size() == before and house.tryst.is_empty(), "nowhere to sleep, no child, and nobody is called home")
 
 
 func test_adults_never_live_in_the_nursery_and_grown_children_move_out() -> void:
