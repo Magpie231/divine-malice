@@ -10,6 +10,11 @@ const WANDER_RADIUS := 7.0
 ## by the door, at this share of a run.
 const SHELTER_RAIN := 0.3
 const SHELTER_SPEED := 2.6
+## Walkers lean away from anyone closer than this (metres), by up to this
+## share of their heading, except in the last stretch to where they are
+## going.
+const PERSONAL_SPACE := 1.5
+const CROWD_SIDESTEP := 1.0
 
 # Work
 ## Most a builder carries from the store at once.

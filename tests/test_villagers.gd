@@ -267,3 +267,28 @@ func test_dropped_boulder_crushes_villager_below() -> void:
 	boulder.drop_at(Vector3(10, 5, 10))
 	await physics_frames(90)
 	check(not v.is_alive() and v.cause_of_death == "crushed", "a rock dropped from height still crushes (state %d)" % v.state)
+
+
+func test_walkers_step_around_each_other() -> void:
+	var w := _world()
+	var s: Settlement = w.settlement
+	var a := s.spawn_villager(Vector3(-12, 5, 20), Jobs.Job.NONE, "Abeko")
+	var b := s.spawn_villager(Vector3(12, 5, 20), Jobs.Job.NONE, "Ndali")
+	await tree.process_frame
+	for v in [a, b]:
+		v.hunger = -1000.0
+		v.set_physics_process(false)
+	a.order_move(Vector3(12, 5, 20))
+	b.order_move(Vector3(-12, 5, 20))
+	var closest := INF
+	var a_there := false
+	var b_there := false
+	for _k: int in 300:
+		Crowd.forget()
+		for v in [a, b]:
+			v.tick(0.05)
+		closest = minf(closest, a._flat(a.global_position, b.global_position))
+		a_there = a_there or a._flat(a.global_position, Vector3(12, 5, 20)) < 1.0
+		b_there = b_there or b._flat(b.global_position, Vector3(-12, 5, 20)) < 1.0
+	check(closest > 0.6, "two people walking head-on pass each other, not through (closest %.2f m)" % closest)
+	check(a_there and b_there, "and both get where they were going")

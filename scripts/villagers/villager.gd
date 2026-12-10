@@ -1302,6 +1302,8 @@ func _walk(delta: float, speed: float) -> bool:
 		_path_dest = Vector3.INF
 		return true
 	var dir := to / dist
+	if not last_leg or dist > 2.0:
+		dir = _sidestep(dir)
 	if _path.is_empty() or last_leg:
 		dir = _steer(dir, pos)
 	if dir == Vector2.ZERO:
@@ -1319,6 +1321,23 @@ func _walk(delta: float, speed: float) -> bool:
 	rotation = Vector3(0.0, atan2(-dir.x, -dir.y), 0.0)
 	_model.walking = true
 	return false
+
+
+## Leans [param dir] away from anyone in the way. Never turns a walker
+## round: the push is limited, and only its sideways part counts once it
+## would slow them down.
+func _sidestep(dir: Vector2) -> Vector2:
+	var push := Crowd.push_from(self, Balance.PERSONAL_SPACE) * 2.0
+	if push == Vector2.ZERO:
+		return dir
+	var back := push.dot(dir)
+	if back < 0.0:
+		push -= dir * back  # Step aside rather than back.
+		# Someone dead ahead: keep to the right, as everyone does.
+		var right := Vector2(-dir.y, dir.x)
+		push += right * -back
+	push = push.limit_length(Balance.CROWD_SIDESTEP)
+	return (dir + push).normalized()
 
 
 ## Keeps walkers out of the sea: if the way ahead is water, try turning.

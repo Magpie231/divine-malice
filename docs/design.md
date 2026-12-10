@@ -209,4 +209,4 @@ Weather is a major system. It is always there, the player shapes it directly, an
   - Awe is the slow win: your influence has to reach Mercy Point first (it starts at least 150 m away).
   - The game is hard to lose. Nothing but the player threatens the village; missionaries take at most two of the despairing every two and a half minutes. Losing means spending everyone yourself, or starving them (eight soldiers out of eleven starved a village in seven minutes).
 - Wood no longer runs out: trees grow back, and in a 25-minute test the forest held at its starting size while two woodcutters worked.
-- Paths use a 2 m grid, so walkers keep a little more clearance from walls than they need. Villagers don't avoid each other.
+- Paths use a 2 m grid, so walkers keep a little more clearance from walls than they need. Walkers lean away from anyone within 1.5 m and keep to the right when they meet someone head-on, except in the last 2 m to where they are going, so crowds still bunch at a store door. People standing still don't make way.
