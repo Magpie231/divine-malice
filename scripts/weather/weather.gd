@@ -127,6 +127,7 @@ func step(dt: float) -> void:
 		_effect_timer = 0.5
 		_water_fields(_effect_elapsed)
 		_blow_people_over(_effect_elapsed)
+		_storm_dread(_effect_elapsed)
 		_effect_elapsed = 0.0
 	if fire:
 		fire.wind = wind
@@ -278,6 +279,16 @@ func _blow_people_over(dt: float) -> void:
 				# One message now and then, not one per person.
 				_gale_message_time = GALE_MESSAGE_INTERVAL
 				Settlement.tell(v.settlement, Quips.blown_over(v.villager_name))
+
+
+## A raining storm frightens everyone under it, a little at a time. Over a
+## rival village inside the god's influence, that is awe.
+func _storm_dread(dt: float) -> void:
+	for cloud in clouds:
+		if is_instance_valid(cloud) and cloud.kind == Cloud.Kind.STORM and cloud.is_raining():
+			var p := cloud.global_position
+			var ground := Vector3(p.x, terrain.height_at(p.x, p.z) if terrain else 0.0, p.z)
+			Events.terrify(ground, Balance.STORM_DREAD * dt, cloud.radius)
 
 
 func _storm_strike(cloud: Cloud) -> void:

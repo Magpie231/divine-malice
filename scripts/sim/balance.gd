@@ -159,6 +159,9 @@ const WIND_MAX := 9.0
 const WIND_CHANGE_TIME := 70.0
 ## Above this the wind knocks people over and fire runs wild.
 const GALE_STRENGTH := 18.0
+## Fear a raining storm puts into everyone under it, per second (less
+## towards its edge).
+const STORM_DREAD := 0.012
 ## Chance per second, at twice gale strength, that someone outdoors is blown over.
 const GALE_KNOCK_RATE := 0.08
 ## How strongly the wind pushes things flying through the air.

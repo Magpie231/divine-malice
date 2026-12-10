@@ -72,7 +72,7 @@ Weather is a major system. It is always there, the player shapes it directly, an
 
 - **The weather simulation:**
   - **Wind:** one wind over the whole island, wandering in direction and strength (1 to 9 m/s) every minute or so. The interface shows it ("Wind 6 m/s from the west").
-  - **Clouds** drift on the wind, coming in from upwind and blowing off the far side of the island. Plain clouds thin away after a few minutes. Rain clouds rain until they run dry (about a minute and a half) and become plain clouds. Storm clouds rain harder and throw down lightning.
+  - **Clouds** drift on the wind, coming in from upwind and blowing off the far side of the island. Plain clouds thin away after a few minutes. Rain clouds rain until they run dry (about a minute and a half) and become plain clouds. Storm clouds rain harder and throw down lightning. A raining storm also frightens everyone under it, a little every second (about 0.7 fear in a minute at its centre, less towards the edge). Parked over a rival village inside your influence, it builds awe.
   - **Moisture** (0 to 1) is the climate. It wanders between wet and dry spells every few minutes. Rain nudges it up and heat dries it out. Wetter weather brings more clouds and more rain clouds, and storms come only in a wet spell. Below 0.3 the island is in **drought**.
   - **The light** follows the sky: the more cloud, the dimmer the sun and the thicker the haze. A heatwave brightens it. Each cloud lays a soft shadow on the ground, cast along the sun; the darker the cloud, the darker the shadow.
   - *Later:* temperature, cold snaps, fog, seasons.
@@ -198,7 +198,7 @@ Weather is a major system. It is always there, the player shapes it directly, an
 
 **Known gaps**
 - Firefighters beat flames out by hand. Carrying water would need wells (or a bucket chain from the sea, which is usually too far for a 25-second house fire).
-- Rain doesn't send villagers indoors and storms don't frighten them beyond their lightning. Weather has no sound yet.
+- Rain doesn't send villagers indoors. Weather has no sound yet.
 - Miracle effects are particles and lights; there is no sound yet.
 - Buildings now cost about three times as much (Magpie's call), so wood and stone are spent as fast as two gatherers each bring them in. Builders carry 20 at a time so the hauling doesn't take longer than the building.
 - Bodies outside every village's influence lie where they fall for five minutes. Graves are only scenery: Raise the Dead can't reach into them (a later great miracle could).

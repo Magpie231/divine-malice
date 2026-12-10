@@ -306,3 +306,21 @@ func test_ordinary_weather_gives_an_ordinary_harvest() -> void:
 	field.moisture = 1.0
 	check_near(field.yield_factor(), Balance.FIELD_YIELD_WET, 0.001, "soaked, a little more")
 	field.free()
+
+
+func test_a_storm_overhead_is_frightening() -> void:
+	var w := _world()
+	var s: Settlement = w.settlement
+	var weather: Weather = w.weather
+	var under := s.spawn_villager(Vector3(-10, 5, 0), Jobs.Job.NONE, "Under")
+	var away := s.spawn_villager(Vector3(25, 5, 20), Jobs.Job.NONE, "Away")
+	for v in [under, away]:
+		v.hunger = -1000.0
+		v.set_physics_process(false)
+	await tree.process_frame
+	weather.set_physics_process(false)
+	weather.spawn_cloud(Cloud.Kind.STORM, Vector3(-10, 0, 0), 12.0)
+	for _k: int in 40:
+		weather._storm_dread(0.5)
+	check(under.fear > 0.15, "twenty seconds under a storm is frightening (%.2f)" % under.fear)
+	check(away.fear == 0.0, "out from under it, nobody minds")
