@@ -35,6 +35,7 @@ const FX_MIASMA := "res://assets/effects/miasma.tscn"
 const FX_RAISE := "res://assets/effects/raise.tscn"
 const FX_BLESSING := "res://assets/effects/blessing.tscn"
 const FX_SPLASH := "res://assets/effects/splash.tscn"
+const FX_SNOW := "res://assets/effects/snow.tscn"
 const CLOUD := "res://assets/models/weather/cloud.glb"
 ## Ground texture sets (WI-04): "%s_%s.png" % [layer, map], where map is
 ## albedo, normal or roughness. Used together, or not at all.

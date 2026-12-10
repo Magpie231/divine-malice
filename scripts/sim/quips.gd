@@ -49,6 +49,10 @@ const DEATHS := {
 	"sacrificed": [
 		"%s has been sacrificed.",
 	],
+	"cold": [
+		"%s has died of cold. They were found sitting very still, looking surprised.",
+		"%s froze to death. It was a hard frost, and a long life.",
+	],
 	"starved": [
 		"%s has starved. The store was empty and so, now, is %s's bed.",
 		"%s starved to death. Food would have helped.",
@@ -473,6 +477,26 @@ static func good_pest_house() -> String:
 
 static func good_pest_house_built() -> String:
 	return "The pest house is finished, freshly whitewashed, with flowers on the gate. The sick will be made very comfortable, over there."
+
+
+static func fog_rolls_in() -> String:
+	return "A fog has come in off the sea. Nobody can see what anyone is doing, which suits some of us."
+
+
+static func fog_lifts() -> String:
+	return "The fog has lifted. Everything is where it was left, more or less."
+
+
+static func cold_snap() -> String:
+	return "A hard frost has come down on the island. The shallows are freezing, the crops are blackening and the old are feeling it."
+
+
+static func thaw() -> String:
+	return "The frost is lifting. Everyone who is left can feel their fingers again."
+
+
+static func good_builds(building: String) -> String:
+	return "The faithful have started a new %s. They are building it together, singing, which slows them down." % building
 
 
 static func good_volunteers(count: int) -> String:

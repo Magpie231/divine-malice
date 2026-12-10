@@ -3,10 +3,12 @@ extends Node3D
 ## The island's weather: a wind that wanders, clouds carried on it, rain,
 ## storms and drought. It feeds the fire (wind, dryness, rain), waters the
 ## fields, knocks people over in a gale, throws down lightning from storm
-## clouds, and darkens the light when the sky fills up.
+## clouds, and darkens the light when the sky fills up. Fog rolls in on
+## calm, wet days, and the god can bring on fog and cold snaps.
 ##
 ## The god can push all of it around: the hand drags clouds, and miracles
-## summon rain, storms, gusts of wind and heatwaves (see MiracleCaster).
+## summon rain, storms, gusts of wind, heatwaves, fog and cold snaps (see
+## MiracleCaster).
 
 ## There is only one sky. Set when the node enters the tree.
 static var current: Weather
@@ -25,6 +27,9 @@ const GALE_MESSAGE_INTERVAL := 20.0
 ## How long a villager remembers being rained on (physics frames): a
 ## little longer than the half-second between soakings.
 const RAIN_MEMORY_FRAMES := 45
+## Fog's colour (bible: pale, damp grey) and the cold's light (a thin blue).
+const FOG_COLOR := Color(0.74, 0.76, 0.76)
+const COLD_LIGHT := Color(0.78, 0.86, 1.0)
 
 var wind := Vector2.ZERO
 ## How wet the island's climate is, 0 to 1. Rain raises it, heat dries it.
@@ -41,6 +46,16 @@ var _wind_timer := 0.0
 var _gust := Vector2.ZERO
 var _gust_time := 0.0
 var _heat_time := 0.0
+## How thick the fog is, 0 (none) to 1 (full).
+var fog := 0.0
+## How hard the cold bites, 0 (normal) to 1 (a hard frost).
+var cold := 0.0
+var _fog_time := 0.0
+var _fog_natural := true  # Natural fog lifts in a wind; the god's doesn't.
+var _fog_check := Balance.FOG_CHECK_TIME
+var _cold_time := 0.0
+var _fog_color := Color(0.6, 0.65, 0.7)
+var _fog_announced := false
 var _spawn_timer := 5.0
 var _effect_timer := 0.0
 var _effect_elapsed := 0.0
@@ -71,6 +86,7 @@ func _ready() -> void:
 	if world_environment and world_environment.environment:
 		_ambient = world_environment.environment.ambient_light_energy
 		_fog = world_environment.environment.fog_density
+		_fog_color = world_environment.environment.fog_light_color
 	var a := _rng.randf() * TAU
 	_base_wind = Vector2(cos(a), sin(a)) * _rng.randf_range(Balance.WIND_MIN, Balance.WIND_MAX * 0.6)
 	_wind_target = _base_wind
@@ -98,6 +114,7 @@ func _cast_cloud_shadows() -> void:
 func step(dt: float) -> void:
 	_update_wind(dt)
 	_update_climate(dt)
+	_update_fog_and_cold(dt)
 	var camera := get_viewport().get_camera_3d() if is_inside_tree() else null
 	# Clouds thin out when the camera comes down close over them.
 	var view_alpha := clampf((camera.global_position.y - Cloud.ALTITUDE) / 60.0, 0.45, 1.0) if camera else 1.0
@@ -139,6 +156,7 @@ func step(dt: float) -> void:
 	if fire:
 		fire.wind = wind
 		fire.dryness = dryness
+		fire.chill = cold
 	_update_light(dt)
 	if terrain:
 		_cast_cloud_shadows()
@@ -167,6 +185,16 @@ func is_heatwave() -> bool:
 	return _heat_time > 0.0
 
 
+## Whether the cold bites: snow, frozen shallows, frosted fields.
+func is_freezing() -> bool:
+	return cold >= Balance.COLD_BITES
+
+
+## How far a terror is seen in this weather: [param radius], or less in fog.
+func sight(radius: float) -> float:
+	return lerpf(radius, minf(radius, Balance.FOG_SIGHT), fog)
+
+
 func is_gale() -> bool:
 	return wind.length() >= Balance.GALE_STRENGTH
 
@@ -186,6 +214,10 @@ func describe(at: Vector3) -> String:
 		text += " · Storm"
 	elif rain_at(at) > 0.0:
 		text += " · Rain"
+	if fog > 0.5:
+		text += " · Fog"
+	if is_freezing():
+		text += " · Frost"
 	if _heat_time > 0.0:
 		text += " · Heatwave"
 	elif dryness > 0.5:
@@ -219,6 +251,27 @@ func gust(direction: Vector2, strength: float, seconds := Balance.GUST_TIME) -> 
 ## Hot, dry weather for [param seconds]: clouds burn off, the land dries.
 func heatwave(seconds := Balance.HEATWAVE_TIME) -> void:
 	_heat_time = seconds
+	_cold_time = 0.0  # The one drives out the other.
+
+
+## Fog over the whole island for [param seconds]. The god's fog holds in
+## any wind; [param natural_fog] lifts in a strong one.
+func fog_bank(seconds := Balance.FOG_TIME, natural_fog := false) -> void:
+	if _fog_time <= 0.0:
+		_fog_natural = natural_fog
+	elif not natural_fog:
+		_fog_natural = false  # The god's fog over a natural one: it holds.
+	_fog_time = maxf(_fog_time, seconds)
+	if not _fog_announced:
+		_fog_announced = true
+		Events.say(Quips.fog_rolls_in())
+
+
+## A cold snap for [param seconds]: frost, snow and frozen shallows.
+func cold_snap(seconds := Balance.COLD_TIME) -> void:
+	_cold_time = seconds
+	_heat_time = 0.0
+	Events.say(Quips.cold_snap())
 
 
 # --- Inside -------------------------------------------------------------
@@ -263,13 +316,41 @@ func _update_climate(dt: float) -> void:
 		_drought_announced = false
 
 
+func _update_fog_and_cold(dt: float) -> void:
+	if natural:
+		_fog_check -= dt
+		if _fog_check <= 0.0:
+			_fog_check = Balance.FOG_CHECK_TIME * _rng.randf_range(0.7, 1.3)
+			if _fog_time <= 0.0 and moisture >= Balance.FOG_MOISTURE and wind.length() <= Balance.FOG_MAX_WIND \
+					and _heat_time <= 0.0 and _rng.randf() < Balance.FOG_CHANCE:
+				fog_bank(Balance.FOG_TIME, true)
+	if _fog_time > 0.0:
+		_fog_time -= dt
+		if _heat_time > 0.0 or (_fog_natural and wind.length() > Balance.FOG_CLEAR_WIND):
+			_fog_time = 0.0  # Burned off, or blown away.
+	fog = move_toward(fog, 1.0 if _fog_time > 0.0 else 0.0, dt / Balance.FOG_ROLL_TIME)
+	if fog <= 0.0 and _fog_announced:
+		_fog_announced = false
+		Events.say(Quips.fog_lifts())
+	if _cold_time > 0.0:
+		_cold_time -= dt
+	var was_freezing := is_freezing()
+	cold = move_toward(cold, 1.0 if _cold_time > 0.0 else 0.0, dt / Balance.COLD_SET_TIME)
+	if was_freezing and not is_freezing():
+		Events.say(Quips.thaw())
+	if terrain:
+		terrain.set_frost(cold)
+	if Water.current:
+		Water.current.set_ice(cold)
+
+
 func _water_fields(dt: float) -> void:
 	if not is_inside_tree():
 		return
 	for node in get_tree().get_nodes_in_group("fields"):
 		var field := node as Field
 		if field:
-			field.weather(rain_at(field.global_position), moisture, _heat_time > 0.0, dt)
+			field.weather(rain_at(field.global_position), moisture, _heat_time > 0.0, dt, is_freezing())
 
 
 func _blow_people_over(dt: float) -> void:
@@ -381,11 +462,13 @@ func _update_light(dt: float) -> void:
 	overcast = lerpf(overcast, cover, 1.0 - exp(-dt / 4.0))
 	var heat := 1.15 if _heat_time > 0.0 else 1.0
 	if sun:
-		sun.light_energy = _sun_energy * lerpf(1.0, 0.45, overcast) * heat
+		sun.light_energy = _sun_energy * lerpf(1.0, 0.45, overcast) * heat * lerpf(1.0, 0.55, fog)
+		sun.light_color = Color.WHITE.lerp(COLD_LIGHT, cold * 0.6)
 	if world_environment and world_environment.environment:
 		var env := world_environment.environment
-		env.ambient_light_energy = _ambient * lerpf(1.0, 0.8, overcast)
-		env.fog_density = _fog * lerpf(1.0, 2.2, overcast)
+		env.ambient_light_energy = _ambient * lerpf(1.0, 0.8, overcast) * lerpf(1.0, 1.25, fog)
+		env.fog_density = _fog * lerpf(1.0, 2.2, overcast) * lerpf(1.0, Balance.FOG_DENSITY, fog)
+		env.fog_light_color = _fog_color.lerp(FOG_COLOR, fog).lerp(COLD_LIGHT, cold * 0.3)
 
 
 static func _compass(v: Vector2) -> String:

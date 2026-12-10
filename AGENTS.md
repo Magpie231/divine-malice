@@ -255,7 +255,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-26 · Sound effects
-- **Status:** done (41 mastered Ogg Vorbis cues, including five seamless loops); three new rows open (`crumble`, `splash`, `wail`, still synthesised placeholders)
+- **Status:** done (41 mastered Ogg Vorbis cues, including five seamless loops); four new rows open (`crumble`, `splash`, `wail`, `freeze`, still synthesised placeholders)
 - **Slots:** `assets/audio/sfx/<name>.ogg` (or `.wav`), one file per name below. Every slot already has a synthesised placeholder, so they can be replaced one at a time, in any order.
 - **Direction:** follow the bible's "Sound" section: small, dry, handmade sounds for the mortals; enormous and slightly ridiculous for the god; real screams when villagers burn or fall; saccharine for the good god; wooden tines for the interface.
 - **Format:** Ogg Vorbis (quality 5 or better) or 16-bit WAV, mono, 44.1 or 48 kHz. Peaks at −1 dBFS at most. Trim silence at the start so sounds land on cue. Loops (`_loop`) must loop seamlessly with no click at the seam. One-shots don't loop.
@@ -289,6 +289,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 | `crumble` | about 0.7 s | Something thrown smashing through a clay wall: a dull crack and a patter of falling pieces. **Open.** |
 | `splash` | about 0.8 s | A bucket of water thrown on a fire: a slap of water and a hiss of steam. **Open.** |
 | `wail` | about 1.5 s | A villager mourning a dead housemate: a low, keening cry that rises and falls. Sad rather than comic; the joke is elsewhere. Same voice and pitch rule as `scream`. **Open.** |
+| `freeze` | about 1.8 s | A cold snap arriving: a glassy, falling whine over ice cracking outwards across water. Cold and still rather than violent. **Open.** |
 | `birth` | 0.6 s | A child arriving: a small pop and a bright tine. |
 | `fireball` | 0.7 s | A fireball igniting in the hand: a rising, roaring whoosh. |
 | `explosion` | 2.0 s | A fireball bursting: a heavy boom with a long tail. |
@@ -341,7 +342,15 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **What:** a bucket of water thrown on a fire: a burst of drops arcing out and a puff of white steam, about 1.5 seconds. Built for a **1 m** scale with the origin where the water lands, about 1.6 m up the burning wall; the game doesn't scale it. One-shot and emitting on its own; the game removes it after 1.6 seconds. Cold, pale water colours against the fire's orange.
 - **Budget:** cheap, like WI-12. It must work on the Compatibility renderer.
 
+### WI-31 · Snow
+- **Status:** open
+- **Slot:** `assets/effects/snow.tscn`
+- **What:** snow falling from under a cloud in a cold snap, in place of the rain (WI-15), looping. Slow, drifting, slightly tumbling flakes in the bible's ice and snow colour, falling about 36 m to the ground in seven to nine seconds. Same rules as WI-15: built for a **1 m** radius and scaled on X and Z to the cloud's radius (11 to 17 m), added 2 m below the cloud's centre, not scaled on Y. It must work on the Compatibility renderer.
+- **Budget:** a few hundred particles per cloud at most.
+
+**Note on fog and frost:** fog is the environment's own depth fog, thickened and tinted by the weather; frost is drawn by the terrain shader (`frost`) and the frozen shallows by the water shader (`ice`), so neither needs art. If the terrain textures (WI-04) gain a frost or snow layer, say so here and it can replace the tint.
+
 **Building damage art notes:** rubble (the pieces knocked off buildings) and the dust of a collapse are procedural, coloured from the bible's clay, reed, stone and burnt colours. If the art wants real rubble pieces, propose a slot here.
 
 ### Coming later (not ready yet)
-The quarry, the woodcutter's camp, animals, fog, further miracle effects, interface art (including miracle icons for the bar) and music. Each gets a work item with a slot and specs once its system exists in code.
+The quarry, the woodcutter's camp, animals, further miracle effects, interface art (including miracle icons for the bar) and music. Each gets a work item with a slot and specs once its system exists in code.

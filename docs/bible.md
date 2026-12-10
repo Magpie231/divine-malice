@@ -105,6 +105,10 @@ Budgets are targets, not hard limits. Go over them when it visibly improves some
 | Rain cloud | `#73757F` | |
 | Storm cloud | `#30303D` | Nearly black, with a cold violet cast |
 | Rain | `#B3BFD9` | Thin, cold streaks |
+| Fog | `#BDC2C2` | Pale, damp grey; thick enough to lose a village in |
+| Frost | `#DCE3EB` | Patchy rime on open ground, never a full blanket |
+| Ice and snow | `#C9DCE6` | Frozen shallows creeping out from the shore; slow white flakes |
+| Cold light | `#C7DBFF` | The sun thinned to blue in a cold snap |
 
 **Job colours** (cloth accents; on the placeholder villager, the wrap and headband):
 
@@ -198,3 +202,5 @@ Corruption uses purple-black scorch and mauve ash. Exact shader and material val
 - **2026-12-10:** Plague as a weapon (Magpie's list). Pestilence alone can be sent beyond your influence, at twice the price. Olumbeni's god only sees suffering, not infection, and cures one patient at a time with a gold shimmer, very hands-on; when the belief runs out it gives up with good manners ("The coughing continues without supervision."). Everyone on the island knows whose plague it is, and a good village's faith wavers when its god lets someone die of it.
 - **2026-12-10:** Two more great miracles (Magpie's list: "raise a graveyard, and one for war"). **Open the Graves** empties every grave in reach, however old; the dead "climb out and report for work, some of them in pieces". **Bloodlust** turns the god's soldiers' cloth a glowing red and their eyes redder ("They would like to hurt someone, quickly."). Souls a great miracle uses up are gone for good: their bodies can't be raised.
 - **2026-12-10:** Despair has consequences (Magpie's list). The feed treats a riot as a petty civic matter ("They have brought sticks, and grievances.") and desertion as poor manners; a broken villager who lies down on the altar unasked is presented as initiative. Riots are the one place where your own people hurt your buildings, so their damage is chips and the odd torch, not a demolition.
+- **2026-12-10:** A rival that grows (Magpie's list). Olumbeni plans its own fields, houses, a well and a nursery; the feed reports it with mild exasperation ("They are building it together, singing, which slows them down."). The good plan their families, and pray when their bellies are full.
+- **2026-12-10:** Fog and cold snaps (Magpie's list). Fog is pale, damp grey (`#BDC2C2`) and swallows everything beyond a stone's throw; it hides the god's cruelty from onlookers, which "suits some of us". A cold snap thins the light to blue (`#C7DBFF`), lays patchy rime (`#DCE3EB`) on open ground rather than a blanket of snow, and freezes the shallows (`#C9DCE6`); rain falls as slow snow. Deaths from cold are deadpan ("They were found sitting very still, looking surprised."), and the cold takes the old and the homeless, never children.

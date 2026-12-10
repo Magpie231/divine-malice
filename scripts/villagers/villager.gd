@@ -447,7 +447,7 @@ func die(cause: String) -> void:
 	burning = false
 	remove_from_group("flammable")
 	# A quiet death frightens less; a plague death is known for the god's work.
-	Events.terrify(global_position, Balance.FEAR_OF_DEATH * (0.4 if cause in ["starved", "old age"] else 1.0), Balance.WITNESS_RADIUS, cause == "plague")
+	Events.terrify(global_position, Balance.FEAR_OF_DEATH * (0.4 if cause in ["starved", "old age", "cold"] else 1.0), Balance.WITNESS_RADIUS, cause in ["plague", "cold"])
 	carrying = ""
 	carry_amount = 0
 	remove_from_group("villagers")
@@ -667,11 +667,14 @@ func is_quarantined() -> bool:
 	return _sickbed_valid() and sickbed.contains(global_position)
 
 
-## Whether rain is falling here hard enough to send someone idle home.
+## Whether rain is falling here hard enough, or the cold bites hard
+## enough, to send someone idle home.
 func _caught_in_rain() -> bool:
 	# The good god's missionary and anyone's soldiers stay at their posts.
 	if undead or missionary or job == Jobs.Job.SOLDIER or not has_home():
 		return false
+	if Weather.current and Weather.current.is_freezing():
+		return true  # Too cold to stand about: home, to huddle by the door.
 	return Engine.get_physics_frames() - rained_on_frame <= Weather.RAIN_MEMORY_FRAMES
 
 
@@ -1784,7 +1787,9 @@ func _finish_work() -> void:
 	var got := 0
 	match job:
 		Jobs.Job.FISHER:
-			got = Balance.FISH_LOAD
+			# The shallows freeze in a cold snap: little or nothing comes up.
+			var ice := Weather.current.cold if Weather.current else 0.0
+			got = roundi(Balance.FISH_LOAD * (1.0 - ice))
 		Jobs.Job.FARMER:
 			var field := work_target as Field
 			got = roundi(Balance.FARM_LOAD * (field.yield_factor() if field and is_instance_valid(field) else 1.0))

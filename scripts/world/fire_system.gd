@@ -33,6 +33,8 @@ var wind := Vector2.ZERO
 var wetness := 0.0
 ## 0 to 1. Drought raises it: everything catches more easily.
 var dryness := 0.0
+## How hard the cold bites, 0 to 1: frost damps the spread.
+var chill := 0.0
 
 var _burning := {}  # Node3D -> {"time": float, "effect": Node3D}
 var _hash := {}  # Vector2i -> Array[Node3D]
@@ -278,7 +280,7 @@ func _spread_from(source: Node3D, dt: float) -> void:
 		var wind_factor := clampf(1.0 + along * wind_strength * 0.15, 0.15, 4.0)
 		var close := 1.0 - clampf(d / (reach + _size_of(node) + _size_of(source)), 0.0, 1.0)
 		var chance: float = node.flammability() * Balance.FIRE_SPREAD_RATE * wind_factor * (0.4 + close) * dt
-		chance *= (1.0 - wetness_at(node.global_position) * 0.9) * (1.0 + dryness)
+		chance *= (1.0 - wetness_at(node.global_position) * 0.9) * (1.0 + dryness) * (1.0 - chill * Balance.COLD_FIRE_CUT)
 		if _rng.randf() < chance:
 			ignite(node)
 

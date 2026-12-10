@@ -292,6 +292,8 @@ static func _capture_weather() -> Dictionary:
 		"base_wind": w._base_wind, "wind_target": w._wind_target, "wind_timer": w._wind_timer,
 		"gust": w._gust, "gust_time": w._gust_time, "heat_time": w._heat_time, "spawn_timer": w._spawn_timer,
 		"climate": w._climate, "climate_timer": w._climate_timer, "drought_announced": w._drought_announced,
+		"fog": w.fog, "fog_time": w._fog_time, "fog_natural": w._fog_natural, "fog_check": w._fog_check,
+		"fog_announced": w._fog_announced, "cold": w.cold, "cold_time": w._cold_time,
 		"clouds": clouds,
 	}
 
@@ -299,7 +301,7 @@ static func _capture_weather() -> Dictionary:
 static func _capture_good_god(god: GoodGod, _id: Callable) -> Dictionary:
 	return {
 		"heal": god._heal_timer, "rain": god._rain_timer, "mission": god._mission_timer, "train": god._train_timer,
-		"raid": god._raid_timer, "raids_sent": god.raids_sent, "threat": god._announced_threat,
+		"raid": god._raid_timer, "raids_sent": god.raids_sent, "threat": god._announced_threat, "plan": god._plan_timer,
 	}
 
 
@@ -401,6 +403,7 @@ static func restore(main: Node, data: Dictionary) -> void:
 		god._raid_timer = g.raid
 		god.raids_sent = g.raids_sent
 		god._announced_threat = g.threat
+		god._plan_timer = g.get("plan", Balance.GOOD_PLAN_INTERVAL)
 	_restore_fire(data.get("fire", []), nodes)
 	_restore_plague(data.get("plague", {}), nodes)
 	_restore_weather.call_deferred(data.get("weather", {}))
@@ -626,6 +629,13 @@ static func _restore_weather(w: Dictionary) -> void:
 	weather._climate = w.climate
 	weather._climate_timer = w.climate_timer
 	weather._drought_announced = w.drought_announced
+	weather.fog = w.get("fog", 0.0)
+	weather._fog_time = w.get("fog_time", 0.0)
+	weather._fog_natural = w.get("fog_natural", true)
+	weather._fog_check = w.get("fog_check", Balance.FOG_CHECK_TIME)
+	weather._fog_announced = w.get("fog_announced", false)
+	weather.cold = w.get("cold", 0.0)
+	weather._cold_time = w.get("cold_time", 0.0)
 	for c: Dictionary in w.clouds:
 		var cloud := weather.spawn_cloud(c.kind, c.at, c.radius)
 		cloud.water = c.water

@@ -23,6 +23,9 @@ uniform vec4 cloud_shadows[MAX_CLOUD_SHADOWS];
 uniform int cloud_count = 0;
 uniform float cloud_altitude = 38.0;
 uniform vec2 sun_slope = vec2(0.0);
+// A cold snap's frost on open, level ground, 0 (none) to 1 (hard frost).
+uniform float frost = 0.0;
+uniform vec3 frost_color = vec3(0.86, 0.89, 0.92);
 
 varying vec3 world_pos;
 varying vec3 world_normal;
@@ -82,6 +85,12 @@ void fragment() {
 		float d = length(world_pos.xz - centre) + (v - 0.5) * c.z * 0.5;
 		lit *= 1.0 - c.w * smoothstep(c.z, c.z * 0.35, d);
 	}
+	// Frost settles on the flat and the open first, patchy with the variation.
+	// Fine grain from the near texture keeps it rime, not a blanket of snow.
+	float grain = texture(variation, world_pos.xz * 0.11).r;
+	float rime = frost * smoothstep(0.6, 0.85, up) * smoothstep(0.3, 1.2, y)
+		* smoothstep(0.3, 0.7, v * 0.6 + grain * 0.6 + frost * 0.15) * (1.0 - w[2] * 0.6);
+	albedo = mix(albedo, frost_color, rime * 0.7);
 	ALBEDO = albedo * grade * lit;
 	NORMAL_MAP = normal_map;
 	NORMAL_MAP_DEPTH = normal_depth;

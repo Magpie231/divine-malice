@@ -31,6 +31,7 @@ var _shape := HeightMapShape3D.new()
 ## Must match MAX_CLOUD_SHADOWS in shaders/terrain.gdshader.
 const MAX_CLOUD_SHADOWS := 16
 var _material: Material = StandardMaterial3D.new()
+var _frost := 0.0
 ## How worn the ground is at each vertex (0 to 1): bare earth around
 ## buildings. Shown by the textured ground only.
 var wear := PackedFloat32Array()
@@ -414,6 +415,14 @@ func regrow_chunk(index: int) -> void:
 ## Paints soft cloud shadows: one (x, z, radius, darkness) disc per cloud,
 ## cast from Cloud.ALTITUDE along [param toward_sun]. Only the textured
 ## ground draws them.
+## Lays a cold snap's frost over the ground: 0 is none, 1 a hard frost.
+func set_frost(amount: float) -> void:
+	var shader := _material as ShaderMaterial
+	if shader and not is_equal_approx(_frost, amount):
+		_frost = amount
+		shader.set_shader_parameter("frost", amount)
+
+
 func set_cloud_shadows(discs: PackedVector4Array, toward_sun: Vector3) -> void:
 	var shader := _material as ShaderMaterial
 	if shader == null:

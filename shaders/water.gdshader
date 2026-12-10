@@ -13,6 +13,9 @@ uniform sampler2D terrain_heights : filter_linear, repeat_disable;
 uniform vec2 terrain_origin = vec2(-256.0);
 uniform float terrain_size = 512.0;
 uniform float sea_floor = -18.0;
+// A cold snap freezes the shallows, 0 (open water) to 1 (hard frost).
+uniform float ice = 0.0;
+uniform vec4 ice_color : source_color = vec4(0.79, 0.86, 0.90, 1.0);
 
 varying vec3 world_pos;
 
@@ -40,9 +43,13 @@ void fragment() {
 	float ripple = sin(world_pos.x * 0.9 + TIME * 1.7) * sin(world_pos.z * 0.8 - TIME * 1.3);
 	float foam = 1.0 - smoothstep(0.0, 0.9 + ripple * 0.25, depth);
 	col = mix(col, foam_color.rgb, foam * 0.85);
+	// Ice creeps out from the shore as the cold bites, ragged at its edge.
+	float edge = 0.6 + 2.4 * ice + ripple * 0.3;
+	float frozen = ice * (1.0 - smoothstep(edge - 0.6, edge, depth));
+	col = mix(col, ice_color.rgb, frozen);
 	float fresnel = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
 	ALBEDO = col;
-	ROUGHNESS = 0.06;
+	ROUGHNESS = mix(0.06, 0.45, frozen);
 	SPECULAR = 0.55;
-	ALPHA = clamp(mix(0.45, 1.0, deep) + foam * 0.5 + fresnel * 0.3, 0.0, 1.0);
+	ALPHA = clamp(mix(0.45, 1.0, deep) + foam * 0.5 + fresnel * 0.3 + frozen, 0.0, 1.0);
 }

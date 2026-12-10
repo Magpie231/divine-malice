@@ -102,6 +102,7 @@ func simulate_life(delta: float) -> void:
 		repair_buildings()
 		visit_graves()
 		despair_acts(1.0)
+		freeze(1.0)
 		if not _vacancies.is_empty():
 			fill_vacancies()
 	_rally_quiet += delta
@@ -222,6 +223,8 @@ func scatter_from_raiders() -> int:
 ## [param amount] fear, less towards the edge.
 func terrify(point: Vector3, amount: float, radius: float, signed := false) -> void:
 	var felt := 0.0
+	if Weather.current:
+		radius = Weather.current.sight(radius)  # In fog, only those close by see it.
 	for villager in villagers:
 		if not villager.is_alive():
 			continue
@@ -232,7 +235,8 @@ func terrify(point: Vector3, amount: float, radius: float, signed := false) -> v
 			felt += villager.fear - before  # The terrified can't get much more so.
 	if good and felt > 0.0 and (_awed_by_player(point) or (signed and player != null and is_instance_valid(player) and player != self)):
 		# Awe is how much of the village saw it, and how bad it was.
-		awe = minf(awe + felt / maxf(adult_count() + child_count(), 1.0) * Balance.AWE_PER_FEAR, 1.0)
+		var hidden := Weather.current.fog * Balance.FOG_AWE_CUT if Weather.current else 0.0
+		awe = minf(awe + felt / maxf(adult_count() + child_count(), 1.0) * Balance.AWE_PER_FEAR * (1.0 - hidden), 1.0)
 
 
 ## Whether a terror at [param point] is put down to the player's god:
@@ -635,7 +639,8 @@ func spawn_child(house: House, nursery: Nursery = null) -> Villager:
 ## nothing on them they go hungry until they fetch more from the store (a
 ## village with no store left eats straight from what it still has).
 func _feed(villager: Villager, delta: float) -> void:
-	villager.hunger += delta / Balance.MEAL_INTERVAL
+	var chill := Weather.current.cold if Weather.current else 0.0
+	villager.hunger += delta / Balance.MEAL_INTERVAL * lerpf(1.0, Balance.COLD_HUNGER, chill)
 	if villager.hunger < 1.0:
 		return
 	if villager.rations > 0:
@@ -662,6 +667,8 @@ func _breed(house: House, delta: float) -> void:
 		return
 	if nursery_for(house, true) == null and not house.has_room():
 		return
+	if good and living_count() >= housing_capacity() + cot_count():
+		return  # The good plan their families: no more mouths than beds and cots.
 	house.birth_timer -= delta * birth_rate(house)
 	if house.birth_timer > 0.0:
 		return
@@ -1197,6 +1204,8 @@ func _draft_builders(site: ConstructionSite) -> int:
 			break
 		if villager.job != Jobs.Job.NONE or villager.is_child or villager.broken or villager.health == Villager.Health.SICK:
 			continue  # The sick have somewhere else to be.
+		if villager.missionary:
+			continue  # Off saving souls, not building.
 		if villager.is_alive() and not villager.is_held:
 			villager.set_job(Jobs.Job.BUILDER, site.global_position, site)
 			if villager.job == Jobs.Job.BUILDER:
@@ -1564,6 +1573,26 @@ func despair_acts(dt: float) -> void:
 	_riot_check(dt)
 	_desertions(dt)
 	_volunteers(dt)
+
+
+## In a cold snap, elders and the homeless may die of cold, unless
+## something burning nearby keeps them warm. Returns how many died.
+func freeze(dt: float) -> int:
+	var w := Weather.current
+	if w == null or not w.is_freezing():
+		return 0
+	var died := 0
+	for villager: Villager in villagers.duplicate():
+		if not villager.is_alive() or villager.undead or villager.is_held or villager.is_child:
+			continue
+		if not villager.is_elder() and villager.has_home():
+			continue  # The young with a roof get by.
+		if FireSystem.current and not FireSystem.current.burning_near(villager.global_position, Balance.COLD_WARMTH_RADIUS).is_empty():
+			continue  # Something burning nearby keeps them warm.
+		if _rng.randf() < Balance.COLD_DEATH_CHANCE * w.cold * dt:
+			villager.die("cold")
+			died += 1
+	return died
 
 
 func rioters() -> Array[Villager]:

@@ -32,6 +32,7 @@ var strike_timer := 0.0
 
 var _visual: Node3D
 var _rain: Node3D
+var _snowing := false
 var _material: ShaderMaterial
 var _tint := Color.WHITE
 static var _soft_meshes := {}  # Mesh -> its softened copy
@@ -121,6 +122,8 @@ func advance(dt: float, wind: Vector2, evaporation: float) -> bool:
 		if water <= 0.0:
 			set_kind(Kind.PLAIN)
 			age = PLAIN_LIFETIME * 0.5  # A spent cloud doesn't linger long.
+		elif _rain and _snowing != (Weather.current != null and Weather.current.is_freezing()):
+			_update_rain()  # Rain turns to snow as the frost bites, and back at the thaw.
 	elif age * evaporation > PLAIN_LIFETIME and not _fading and not is_held:
 		_fading = true
 		age = 0.0
@@ -284,11 +287,15 @@ static func _inside_puff(p: Vector3, centre: Vector3, r: float) -> bool:
 
 func _update_rain() -> void:
 	var raining := kind != Kind.PLAIN and water > 0.0
-	if raining and _rain == null and is_inside_tree():
-		_rain = Effects.rain(radius, kind == Kind.STORM)
-		_rain.position.y = -2.0
-		add_child(_rain)
-		Sound.attach_loop(_rain, &"rain_loop", 3.0 if kind == Kind.STORM else 0.0)
-	elif not raining and _rain:
+	var freezing := Weather.current != null and Weather.current.is_freezing()
+	if _rain and (not raining or _snowing != freezing):
 		_rain.queue_free()
 		_rain = null
+	if raining and _rain == null and is_inside_tree():
+		# In a cold snap it falls as snow, silently.
+		_snowing = freezing
+		_rain = Effects.snow(radius, kind == Kind.STORM) if freezing else Effects.rain(radius, kind == Kind.STORM)
+		_rain.position.y = -2.0
+		add_child(_rain)
+		if not freezing:
+			Sound.attach_loop(_rain, &"rain_loop", 3.0 if kind == Kind.STORM else 0.0)

@@ -7,6 +7,7 @@ const FLAME_COLOR := Color(1.0, 0.55, 0.15)
 const SMOKE_COLOR := Color(0.18, 0.16, 0.18, 0.55)
 const BOLT_COLOR := Color(0.75, 0.80, 1.0)
 const RAIN_COLOR := Color(0.70, 0.75, 0.85, 0.45)
+const SNOW_COLOR := Color(0.92, 0.94, 0.97, 0.85)
 ## The god's red, for sacrifices and rituals.
 const SACRIFICE_COLOR := Color(0.95, 0.20, 0.30)
 ## Plague's sickly yellow-green, and the cold green of the risen dead.
@@ -119,6 +120,42 @@ static func rain(radius: float, heavy: bool) -> Node3D:
 	drops.mesh = quad
 	drops.local_coords = false
 	return drops
+
+
+## Snow falling from a cloud of [param radius] metres in a cold snap, in
+## place of its rain: slow, drifting flakes. Heavier from storm clouds.
+static func snow(radius: float, heavy: bool) -> Node3D:
+	var custom := Assets.instance_or_null(Assets.FX_SNOW)
+	if custom:
+		custom.scale = Vector3(radius, 1.0, radius)
+		return custom
+	var flakes := CPUParticles3D.new()
+	flakes.name = "Snow"
+	flakes.amount = clampi(roundi(radius * radius * (0.9 if heavy else 0.5)), 40, 360)
+	flakes.lifetime = 9.0
+	flakes.preprocess = 9.0
+	flakes.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	flakes.emission_sphere_radius = radius * 0.85
+	flakes.direction = Vector3.DOWN
+	flakes.spread = 25.0
+	flakes.gravity = Vector3.ZERO
+	flakes.initial_velocity_min = 3.4
+	flakes.initial_velocity_max = 4.6
+	# A slow wobble, so the flakes drift rather than fall.
+	flakes.tangential_accel_min = -1.5
+	flakes.tangential_accel_max = 1.5
+	flakes.color = SNOW_COLOR
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.22, 0.22)
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	material.vertex_color_use_as_albedo = true
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	quad.material = material
+	flakes.mesh = quad
+	flakes.local_coords = false
+	return flakes
 
 
 ## A black scorch mark on the ground where something burned down. Fades

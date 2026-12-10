@@ -210,6 +210,39 @@ const MOISTURE_PER_RAIN := 0.00015
 const MOISTURE_RELAX_TIME := 300.0
 const HEATWAVE_DRYING := 0.006
 const HEATWAVE_TIME := 90.0
+## Fog: in a wet spell (moisture at least FOG_MOISTURE) with the wind under
+## FOG_MAX_WIND, every FOG_CHECK_TIME seconds there's a FOG_CHANCE of fog
+## rolling in for FOG_TIME seconds. It takes FOG_ROLL_TIME to thicken or
+## lift, and a wind over FOG_CLEAR_WIND or a heatwave burns natural fog off.
+## In full fog a terror is only seen within FOG_SIGHT metres, and awe from
+## it is cut by FOG_AWE_CUT.
+const FOG_MOISTURE := 0.55
+const FOG_MAX_WIND := 3.5
+const FOG_CHECK_TIME := 90.0
+const FOG_CHANCE := 0.3
+const FOG_TIME := 150.0
+const FOG_ROLL_TIME := 12.0
+const FOG_CLEAR_WIND := 7.0
+const FOG_SIGHT := 9.0
+const FOG_AWE_CUT := 0.5
+## How much thicker the air looks in full fog than on a clear day.
+const FOG_DENSITY := 14.0
+## Cold snaps: COLD_TIME seconds of frost, taking COLD_SET_TIME to bite
+## and to thaw. While it bites (cold over COLD_BITES): rain falls as snow
+## and waters nothing, fields yield COLD_FIELD_YIELD, the sea's edge
+## freezes so fishers bring back nothing at full cold, fire spreads
+## COLD_FIRE_CUT less readily, everyone gets hungry COLD_HUNGER times as
+## fast, and the idle huddle by their doors. Elders and the homeless out
+## in it die of cold with a chance of COLD_DEATH_CHANCE a second at full
+## cold, unless something is burning within COLD_WARMTH_RADIUS of them.
+const COLD_TIME := 120.0
+const COLD_SET_TIME := 15.0
+const COLD_BITES := 0.5
+const COLD_FIELD_YIELD := 0.25
+const COLD_FIRE_CUT := 0.6
+const COLD_HUNGER := 1.5
+const COLD_DEATH_CHANCE := 0.0015
+const COLD_WARMTH_RADIUS := 10.0
 ## Below this moisture the island is in drought.
 const DROUGHT_BELOW := 0.3
 const CLOUDS_BASE := 3
@@ -234,6 +267,8 @@ const RAIN_COST := 15.0
 const STORM_COST := 40.0
 const WIND_COST := 10.0
 const HEATWAVE_COST := 30.0
+const FOG_COST := 15.0
+const COLD_SNAP_COST := 30.0
 const GUST_MIN := 8.0
 const GUST_MAX := 30.0
 const GUST_TIME := 45.0
@@ -533,6 +568,27 @@ const GOOD_ARMY_MAX := 8
 const GOOD_TRAIN_MIN_FOOD := 20
 ## How often the good god sends its village's idle adults to work.
 const GOOD_IDLE_INTERVAL := 15.0
+## The good village plans its own growth every GOOD_PLAN_INTERVAL seconds,
+## one building at a time: a field when its fields are fully worked and
+## the store holds less than GOOD_FOOD_PER_HEAD food a person (at most
+## GOOD_MAX_FIELDS fields), a house when fewer than GOOD_SPARE_BEDS beds
+## are free (at most GOOD_MAX_HOUSES houses), a well if it has none, and a
+## nursery once GOOD_NURSERY_CHILDREN children are about. While a building
+## waits for wood or stone, the idle cut or quarry it, GOOD_GATHERERS of
+## each at most. A woodcutter or quarrier whose store already holds
+## GOOD_STOCK_ENOUGH puts down their tools to be sent elsewhere. With
+## twice GOOD_FOOD_PER_HEAD food a person in store, spare hands go to pray
+## rather than fish, up to GOOD_WORSHIPPERS at the shrine. A good village
+## has no more children than it has beds and cots for.
+const GOOD_PLAN_INTERVAL := 20.0
+const GOOD_FOOD_PER_HEAD := 4
+const GOOD_MAX_FIELDS := 4
+const GOOD_SPARE_BEDS := 2
+const GOOD_MAX_HOUSES := 6
+const GOOD_NURSERY_CHILDREN := 4
+const GOOD_GATHERERS := 2
+const GOOD_STOCK_ENOUGH := 150
+const GOOD_WORSHIPPERS := 3
 ## Defenders stand guard on a ring this far from the village's store.
 const GOOD_GUARD_RADIUS := 14.0
 ## The good god's raiding parties: the first sets out this long into the

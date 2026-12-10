@@ -17,6 +17,7 @@ var _mission_timer := Balance.MISSIONARY_INTERVAL
 var _flee_timer := 0.0
 var _train_timer := 0.0
 var _idle_timer := 0.0
+var _plan_timer := Balance.GOOD_PLAN_INTERVAL
 var _out_of_cures := false  # Said once, until it can pay again.
 var _raid_timer := Balance.GOOD_RAID_FIRST
 ## Raiding parties sent so far: each is one stronger than the last.
@@ -70,6 +71,10 @@ func step(dt: float) -> void:
 	if _idle_timer <= 0.0:
 		_idle_timer = Balance.GOOD_IDLE_INTERVAL
 		put_idle_to_work()
+	_plan_timer -= dt
+	if _plan_timer <= 0.0:
+		_plan_timer = Balance.GOOD_PLAN_INTERVAL
+		plan_growth()
 	_raid_timer -= dt
 	if _raid_timer <= 0.0:
 		# If it can't go now (no army, no belief, no food), it tries again soon.
@@ -204,13 +209,34 @@ func train_defender() -> Villager:
 	return chosen
 
 
-## Idle hands in the good village go to the fields (or, with no field, to
-## the shore to fish). Returns how many were put to work.
+## Idle hands in the good village go where they're needed: to an unbuilt
+## building if nobody is building it, to the woods or the rocks while a
+## building waits for wood or stone (GOOD_GATHERERS of each at most), to
+## the shrine when the store is full of food (GOOD_WORSHIPPERS at most),
+## otherwise to the fields while they have room, and otherwise to the
+## shore to fish. Returns how many were put to work.
 func put_idle_to_work() -> int:
-	var field: Node3D = null
+	var fields: Array[Node3D] = []
 	for child in settlement.get_children():
 		if child is Field:
-			field = child
+			fields.append(child)
+	var count := {}
+	for villager in settlement.villagers:
+		if villager.is_alive():
+			count[villager.job] = count.get(villager.job, 0) + 1
+	var short := {"wood": 0, "stone": 0}
+	for site in settlement.sites:
+		if is_instance_valid(site):
+			for kind: String in short:
+				short[kind] += site.missing(kind)
+	var home := settlement.storehouse.global_position if settlement.storehouse else Vector3.ZERO
+	_lay_off_surplus(count)
+	var shrine := settlement.temple()
+	var fed: bool = settlement.stock.get("food", 0) >= settlement.living_count() * Balance.GOOD_FOOD_PER_HEAD * 2
+	var unbuilt: ConstructionSite = null
+	for site in settlement.sites:
+		if is_instance_valid(site):
+			unbuilt = site
 			break
 	var put := 0
 	for villager in settlement.villagers:
@@ -218,12 +244,45 @@ func put_idle_to_work() -> int:
 			continue
 		if villager.missionary or villager.broken or villager.is_held or not villager.is_on_foot():
 			continue
-		if field:
-			villager.set_job(Jobs.Job.FARMER, field.global_position)
-		else:
-			villager.set_job(Jobs.Job.FISHER, settlement.shore_near(villager))
+		var trade := Jobs.Job.FISHER
+		var center := Vector3.INF
+		if unbuilt and count.get(Jobs.Job.BUILDER, 0) == 0:
+			villager.set_job(Jobs.Job.BUILDER, unbuilt.global_position, unbuilt)
+			count[Jobs.Job.BUILDER] = 1
+			put += 1
+			continue
+		if short.wood > settlement.stock.get("wood", 0) and count.get(Jobs.Job.WOODCUTTER, 0) < Balance.GOOD_GATHERERS:
+			trade = Jobs.Job.WOODCUTTER
+			center = home
+		elif short.stone > settlement.stock.get("stone", 0) and count.get(Jobs.Job.QUARRIER, 0) < Balance.GOOD_GATHERERS:
+			trade = Jobs.Job.QUARRIER
+			center = home
+		elif shrine and fed and count.get(Jobs.Job.WORSHIPPER, 0) < Balance.GOOD_WORSHIPPERS:
+			trade = Jobs.Job.WORSHIPPER
+			center = shrine.global_position
+		elif not fields.is_empty() and count.get(Jobs.Job.FARMER, 0) < fields.size() * Balance.FIELD_WORKERS:
+			trade = Jobs.Job.FARMER
+			center = fields[count.get(Jobs.Job.FARMER, 0) % fields.size()].global_position
+		if center == Vector3.INF:
+			center = settlement.shore_near(villager)
+		villager.set_job(trade, center)
+		count[trade] = count.get(trade, 0) + 1
 		put += 1
 	return put
+
+
+## Woodcutters and quarriers whose store is already full (GOOD_STOCK_ENOUGH)
+## put down their tools, one of each per round, so the next round can send
+## them where they're needed. [param count] (jobs to heads) is kept up to date.
+func _lay_off_surplus(count: Dictionary) -> void:
+	for pair: Array in [[Jobs.Job.WOODCUTTER, "wood"], [Jobs.Job.QUARRIER, "stone"]]:
+		if settlement.stock.get(pair[1], 0) < Balance.GOOD_STOCK_ENOUGH:
+			continue
+		for villager in settlement.villagers:
+			if villager.job == pair[0] and villager.is_alive() and villager.carrying == "":
+				villager.set_job(Jobs.Job.NONE, villager.global_position)
+				count[pair[0]] = count.get(pair[0], 1) - 1
+				break
 
 
 ## How readily a man can be spared for a spear: the idle (0), then
@@ -400,16 +459,82 @@ func plan_pest_house() -> ConstructionSite:
 	var site := settlement.place_site(BuildingDefs.Kind.PEST_HOUSE, spot)
 	if site == null:
 		return null
-	if settlement.builder_count() == 0:
-		# Nobody idle to draft: someone at prayer puts down their hands.
-		for v in settlement.villagers:
-			if v.is_alive() and not v.is_child and v.health != Villager.Health.SICK and v.job in [Jobs.Job.NONE, Jobs.Job.WORSHIPPER]:
-				v.set_job(Jobs.Job.BUILDER, site.global_position, site)
-				break
+	_draft_builder(site)
 	site.completed.connect(func(_s: ConstructionSite, _b: Node3D) -> void: Settlement.tell(settlement, Quips.good_pest_house_built()))
 	Settlement.tell(settlement, Quips.good_pest_house())
 	return site
 
+
+## The good village plans its own growth, one building at a time: a field
+## when its food runs short and its fields are fully worked, a house when
+## its beds run out, a well if it has none, and a nursery once it has
+## children underfoot. Returns the site begun, or null.
+func plan_growth() -> ConstructionSite:
+	var store := settlement.storehouse
+	if store == null:
+		return null
+	for site in settlement.sites:
+		if is_instance_valid(site) and site.kind != BuildingDefs.Kind.PEST_HOUSE:
+			return null  # One thing at a time; a pest house doesn't wait.
+	var kind := next_project()
+	if kind < 0:
+		return null
+	var rings: Array = GROWTH_RINGS[kind]
+	var spot := _free_spot(kind, store.global_position, rings)
+	if spot == Vector3.INF:
+		return null
+	var site := settlement.place_site(kind, spot)
+	if site == null:
+		return null
+	_draft_builder(site)
+	if kind != BuildingDefs.Kind.FIELD:
+		Settlement.tell(settlement, Quips.good_builds(site.display_name().to_lower()))
+	return site
+
+
+## Where each kind of building goes: rings (metres) around the store.
+const GROWTH_RINGS := {
+	BuildingDefs.Kind.HOUSE: [13.0, 17.0, 21.0, 25.0, 29.0, 33.0, 37.0],
+	BuildingDefs.Kind.FIELD: [22.0, 28.0, 34.0, 40.0, 46.0],
+	BuildingDefs.Kind.WELL: [9.0, 11.0, 14.0, 18.0, 22.0],
+	BuildingDefs.Kind.NURSERY: [18.0, 23.0, 28.0, 34.0],
+}
+
+
+## What the village needs most, or -1 if it wants for nothing: food first,
+## then beds, then water, then somewhere to put the children.
+func next_project() -> int:
+	var living := settlement.living_count()
+	var fields := 0
+	for child in settlement.get_children():
+		if child is Field:
+			fields += 1
+	var farmers := 0
+	for v in settlement.villagers:
+		if v.is_alive() and v.job == Jobs.Job.FARMER:
+			farmers += 1
+	var food: int = settlement.stock.get("food", 0)
+	if fields < Balance.GOOD_MAX_FIELDS and farmers >= fields * Balance.FIELD_WORKERS \
+			and food < living * Balance.GOOD_FOOD_PER_HEAD:
+		return BuildingDefs.Kind.FIELD
+	if settlement.houses().size() < Balance.GOOD_MAX_HOUSES \
+			and settlement.housing_capacity() - settlement.housed_count() < Balance.GOOD_SPARE_BEDS:
+		return BuildingDefs.Kind.HOUSE
+	if settlement.wells().is_empty():
+		return BuildingDefs.Kind.WELL
+	if settlement.nurseries().is_empty() and settlement.child_count() >= Balance.GOOD_NURSERY_CHILDREN:
+		return BuildingDefs.Kind.NURSERY
+	return -1
+
+## If the village has no builder, someone idle or at prayer puts down
+## their hands and goes to [param site].
+func _draft_builder(site: ConstructionSite) -> void:
+	if settlement.builder_count() > 0:
+		return
+	for v in settlement.villagers:
+		if v.is_alive() and not v.is_child and not v.missionary and v.health != Villager.Health.SICK and v.job in [Jobs.Job.NONE, Jobs.Job.WORSHIPPER]:
+			v.set_job(Jobs.Job.BUILDER, site.global_position, site)
+			return
 
 ## Defenders standing about away from their posts (a raid over, or a
 ## fight won) walk back to them.

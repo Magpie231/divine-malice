@@ -16,6 +16,8 @@ var work_slots := WorkSlots.new(Balance.FIELD_WORKERS)
 var fallow_time := 0.0
 ## How well watered the crops are, 0 (parched) to 1 (soaked).
 var moisture := Balance.MOISTURE_BASE
+## Whether a frost lies on it: a poor harvest until the thaw.
+var frosted := false
 
 var _crops: Node3D
 var _soil_materials: Dictionary[StandardMaterial3D, Color] = {}
@@ -44,6 +46,8 @@ func can_be_worked() -> bool:
 
 ## How much a harvest from this field yields, compared with normal.
 func yield_factor() -> float:
+	if frosted:
+		return Balance.COLD_FIELD_YIELD
 	# Ordinary weather gives an ordinary harvest; drought cuts it, rain helps.
 	var base := Balance.MOISTURE_BASE
 	if moisture <= base:
@@ -53,8 +57,9 @@ func yield_factor() -> float:
 
 ## Rain waters the field; otherwise it follows the island's climate, and
 ## dries out fast in a heatwave. Called by the weather.
-func weather(rain: float, climate: float, heat: bool, dt: float) -> void:
-	if rain > 0.0:
+func weather(rain: float, climate: float, heat: bool, dt: float, freezing := false) -> void:
+	frosted = freezing
+	if rain > 0.0 and not freezing:  # Snow lies on the crops and waters nothing.
 		moisture += rain * Balance.FIELD_RAIN_RATE * dt
 	else:
 		var goal := 0.0 if heat else climate

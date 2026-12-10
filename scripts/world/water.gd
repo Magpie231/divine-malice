@@ -5,6 +5,28 @@ extends MeshInstance3D
 @export var terrain: Terrain
 @export var size := 4000.0
 
+## There is only one sea. Set when the node enters the tree.
+static var current: Water
+
+var _ice := 0.0
+
+
+func _enter_tree() -> void:
+	current = self
+
+
+func _exit_tree() -> void:
+	if current == self:
+		current = null
+
+
+## Freezes the shallows: 0 is open water, 1 a hard frost.
+func set_ice(amount: float) -> void:
+	var shader := material_override as ShaderMaterial
+	if shader and not is_equal_approx(_ice, amount):
+		_ice = amount
+		shader.set_shader_parameter("ice", amount)
+
 
 func _ready() -> void:
 	var plane := PlaneMesh.new()
