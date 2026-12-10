@@ -40,7 +40,12 @@ func _ready() -> void:
 	var start := find_start_point()
 	_found_village(start)
 	_clearings.append(start)
-	var rival_start := find_rival_point(start)
+	# A rival is the whole point of the game: if the island has no room far
+	# enough away, settle for nearer.
+	var rival_start := Vector3.INF
+	for share: float in [1.0, 0.75, 0.5]:
+		if rival_start == Vector3.INF:
+			rival_start = find_rival_point(start, Balance.RIVAL_MIN_DISTANCE * share)
 	if rival_start != Vector3.INF:
 		_found_rival(rival_start)
 		_clearings.append(rival_start)
@@ -77,11 +82,11 @@ func find_start_point() -> Vector3:
 			z += step
 		x += step
 	return best
-
+## The flattest low plain at least [param min_distance]
 
 ## The flattest low plain at least [constant Balance.RIVAL_MIN_DISTANCE]
 ## from [param start], preferring the nearer ones; INF if there is none.
-func find_rival_point(start: Vector3) -> Vector3:
+func find_rival_point(start: Vector3, min_distance := Balance.RIVAL_MIN_DISTANCE) -> Vector3:
 	var best := Vector3.INF
 	var best_score := INF
 	var step := terrain.cell_size * 4.0
@@ -92,12 +97,12 @@ func find_rival_point(start: Vector3) -> Vector3:
 		while z <= r:
 			var d := Vector2(x - start.x, z - start.z).length()
 			var h := terrain.height_at(x, z)
-			if d >= Balance.RIVAL_MIN_DISTANCE and h > 2.5 and h < 12.0:
+			if d >= min_distance and h > 2.5 and h < 12.0:
 				var roughness := 0.0
 				for o: Vector2 in [Vector2(12, 0), Vector2(-12, 0), Vector2(0, 12), Vector2(0, -12), Vector2(20, 20), Vector2(-20, -20)]:
 					var oh := terrain.height_at(x + o.x, z + o.y)
 					roughness += absf(oh - h) + (20.0 if oh < 1.0 else 0.0)
-				var score := roughness + (d - Balance.RIVAL_MIN_DISTANCE) * 0.05
+				var score := roughness + (d - min_distance) * 0.05
 				if score < best_score:
 					best_score = score
 					best = Vector3(x, h, z)

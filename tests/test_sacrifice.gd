@@ -286,3 +286,20 @@ func test_a_victim_whose_altar_vanishes_goes_back_to_work() -> void:
 	altar.free()
 	_run([v], null, 0.2)
 	check(v.is_alive() and v.job == Jobs.Job.QUARRIER, "the altar gone, he climbs down and goes back to quarrying")
+
+
+func test_handling_twice_does_not_sweeten_the_offering() -> void:
+	var w := _world()
+	var s: Settlement = w.settlement
+	var v := _villager(s, Vector3(0, 5, 4), "Twice")
+	v.fear = 0.1
+	v.grab()
+	v.drop_at(Vector3(0, 5, 4))
+	check_near(v.fear_before_hand, 0.1, 0.001, "the first grab notes how frightened they were")
+	v.grab()
+	check_near(v.fear_before_hand, 0.1, 0.001, "a second grab soon after doesn't count the first one's fright")
+	v.drop_at(Vector3(0, 5, 4))
+	v._since_handled = Balance.HANDLING_MEMORY
+	v.fear = 0.5
+	v.grab()
+	check_near(v.fear_before_hand, 0.5, 0.001, "long after, it's their own fear again")

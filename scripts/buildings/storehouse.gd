@@ -98,8 +98,11 @@ func on_ignite() -> void:
 func burn_out() -> void:
 	_scorched = 120.0
 	if settlement:
+		# The goods are pooled across the village's stores: this one held
+		# its share.
+		var share := 1.0 / maxf(settlement.stores.size(), 1.0)
 		for kind: String in ["wood", "food"]:
-			var lost := floori(settlement.stock.get(kind, 0) * Balance.STOREHOUSE_FIRE_LOSS)
+			var lost := floori(settlement.stock.get(kind, 0) * Balance.STOREHOUSE_FIRE_LOSS * share)
 			settlement.take_resource(kind, lost)
 	Settlement.tell_about(self, Quips.burned_down("Storehouse"))
 

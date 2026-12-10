@@ -68,6 +68,12 @@ func release(velocity: Vector3) -> void:
 
 func _physics_process(delta: float) -> void:
 	super(delta)
+	if is_held and not _done and _beyond_influence():
+		_done = true
+		Effects.steam(get_parent(), global_position)
+		Events.say(Quips.fireball_out())
+		queue_free()  # The hand notices and lets go of nothing.
+		return
 	if not armed or _done:
 		return
 	_age += delta
@@ -78,6 +84,13 @@ func _physics_process(delta: float) -> void:
 func _on_body_entered(_body: Node) -> void:
 	if armed:
 		burst()
+
+
+## Carried out of the god's influence: thrown ones may fly on, but the
+## hand can't take one there.
+func _beyond_influence() -> bool:
+	var player := Settlement.player
+	return player != null and is_instance_valid(player) and not player.in_influence(global_position)
 
 
 ## Explodes (or fizzles, in water) and disappears.

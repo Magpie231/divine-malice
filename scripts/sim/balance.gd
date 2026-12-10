@@ -251,6 +251,9 @@ const WITNESS_RADIUS := 35.0
 const FEAR_OF_DEATH := 0.35
 ## Fear for a villager the hand picks up, and for those who see it.
 const FEAR_OF_GRAB := 0.4
+## Seconds after the hand lets go during which a new grab doesn't reset
+## how frightened they were before the hand (for the altar's reckoning).
+const HANDLING_MEMORY := 60.0
 const FEAR_OF_GRAB_ONLOOKERS := 0.08
 ## Fear from something thrown crashing down nearby.
 const FEAR_OF_IMPACT := 0.12
@@ -351,8 +354,8 @@ const SOLDIER_SPEED := 1.7
 const STRIKE_REACH := 1.6
 const STRIKE_TIME := 1.0
 const STRIKE_KILL_CHANCE := 0.5
-## How far from the point they were sent to raiders look for victims and
-## buildings to burn, and how far they will chase from where they stand.
+## How far from the point they were sent to raiders look for victims,
+## and how far they will chase from where they stand.
 const RAID_RADIUS := 35.0
 const RAID_CHASE := 45.0
 ## Seconds with nothing left to attack before raiders go home.

@@ -103,6 +103,11 @@ var _foe: Villager
 var _scan_timer := 0.0
 var _strike_timer := 0.0
 var _raid_quiet := 0.0
+## The village a raid was sent against, if the raid point was in one.
+var _raid_target: Settlement
+## Seconds since the hand last let go of them.
+var _since_handled := INF
+var _replan_wait := -1.0
 var _center_before_offering := Vector3.ZERO
 
 
@@ -151,7 +156,13 @@ func refresh_look() -> void:
 
 
 func can_grab() -> bool:
-	return not is_held and state != State.PLACING
+	if is_held or state == State.PLACING:
+		return false
+	# Another god's people are out of the hand's reach beyond your influence.
+	var player := Settlement.player
+	if settlement and player and settlement != player and is_instance_valid(player):
+		return player.in_influence(global_position)
+	return true
 
 
 func has_home() -> bool:
@@ -302,7 +313,7 @@ func die(cause: String) -> void:
 	_corpse_id += 1
 	# The risen dead crumble soon after they fall, however they fall.
 	var lifetime := 8.0 if cause == "decayed" or undead else Balance.CORPSE_LIFETIME
-	get_tree().create_timer(lifetime).timeout.connect(_on_corpse_expired.bind(_corpse_id))
+	get_tree().create_timer(lifetime, false).timeout.connect(_on_corpse_expired.bind(_corpse_id))
 	died.emit(self, cause)
 
 
@@ -449,8 +460,11 @@ func grab() -> void:
 	_leave_altar()
 	var already_held := is_held
 	super()
-	if is_alive() and not already_held:
+	# Fear from a recent handling is the hand's doing, not theirs: grabbing
+	# someone again soon after doesn't make them a better offering.
+	if is_alive() and not already_held and _since_handled >= Balance.HANDLING_MEMORY:
 		fear_before_hand = fear
+	_since_handled = 0.0
 	if is_alive():
 		Events.terrify(global_position, Balance.FEAR_OF_GRAB_ONLOOKERS, Balance.WITNESS_RADIUS)
 		add_fear(Balance.FEAR_OF_GRAB)
@@ -557,6 +571,7 @@ func raid(point: Vector3) -> bool:
 		return false
 	_release_site()
 	_raid_point = point
+	_raid_target = Settlement.hostile_at(get_tree(), point)
 	_foe = null
 	_scan_timer = 0.0
 	_strike_timer = Balance.STRIKE_TIME * 0.5
@@ -590,7 +605,7 @@ func flee_from(point: Vector3) -> void:
 
 func _tick_raid(delta: float) -> void:
 	_scan_timer -= delta
-	if _scan_timer <= 0.0 or not _foe_valid(_foe):
+	if _scan_timer <= 0.0 or (_foe != null and not _foe_valid(_foe)):
 		_scan_timer = 0.5
 		_foe = _pick_foe()
 	var speed := Balance.WALK_SPEED * Balance.SOLDIER_SPEED
@@ -608,7 +623,8 @@ func _tick_raid(delta: float) -> void:
 		if gap < 4.0:
 			_lunge(_foe.global_position, speed * delta)  # The path may stop short by a wall.
 		else:
-			_dest = _foe.global_position
+			if _flat(_dest, _foe.global_position) > 1.5:
+				_dest = _foe.global_position  # A new path only when they've moved.
 			_walk(delta, speed)
 		return
 	_face(_foe.global_position)
@@ -652,12 +668,19 @@ func _strike(foe: Villager) -> void:
 ## The nearest person of another village near the raid, or null.
 func _pick_foe() -> Villager:
 	var best: Villager = null
-	var best_d := Balance.RAID_CHASE
+	var best_d := INF
+	var target_alive := _raid_target != null and is_instance_valid(_raid_target) and not _raid_target.is_converted
 	for node in get_tree().get_nodes_in_group("villagers"):
 		var v := node as Villager
-		if not _foe_valid(v) or _flat(v.global_position, _raid_point) > Balance.RAID_RADIUS:
+		if not _foe_valid(v):
 			continue
 		var d := _flat(v.global_position, global_position)
+		# Anyone near where they were sent and within a chase; and the raided
+		# village's own people anywhere on its land, so nobody hides at the edge.
+		var near := _flat(v.global_position, _raid_point) <= Balance.RAID_RADIUS and d <= Balance.RAID_CHASE
+		var hunted := target_alive and v.settlement == _raid_target and _raid_target.in_influence(v.global_position)
+		if not (near or hunted):
+			continue
 		if d < best_d:
 			best_d = d
 			best = v
@@ -676,6 +699,8 @@ static func _flat(a: Vector3, b: Vector3) -> float:
 # --- Simulation ---------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
+	if not is_held:
+		_since_handled += delta
 	if state == State.AIRBORNE or (state == State.DEAD and not freeze):
 		super(delta)
 		if state == State.AIRBORNE:
@@ -969,7 +994,16 @@ func _tick_placing(delta: float) -> void:
 func _walk(delta: float, speed: float) -> bool:
 	var pos := global_position
 	var nav := terrain.nav()
-	if _path_dest != _dest or _path_version != nav.version:
+	var replan := _path_dest != _dest
+	if not replan and _path_version != nav.version:
+		# The map changed (a building placed, finished or burned): everyone
+		# re-plans, but not all in the same frame.
+		if _replan_wait < 0.0:
+			_replan_wait = _rng.randf() * 0.6
+		_replan_wait -= delta
+		replan = _replan_wait <= 0.0
+	if replan:
+		_replan_wait = -1.0
 		_path = nav.find_path(pos, _dest)
 		_path_index = 0
 		_path_dest = _dest

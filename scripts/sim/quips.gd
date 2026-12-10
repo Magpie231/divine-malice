@@ -126,6 +126,10 @@ static func out_of_reach() -> String:
 	return "Your influence does not reach that far."
 
 
+static func fireball_out() -> String:
+	return "The fireball gutters out. Your influence does not reach that far."
+
+
 static func burned_down(building_name: String) -> String:
 	match building_name:
 		"House":

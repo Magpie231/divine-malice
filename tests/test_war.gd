@@ -79,6 +79,7 @@ func test_soldiers_raid_a_village() -> void:
 	var victim := _person(rival, Vector3(40, 5, 3), "Victim")
 	var home := _person(player, Vector3(38, 5, 3), "Bystander")
 	var onlooker := _person(rival, Vector3(40, 5, 36), "Onlooker")  # Just outside the raid.
+	player.build_house(Vector3(20, 5, -30))  # The player's influence reaches the raid.
 	await tree.process_frame
 	soldier.set_job(Jobs.Job.SOLDIER, Vector3(-30, 5, -20))
 	check(Settlement.hostile_at(tree, Vector3(40, 5, 0)) == rival, "the good village's ground is hostile")
@@ -167,3 +168,17 @@ func test_a_raid_can_empty_a_village() -> void:
 	check(rival.villagers.is_empty(), "the soldiers kill everyone (%d left)" % rival.villagers.size())
 	rival.simulate_life(0.1)
 	check(rival.is_converted and player.stores.size() == 2, "and the empty village is the player's")
+
+
+func test_nobody_hides_at_the_edge_of_their_village() -> void:
+	var w := _world()
+	var player: Settlement = w.player
+	var rival: Settlement = w.rival
+	var soldier := _person(player, Vector3(30, 5, 0), "Thorough")
+	var hider := _person(rival, Vector3(45, 5, 40), "Hider")  # 40 m from the raid point.
+	await tree.process_frame
+	soldier.set_job(Jobs.Job.SOLDIER, Vector3(-30, 5, -20))
+	check(rival.in_influence(hider.global_position), "the hider is still on their village's land")
+	soldier.raid(Vector3(42, 5, 0))
+	_run([soldier, hider], 60.0)
+	check(not hider.is_alive(), "the raiders find them anyway")

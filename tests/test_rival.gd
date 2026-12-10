@@ -81,12 +81,24 @@ func test_awe_converts_a_village() -> void:
 	await tree.process_frame
 	rival.devotion = 0.6
 	rival.terrify(Vector3(42, 5, 5), Balance.FEAR_OF_MIRACLE, Balance.MIRACLE_FEAR_RADIUS)
+	check(is_zero_approx(rival.awe), "beyond the player's influence, a terror is just a bad day")
+	for person in people:
+		person.fear = 0.0
+	player.build_house(Vector3(20, 5, -30))  # The player's influence now reaches them.
+	rival.terrify(Vector3(42, 5, 5), Balance.FEAR_OF_MIRACLE, Balance.MIRACLE_FEAR_RADIUS)
 	check(rival.awe > 0.05, "a miracle among them awes them (%.2f)" % rival.awe)
 	var once := rival.awe
 	rival.simulate_life(10.0)
 	check(rival.awe < once, "awe fades")
 	check(not rival.is_converted, "one miracle is not enough")
+	for person in people:
+		person.fear = 0.95
+	var before := rival.awe
+	rival.terrify(Vector3(42, 5, 5), Balance.FEAR_OF_MIRACLE, Balance.MIRACLE_FEAR_RADIUS)
+	check(rival.awe - before < 0.3 * (once - 0.0), "the already terrified add little awe")
 	for _k: int in 12:
+		for person in people:
+			person.fear = 0.0  # Time passes between miracles; fear fades.
 		rival.terrify(Vector3(42, 5, 5), Balance.FEAR_OF_MIRACLE, Balance.MIRACLE_FEAR_RADIUS)
 	rival.simulate_life(0.1)
 	check(rival.is_converted, "enough of them converts the village")

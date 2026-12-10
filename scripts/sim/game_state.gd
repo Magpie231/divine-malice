@@ -123,7 +123,13 @@ func restart() -> void:
 ## The tally for the end screen.
 func summary() -> String:
 	var minutes := floori(elapsed / 60.0)
-	var lines: Array[String] = ["%d minutes of divine rule." % minutes]
+	var lines: Array[String] = []
+	if minutes < 1:
+		lines.append("Less than a minute of divine rule.")
+	elif minutes == 1:
+		lines.append("One minute of divine rule.")
+	else:
+		lines.append("%d minutes of divine rule." % minutes)
 	var spent := 0
 	for cause: String in ["sacrificed", "ritual"]:
 		spent += deaths.get(cause, 0)

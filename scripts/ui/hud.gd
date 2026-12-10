@@ -7,11 +7,12 @@ Left mouse: grab / throw · drag the land · double-click to fly
   Set a follower down gently by a tree, rock, field or the sea to give them that job
 Right mouse: select a follower · drag a box to select many (Shift adds)
   Then right-click a tree, rock, field, building site, the sea or the ground to give orders · Esc clears
+  Right-click the temple for worshippers (belief), an altar for celebrants, the barracks for soldiers
 B: build menu (then 1, 2 … to choose, R to rotate, left click to plan it)
 1 to 9: miracles; left click to cast (right click or Esc puts it away)
   Hellfire also needs 6 celebrants kneeling at an altar: right-click an altar to send them
 Set a follower down on an altar to sacrifice them for belief
-Carry a good villager into your influence and set them down: they are yours
+Grab a good villager where your influence reaches, set them down in it: they are yours
 Soldiers (from the barracks): right-click inside a rival village to raid it
 Grab a cloud with the left mouse to drag it somewhere else
 Middle mouse: rotate and tilt · Wheel: zoom
@@ -155,6 +156,7 @@ func _on_game_ended(won: bool) -> void:
 	_verdict_text.text = "%s\n\n%s\n\nEnter: start again     Esc: keep playing" % [
 		title, game.summary()]
 	_verdict.visible = true
+	_help.visible = false
 
 
 func _clock_text() -> String:

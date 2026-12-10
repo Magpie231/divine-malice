@@ -17,7 +17,7 @@ The tension: terror increases output now, but despair lowers the birth rate. Squ
 ### Belief and influence
 - **Belief** is the god's mana. Worshippers praying at the temple produce most of it, and fear multiplies how much they produce (up to three times for a terrified worshipper). Every adult also mutters a little belief your way, temple or not.
 - **The temple** is unique, expensive (40 wood, 60 stone) and holds up to 12 worshippers. Order followers to it, or drop them by it, to make them worshippers.
-- **Influence** is the area within 45 m of any of the village's buildings, and 90 m of the temple. You can only build inside it, and miracles will only work inside it. A red ribbon on the ground shows its edge while placing buildings.
+- **Influence** is the area within 45 m of any of the village's buildings, and 90 m of the temple. You can only build inside it, miracles are only cast inside it (a fireball carried out of it goes out, though a thrown one flies on), and the hand can only grab another god's people inside it. Clouds can be dragged anywhere. A red ribbon on the ground shows its edge while placing buildings.
 
 ### Fear and despair
 - Every villager has **fear** and **despair**, from 0 to 1.
@@ -55,7 +55,7 @@ The tension: terror increases output now, but despair lowers the birth rate. Squ
 ### Miracles (first set)
 - **Fireball (25 belief):** appears in the hand and is thrown like anything else; a gentle release just drops it. It bursts on whatever it hits first. Villagers at the centre burn to death; those nearby are flung through the air (and may die on landing); loose rocks and logs are thrown about; everything flammable in the blast catches fire. In the sea it fizzles.
 - **Lightning (12 belief a strike):** strikes where the hand points; hold the button to keep striking. Kills whoever it hits, knocks down those beside them and sets things alight.
-- Casting needs the hand to be inside the god's influence, and enough belief. Every miracle frightens everyone who sees it (fear up to 0.3, less towards the edge of 50 m).
+- Casting needs the hand to be inside the god's influence, and enough belief. Every destructive miracle frightens everyone who sees it (fear up to 0.3, less towards the edge of 50 m); Rain, Wind and Heatwave frighten nobody.
 - **Rain (15):** a rain cloud appears over the hand.
 - **Storm (40):** a storm cloud appears over the hand. It rains hard and throws down lightning of its own every five to eleven seconds, wherever it drifts.
 - **Wind (10):** drag across the land the way the wind should blow. The longer the drag, the stronger the wind (8 to 30 m/s, gale force from 18). It blows for 45 seconds on top of the natural wind, then dies away.
@@ -110,9 +110,9 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - **Mercy Point** is founded at the start, at least 150 m from your village on the flattest open plain: a store, a field, three houses, a shrine, and nine people in bleached cloth, two of them at prayer. It lives by the same rules as your village (work, meals, births, fear) but its news only reaches you marked with its name, and only when it's yours to care about.
 - **Ownership:** each village works only its own buildings, plus whatever belongs to nobody (trees, rocks, the sea). An order on another village's building just walks your people there. Nobody can build on another village's footprint, but you may build as close to theirs as to your own (the usual 1.5 m gap).
 - **Devotion** (60% at the start) grows while their worshippers pray, to at most 90%.
-- **Awe:** fear felt by their people builds awe of you: a miracle that frightens the whole village adds about a tenth. Deaths, crashes, fires, plague and grabs all count, as anywhere. Awe fades by about 9% a minute.
+- **Awe:** fear felt by their people builds awe of you, but only for terrors inside your influence: out beyond it, a storm or a death is just a bad day. A miracle that frightens the whole village adds about a tenth. Deaths, crashes, fires, plague and grabs all count, as anywhere. Only the fear actually added counts, so the already terrified add little. Awe fades by about 9% a minute. In practice your influence has to reach their village (a house or temple built towards it) before awe can win it.
 - **Conversion:** when awe overtakes devotion (and is at least 40%), the village goes over to you whole: its people keep their jobs, its worshippers pray to you, the shrine becomes your temple, its store becomes one of yours (people use the nearest store, and the goods are pooled), and its influence is added to yours. A village with nobody left in it is simply yours.
-- **Kidnapping:** carry one of their people into your influence (outside their own) and set them down, and they are yours, and terrified.
+- **Kidnapping:** grab one of their people where your influence reaches, carry them into your influence (outside their own) and set them down, and they are yours, and terrified.
 - **The good god** spends its village's belief (it hoards at most 200) to look after it:
   - **Healing:** every few seconds it cures its sick and infected, for 5 belief each, with a gold shimmer.
   - **Rain:** every 15 seconds it sends a rain cloud, upwind of any fire in its village that isn't already rained on, for 15.
@@ -132,7 +132,7 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - Set a villager down gently next to a tree, boulder, field, the storehouse or the sea, and they take that job. On open ground they keep their job and look for work around the new spot.
 - Drag on empty ground to drag the land. Double-click to fly the camera there.
 - Set a villager down by an altar to sacrifice them.
-- Carry one of the good village's people into your influence and set them down to make them yours.
+- Grab one of the good village's people where your influence reaches (the hand can't touch them elsewhere) and set them down in your influence to make them yours.
 - Set a soldier down inside a rival village to start a raid there.
 
 **Right mouse: the commanding hand**
@@ -194,4 +194,9 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - Corpses lie where they fall for five minutes. Nobody buries them yet, and plague corpses are only dangerous for a minute.
 - Villagers don't avoid the sick, so the plague spreads through work sites and the storehouse door. Fleeing or shunning the sick would be more interesting.
 - Villagers eat from the store wherever they are. Walking home or to the store to eat would be more physical, at the cost of a lot of walking.
+- **The first loop is lopsided** (step 13 playthroughs; for Magpie to decide, not yet tuned):
+  - War is the quick win: five soldiers empty Mercy Point about a minute after the raid starts, a few minutes into the game. The good village has nine people, doesn't grow much, and its god can only shield.
+  - Awe is the slow win: your influence has to reach Mercy Point first (it starts at least 150 m away).
+  - The game is hard to lose. Nothing but the player threatens the village; missionaries take at most two of the despairing every two and a half minutes. Losing means spending everyone yourself, or starving them (eight soldiers out of eleven starved a village in seven minutes).
+- Wood runs out on a long game: about 4,500 on the island, felled trees don't grow back, burnt ones give a third.
 - Paths use a 2 m grid, so walkers keep a little more clearance from walls than they need. Villagers don't avoid each other.

@@ -124,13 +124,19 @@ func terrify(point: Vector3, amount: float, radius: float) -> void:
 			continue
 		var d := villager.global_position.distance_to(point)
 		if d <= radius:
-			var fear := amount * (1.0 - 0.5 * d / radius)
-			villager.add_fear(fear)
-			if not villager.undead:
-				felt += fear
-	if good and felt > 0.0:
+			var before := villager.fear
+			villager.add_fear(amount * (1.0 - 0.5 * d / radius))
+			felt += villager.fear - before  # The terrified can't get much more so.
+	if good and felt > 0.0 and _awed_by_player(point):
 		# Awe is how much of the village saw it, and how bad it was.
 		awe = minf(awe + felt / maxf(adult_count() + child_count(), 1.0) * Balance.AWE_PER_FEAR, 1.0)
+
+
+## Whether a terror at [param point] is put down to the player's god:
+## only where the player's influence reaches. Out there, it's just a
+## bad day.
+func _awed_by_player(point: Vector3) -> bool:
+	return player != null and is_instance_valid(player) and player != self and player.in_influence(point)
 
 
 func average_fear() -> float:
