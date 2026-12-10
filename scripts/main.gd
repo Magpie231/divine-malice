@@ -199,10 +199,12 @@ func _lay_out(village: Settlement, start: Vector3, jobs: Array, house_count: int
 	_build_starting_well(village, start)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = terrain.map_seed + seed_offset
+	var founders: Array[Villager] = []
 	for k: int in jobs.size():
 		var a := k * TAU / jobs.size()
 		var p := start + Vector3(cos(a), 0.0, sin(a)) * rng.randf_range(6.5, 9.0)
-		village.spawn_villager(p, jobs[k], Names.pick(rng))
+		founders.append(village.spawn_villager(p, jobs[k], Names.pick(rng)))
+	Settlement.mix_generations(founders, rng)
 
 
 ## A well near the store, so the village can fight its first fires.

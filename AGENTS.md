@@ -255,7 +255,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-26 · Sound effects
-- **Status:** done (41 mastered Ogg Vorbis cues, including five seamless loops); two new rows open (`crumble`, `splash`, still synthesised placeholders)
+- **Status:** done (41 mastered Ogg Vorbis cues, including five seamless loops); three new rows open (`crumble`, `splash`, `wail`, still synthesised placeholders)
 - **Slots:** `assets/audio/sfx/<name>.ogg` (or `.wav`), one file per name below. Every slot already has a synthesised placeholder, so they can be replaced one at a time, in any order.
 - **Direction:** follow the bible's "Sound" section: small, dry, handmade sounds for the mortals; enormous and slightly ridiculous for the god; real screams when villagers burn or fall; saccharine for the good god; wooden tines for the interface.
 - **Format:** Ogg Vorbis (quality 5 or better) or 16-bit WAV, mono, 44.1 or 48 kHz. Peaks at −1 dBFS at most. Trim silence at the start so sounds land on cue. Loops (`_loop`) must loop seamlessly with no click at the seam. One-shots don't loop.
@@ -288,6 +288,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 | `collapse` | 1.6 s | A clay building burning down and falling in. Also plays when one is knocked flat. |
 | `crumble` | about 0.7 s | Something thrown smashing through a clay wall: a dull crack and a patter of falling pieces. **Open.** |
 | `splash` | about 0.8 s | A bucket of water thrown on a fire: a slap of water and a hiss of steam. **Open.** |
+| `wail` | about 1.5 s | A villager mourning a dead housemate: a low, keening cry that rises and falls. Sad rather than comic; the joke is elsewhere. Same voice and pitch rule as `scream`. **Open.** |
 | `birth` | 0.6 s | A child arriving: a small pop and a bright tine. |
 | `fireball` | 0.7 s | A fireball igniting in the hand: a rising, roaring whoosh. |
 | `explosion` | 2.0 s | A fireball bursting: a heavy boom with a long tail. |
@@ -312,6 +313,8 @@ Each item below has a slot path: when the file appears at that path, the game us
 **WI-06 work tools:** the `beat` loop equips a sack and the `dig` loop equips a spade. The tools are visible only during their matching clip. Saplings (WI-02) use the same trees scaled down to 15% before growing to full size.
 
 **WI-06 women:** every villager is a woman or a man, and the game tells them apart from above by a tall indigo head wrap on women. The model includes the woven `head_wrap` mesh rigged to `Head`. The game hides it by default and shows it on women, with the bible colour, a bleached tint for the rival and a darkened tint for the undead. If the mesh is missing, the game builds a placeholder and attaches it to the same bone. Other differences (a wrap skirt, a slighter build) are welcome if they share the rig and clips.
+
+**WI-06 elders:** villagers grow old. The game shows an elder by stooping the model forward (about 11°), slowing its clips to 75%, fading the cloth towards grey and adding a placeholder walking staff (a thin 1.6 m pole in the right hand). A real `staff` mesh rigged to the right hand, hidden by default, would replace it; the game would show it on elders. Mourners kneel by the dead using the `mope` clip.
 
 **WI-06 variants:** the `spear` mesh appears on soldiers, including the good god's defenders in bleached cloth, and animates with the `strike` clip. The `cloth` material takes the rival’s bleached colour and returns to barkcloth on conversion. The `skin` and `cloth` materials carry the sickness, undead and charred tints.
 

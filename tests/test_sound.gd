@@ -59,13 +59,14 @@ func test_villagers_scream_when_it_is_earned() -> void:
 	var fire := FireSystem.new()
 	fire.set_physics_process(false)
 	add(fire)
-	var man := settlement.spawn_villager(Vector3(0, 5, 0), Jobs.Job.NONE, "Kwame")
+	var man := settlement.spawn_villager(Vector3(0, 5, 0), Jobs.Job.NONE, "Kwame", false, 0)
 	man.set_physics_process(false)
 	var woman := settlement.spawn_villager(Vector3(8, 5, 0), Jobs.Job.NONE, "Ama")
 	woman.female = true
 	woman.set_physics_process(false)
-	var child := settlement.spawn_villager(Vector3(-8, 5, 0), Jobs.Job.NONE, "Kofi")
+	var child := settlement.spawn_villager(Vector3(-8, 5, 0), Jobs.Job.NONE, "Kofi", true)
 	child.is_child = true
+	child.age = 0.0
 	child.set_physics_process(false)
 	await tree.process_frame
 	check(woman.voice_pitch() > man.voice_pitch() * 1.15 and child.voice_pitch() > woman.voice_pitch(), "women's voices are higher than men's, and children's higher still")

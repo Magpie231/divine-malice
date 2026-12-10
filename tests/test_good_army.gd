@@ -213,6 +213,7 @@ func test_soldiers_at_home_rally_and_raiders_spare_women_and_children() -> void:
 	guard.set_job(Jobs.Job.SOLDIER, barracks.global_position, barracks)
 	var child := _person(player, Vector3(-44, 5, 8), "Small")
 	child.is_child = true
+	child.age = 0.0
 	var woman := _person(player, Vector3(-46, 5, 8), "Woman")
 	woman.female = true
 	var man := _person(player, Vector3(-40, 5, 20), "Man")
@@ -358,7 +359,9 @@ func test_a_farmer_armed_leaves_his_field_to_a_woman() -> void:
 	var worshipper := _person(rival, Vector3(51, 5, 6), "Pious", 1)
 	worshipper.set_job(Jobs.Job.WORSHIPPER, Vector3(45, 5, -4))
 	for k: int in 4:
-		_person(rival, Vector3(45 + k * 2, 5, 12), "Child%d" % k).is_child = true
+		var kid := _person(rival, Vector3(45 + k * 2, 5, 12), "Child%d" % k)
+		kid.is_child = true
+		kid.age = 0.0
 	check(god.train_defender() == woodcutter, "the woodcutter is armed before the farmer")
 	check(god.army_target() > 1, "room for two (%d of %d adults)" % [god.army_target(), rival.adult_count()])
 	check(god.train_defender() == farmer, "then the farmer")

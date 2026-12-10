@@ -43,6 +43,8 @@ var awe := 0.0
 var _fire_timer := 0.0
 var _guard_timer := 0.0
 var _quarantine_quiet := 0.0
+## Trades whose workers died, waiting for someone to take them up.
+var _vacancies: Array[Dictionary] = []
 var _tryst_quiet := 0.0
 var _rally_quiet := INF
 ## Set once a good village has been absorbed; it is an empty husk after.
@@ -96,6 +98,9 @@ func simulate_life(delta: float) -> void:
 		fight_fires()
 		bury_the_dead()
 		repair_buildings()
+		visit_graves()
+		if not _vacancies.is_empty():
+			fill_vacancies()
 	_rally_quiet += delta
 	_tryst_quiet -= delta
 	_quarantine_quiet -= delta
@@ -122,11 +127,18 @@ func simulate_life(delta: float) -> void:
 			continue
 		_feed(villager, delta)
 		_feel(villager, delta)
+		var was_elder: bool = villager.is_elder()
+		villager.age += delta
 		if villager.is_child:
-			villager.age += delta
 			if villager.age >= Balance.CHILD_GROWTH_TIME:
 				villager.grow_up()
 				say(Quips.grown_up(villager.villager_name))
+		elif villager.age >= villager.lifespan:
+			villager.die("old age")
+			continue
+		elif not was_elder and villager.is_elder():
+			villager.refresh_look()
+			say(Quips.grown_old(villager.villager_name))
 	_housing_timer -= delta
 	if _housing_timer <= 0.0:
 		_housing_timer = HOUSING_INTERVAL
@@ -566,10 +578,11 @@ func _make_one_match() -> bool:
 	return false
 
 
+## The adults of [param house] who could still be parents (elders can't).
 func _adults_in(house: House) -> Array[Villager]:
 	var out: Array[Villager] = []
 	for resident in house.residents:
-		if not resident.is_child and not resident.undead and resident.is_alive():
+		if not resident.is_child and not resident.undead and resident.is_alive() and not resident.is_elder():
 			out.append(resident)
 	return out
 
@@ -1340,6 +1353,9 @@ func spawn_villager(at: Vector3, job: Jobs.Job, villager_name: String, child := 
 	villager.settlement = self
 	villager.terrain = terrain
 	villager.job = job
+	villager.lifespan = Balance.ELDER_AGE + _rng.randf_range(Balance.OLD_AGE_MIN, Balance.OLD_AGE_MAX)
+	if not child:
+		villager.age = _rng.randf_range(Balance.CHILD_GROWTH_TIME, Balance.YOUNG_ADULT_AGE_MAX)
 	villager.work_center = at
 	var ground := Vector3(at.x, terrain.height_at(at.x, at.z) if terrain else at.y, at.z)
 	# Placed before it enters the tree: a frozen body moved afterwards, but
@@ -1367,7 +1383,7 @@ static func has_parents(house: House) -> bool:
 	var woman := false
 	var man := false
 	for resident in house.residents:
-		if resident.is_child or resident.undead or not resident.is_alive():
+		if resident.is_child or resident.undead or not resident.is_alive() or resident.is_elder():
 			continue
 		if resident.female:
 			woman = true
@@ -1465,6 +1481,105 @@ func _on_villager_died(villager: Villager, cause: String) -> void:
 		altar.receive(villager, taker if taker else self, cause != "sacrificed")
 	else:
 		say(Quips.death(villager.villager_name, cause))
+		_mourn(villager, cause)
+	if villager.job in INHERITED_TRADES and not villager.undead:
+		_vacancies.append({"job": villager.job, "center": villager.work_center, "home": villager.home, "dead": villager.villager_name})
+		if _vacancies.size() > MAX_VACANCIES:
+			_vacancies.pop_front()
+		fill_vacancies()
+
+
+## Trades that someone takes up when their worker dies.
+const INHERITED_TRADES: Array[Jobs.Job] = [Jobs.Job.WOODCUTTER, Jobs.Job.QUARRIER, Jobs.Job.FARMER, Jobs.Job.FISHER, Jobs.Job.BUILDER, Jobs.Job.WORSHIPPER]
+const MAX_VACANCIES := 12
+
+
+## Gives the trades of the dead to idle adults: a housemate first, else
+## whoever is nearest. A trade nobody can take waits for a child to grow up.
+## Returns how many were taken up.
+func fill_vacancies() -> int:
+	var filled := 0
+	for k: int in range(_vacancies.size() - 1, -1, -1):
+		var vacancy: Dictionary = _vacancies[k]
+		var heir := _heir_for(vacancy)
+		if heir == null:
+			continue
+		heir.set_job(vacancy.job, vacancy.center)
+		_vacancies.remove_at(k)
+		filled += 1
+		if not good:
+			say(Quips.takes_up(heir.villager_name, vacancy.dead, vacancy.job))
+	return filled
+
+
+func _heir_for(vacancy: Dictionary) -> Villager:
+	var best: Villager = null
+	var best_score := INF
+	for villager in villagers:
+		if villager.job != Jobs.Job.NONE or villager.is_child or villager.undead or not villager.is_alive():
+			continue
+		if villager.missionary or villager.broken or villager.is_held or not Jobs.can_take(villager, vacancy.job):
+			continue
+		var score := _flat_distance(villager.global_position, vacancy.center)
+		if is_instance_valid(vacancy.home) and villager.home == vacancy.home:
+			score -= 10000.0  # Family first.
+		if score < best_score:
+			best_score = score
+			best = villager
+	return best
+
+
+## Gives a village's founders ages spread from young to old (a few already
+## elders), so its generations overlap: they die, and free their beds for
+## children, at different times rather than all at once.
+static func mix_generations(people: Array[Villager], rng: RandomNumberGenerator) -> void:
+	var order := range(people.size())
+	for k: int in range(order.size() - 1, 0, -1):
+		var swap := rng.randi_range(0, k)
+		var held: int = order[k]
+		order[k] = order[swap]
+		order[swap] = held
+	for k: int in people.size():
+		var villager := people[order[k]]
+		if villager.is_child:
+			continue
+		var share := (k + rng.randf()) / people.size()
+		villager.age = minf(lerpf(Balance.CHILD_GROWTH_TIME, Balance.STARTING_AGE_MAX, share), villager.lifespan - Balance.OLD_AGE_MIN * 0.5)
+		villager.refresh_look()
+
+
+## The dead's housemates nearby go and kneel by the body.
+func _mourn(body: Villager, cause: String) -> void:
+	if body.undead or cause in ["decayed", "ritual", "sacrificed"] or body.home == null or not is_instance_valid(body.home):
+		return
+	var said := false
+	for villager in villagers:
+		if villager == body or villager.home != body.home or not villager.is_alive():
+			continue
+		if _flat_distance(villager.global_position, body.global_position) > Balance.MOURN_RADIUS:
+			continue
+		if villager.mourn(body) and not said:
+			said = true
+			if not good:
+				say(Quips.mourning(villager.villager_name, body.villager_name))
+
+
+## Now and then an idle mourner visits the grave of someone they lost.
+func visit_graves() -> void:
+	if not is_inside_tree():
+		return
+	for villager in villagers:
+		if villager.bereaved.is_empty() or villager.state != Villager.State.IDLE or _rng.randf() > Balance.GRAVE_VISIT_CHANCE:
+			continue
+		var found := false
+		for node in get_tree().get_nodes_in_group("graves"):
+			var grave := node as Grave
+			if grave and villager.bereaved.has(grave.buried_name) and _flat_distance(grave.global_position, villager.global_position) < Balance.MOURN_RADIUS:
+				villager.visit_grave(grave)
+				found = true
+				break
+		if not found:
+			villager.bereaved.clear()  # The grave has sunk away; so, slowly, has the grief.
 
 
 ## The altar of any village whose slab is under [param point], or null.

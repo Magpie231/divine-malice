@@ -10,7 +10,7 @@ const RATE := 22050
 ## Every sound the game asks for. Names ending in _loop loop seamlessly.
 const NAMES: Array[StringName] = [
 	&"grab", &"throw", &"drop", &"thud", &"splat", &"yelp", &"cough", &"death",
-	&"scream", &"fall_scream", &"shriek", &"crowd_scream",
+	&"scream", &"fall_scream", &"shriek", &"crowd_scream", &"wail",
 	&"chop", &"quarry", &"dig", &"hammer", &"beat", &"deliver",
 	&"place", &"built", &"collapse", &"birth", &"crumble", &"splash",
 	&"fireball", &"explosion", &"thunder", &"cast", &"no_belief",
@@ -73,6 +73,10 @@ static func make(sound: StringName) -> AudioStreamWAV:
 			b = _buf(0.6)
 			_band(b, rng, 0.0, 0.12, 0.25, 4.0, 900.0, 4000.0, true)
 			_voice(b, rng, 0.1, 0.48, [0.0, 820.0, 0.3, 1150.0, 1.0, 980.0], EH, 0.6, 0.3)
+		&"wail":
+			# Mourning: a low, falling keen, quiet and long.
+			b = _buf(1.8)
+			_voice(b, rng, 0.0, 1.7, [0.0, 300.0, 0.2, 340.0, 0.6, 300.0, 1.0, 220.0], AH, 0.45, 0.2)
 		&"crowd_scream":
 			# A village seeing its houses burn: several voices, overlapping.
 			b = _buf(2.2)

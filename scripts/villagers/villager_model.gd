@@ -64,6 +64,9 @@ var _woman := false
 var _wrap: Node3D
 var _wrap_material := StandardMaterial3D.new()
 var _spear: MeshInstance3D
+var _elder := false
+## An elder's walking staff.
+var _staff: MeshInstance3D
 var _work_tools: Dictionary[StringName, Node3D] = {}
 
 static var _ring_material: StandardMaterial3D
@@ -157,6 +160,31 @@ func _apply_tunic() -> void:
 		_body_material.albedo_color = _body_material.albedo_color.lerp(BLEACHED, 0.6)
 	if _undead:
 		_body_material.albedo_color = _job_color.darkened(0.45)
+
+
+## Old: a stoop, faded cloth, a staff and slower movements.
+func set_elder(on: bool) -> void:
+	if on == _elder:
+		return
+	_elder = on
+	if on and _staff == null:
+		_staff = MeshInstance3D.new()
+		var pole := CylinderMesh.new()
+		pole.top_radius = 0.03
+		pole.bottom_radius = 0.04
+		pole.height = 1.6
+		pole.radial_segments = 5
+		_staff.mesh = pole
+		_staff.material_override = _flat(Color(0.42, 0.30, 0.18))
+		_staff.position = Vector3(0.38, 0.8, -0.15)
+		_staff.rotation.x = -0.12
+		add_child(_staff)
+	if _staff:
+		_staff.visible = on
+	if _anim:
+		_anim.speed_scale = 0.75 if on else 1.0
+	if pose != Pose.DEAD and not _undead:
+		_cloth_material.albedo_color = CLOTH.lerp(Color(0.74, 0.71, 0.66), 0.45) if on else CLOTH
 
 
 ## A grown woman wears a tall head wrap.
@@ -346,6 +374,8 @@ func _process(delta: float) -> void:
 	var tremble := sin(_time * 40.0) * 0.06 * maxf(fear - 0.5, 0.0)
 	if _anim:
 		_custom.position.x = tremble if pose == Pose.NORMAL else 0.0
+		if pose == Pose.NORMAL and not _undead:
+			_custom.rotation.x = -0.2 if _elder and not working else 0.0
 		_play_custom()
 		return
 	if _rig == null:
@@ -375,9 +405,11 @@ func _process(delta: float) -> void:
 				_rig.position.y = absf(sin(_phase)) * 0.05
 				_rig.rotation.z = sin(_phase) * 0.18
 			elif walking:
-				_phase += delta * 9.0
+				_phase += delta * (6.5 if _elder else 9.0)
 				_rig.position.y = absf(sin(_phase)) * 0.12
 				_rig.rotation.z = sin(_phase) * 0.06
+			if _elder and not working and not broken:
+				_rig.rotation.x -= 0.2  # A stoop.
 		# Legs stride while walking and stand still otherwise.
 	var stride := sin(_phase) * 0.6 if walking and pose == Pose.NORMAL else 0.0
 	for k: int in _legs.size():

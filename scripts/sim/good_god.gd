@@ -16,6 +16,7 @@ var _rain_timer := 0.0
 var _mission_timer := Balance.MISSIONARY_INTERVAL
 var _flee_timer := 0.0
 var _train_timer := 0.0
+var _idle_timer := 0.0
 var _raid_timer := Balance.GOOD_RAID_FIRST
 ## Raiding parties sent so far: each is one stronger than the last.
 var raids_sent := 0
@@ -64,6 +65,10 @@ func step(dt: float) -> void:
 		_train_timer = Balance.GOOD_TRAIN_INTERVAL / (1.0 + threat_level() * 0.5)
 		train_defender()
 	_notice_threat()
+	_idle_timer -= dt
+	if _idle_timer <= 0.0:
+		_idle_timer = Balance.GOOD_IDLE_INTERVAL
+		put_idle_to_work()
 	_raid_timer -= dt
 	if _raid_timer <= 0.0:
 		# If it can't go now (no army, no belief, no food), it tries again soon.
@@ -165,7 +170,7 @@ func train_defender() -> Villager:
 		return null
 	var chosen: Villager = null
 	for villager in settlement.villagers:
-		if villager.is_child or villager.undead or villager.is_held or villager.broken or villager.missionary or villager.female:
+		if villager.is_child or villager.undead or villager.is_held or villager.broken or villager.missionary or villager.female or villager.is_elder():
 			continue
 		if villager.job in [Jobs.Job.WORSHIPPER, Jobs.Job.SOLDIER] or not villager.is_on_foot() or villager.fear > 0.5:
 			continue
@@ -183,6 +188,28 @@ func train_defender() -> Villager:
 		_hand_over(trade, trade_center)
 	Settlement.tell(settlement, Quips.good_recruit(chosen.villager_name))
 	return chosen
+
+
+## Idle hands in the good village go to the fields (or, with no field, to
+## the shore to fish). Returns how many were put to work.
+func put_idle_to_work() -> int:
+	var field: Node3D = null
+	for child in settlement.get_children():
+		if child is Field:
+			field = child
+			break
+	var put := 0
+	for villager in settlement.villagers:
+		if villager.job != Jobs.Job.NONE or villager.is_child or villager.undead or not villager.is_alive():
+			continue
+		if villager.missionary or villager.broken or villager.is_held or not villager.is_on_foot():
+			continue
+		if field:
+			villager.set_job(Jobs.Job.FARMER, field.global_position)
+		else:
+			villager.set_job(Jobs.Job.FISHER, settlement.shore_near(villager))
+		put += 1
+	return put
 
 
 ## How readily a man can be spared for a spear: the idle (0), then

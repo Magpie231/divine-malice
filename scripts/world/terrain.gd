@@ -34,6 +34,13 @@ var _material: Material = StandardMaterial3D.new()
 ## How worn the ground is at each vertex (0 to 1): bare earth around
 ## buildings. Shown by the textured ground only.
 var wear := PackedFloat32Array()
+## How trodden the ground is at each vertex (0 to 1): paths worn by feet.
+## Grass grows back over paths nobody walks.
+var paths := PackedFloat32Array()
+var _dirty_chunks := {}  # chunk index -> true, waiting to be redrawn
+var _redraw_timer := 0.0
+var _regrow_timer := 0.0
+var _regrow_chunk := 0
 var _tint_noise := FastNoiseLite.new()
 var _shore_points := PackedVector3Array()
 var _nav: NavGrid
@@ -49,6 +56,8 @@ func _ready() -> void:
 		half_extent = cells * cell_size * 0.5
 		heights = saved.heights
 		wear = saved.wear
+		if saved.has("paths"):
+			paths = saved.paths
 	if heights.is_empty():
 		generate()
 	build()
@@ -97,6 +106,9 @@ func build() -> void:
 	if wear.size() != heights.size():
 		wear.resize(heights.size())
 		wear.fill(0.0)
+	if paths.size() != heights.size():
+		paths.resize(heights.size())
+		paths.fill(0.0)
 	var textured := _textured_material()
 	if textured:
 		_material = textured
@@ -300,7 +312,8 @@ func _rebuild_chunk(cx: int, cz: int) -> void:
 			positions[k] = p
 			normals[k] = n
 			var c := _ground_color(p, n)
-			c.a = wear[(j0 + j) * verts_per_side + i0 + i]
+			var k_all := (j0 + j) * verts_per_side + i0 + i
+			c.a = maxf(wear[k_all], smoothstep(0.12, 0.85, paths[k_all]) * 0.85)
 			colors[k] = c
 	var indices := PackedInt32Array()
 	indices.resize((w - 1) * (d - 1) * 6)
@@ -328,6 +341,72 @@ func _rebuild_chunk(cx: int, cz: int) -> void:
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	_chunks[cz * _chunks_per_side + cx].mesh = mesh
+
+
+## A footstep (every metre and a half or so) at [param at]: the ground
+## there is trodden a little more. Busy routes wear into bare-earth paths.
+func tread(at: Vector3, amount := Balance.PATH_TREAD) -> void:
+	if paths.is_empty():
+		return
+	var i := clampi(roundi((at.x + half_extent) / cell_size), 0, cells)
+	var j := clampi(roundi((at.z + half_extent) / cell_size), 0, cells)
+	var k := j * verts_per_side + i
+	var before := paths[k]
+	paths[k] = minf(1.0, before + amount)
+	for o: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		var ii := i + o.x
+		var jj := j + o.y
+		if ii >= 0 and jj >= 0 and ii <= cells and jj <= cells:
+			var kk := jj * verts_per_side + ii
+			paths[kk] = minf(1.0, paths[kk] + amount * 0.25)
+	# Only redraw when the path would look different.
+	if floori(before * 8.0) != floori(paths[k] * 8.0) and not _chunks.is_empty():
+		_dirty_chunks[mini(j / CHUNK_CELLS, _chunks_per_side - 1) * _chunks_per_side + mini(i / CHUNK_CELLS, _chunks_per_side - 1)] = true
+
+
+## How trodden the ground is at [param x], [param z] (0 to 1).
+func path_at(x: float, z: float) -> float:
+	if paths.is_empty():
+		return 0.0
+	var i := clampi(roundi((x + half_extent) / cell_size), 0, cells)
+	var j := clampi(roundi((z + half_extent) / cell_size), 0, cells)
+	return paths[j * verts_per_side + i]
+
+
+func _process(delta: float) -> void:
+	if _chunks.is_empty():
+		return
+	# Redraw a couple of trodden chunks at a time, not all at once.
+	_redraw_timer -= delta
+	if _redraw_timer <= 0.0 and not _dirty_chunks.is_empty():
+		_redraw_timer = 0.5
+		for _k: int in 2:
+			if _dirty_chunks.is_empty():
+				break
+			var index: int = _dirty_chunks.keys()[0]
+			_dirty_chunks.erase(index)
+			_rebuild_chunk(index % _chunks_per_side, index / _chunks_per_side)
+	# Grass creeps back over paths, one chunk a second.
+	_regrow_timer -= delta
+	if _regrow_timer <= 0.0:
+		_regrow_timer = Balance.PATH_REGROW_INTERVAL
+		regrow_chunk(_regrow_chunk)
+		_regrow_chunk = (_regrow_chunk + 1) % (_chunks_per_side * _chunks_per_side)
+
+
+## Lets grass grow back over the paths in chunk [param index].
+func regrow_chunk(index: int) -> void:
+	var cx := index % _chunks_per_side
+	var cz := index / _chunks_per_side
+	var any := false
+	for j: int in range(cz * CHUNK_CELLS, mini((cz + 1) * CHUNK_CELLS, cells) + 1):
+		for i: int in range(cx * CHUNK_CELLS, mini((cx + 1) * CHUNK_CELLS, cells) + 1):
+			var k := j * verts_per_side + i
+			if paths[k] > 0.0:
+				paths[k] = paths[k] * Balance.PATH_REGROW if paths[k] > 0.02 else 0.0
+				any = true
+	if any:
+		_dirty_chunks[index] = true
 
 
 ## Wears the ground bare within [param radius] of [param center], fading

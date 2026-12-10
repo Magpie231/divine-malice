@@ -476,6 +476,8 @@ const GOOD_TRAIN_COST := 10.0
 const GOOD_ARMY_SHARE := 0.45
 const GOOD_ARMY_MAX := 8
 const GOOD_TRAIN_MIN_FOOD := 20
+## How often the good god sends its village's idle adults to work.
+const GOOD_IDLE_INTERVAL := 15.0
 ## Defenders stand guard on a ring this far from the village's store.
 const GOOD_GUARD_RADIUS := 14.0
 ## The good god's raiding parties: the first sets out this long into the
@@ -561,3 +563,37 @@ const BUCKET_THROW_TIME := 0.6
 const WELL_WOOD := 20
 const WELL_STONE := 30
 const WELL_BUILD_TIME := 15.0
+
+## --- Village life ---
+## Paths: each footstep (one every PATH_STRIDE metres walked) treads the
+## ground under it this much (1 is a bare path); every PATH_REGROW_INTERVAL
+## seconds one 64 m square of the island grows back by PATH_REGROW (so a
+## path nobody uses fades in ten minutes or so). Walkers on a bare path go
+## PATH_SPEED_BONUS faster.
+const PATH_STRIDE := 1.5
+const PATH_TREAD := 0.04
+const PATH_REGROW := 0.94
+const PATH_REGROW_INTERVAL := 1.0
+const PATH_SPEED_BONUS := 0.2
+## Old age: a villager is an elder from ELDER_AGE seconds old (childhood
+## included) and dies of old age between OLD_AGE_MIN and OLD_AGE_MAX
+## seconds after that. Elders work and walk at ELDER_WORK_RATE and have no
+## more children. A village's founders are aged from childhood's end to
+## STARTING_AGE_MAX (a few of them already old), so the generations overlap:
+## people die, and free beds for children, at different times. Grown
+## newcomers (volunteers) are young, up to YOUNG_ADULT_AGE_MAX.
+const ELDER_AGE := 2700.0
+const OLD_AGE_MIN := 600.0
+const OLD_AGE_MAX := 1500.0
+const ELDER_WORK_RATE := 0.7
+const STARTING_AGE_MAX := 3000.0
+const YOUNG_ADULT_AGE_MAX := 900.0
+## Mourning: housemates within MOURN_RADIUS of a death go and kneel by the
+## body for MOURN_TIME seconds, sinking MOURN_DESPAIR further into despair.
+## Afterwards, each second an idle mourner may visit the grave
+## (GRAVE_VISIT_CHANCE) and kneel there for GRAVE_VISIT_TIME.
+const MOURN_RADIUS := 80.0
+const MOURN_TIME := 15.0
+const MOURN_DESPAIR := 0.08
+const GRAVE_VISIT_CHANCE := 0.004
+const GRAVE_VISIT_TIME := 10.0

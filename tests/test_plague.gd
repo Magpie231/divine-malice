@@ -150,6 +150,7 @@ func test_plague_corpses_are_catching_for_a_while() -> void:
 	pestilence._rng.seed = 1
 	# Force the bad outcome.
 	victim.is_child = true
+	victim.age = 0.0
 	victim.hunger = 5.0
 	pestilence.step(0.1)
 	check(not victim.is_alive() and victim.cause_of_death == "plague", "the plague kills")
@@ -224,6 +225,7 @@ func test_raise_the_dead_reaches_fresh_graves() -> void:
 	var buried := _person(settlement, Vector3(0, 5, 6), "Ndali")
 	var child := _person(settlement, Vector3(4, 5, 6), "Small")
 	child.is_child = true
+	child.age = 0.0
 	var digger := _person(settlement, Vector3(30, 5, 30), "Digger")
 	await tree.process_frame
 	buried.die("splat")
@@ -298,6 +300,7 @@ func test_a_cleared_plague_corpse_is_forgotten() -> void:
 	victim.health = Villager.Health.SICK
 	victim.health_time = 0.0
 	victim.is_child = true
+	victim.age = 0.0
 	victim.hunger = 5.0
 	pestilence.step(0.1)
 	_pin(victim)

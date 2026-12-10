@@ -116,7 +116,7 @@ static func capture(main: Node) -> Dictionary:
 	var data := {
 		"version": VERSION,
 		"meta": {},
-		"terrain": {"seed": terrain.map_seed, "heights": terrain.heights, "wear": terrain.wear},
+		"terrain": {"seed": terrain.map_seed, "heights": terrain.heights, "wear": terrain.wear, "paths": terrain.paths},
 		"trees": [],
 		"boulders": [],
 		"villages": [],
@@ -237,7 +237,7 @@ static func _capture_people(village: Settlement, villages: Array, id: Callable) 
 		seen[v] = true
 		var p := v.global_position
 		var entry := {
-			"id": id.call(v), "name": v.villager_name, "female": v.female, "child": v.is_child, "age": v.age,
+			"id": id.call(v), "name": v.villager_name, "female": v.female, "child": v.is_child, "age": v.age, "lifespan": v.lifespan, "bereaved": v.bereaved.duplicate(),
 			"at": p, "yaw": v.rotation.y, "alive": v.is_alive(), "cause": v.cause_of_death, "dead_for": v.dead_for,
 			"job": v.job, "center": v.work_center, "target": id.call(v.work_target),
 			"home": id.call(v.home) if v.has_home() else -1, "sickbed": id.call(v.sickbed),
@@ -507,6 +507,10 @@ static func _make_person(village: Settlement, p: Dictionary) -> Villager:
 	var v := village.spawn_villager(p.at, Jobs.Job.NONE, p.name, p.child, 1 if p.female else 0)
 	v.rotation.y = p.yaw
 	v.age = p.age
+	if p.has("lifespan"):
+		v.lifespan = p.lifespan
+		v.bereaved.assign(p.bereaved)
+	v.refresh_look()
 	v.hunger = p.hunger
 	v.rations = p.rations
 	v.fear = p.fear

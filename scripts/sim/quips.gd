@@ -34,6 +34,10 @@ const DEATHS := {
 		"%s has been saved from you by the faithful of a better god. Permanently.",
 		"The faithful have saved %s's soul. The rest of %s stays here.",
 	],
+	"old age": [
+		"%s has died of old age. It is the rarest death on the island, and the least appreciated.",
+		"%s has died in their sleep, of being old. The god feels cheated.",
+	],
 	"plague": [
 		"%s has died of the plague. Nobody is volunteering to move the body.",
 		"The plague has taken %s. It is not giving them back.",
@@ -177,6 +181,34 @@ static func fire_beaten(building: String, villager_name: String) -> String:
 
 static func fireball_out() -> String:
 	return "The fireball gutters out. Your influence does not reach that far."
+
+
+## Someone has grown old.
+static func grown_old(villager_name: String) -> String:
+	return "%s has grown old. Nobody has offered them a chair." % villager_name
+
+
+## Someone takes up a dead worker's trade.
+static func takes_up(heir: String, dead: String, job: Jobs.Job) -> String:
+	match job:
+		Jobs.Job.WOODCUTTER:
+			return "%s has taken up %s's axe. It is still warm. So is %s, a little." % [heir, dead, dead]
+		Jobs.Job.QUARRIER:
+			return "%s has taken up %s's pick. The rocks will not notice the difference." % [heir, dead]
+		Jobs.Job.FARMER:
+			return "%s has taken over %s's field. Nobody else wanted it." % [heir, dead]
+		Jobs.Job.FISHER:
+			return "%s has taken up %s's net, and %s's place on the rocks." % [heir, dead, dead]
+		Jobs.Job.BUILDER:
+			return "%s has picked up %s's mallet and is pretending to know what it is for." % [heir, dead]
+		Jobs.Job.WORSHIPPER:
+			return "%s has taken %s's place at the temple. You barely noticed the change." % [heir, dead]
+	return "%s has taken up %s's work." % [heir, dead]
+
+
+## Someone kneeling by their dead.
+static func mourning(mourner: String, dead: String) -> String:
+	return "%s is mourning %s. It is not affecting their output yet, but it will." % [mourner, dead]
 
 
 ## A building flattened by something the god threw (or dropped, or blew up).

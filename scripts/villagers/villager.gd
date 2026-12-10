@@ -15,7 +15,7 @@ signal died(villager: Villager, cause: String)
 ## A corpse got up again (Raise the Dead).
 signal risen(villager: Villager)
 
-enum State { IDLE, TO_WORK, WORKING, TO_STORE, MOVING, FETCHING, DELIVERING, PLACING, HELD, AIRBORNE, OFFERED, RAIDING, FIREFIGHTING, BURYING, TRYST, DEAD, REPAIRING }
+enum State { IDLE, TO_WORK, WORKING, TO_STORE, MOVING, FETCHING, DELIVERING, PLACING, HELD, AIRBORNE, OFFERED, RAIDING, FIREFIGHTING, BURYING, TRYST, DEAD, REPAIRING, MOURNING }
 
 ## Plague: well, carrying it unknowing, sick, or recovered for good.
 enum Health { WELL, INCUBATING, SICK, IMMUNE }
@@ -70,6 +70,13 @@ var broken := false
 var burning := false
 ## Seconds lived as a child.
 var age := 0.0
+## How old they will be when they die of old age (seconds, like age).
+var lifespan := Balance.ELDER_AGE + Balance.OLD_AGE_MAX
+## The names of housemates they have lost, whose graves they visit.
+var bereaved: Array[String] = []
+## Where they kneel while mourning, and what they kneel facing.
+var _mourn_at := Vector3.INF
+var _mourn_focus := Vector3.ZERO
 var home: House
 var health := Health.WELL
 ## Seconds left in the current stage of an illness.
@@ -144,6 +151,8 @@ var burier: Villager
 ## Seconds since they died.
 var dead_for := 0.0
 var _at_fire := false
+## Metres walked since their last footstep wore the ground.
+var _stride := 0.0
 ## Firefighting: off for water, filling the bucket, running back with it,
 ## throwing it, or (with no water in reach) beating at the flames.
 enum FirePhase { TO_WATER, FILLING, TO_FIRE, THROWING, BEATING }
@@ -208,6 +217,12 @@ func refresh_look() -> void:
 	if _model:
 		_model.set_bleached(settlement != null and settlement.good and not undead)
 		_model.set_woman(is_woman())
+		_model.set_elder(is_elder() and not undead)
+
+
+## Old: slower, stooped, past having children.
+func is_elder() -> bool:
+	return not is_child and age >= Balance.ELDER_AGE
 
 
 ## A grown woman.
@@ -220,7 +235,7 @@ func is_woman() -> bool:
 ## Whether they can be called home to make a child: a healthy, living adult
 ## at home or at work, not busy with anything that can't wait.
 func can_tryst() -> bool:
-	if not is_alive() or is_child or undead or is_held or missionary or broken or indoors:
+	if not is_alive() or is_child or undead or is_held or missionary or broken or indoors or is_elder():
 		return false
 	if health == Health.SICK or burning or carrying != "":
 		return false
@@ -903,7 +918,7 @@ func is_defending() -> bool:
 ## Sends them to beat out the fire on [param target] (one of their
 ## village's buildings). Returns whether they went.
 func fight_fire(target: Node3D) -> bool:
-	if not is_alive() or burning or is_child or broken or _bedridden() or state not in [State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.FETCHING, State.DELIVERING, State.REPAIRING]:
+	if not is_alive() or burning or is_child or broken or _bedridden() or state not in [State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.FETCHING, State.DELIVERING, State.REPAIRING, State.MOURNING]:
 		return false
 	_release_site()
 	repair_target = null
@@ -1129,6 +1144,63 @@ func _stop_repairing() -> void:
 	if _model:
 		_model.working = false
 	_next_task()
+
+
+## Goes to kneel by [param body], a housemate who has just died. Returns
+## whether they went.
+func mourn(body: Villager) -> bool:
+	if not is_alive() or undead or burning or broken or missionary or is_held or indoors:
+		return false
+	if state not in [State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.FETCHING]:
+		return false
+	_release_site()
+	_wandering = false
+	if not bereaved.has(body.villager_name):
+		bereaved.append(body.villager_name)
+		if bereaved.size() > 3:
+			bereaved.remove_at(0)
+	despair = minf(1.0, despair + Balance.MOURN_DESPAIR)
+	_kneel_by(body.global_position, Balance.MOURN_TIME)
+	return true
+
+
+## Visits [param grave], the grave of someone they lost, and kneels there.
+func visit_grave(grave: Node3D) -> bool:
+	if not is_alive() or undead or state != State.IDLE or is_child and _rng.randf() < 0.5:
+		return false
+	_wandering = false
+	_kneel_by(grave.global_position, Balance.GRAVE_VISIT_TIME)
+	return true
+
+
+func _kneel_by(point: Vector3, seconds: float) -> void:
+	var a := _rng.randf() * TAU
+	_mourn_at = point + Vector3(cos(a), 0.0, sin(a)) * _rng.randf_range(1.2, 2.0)
+	if terrain:
+		_mourn_at.y = terrain.height_at(_mourn_at.x, _mourn_at.z)
+	_mourn_focus = point
+	_dest = _mourn_at
+	_timer = seconds
+	state = State.MOURNING
+
+
+func is_mourning() -> bool:
+	return state == State.MOURNING and is_alive()
+
+
+func _tick_mourning(delta: float) -> void:
+	if _flat(global_position, _mourn_at) > 1.0 and not _walk(delta, Balance.WALK_SPEED):
+		return
+	_face(_mourn_focus)
+	_model.work_animation = &"mope"
+	_model.working = true
+	if _rng.randf() < delta * 0.12:
+		say(&"wail", -6.0)
+	_timer -= delta
+	if _timer <= 0.0:
+		_model.working = false
+		_mourn_at = Vector3.INF
+		_next_task()
 
 
 ## Buried by [param digger]: gone, with a grave where they lay.
@@ -1473,6 +1545,8 @@ func tick(delta: float) -> void:
 			_tick_burying(delta)
 		State.REPAIRING:
 			_tick_repairing(delta)
+		State.MOURNING:
+			_tick_mourning(delta)
 		State.MOVING:
 			if _walk(delta, Balance.WALK_SPEED):
 				state = State.IDLE
@@ -1660,6 +1734,8 @@ func _work_rate() -> float:
 		rate *= Balance.PLAGUE_WORK_RATE
 	if undead:
 		rate *= Balance.UNDEAD_WORK_RATE
+	elif is_elder():
+		rate *= Balance.ELDER_WORK_RATE
 	return rate
 
 
@@ -1809,10 +1885,16 @@ func _walk(delta: float, speed: float) -> bool:
 			return true
 		return false
 	_stuck_time = 0.0
-	var step := minf(speed * _work_rate() * delta, dist)
+	# Worn paths are quicker going.
+	var trodden := 1.0 + Balance.PATH_SPEED_BONUS * terrain.path_at(pos.x, pos.z)
+	var step := minf(speed * _work_rate() * trodden * delta, dist)
 	var next := Vector3(pos.x + dir.x * step, 0.0, pos.z + dir.y * step)
 	next.y = terrain.height_at(next.x, next.z)
 	global_position = next
+	_stride += step
+	if _stride >= Balance.PATH_STRIDE and not undead:
+		_stride = 0.0
+		terrain.tread(next)
 	rotation = Vector3(0.0, atan2(-dir.x, -dir.y), 0.0)
 	_model.walking = true
 	return false
