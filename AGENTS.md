@@ -230,21 +230,21 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** under 300 triangles.
 
 ### WI-24 · Nursery
-- **Status:** open
+- **Status:** in progress
 - **Slot:** `assets/models/buildings/nursery.glb`
 - **What:** where the village keeps its children so their parents can get on with making more. Footprint 7 × 5 m (long side along X), about 4 m to the ridge, door on the +Z side, origin at ground level in the centre. The village's clay and reed, long and low, with small high windows and a wide doorway. Newborns burst out of the door and run into a yard that reaches about 9 m in front, so keep that side open. A low fence of posts around the yard is welcome in the model; the placeholder draws one about 9 × 8.5 m. Worn toys, a drying line of tiny wraps, scuffed earth. Cheerful neglect, not menace.
 - **Construction:** shown squashed from 0 to full height while being built, like the house.
 - **Budget:** see the bible (small building row).
 
 ### WI-25 · Pest house
-- **Status:** open
+- **Status:** in progress
 - **Slot:** `assets/models/buildings/pest_house.glb`
 - **What:** the quarantine, where the village's plague-sick lie out the illness away from their families. The whole compound is 10 × 9 m (X × Z), origin at ground level in the centre, gate on the +Z side. A small clay hut about 5 × 3 m and 2.6 m to the ridge sits at the back (−Z edge), with a low post fence (about 1.1 m) all round the yard and an open gate about 3 m wide in the middle of the +Z side. Six reed mats lie in the yard in two rows of three: mat *k* is centred at x = (k mod 3 − 1) × 2.8 m, z = 0.4 + (k div 3) × 2.2 m, each about 0.9 × 2 m along Z; the sick stand or lie on them, so keep them clear. A tall pole by the gate flying a yellow-green rag (bible sickness colour, `#8C9938`) says keep away. Shabby, hastily built, avoided: a jar of something, a heap of old wraps, no flowers. The game treats everything inside the fence as quarantined, so keep the fence on the 10 × 9 m line.
 - **Construction:** shown squashed from 0 to full height while being built, like the house. Walkers pass through the yard; only the hut is solid.
 - **Budget:** see the bible (small building row).
 
 ### WI-26 · Sound effects
-- **Status:** open. Sound wasn't in Sol/Astra's original brief: Sol/Astra, take it if you can produce audio files; otherwise say so here and Magpie will find another source.
+- **Status:** in progress
 - **Slots:** `assets/audio/sfx/<name>.ogg` (or `.wav`), one file per name below. Every slot already has a synthesised placeholder, so they can be replaced one at a time, in any order.
 - **Direction:** follow the bible's "Sound" section: small, dry, handmade sounds for the mortals; enormous and slightly ridiculous for the god; real screams when villagers burn or fall; saccharine for the good god; wooden tines for the interface.
 - **Format:** Ogg Vorbis (quality 5 or better) or 16-bit WAV, mono, 44.1 or 48 kHz. Peaks at −1 dBFS at most. Trim silence at the start so sounds land on cue. Loops (`_loop`) must loop seamlessly with no click at the seam. One-shots don't loop.
