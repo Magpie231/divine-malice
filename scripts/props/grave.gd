@@ -12,6 +12,7 @@ var buried_name := ""
 ## Whether the body could have been raised when it went in (not a child,
 ## not burned). Raise the Dead reaches it while the grave is fresh.
 var risable := false
+var female := false
 var _age := 0.0
 var _visual: Node3D
 
@@ -26,7 +27,7 @@ func can_rise() -> bool:
 func rise_for(settlement: Settlement) -> Villager:
 	if not can_rise() or settlement == null:
 		return null
-	var v := settlement.spawn_villager(global_position, Jobs.Job.NONE, buried_name)
+	var v := settlement.spawn_villager(global_position, Jobs.Job.NONE, buried_name, false, 1 if female else 0)
 	v.rotation.y = rotation.y
 	v.rise_from_grave()
 	risable = false

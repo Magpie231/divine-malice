@@ -525,27 +525,47 @@ func _make_one_match() -> bool:
 	for want: int in [1, 0]:
 		for house in all_houses:
 			# Room for the newcomer and still a bed to spare for a child.
-			if house.adult_count() != want or house.residents.size() + 2 > house.capacity:
+			if has_parents(house) or house.residents.size() + 2 > house.capacity:
 				continue
-			var donor := _spare_adult(all_houses, house, want == 1)
+			var adults := _adults_in(house)
+			if adults.size() != want and not (want == 1 and adults.size() > 1):
+				continue
+			# The house is all one sex (or empty): it wants the other.
+			var need := -1 if adults.is_empty() else (0 if adults[0].female else 1)
+			var donor := _spare_adult(all_houses, house, need, want == 1)
 			if donor:
 				house.move_in(donor)
 				return true
 	return false
 
 
-## An adult who can move into [param target] without breaking up a couple
-## that could still breed; null if there is none.
-func _spare_adult(all_houses: Array[House], target: House, lonely_ok: bool) -> Villager:
+func _adults_in(house: House) -> Array[Villager]:
+	var out: Array[Villager] = []
+	for resident in house.residents:
+		if not resident.is_child and not resident.undead and resident.is_alive():
+			out.append(resident)
+	return out
+
+
+## An adult of the sex [param need] (1 a woman, 0 a man, -1 either) who can
+## move into [param target] without breaking up a couple that could still
+## breed; null if there is none.
+func _spare_adult(all_houses: Array[House], target: House, need: int, lonely_ok: bool) -> Villager:
 	for house in all_houses:
 		if house == target:
 			continue
-		var adults := house.adult_count()
-		var can_spare := adults >= 3 or (adults >= 2 and not house.has_room()) or (lonely_ok and adults == 1)
-		if not can_spare:
-			continue
-		for resident in house.residents:
-			if not resident.is_child and not resident.undead:
+		var adults := _adults_in(house)
+		var stuck := not house.has_room() and nursery_for(house, true) == null
+		for resident in adults:
+			if need >= 0 and resident.female != (need == 1):
+				continue
+			var same := 0
+			for other in adults:
+				if other.female == resident.female:
+					same += 1
+			var still_a_couple := same >= 2 and has_parents(house)
+			var no_couple_to_break := not has_parents(house) and (lonely_ok or adults.size() >= 2)
+			if still_a_couple or no_couple_to_break or (stuck and adults.size() >= 2):
 				return resident
 	return null
 
@@ -583,7 +603,7 @@ func _feed(villager: Villager, delta: float) -> void:
 ## nearby) has a child now and then, as long as the store can spare the
 ## food.
 func _breed(house: House, delta: float) -> void:
-	if house.adult_count() < 2:
+	if not has_parents(house):
 		return
 	var nursery := nursery_for(house, true)
 	if nursery == null and not house.has_room():
@@ -1071,10 +1091,13 @@ static func _flat_distance(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
-func spawn_villager(at: Vector3, job: Jobs.Job, villager_name: String, child := false) -> Villager:
+## [param female]: 1 a woman (or girl), 0 a man (or boy), -1 whichever the
+## village is short of (a man when it's even).
+func spawn_villager(at: Vector3, job: Jobs.Job, villager_name: String, child := false, female := -1) -> Villager:
 	var villager := Villager.new()
 	villager.villager_name = villager_name
 	villager.is_child = child
+	villager.female = female == 1 if female >= 0 else women_count(true) < living_count() - women_count(true)
 	villager.settlement = self
 	villager.terrain = terrain
 	villager.job = job
@@ -1088,6 +1111,30 @@ func spawn_villager(at: Vector3, job: Jobs.Job, villager_name: String, child := 
 	villager.global_position = ground
 	_take_villager(villager)
 	return villager
+
+
+## Women (and with [param girls], girls too) among the living.
+func women_count(girls := false) -> int:
+	var n := 0
+	for villager in villagers:
+		if villager.female and villager.is_alive() and not villager.undead and (girls or not villager.is_child):
+			n += 1
+	return n
+
+
+## Whether [param house] has a woman and a man to make a child with (the
+## undead are past it).
+static func has_parents(house: House) -> bool:
+	var woman := false
+	var man := false
+	for resident in house.residents:
+		if resident.is_child or resident.undead or not resident.is_alive():
+			continue
+		if resident.female:
+			woman = true
+		else:
+			man = true
+	return woman and man
 
 
 func living_count() -> int:

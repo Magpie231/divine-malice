@@ -203,27 +203,51 @@ func test_no_raid_without_an_army_or_belief() -> void:
 	check(god.send_raid().is_empty(), "nor without the belief to bless them")
 
 
-func test_soldiers_at_home_rally_and_raiders_spare_children() -> void:
+func test_soldiers_at_home_rally_and_raiders_spare_women_and_children() -> void:
 	var w := _world()
 	var player: Settlement = w.player
 	var barracks: Barracks = w.barracks
 	await tree.process_frame
 	var guard := _person(player, Vector3(-30, 5, -12), "Guard")
+	guard.female = false
 	guard.set_job(Jobs.Job.SOLDIER, barracks.global_position, barracks)
 	var child := _person(player, Vector3(-44, 5, 8), "Small")
 	child.is_child = true
-	var adult := _person(player, Vector3(-40, 5, 8), "Big")
+	var woman := _person(player, Vector3(-46, 5, 8), "Woman")
+	woman.female = true
+	var man := _person(player, Vector3(-40, 5, 20), "Man")
+	man.female = false
 	_big_army(w, 4)
 	var raider: Villager = (w.god as GoodGod).send_raid()[0]
 	raider.global_position = Vector3(-45, 5, 6)
 	check(raider.is_armed_intruder_in(player), "a raider on the evil god's land")
 	check(player.call_to_arms() == 1 and guard.is_defending(), "the soldier at the barracks goes to meet them")
-	check(raider._pick_foe() != child, "the raiders spare children")
-	child.global_position = Vector3(-45, 5, 7)
-	adult.global_position = Vector3(-30, 5, 30)
 	var foe := raider._pick_foe()
-	check(foe != child and foe != null, "even when one is closest (%s)" % (foe.villager_name if foe else "nobody"))
+	check(foe == man or foe == guard, "the raiders pass over the woman and the child beside them for a man (%s)" % (foe.villager_name if foe else "nobody"))
 	check(player.scatter_from_raiders() >= 1, "and the evil god's people run from them")
+	man.die("splat")
+	guard.die("splat")
+	check(raider._pick_foe() == null, "with only a woman and a child left, nobody is struck")
+	var extra := _person(player, Vector3(-44, 5, 4), "Last")
+	extra.female = false
+	check(raider._pick_foe() == null, "nor the last man in a village of three")
+
+
+func test_the_evil_gods_soldiers_go_for_women_and_children_first() -> void:
+	var w := _world()
+	var rival: Settlement = w.rival
+	var player: Settlement = w.player
+	await tree.process_frame
+	var soldier := _person(player, Vector3(40, 5, 0), "Brute")
+	soldier.set_job(Jobs.Job.SOLDIER, Vector3(40, 5, 0))
+	var man := _person(rival, Vector3(43, 5, 0), "Near")
+	man.female = false
+	var woman := _person(rival, Vector3(52, 5, 0), "Further")
+	woman.female = true
+	soldier.raid(Vector3(45, 5, 0))
+	check(soldier._pick_foe() == woman, "a woman a little further off is chosen over the man beside them")
+	woman.global_position = Vector3(40 + Balance.PREY_PREFERENCE + 10.0, 5, 0)
+	check(soldier._pick_foe() == man, "but not one far out of the way")
 
 
 func test_defenders_walk_back_to_their_posts() -> void:
@@ -237,7 +261,8 @@ func test_defenders_walk_back_to_their_posts() -> void:
 	god.recall_soldiers()
 	check(d.state == Villager.State.MOVING and d.job == Jobs.Job.SOLDIER, "an idle defender far from their post heads back, still a defender")
 	_run([d], 40.0)
-	check(d._flat(d.global_position, d.work_center) < 3.0, "and gets there (%.1f m off, state %d)" % [d._flat(d.global_position, d.work_center), d.state])
+	# The post is near this test island's cliff edge, so the path stops a little short.
+	check(d._flat(d.global_position, d.work_center) < 6.0, "and gets there (%.1f m off, state %d)" % [d._flat(d.global_position, d.work_center), d.state])
 
 
 func test_good_raiders_save_two_souls_each_then_go_home() -> void:

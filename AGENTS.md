@@ -236,6 +236,8 @@ Each item below has a slot path: when the file appears at that path, the game us
 
 **WI-06 work tools:** the `beat` loop equips a sack and the `dig` loop equips a spade. The tools are visible only during their matching clip. Saplings (WI-02) use the same trees scaled down to 15% before growing to full size.
 
+**WI-06 women:** every villager is a woman or a man, and the game tells them apart from above by a tall indigo head wrap on women. Until the model has one, the game builds a placeholder wrap and attaches it to the `Head` bone. To replace it, add a mesh named `head_wrap` to `villager.glb`, rigged to the `Head` bone and hidden by default; the game shows it on women and sets its material (bible colour, bleached for the rival, darkened for the undead). Other differences (a wrap skirt, a slighter build) are welcome if they share the rig and clips.
+
 **WI-06 variants:** the `spear` mesh appears on soldiers, including the good god's defenders in bleached cloth, and animates with the `strike` clip. The `cloth` material takes the rival’s bleached colour and returns to barkcloth on conversion. The `skin` and `cloth` materials carry the sickness, undead and charred tints.
 
 **Note on the Hellfire great miracle:** its burning stones reuse the fireball model (WI-13) at 0.8 scale, with the fire effect (WI-12) trailing behind them, and each stone bursts with the explosion effect at 4.5 m. No separate asset is needed unless the reuse looks wrong.

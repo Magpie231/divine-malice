@@ -23,7 +23,7 @@ func _world() -> Dictionary:
 
 func _couple(s: Settlement, house: House) -> void:
 	for k: int in 2:
-		var v := s.spawn_villager(house.door_point(), Jobs.Job.NONE, "Parent%d" % k)
+		var v := s.spawn_villager(house.door_point(), Jobs.Job.NONE, "Parent%d" % k, false, k)
 		v.hunger = -1000.0
 		v.set_physics_process(false)
 		house.move_in(v)

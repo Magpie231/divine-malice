@@ -460,3 +460,9 @@ const GOOD_RAID_MAX := 5
 ## (seconds) away, whichever comes first.
 const GOOD_RAID_KILLS := 2
 const GOOD_RAID_TIME := 120.0
+## The good god's raiders never strike a woman or a child, and never leave
+## a village with fewer than this many people.
+const GOOD_MERCY_FLOOR := 3
+## The evil god's soldiers go for women and children first: one counts as
+## this many metres nearer than a man when they choose whom to chase.
+const PREY_PREFERENCE := 20.0

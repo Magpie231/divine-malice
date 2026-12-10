@@ -172,3 +172,33 @@ func test_children_grow_up_and_cannot_work_until_then() -> void:
 	check(not child.is_child, "the child grows up")
 	child.set_job(Jobs.Job.WOODCUTTER, Vector3.ZERO)
 	check(child.job == Jobs.Job.WOODCUTTER, "and can work")
+
+
+func test_it_takes_a_woman_and_a_man() -> void:
+	var w := _world()
+	var settlement: Settlement = w.settlement
+	var east := settlement.build_house(Vector3(20, 5, 0))
+	var west := settlement.build_house(Vector3(-20, 5, 0))
+	var a := settlement.spawn_villager(Vector3(18, 5, 4), Jobs.Job.NONE, "Ama", false, 1)
+	var b := settlement.spawn_villager(Vector3(18, 5, 5), Jobs.Job.NONE, "Abeni", false, 1)
+	var c := settlement.spawn_villager(Vector3(-18, 5, 4), Jobs.Job.NONE, "Kofi", false, 0)
+	var d := settlement.spawn_villager(Vector3(-18, 5, 5), Jobs.Job.NONE, "Kwesi", false, 0)
+	await tree.process_frame
+	for v in [a, b]:
+		east.move_in(v)
+	for v in [c, d]:
+		west.move_in(v)
+	check(not Settlement.has_parents(east) and not Settlement.has_parents(west), "two women, or two men, make no children")
+	settlement.assign_homes()
+	check(Settlement.has_parents(east) and Settlement.has_parents(west), "so they swap until each house has a couple")
+	settlement.add_resource("food", 400)
+	_live(settlement, Balance.BIRTH_INTERVAL * 1.4)
+	check(settlement.child_count() >= 2, "and both have children (%d)" % settlement.child_count())
+
+
+func test_the_village_keeps_its_women_and_men_even() -> void:
+	var w := _world()
+	var settlement: Settlement = w.settlement
+	for k: int in 10:
+		settlement.spawn_villager(Vector3(k * 2.0 - 10.0, 5, 6), Jobs.Job.NONE, "P%d" % k)
+	check(settlement.women_count() == 5, "ten people, five of them women (%d)" % settlement.women_count())

@@ -95,12 +95,12 @@ func _process(delta: float) -> void:
 			floori(settlement.belief), settlement.stock.wood, settlement.stock.stone, settlement.stock.food, settlement.living_count()]
 		var children := settlement.child_count()
 		var undead := settlement.undead_count()
-		if children > 0 and undead > 0:
-			text += " (%d young, %d undead)" % [children, undead]
-		elif children > 0:
-			text += " (%d young)" % children
-		elif undead > 0:
-			text += " (%d undead)" % undead
+		var kinds: Array[String] = ["%d women" % settlement.women_count()]
+		if children > 0:
+			kinds.append("%d young" % children)
+		if undead > 0:
+			kinds.append("%d undead" % undead)
+		text += " (%s)" % ", ".join(kinds)
 		text += "     Beds %d/%d" % [settlement.housed_count(), settlement.housing_capacity()]
 		if settlement.cot_count() > 0:
 			text += "     Cots %d/%d" % [settlement.cots_used(), settlement.cot_count()]

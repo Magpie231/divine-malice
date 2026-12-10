@@ -25,6 +25,8 @@ const SICK_TINT := Color(0.42, 0.40, 0.18)
 const UNDEAD_SKIN := Color(0.27, 0.32, 0.24)
 ## A good god's people: cloth bleached almost white, accents washed out.
 const BLEACHED := Color(0.90, 0.87, 0.78)
+## Women's tall indigo head wraps, the way to tell them apart from above.
+const HEAD_WRAP := Color(0.20, 0.23, 0.50)
 
 var walking := false
 var working := false
@@ -56,6 +58,11 @@ var _cough := 0.0
 var _cough_pose := 0.0
 var _striking := 0.0
 var _bleached := false
+var _woman := false
+## The head wrap: the model's own `head_wrap` mesh if it has one, or one
+## made here.
+var _wrap: Node3D
+var _wrap_material := StandardMaterial3D.new()
 var _spear: MeshInstance3D
 var _work_tools: Dictionary[StringName, Node3D] = {}
 
@@ -151,6 +158,69 @@ func _apply_tunic() -> void:
 		_body_material.albedo_color = _job_color.darkened(0.45)
 
 
+## A grown woman wears a tall head wrap.
+func set_woman(on: bool) -> void:
+	_woman = on
+	if on and _wrap == null:
+		_wrap = _make_wrap()
+	if _wrap:
+		_wrap.visible = on
+	_apply_wrap()
+
+
+func _apply_wrap() -> void:
+	if pose == Pose.DEAD:
+		return
+	var color := HEAD_WRAP
+	if _bleached:
+		color = color.lerp(BLEACHED, 0.75)
+	if _undead:
+		color = color.darkened(0.5)
+	_wrap_material.albedo_color = color
+
+
+## The model's own wrap mesh, or a placeholder: a tall, slightly tilted
+## cloth wrap on top of the head, following the head bone when there is one.
+func _make_wrap() -> Node3D:
+	_wrap_material.roughness = 0.95
+	if _custom:
+		var own := _custom.find_child("head_wrap", true, false) as MeshInstance3D
+		if own:
+			own.material_override = _wrap_material
+			return own
+	var wrap := Node3D.new()
+	for k: int in 2:
+		var piece := MeshInstance3D.new()
+		var mesh := SphereMesh.new()
+		mesh.radius = 0.2 - k * 0.04
+		mesh.height = 0.26 - k * 0.04
+		mesh.radial_segments = 10
+		mesh.rings = 5
+		piece.mesh = mesh
+		piece.position = Vector3(0.0, k * 0.13, 0.02 + k * 0.03)
+		piece.material_override = _wrap_material
+		wrap.add_child(piece)
+	# On the crown, leaning back a little (model space, facing -Z).
+	var crown := Transform3D(Basis.from_euler(Vector3(0.25, 0.0, 0.0)), Vector3(0.0, 1.86, 0.03))
+	var skeleton: Skeleton3D = null
+	if _custom:
+		for node in _custom.find_children("*", "Skeleton3D", true, false):
+			skeleton = node as Skeleton3D
+	var head := skeleton.find_bone("Head") if skeleton else -1
+	if head >= 0:
+		# Follow the head bone, placed so that it sits on the crown at rest.
+		var attach := BoneAttachment3D.new()
+		attach.bone_name = "Head"
+		skeleton.add_child(attach)
+		var skeleton_in_model := _custom.global_transform.affine_inverse() * skeleton.global_transform
+		wrap.transform = skeleton.get_bone_global_rest(head).affine_inverse() * skeleton_in_model.affine_inverse() * crown
+		attach.add_child(wrap)
+		return wrap
+	wrap.transform = crown
+	_rig.add_child(wrap)
+	return wrap
+
+
 ## A good god's follower: bleached cloth. Off again once converted.
 func set_bleached(on: bool) -> void:
 	if on == _bleached or pose == Pose.DEAD:
@@ -159,6 +229,7 @@ func set_bleached(on: bool) -> void:
 	if not _undead:
 		_cloth_material.albedo_color = BLEACHED if on else CLOTH
 	_apply_tunic()
+	_apply_wrap()
 
 
 ## Sick with the plague: a sallow cast to the skin, and a cough now and then.
@@ -183,6 +254,7 @@ func set_undead() -> void:
 	_skin_material.albedo_color = UNDEAD_SKIN
 	_cloth_material.albedo_color = CLOTH.darkened(0.45)
 	_apply_tunic()
+	_apply_wrap()
 	set_carry("")
 
 
@@ -207,6 +279,7 @@ func set_charred() -> void:
 	_body_material.albedo_color = soot
 	_cloth_material.albedo_color = soot
 	_skin_material.albedo_color = soot
+	_wrap_material.albedo_color = soot
 
 
 func set_dead() -> void:
@@ -214,6 +287,7 @@ func set_dead() -> void:
 	_body_material.albedo_color = _body_material.albedo_color.lerp(DEAD_TINT, 0.7)
 	_cloth_material.albedo_color = CLOTH.lerp(DEAD_TINT, 0.5)
 	_skin_material.albedo_color = SKIN.lerp(DEAD_TINT, 0.35)
+	_wrap_material.albedo_color = _wrap_material.albedo_color.lerp(DEAD_TINT, 0.5)
 	if _anim and _anim.has_animation("dead"):
 		# The preview clip lies flat. The physics body already topples in play.
 		_custom.rotation.x = -PI * 0.5

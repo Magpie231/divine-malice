@@ -45,6 +45,10 @@ var cause_of_death := ""
 ## 0 just fed, 1 due a meal; starving past Balance.STARVE_AFTER_MEALS.
 var hunger := 0.0
 var is_child := false
+## A woman, or a girl who will be one. It takes a woman and a man to make a
+## child; the evil god's soldiers go for women first, and the good god's
+## raiders never touch them.
+var female := false
 ## 0 calm to 1 terrified. Makes them work and pray harder.
 var fear := 0.0
 ## 0 to 1. Builds up under lasting terror; fewer children, and at the top
@@ -172,6 +176,12 @@ func is_working() -> bool:
 func refresh_look() -> void:
 	if _model:
 		_model.set_bleached(settlement != null and settlement.good and not undead)
+		_model.set_woman(is_woman())
+
+
+## A grown woman.
+func is_woman() -> bool:
+	return female and not is_child
 
 
 func can_grab() -> bool:
@@ -216,6 +226,7 @@ func grow_up() -> void:
 		return
 	is_child = false
 	_apply_size()
+	refresh_look()
 
 
 ## Children are smaller. Physics bodies can't be scaled, so the model and
@@ -801,6 +812,7 @@ func lay_to_rest(digger: Villager) -> void:
 		at.y = terrain.height_at(at.x, at.z)
 	var grave := Grave.new()
 	grave.buried_name = villager_name
+	grave.female = female
 	grave.risable = can_rise()
 	grave.position = at
 	grave.rotation.y = rotation.y
@@ -966,8 +978,8 @@ func _pick_foe() -> Villager:
 	var merciful := settlement != null and settlement.good
 	for node in get_tree().get_nodes_in_group("villagers"):
 		var v := node as Villager
-		if not _foe_valid(v) or (merciful and v.is_child):
-			continue  # The good god's raiders spare children. They are not monsters.
+		if not _foe_valid(v) or (merciful and _spared(v)):
+			continue
 		var d := _flat(v.global_position, global_position)
 		# Anyone near where they were sent and within a chase; and the raided
 		# village's own people anywhere on its land, so nobody hides at the edge.
@@ -975,10 +987,20 @@ func _pick_foe() -> Villager:
 		var hunted := target_alive and v.settlement == _raid_target and _raid_target.in_influence(v.global_position)
 		if not (near or hunted):
 			continue
-		if d < best_d:
-			best_d = d
+		# The evil god's soldiers know what a village can't replace.
+		var score := d - (Balance.PREY_PREFERENCE if not merciful and (v.female or v.is_child) else 0.0)
+		if score < best_d:
+			best_d = score
 			best = v
 	return best
+
+
+## Whom the good god's raiders won't strike: women, children, and anyone in
+## a village down to its last few. Mercy will be their undoing.
+static func _spared(v: Villager) -> bool:
+	if v.female or v.is_child:
+		return true
+	return v.settlement != null and v.settlement.living_count() <= Balance.GOOD_MERCY_FLOOR
 
 
 ## Whether this is someone else's soldier (or raider) on [param village]'s
