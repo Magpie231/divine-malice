@@ -13,7 +13,17 @@ const DEFAULT_KEYS := {
 	"cam_rotate_left": [KEY_Q],
 	"cam_rotate_right": [KEY_E],
 	"cam_home": [KEY_HOME],
-	"toggle_help": [KEY_F1],
+	"toggle_help": [KEY_H],
+	# Control groups: Ctrl and the key stores the selection, the key alone
+	# recalls it, and pressing it twice flies the camera there.
+	"group_1": [KEY_F1],
+	"group_2": [KEY_F2],
+	"group_3": [KEY_F3],
+	"group_4": [KEY_F4],
+	"group_5": [KEY_F5],
+	"group_6": [KEY_F6],
+	"group_7": [KEY_F7],
+	"group_8": [KEY_F8],
 	"clear_selection": [KEY_ESCAPE],
 	"build_menu": [KEY_B],
 	"build_rotate": [KEY_R],

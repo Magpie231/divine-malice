@@ -4,6 +4,8 @@ extends Node
 ## right-drag to box-select (Shift adds), then right-click something to give
 ## the obvious order: a tree, a boulder, a field, the sea, the storehouse,
 ## or open ground to walk there. Escape clears the selection.
+## Control groups (F1 to F8): Ctrl and the key stores the selection, the key
+## recalls it, and a second press flies the camera to the group.
 
 signal selection_changed
 
@@ -11,11 +13,19 @@ const DRAG_THRESHOLD := 8.0
 ## How close (in pixels) a click must be to a villager to select them.
 const PICK_PIXELS := 18.0
 const ORDER_MASK := 2 | 8  # props and buildings
+const GROUP_COUNT := 8
+## A second press within this many seconds flies the camera to the group.
+const DOUBLE_PRESS := 0.4
 
 @export var god_camera: GodCamera
 @export var settlement: Settlement
 
 var selection: Array[Villager] = []
+## Stored control groups, by number (1 to GROUP_COUNT).
+var groups := {}
+
+var _last_group := 0
+var _last_group_time := -10.0
 
 var _pressed := false
 var _press_pos := Vector2.ZERO
@@ -64,6 +74,56 @@ func _unhandled_input(event: InputEvent) -> void:
 			click(pos, additive)
 	elif event.is_action_pressed("clear_selection"):
 		set_selection([])
+	else:
+		for k: int in range(1, GROUP_COUNT + 1):
+			if event.is_action_pressed("group_%d" % k):
+				if Input.is_key_pressed(KEY_CTRL):
+					store_group(k)
+				else:
+					recall_group(k)
+				get_viewport().set_input_as_handled()
+				return
+
+
+## Stores the selection as control group [param number].
+func store_group(number: int) -> void:
+	_prune()
+	groups[number] = selection.duplicate()
+	if selection.is_empty():
+		groups.erase(number)
+		Events.say(Quips.group_cleared(number))
+	else:
+		Events.say(Quips.group_stored(number, selection.size()))
+
+
+## Selects control group [param number] again (whoever of it is still
+## alive and yours). Pressed twice quickly, the camera flies to them.
+func recall_group(number: int) -> void:
+	var members := group_members(number)
+	var now := Time.get_ticks_msec() / 1000.0
+	var twice := number == _last_group and now - _last_group_time < DOUBLE_PRESS
+	_last_group = number
+	_last_group_time = now
+	if members.is_empty():
+		return
+	set_selection(members)
+	if twice and god_camera:
+		var centre := Vector3.ZERO
+		for villager in members:
+			centre += villager.global_position
+		god_camera.fly_to(centre / members.size())
+
+
+## The living members of control group [param number] who are still yours.
+func group_members(number: int) -> Array[Villager]:
+	var list: Array[Villager] = []
+	for villager in groups.get(number, []):
+		if is_instance_valid(villager) and villager.is_alive() and (settlement == null or villager.settlement == settlement):
+			list.append(villager)
+	groups[number] = list
+	if list.is_empty():
+		groups.erase(number)
+	return list
 
 
 ## A right-click: select a follower, or order the selection.

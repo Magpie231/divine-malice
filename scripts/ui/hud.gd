@@ -8,6 +8,7 @@ Left mouse: grab / throw · drag the land · double-click to fly
 Right mouse: select a follower · drag a box to select many (Shift adds)
   Then right-click a tree, rock, field, building site, the sea or the ground to give orders · Esc clears
   Right-click the temple for worshippers (belief), an altar for celebrants, the barracks for soldiers
+  Ctrl+F1 … F8: remember the selection as a group · F1 … F8: select it again (twice: fly there)
 B: build menu (then 1, 2 … to choose, R to rotate, left click to plan it)
 1 to 9: miracles; left click to cast (right click or Esc puts it away)
   Hellfire also needs 6 celebrants kneeling at an altar: right-click an altar to send them
@@ -17,7 +18,7 @@ Soldiers (from the barracks): right-click inside a rival village to raid it
 Grab a cloud with the left mouse to drag it somewhere else
 Middle mouse: rotate and tilt · Wheel: zoom
 WASD / arrows: pan · Q / E: rotate · Home: return home
-P: pause · = and -: game speed · F1: hide this help
+P: pause · = and -: game speed · H: hide this help
 To win, turn every good village: frighten its people until their awe of you
   outweighs their devotion, or leave nobody in it"""
 

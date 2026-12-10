@@ -167,7 +167,8 @@ Weather is a major system. It is always there, the player shapes it directly, an
 **Game**
 - P pauses (the camera still moves). = and - change the game speed: normal, double, triple.
 - The miracle bar's entries can also be clicked.
-- F1 hides the help.
+- F1 to F8 are control groups: Ctrl and the key stores the selection, the key alone selects that group again, and pressing it twice flies the camera to them.
+- H hides the help.
 
 **Weather**
 - Grab a cloud by its middle with the left mouse to drag it; let go with a flick to send it sailing.

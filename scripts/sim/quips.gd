@@ -194,6 +194,15 @@ static func delivery(kind: String, amount: int) -> String:
 	return "+%d %s." % [amount, kind]
 
 
+static func group_stored(number: int, count: int) -> String:
+	var who := "1 follower" if count == 1 else "%d followers" % count
+	return "%s remembered as group F%d. They have been noted." % [who, number]
+
+
+static func group_cleared(number: int) -> String:
+	return "Group F%d forgotten." % number
+
+
 static func order(count: int, job_name: String) -> String:
 	var who := "1 follower" if count == 1 else "%d followers" % count
 	match job_name:
