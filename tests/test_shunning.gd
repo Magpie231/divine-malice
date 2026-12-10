@@ -95,3 +95,29 @@ func test_orders_and_errands_come_before_squeamishness() -> void:
 	pestilence._spread(tree.get_nodes_in_group("villagers"), 0.0)
 	check(sent._dest == ordered, "someone sent somewhere keeps going there")
 	check(carrier.state == Villager.State.IDLE, "and nobody drops off a delivery to step aside")
+
+
+func test_the_sick_go_home_and_come_back_when_well() -> void:
+	var w := _world()
+	var s: Settlement = w.settlement
+	var house := s.build_house(Vector3(15, 5, -15))
+	var tree_prop := TreeProp.new()
+	tree_prop.position = Vector3(-10, 5, 15)
+	add(tree_prop)
+	var v := s.spawn_villager(Vector3(-8, 5, 12), Jobs.Job.WOODCUTTER, "Coughing")
+	v.hunger = -1000.0
+	v.set_physics_process(false)
+	await tree.process_frame
+	(w.pestilence as Pestilence).set_physics_process(false)
+	house.move_in(v)
+	v.set_job(Jobs.Job.WOODCUTTER, tree_prop.global_position)
+	check(v.state == Villager.State.TO_WORK, "off to chop")
+	_sicken(v)
+	check(v.state == Villager.State.MOVING and v._dest.distance_to(house.door_point()) < 3.0, "falling sick, they head home")
+	for _k: int in 400:
+		v.tick(0.1)
+	check(v.global_position.distance_to(house.door_point()) < 3.5, "and lie by the door (%.1f m)" % v.global_position.distance_to(house.door_point()))
+	check(v.state == Villager.State.IDLE and v.job == Jobs.Job.WOODCUTTER, "still a woodcutter, just not today")
+	v.health = Villager.Health.IMMUNE
+	v.on_recover()
+	check(v.state == Villager.State.TO_WORK, "well again, back to the trees")

@@ -417,10 +417,29 @@ func _panic_target() -> void:
 func on_sicken() -> void:
 	_model.set_sick(true)
 	_model.flinch()
+	# Off home to be ill, once any load is delivered.
+	if _bedridden() and _is_on_foot() and state in [State.IDLE, State.TO_WORK, State.WORKING]:
+		_next_task()
 
 
 func on_recover() -> void:
 	_model.set_sick(false)
+	if is_alive() and state == State.IDLE:
+		_next_task()  # Back to work.
+
+
+## Visibly sick, with a home to be sick in (the good god's missionary
+## keeps going).
+func _bedridden() -> bool:
+	return health == Health.SICK and is_alive() and not undead and not missionary and has_home()
+
+
+## Off home to lie by the door until it passes, one way or the other.
+func _go_home_sick() -> void:
+	_release_site()
+	var door := home.door_point()
+	_dest = door + Vector3(_rng.randf_range(-1.5, 1.5), 0.0, _rng.randf_range(0.0, 1.5))
+	state = State.MOVING
 
 
 ## Whether this corpse can be raised: an adult body, not burned to a
@@ -1022,6 +1041,13 @@ func _next_task() -> void:
 	if broken and carrying == "":
 		state = State.IDLE
 		return
+	if _bedridden():
+		if _flat(global_position, home.door_point()) > 3.0:
+			_go_home_sick()
+		else:
+			state = State.IDLE
+			_search_cooldown = Balance.WORK_RETRY_DELAY
+		return
 	if job == Jobs.Job.NONE or not _find_work():
 		state = State.IDLE
 		_search_cooldown = Balance.WORK_RETRY_DELAY
@@ -1162,6 +1188,11 @@ func _go_to_store() -> void:
 func _tick_idle(delta: float) -> void:
 	if broken:
 		return  # Sits and stares.
+	if _bedridden():
+		_search_cooldown -= delta
+		if _search_cooldown <= 0.0:
+			_next_task()  # Back by the door if they wandered off.
+		return  # Lies about coughing.
 	if job != Jobs.Job.NONE:
 		_search_cooldown -= delta
 		if _search_cooldown <= 0.0:
