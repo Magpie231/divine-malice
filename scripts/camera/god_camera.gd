@@ -38,6 +38,7 @@ var _orbiting := false
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS  # Look around while paused.
 	camera.near = 0.3
 	camera.far = 5000.0
 	camera.fov = 55.0
@@ -111,6 +112,10 @@ func pick_ground(screen_pos: Vector2) -> Dictionary:
 
 
 func _process(delta: float) -> void:
+	# The camera keeps real time, whatever the game speed, and works
+	# while the game is paused.
+	if Engine.time_scale > 0.0:
+		delta /= Engine.time_scale
 	_handle_keys(delta)
 	var k := 1.0 - exp(-follow * delta)
 	yaw = lerpf(yaw, _goal_yaw, k)

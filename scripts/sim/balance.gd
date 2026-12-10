@@ -8,13 +8,18 @@ const WANDER_SPEED := 1.4
 const WANDER_RADIUS := 7.0
 
 # Work
+## Most a builder carries from the store at once.
 const CARRY_CAPACITY := 10
-const CHOP_TIME := 5.0
-const MINE_TIME := 6.0
-const FARM_TIME := 6.0
+## Seconds of work for one load, and the loads brought back. Tuned in
+## step 13 so that one food worker feeds about four mouths, and the
+## starting crew only just keeps up: idle hands need putting to work.
+const CHOP_TIME := 7.0
+const MINE_TIME := 8.0
+const FARM_TIME := 7.0
 const FISH_TIME := 9.0
-const FARM_LOAD := 8
-const FISH_LOAD := 6
+const GATHER_LOAD := 6  # Wood or stone.
+const FARM_LOAD := 4
+const FISH_LOAD := 3
 ## How far from their work centre villagers look for something to work on.
 const WORK_SEARCH_RADIUS := 80.0
 const FISH_SEARCH_RADIUS := 160.0
@@ -288,7 +293,7 @@ const CHILD_SCALE := 0.62
 const STARTING_VILLAGERS := 10
 const STARTING_WOOD := 30
 const STARTING_STONE := 20
-const STARTING_FOOD := 40
+const STARTING_FOOD := 60
 
 # Rival good gods
 ## How far the rival village is founded from the player's, at least.
@@ -297,6 +302,8 @@ const RIVAL_VILLAGERS := 9
 const RIVAL_WORSHIPPERS := 2
 const RIVAL_STARTING_FOOD := 60
 const RIVAL_STARTING_BELIEF := 40.0
+## The most belief a good god hoards: enough for about twenty shields.
+const GOOD_BELIEF_MAX := 200.0
 ## A good village's devotion to start with, and how much each praying
 ## worshipper adds per second, up to DEVOTION_MAX (kept below 1, so that
 ## enough awe always converts).
@@ -305,8 +312,8 @@ const DEVOTION_PER_WORSHIPPER := 0.0002
 const DEVOTION_MAX := 0.9
 ## Awe gained per unit of fear felt, averaged over the village, and how
 ## fast it fades (per second).
-const AWE_PER_FEAR := 0.5
-const AWE_DECAY := 0.001
+const AWE_PER_FEAR := 0.3
+const AWE_DECAY := 0.0015
 ## The least awe that converts a village, however weak its devotion.
 const AWE_TO_CONVERT := 0.4
 ## Fear felt by a villager stolen from their village.

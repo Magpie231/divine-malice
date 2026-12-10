@@ -110,15 +110,20 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - **Mercy Point** is founded at the start, at least 150 m from your village on the flattest open plain: a store, a field, three houses, a shrine, and nine people in bleached cloth, two of them at prayer. It lives by the same rules as your village (work, meals, births, fear) but its news only reaches you marked with its name, and only when it's yours to care about.
 - **Ownership:** each village works only its own buildings, plus whatever belongs to nobody (trees, rocks, the sea). An order on another village's building just walks your people there. Nobody can build on another village's footprint, but you may build as close to theirs as to your own (the usual 1.5 m gap).
 - **Devotion** (60% at the start) grows while their worshippers pray, to at most 90%.
-- **Awe:** fear felt by their people builds awe of you: a miracle that frightens the whole village adds about a sixth. Deaths, crashes, fires, plague and grabs all count, as anywhere. Awe fades by about 6% a minute.
+- **Awe:** fear felt by their people builds awe of you: a miracle that frightens the whole village adds about a tenth. Deaths, crashes, fires, plague and grabs all count, as anywhere. Awe fades by about 9% a minute.
 - **Conversion:** when awe overtakes devotion (and is at least 40%), the village goes over to you whole: its people keep their jobs, its worshippers pray to you, the shrine becomes your temple, its store becomes one of yours (people use the nearest store, and the goods are pooled), and its influence is added to yours. A village with nobody left in it is simply yours.
 - **Kidnapping:** carry one of their people into your influence (outside their own) and set them down, and they are yours, and terrified.
-- **The good god** spends its village's belief to look after it:
+- **The good god** spends its village's belief (it hoards at most 200) to look after it:
   - **Healing:** every few seconds it cures its sick and infected, for 5 belief each, with a gold shimmer.
   - **Rain:** every 15 seconds it sends a rain cloud, upwind of any fire in its village that isn't already rained on, for 15.
   - **Missionaries:** every two and a half minutes, for 30, it sends a calm adult (not praying) to stand by your store for 40 seconds, then home to their old job. Your followers within 12 m whose despair is at least 45% may defect (more likely the more they despair; at most two per visit) and walk off to Mercy Point to take up their trade there (farming, if their trade was yours: worship, soldiering, building). Kill, sacrifice, kidnap or re-employ the missionary and the visit is over; a missionary who hasn't got there and back in four minutes gives up.
 - Raise the Dead on their corpses and the undead serve you. Their people dying on your altar feed you.
 - *Later:* shields, more than one rival, rivals that build and grow, and conquest by war (step 12).
+
+### Winning and losing
+- **Win** by turning every good village: by awe, by emptying it, or both. With no rival on the island there is nothing to win, and the game simply goes on.
+- **Lose** when your village has nobody left in it, living or undead.
+- Either way a verdict and a short tally (minutes played, followers sacrificed, others lost, enemies speared) cover the screen. Enter starts a new island; Esc dismisses it and the game carries on.
 
 ## Controls
 
@@ -152,6 +157,11 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - Wind: hold the left button and drag across the land the way the wind should blow; an arrow shows it.
 - The build menu's number keys take priority while it is open.
 
+**Game**
+- P pauses (the camera still moves). = and - change the game speed: normal, double, triple.
+- The miracle bar's entries can also be clicked.
+- F1 hides the help.
+
 **Weather**
 - Grab a cloud by its middle with the left mouse to drag it; let go with a flick to send it sailing.
 
@@ -173,14 +183,14 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - [x] **10. Plague and undeath.** Pestilence: a drifting miasma, incubation, sickness, death or immunity, spread from person to person further downwind, catching corpses, rain clearing it. Raise the Dead: undead labourers who don't eat, feel or pray, and fall apart after eight minutes.
 - [x] **11. The good god.** A rival village with devotion, awe and conversion; ownership of buildings, several stores, kidnapping; the good god heals, rains on fires and sends missionaries who lure away the despairing.
 - [x] **12. War.** Barracks and soldiers; raids on rival villages with chasing, killing blows and fleeing villagers; the good god's shields.
-- [ ] **13. First complete loop.** On-screen interface, winning and losing, a tuning pass.
+- [x] **13. First complete loop.** Winning and losing with an end screen and a restart, pause and game speed, a clickable miracle bar, the goal in the help, and a tuning pass: gatherers bring back less (one food worker feeds about four), and awe builds slower and fades faster.
 
 **Known gaps**
 - Felled trees don't grow back yet, and burnt trees stay as snags until they are chopped.
 - Nobody fights fires yet, apart from the god dragging a rain cloud over them. Villagers could carry water.
 - Rain doesn't send villagers indoors and storms don't frighten them beyond their lightning. Weather has no sound yet.
 - Miracle effects are particles and lights; there is no sound yet.
-- Production is generous: the store fills far faster than the village can use it. Belief from sacrifice is now a use for surplus food (births), so the whole loop needs one tuning pass in step 13.
+- After the step 13 tuning, food is tight but wood and stone still pile up in a village left alone: in a half-hour test about 530 wood and 550 stone went unspent. Uses for them (bigger buildings, upkeep, offerings) would help more than slower gathering.
 - Corpses lie where they fall for five minutes. Nobody buries them yet, and plague corpses are only dangerous for a minute.
 - Villagers don't avoid the sick, so the plague spreads through work sites and the storehouse door. Fleeing or shunning the sick would be more interesting.
 - Villagers eat from the store wherever they are. Walking home or to the store to eat would be more physical, at the cost of a lot of walking.

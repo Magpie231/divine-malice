@@ -198,6 +198,8 @@ func _average(property: String) -> float:
 
 func add_belief(amount: float) -> void:
 	belief += amount
+	if good:
+		belief = minf(belief, Balance.GOOD_BELIEF_MAX)  # A good god doesn't hoard.
 
 
 ## Spends [param amount] belief if there is enough. Returns whether it did.

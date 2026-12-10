@@ -644,6 +644,8 @@ func _strike(foe: Villager) -> void:
 	var their_village := foe.settlement
 	foe.die("slain")
 	Settlement.tell(their_village, Quips.death(foe.villager_name, "slain"))
+	if GameState.current and settlement == Settlement.player:
+		GameState.current.enemies_slain += 1
 	_foe = null
 
 
@@ -827,7 +829,7 @@ func _finish_work() -> void:
 			got = roundi(Balance.FARM_LOAD * (field.yield_factor() if field and is_instance_valid(field) else 1.0))
 		_:
 			if _site_valid() and work_target.has_method("take"):
-				got = work_target.take(Balance.CARRY_CAPACITY)
+				got = work_target.take(Balance.GATHER_LOAD)
 	if got > 0:
 		carrying = Jobs.resource_of(job)
 		carry_amount = got

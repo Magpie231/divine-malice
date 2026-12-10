@@ -55,6 +55,8 @@ func _ready() -> void:
 		label.add_theme_font_size_override("font_size", 14)
 		label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.8))
 		label.add_theme_constant_override("outline_size", 4)
+		label.mouse_filter = Control.MOUSE_FILTER_STOP  # Click to take it up.
+		label.gui_input.connect(_on_bar_input.bind(k))
 		_bar.add_child(label)
 		_bar_labels.append(label)
 	_hint = Label.new()
@@ -336,6 +338,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+
+func _on_bar_input(event: InputEvent, k: int) -> void:
+	var click := event as InputEventMouseButton
+	if click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+		select(k)
+		get_viewport().set_input_as_handled()
 
 
 func _refresh_bar() -> void:

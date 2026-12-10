@@ -45,6 +45,10 @@ func _ready() -> void:
 		_found_rival(rival_start)
 		_clearings.append(rival_start)
 	_populate()
+	var game := GameState.new()
+	game.name = "GameState"
+	game.settlement = settlement
+	add_child(game)
 	god_camera.home_focus = start
 	god_camera.snap(start, 35.0, 50.0, 75.0)
 	if hide_os_cursor and DisplayServer.get_name() != "headless":

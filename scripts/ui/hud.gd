@@ -16,7 +16,9 @@ Soldiers (from the barracks): right-click inside a rival village to raid it
 Grab a cloud with the left mouse to drag it somewhere else
 Middle mouse: rotate and tilt · Wheel: zoom
 WASD / arrows: pan · Q / E: rotate · Home: return home
-F1: hide this help"""
+P: pause · = and -: game speed · F1: hide this help
+To win, turn every good village: frighten its people until their awe of you
+  outweighs their devotion, or leave nobody in it"""
 
 const MESSAGE_LIFETIME := 8.0
 const MAX_MESSAGES := 6
@@ -30,6 +32,9 @@ var _resources: Label
 var _selection: Label
 var _feed: VBoxContainer
 var _messages: Array[Dictionary] = []  # {label, age}
+var _clock: Label
+var _verdict: ColorRect
+var _verdict_text: Label
 
 
 func _ready() -> void:
@@ -57,7 +62,29 @@ func _ready() -> void:
 	_feed.alignment = BoxContainer.ALIGNMENT_END
 	add_child(_feed)
 
+	_clock = _label("", 18)
+	_clock.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_clock.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_clock.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_clock.position += Vector2(-16, 12)
+	add_child(_clock)
+
+	_verdict = ColorRect.new()
+	_verdict.color = Color(0.05, 0.02, 0.03, 0.72)
+	_verdict.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_verdict.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_verdict.visible = false
+	_verdict_text = _label("", 22)
+	_verdict_text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_verdict_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_verdict_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_verdict.add_child(_verdict_text)
+	add_child(_verdict)
+
+	# The interface keeps working while the game is paused.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	Events.message.connect(_on_message)
+	_connect_game.call_deferred()
 
 
 func _process(delta: float) -> void:
@@ -94,6 +121,7 @@ func _process(delta: float) -> void:
 		_resources.size.x = 0  # Let it re-fit, then re-centre.
 		_resources.position.x = (get_viewport().get_visible_rect().size.x - _resources.size.x) * 0.5
 	_selection.text = _selection_text()
+	_clock.text = _clock_text()
 	for k: int in range(_messages.size() - 1, -1, -1):
 		var m := _messages[k]
 		m.age += delta
@@ -107,6 +135,37 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_help"):
 		_help.visible = not _help.visible
+
+
+func _input(event: InputEvent) -> void:
+	# Esc on the verdict dismisses it before anything else hears the key.
+	if _verdict.visible and event.is_action_pressed("clear_selection"):
+		_verdict.visible = false
+		get_viewport().set_input_as_handled()
+
+
+func _connect_game() -> void:
+	if GameState.current:
+		GameState.current.ended.connect(_on_game_ended)
+
+
+func _on_game_ended(won: bool) -> void:
+	var game := GameState.current
+	var title := Quips.victory() if won else Quips.defeat()
+	_verdict_text.text = "%s\n\n%s\n\nEnter: start again     Esc: keep playing" % [
+		title, game.summary()]
+	_verdict.visible = true
+
+
+func _clock_text() -> String:
+	var game := GameState.current
+	if game == null:
+		return ""
+	if get_tree().paused:
+		return "Paused (P)"
+	if game.speed() > 1.0:
+		return "Speed ×%d" % roundi(game.speed())
+	return ""
 
 
 func _selection_text() -> String:

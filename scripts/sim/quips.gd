@@ -274,3 +274,13 @@ static func shielded(villager_name: String) -> String:
 
 static func raid_home(count: int) -> String:
 	return "%d soldiers come home. Nobody asks how it went." % count
+
+
+# --- The end ------------------------------------------------------------
+
+static func victory() -> String:
+	return "THE ISLAND IS YOURS\nThe good god has packed up and left. Nobody waved."
+
+
+static func defeat() -> String:
+	return "NOBODY IS LEFT TO WORSHIP YOU\nYou spent them all. It was fun while it lasted."

@@ -93,7 +93,7 @@ func test_woodcutter_brings_wood_home() -> void:
 	var v := settlement.spawn_villager(Vector3(4, 5, 4), Jobs.Job.WOODCUTTER, "Agnes")
 	await tree.process_frame
 	_simulate([v], 25.0)
-	check(settlement.stock.wood >= 10, "wood reached the store (%d)" % settlement.stock.wood)
+	check(settlement.stock.wood >= Balance.GATHER_LOAD, "wood reached the store (%d)" % settlement.stock.wood)
 	check(not is_instance_valid(tree_prop) or tree_prop.wood < tree_prop.size * Balance.WOOD_PER_TREE, "the tree lost wood")
 
 
