@@ -11,6 +11,7 @@ B: build menu (then 1, 2 … to choose, R to rotate, left click to plan it)
 1 to 9: miracles; left click to cast (right click or Esc puts it away)
   Hellfire also needs 6 celebrants kneeling at an altar: right-click an altar to send them
 Set a follower down on an altar to sacrifice them for belief
+Carry a good villager into your influence and set them down: they are yours
 Grab a cloud with the left mouse to drag it somewhere else
 Middle mouse: rotate and tilt · Wheel: zoom
 WASD / arrows: pan · Q / E: rotate · Home: return home
@@ -83,6 +84,11 @@ func _process(delta: float) -> void:
 			text += "     Sick %d" % sick
 		if Weather.current and is_instance_valid(settlement.storehouse):
 			text += "\n" + Weather.current.describe(settlement.storehouse.global_position)
+		for node in get_tree().get_nodes_in_group("rivals"):
+			var rival := node as Settlement
+			if not rival.is_converted:
+				text += "\n%s: %d souls, devotion %d%%, awe of you %d%%" % [
+					rival.village_name, rival.living_count(), roundi(rival.devotion * 100.0), roundi(rival.awe * 100.0)]
 		_resources.text = text
 		_resources.size.x = 0  # Let it re-fit, then re-centre.
 		_resources.position.x = (get_viewport().get_visible_rect().size.x - _resources.size.x) * 0.5

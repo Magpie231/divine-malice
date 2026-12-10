@@ -58,6 +58,17 @@ func burning_count() -> int:
 	return _burning.size()
 
 
+## Positions of the things burning within [param radius] of [param point].
+func burning_near(point: Vector3, radius: float) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for key in _burning:
+		if is_instance_valid(key):
+			var p := (key as Node3D).global_position
+			if Vector2(p.x - point.x, p.z - point.z).length() <= radius:
+				out.append(p)
+	return out
+
+
 ## Sets [param node] alight if it can burn. Returns whether it did.
 func ignite(node: Node3D) -> bool:
 	if node == null or not is_instance_valid(node) or node.is_queued_for_deletion():

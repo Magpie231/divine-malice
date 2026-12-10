@@ -34,13 +34,13 @@ The tension: terror increases output now, but despair lowers the birth rate. Squ
 
 ### Population
 - **Meals:** every villager eats 3 food from the store every 90 seconds, wherever they are. With the store empty they go hungry, and after three missed meals they starve.
-- **Homes:** villagers move into the nearest house with a free bed (4 per house). Adults left living alone move in together, so a thinned-out village still has couples. The village starts with three houses, leaving two spare beds so that children start arriving straight away.
+- **Homes:** villagers move into the nearest house with a free bed (4 per house). Adults are spread out so that every house with a free bed has a couple where possible: someone living alone gets a partner from another lonely house, a full house or a crowded one, so a thinned-out village still breeds. The village starts with three houses, leaving two spare beds so that children start arriving straight away.
 - **Births:** a house with at least two adults and a free bed has a child roughly every 75 seconds, as long as the store holds 12 food (a birth costs 6). Despair slows this down.
 - **Children** are small, can't take jobs (orders only move them) and grow up after 4 minutes. They can still be picked up, thrown and, later, spent.
 
 ### Spending people
 - **The altar** (10 wood, 30 stone, 5 × 5 m) can be built more than once. Like any building it spreads the god's influence.
-- **Sacrifice:** set a villager down by an altar with the hand and they are laid on the slab. After a short ceremony (1.6 seconds) they die and the god gets a burst of belief: 40 for a calm adult, half that for a child, double for a broken villager, and up to half as much again for a terrified one. Snatch them back off the slab before it's over and they live.
+- **Sacrifice:** set a villager down by an altar with the hand and they are laid on the slab. After a short ceremony (1.6 seconds) they die and the god gets a burst of belief: 40 for a calm adult, half that for a child, double for a broken villager, and up to half as much again for one who was terrified before the hand picked them up (the handling and the slab frighten everyone, so they don't count). Snatch them back off the slab before it's over and they live, and go back to their old job.
   - Anyone who dies on the slab some other way (thrown onto it, struck by lightning, burned) counts as a crude offering, for half.
   - Each offering gluts the altar: offerings are worth less (down to a fifth) until the god gets peckish again, about a minute per offering. A steady trickle of victims pays better than a queue.
   - Onlookers within 35 m lose a little despair: relief, mostly that it wasn't them. Sacrifice is how a squeezed village lets off steam, and the broken are both the best offerings and the ones the village can spare.
@@ -96,16 +96,25 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - **Open questions for Magpie:** the first version makes moving clouds by hand free and charges belief for summoning weather. Is that the right split? How fast should weather change on its own (now: wind every minute or so, wet and dry spells every few minutes)? Are there seasons?
 
 ### Plague and undeath
-- **Miasma:** the Pestilence miracle releases a low, sickly haze 8 m across. It drifts at a little over half the wind's speed for 45 seconds, and anyone it rolls over may catch the plague. Rain washes it away several times faster.
+- **Miasma:** the Pestilence miracle releases a low, sickly haze 16 m across (8 m radius). It drifts at a little over half the wind's speed for 45 seconds, and anyone it rolls over may catch the plague. Rain washes it away several times faster.
 - **The plague:** the infected carry it unknowing for about 20 seconds, then fall visibly sick (a sallow cast and a cough) for about a minute. The sick work and walk at half pace and slide into despair. Then they die (half of adults, more of the hungry, most children) or recover for good. Onlookers are frightened when someone falls sick.
-- **Spread:** the sick pass it to anyone within 3 m, and further downwind (the wind carries it about 0.3 m further per m/s). Those still incubating pass it on at a third of the rate, so it is in a village before anyone knows. Plague corpses stay catching for a minute.
-- **The undead** don't eat, sleep in houses, breed, pray, fear or despair, and can't catch the plague. They take any job except worship and the ritual ring, at seven tenths of a living pace, and fall apart after eight minutes ("decayed": the body crumbles away soon after). Sacrificing one gives nothing. They burn like anyone else.
+- **Spread:** the sick pass it to anyone within 3 m, and further downwind (the wind carries it about 0.3 m further per m/s). Those still incubating pass it on at a third of the rate, so it is in a village before anyone knows. Anyone who dies while sick (except by fire) leaves a body that stays catching for a minute.
+- **The undead** don't eat, sleep in houses, breed, pray, fear or despair, and can't catch the plague. They take any job except worship and the ritual ring, at seven tenths of a living pace, and fall apart after eight minutes ("decayed"). However an undead falls, the body crumbles away soon after and can't be raised again. Sacrificing one gives nothing. They burn like anyone else.
 - *Later:* plague as a weapon against rival villages (step 11), a cure or quarantine the good god offers, and a great miracle that raises a whole graveyard.
 
 ### Rival good gods
-- Their villages have **devotion** to their god.
-- Your displays of power, seen by their villagers, build **awe** of you. When awe overtakes devotion, the village converts.
-- The good god fights back with healing, shields and missionaries.
+- **Mercy Point** is founded at the start, at least 150 m from your village on the flattest open plain: a store, a field, three houses, a shrine, and nine people in bleached cloth, two of them at prayer. It lives by the same rules as your village (work, meals, births, fear) but its news only reaches you marked with its name, and only when it's yours to care about.
+- **Ownership:** each village works only its own buildings, plus whatever belongs to nobody (trees, rocks, the sea). An order on another village's building just walks your people there. Nobody can build on another village's footprint, but you may build right up to their door.
+- **Devotion** (60% at the start) grows while their worshippers pray, to at most 90%.
+- **Awe:** fear felt by their people builds awe of you: a miracle that frightens the whole village adds about a sixth. Deaths, crashes, fires, plague and grabs all count, as anywhere. Awe fades by about 6% a minute.
+- **Conversion:** when awe overtakes devotion (and is at least 40%), the village goes over to you whole: its people keep their jobs, its worshippers pray to you, the shrine becomes your temple, its store becomes one of yours (people use the nearest store, and the goods are pooled), and its influence is added to yours. A village with nobody left in it is simply yours.
+- **Kidnapping:** carry one of their people into your influence (outside their own) and set them down, and they are yours, and terrified.
+- **The good god** spends its village's belief to look after it:
+  - **Healing:** every few seconds it cures its sick and infected, for 5 belief each, with a gold shimmer.
+  - **Rain:** it sends a rain cloud over any fire in its village that isn't already rained on, for 15.
+  - **Missionaries:** every two and a half minutes, for 30, it sends a calm adult to stand by your store for 40 seconds. Your followers within 12 m whose despair is at least 45% may defect (more likely the more they despair; at most two per visit) and walk off to Mercy Point. Kill, sacrifice or kidnap the missionary and the visit is over.
+- Raise the Dead on their corpses and the undead serve you. Their people dying on your altar feed you.
+- *Later:* shields, more than one rival, rivals that build and grow, and conquest by war (step 12).
 
 ## Controls
 
@@ -114,6 +123,7 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - Set a villager down gently next to a tree, boulder, field, the storehouse or the sea, and they take that job. On open ground they keep their job and look for work around the new spot.
 - Drag on empty ground to drag the land. Double-click to fly the camera there.
 - Set a villager down by an altar to sacrifice them.
+- Carry one of the good village's people into your influence and set them down to make them yours.
 
 **Right mouse: the commanding hand**
 - Click a follower to select them. Drag a box to select a group. Shift adds to the selection. Esc clears it.
@@ -155,7 +165,7 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - [x] **8. Weather.** A wandering wind, drifting clouds, rain, storms with their own lightning, wet and dry spells, drought and heatwaves. The hand drags clouds; Rain, Storm, Wind and Heatwave miracles. Weather drives the fire, waters or parches the fields, knocks people over in a gale and dims the light.
 - [x] **9. Sacrifice.** The altar: sacrifice by hand for belief (worth more from the broken and the terrified, less when the altar is glutted), crude offerings, relief for onlookers. Celebrants kneel in a ring; the Hellfire great miracle consumes six of them.
 - [x] **10. Plague and undeath.** Pestilence: a drifting miasma, incubation, sickness, death or immunity, spread from person to person further downwind, catching corpses, rain clearing it. Raise the Dead: undead labourers who don't eat, feel or pray, and fall apart after eight minutes.
-- [ ] **11. The good god.** Rival villages, awe and conversion.
+- [x] **11. The good god.** A rival village with devotion, awe and conversion; ownership of buildings, several stores, kidnapping; the good god heals, rains on fires and sends missionaries who lure away the despairing.
 - [ ] **12. War.** Barracks, soldiers, attacking villages.
 - [ ] **13. First complete loop.** On-screen interface, winning and losing, a tuning pass.
 

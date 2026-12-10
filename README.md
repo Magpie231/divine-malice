@@ -13,6 +13,7 @@ Open the folder in Godot 4.5 or later and press Play.
 | Left mouse (hold) | Grab a rock, tree or follower. Release to drop, or flick to throw. |
 | Set a follower down by a tree, rock, field or the sea | They take that job |
 | Set a follower down by an altar | They are sacrificed for belief (snatch them back to spare them) |
+| Carry one of the good village's people into your influence and set them down | They are yours now |
 | Right-click a follower, or right-drag a box | Select (Shift adds, Esc clears) |
 | Right-click a tree, rock, field, the sea or the ground | Order the selected followers |
 | Right-click a building site | Make the selected followers builders |

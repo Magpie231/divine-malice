@@ -26,6 +26,8 @@ const DEAD_TINT := Color(0.45, 0.47, 0.42)
 ## The plague's sallow cast, and the grey-green of the risen dead.
 const SICK_TINT := Color(0.42, 0.40, 0.18)
 const UNDEAD_SKIN := Color(0.27, 0.32, 0.24)
+## A good god's people: cloth bleached almost white, accents washed out.
+const BLEACHED := Color(0.90, 0.87, 0.78)
 
 var walking := false
 var working := false
@@ -52,6 +54,7 @@ var _flinch := 0.0
 var _sick := false
 var _undead := false
 var _cough := 0.0
+var _bleached := false
 
 static var _ring_material: StandardMaterial3D
 static var _carry_meshes: Dictionary = {}
@@ -96,8 +99,20 @@ func _apply_tunic() -> void:
 		return
 	var grey := Color(_job_color.get_luminance(), _job_color.get_luminance(), _job_color.get_luminance())
 	_body_material.albedo_color = _job_color.lerp(grey, despair * 0.7)
+	if _bleached:
+		_body_material.albedo_color = _body_material.albedo_color.lerp(BLEACHED, 0.6)
 	if _undead:
 		_body_material.albedo_color = _job_color.darkened(0.45)
+
+
+## A good god's follower: bleached cloth. Off again once converted.
+func set_bleached(on: bool) -> void:
+	if on == _bleached or pose == Pose.DEAD:
+		return
+	_bleached = on
+	if not _undead:
+		_cloth_material.albedo_color = BLEACHED if on else CLOTH
+	_apply_tunic()
 
 
 ## Sick with the plague: a sallow cast to the skin, and a cough now and then.

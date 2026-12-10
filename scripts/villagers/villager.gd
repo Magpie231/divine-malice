@@ -30,6 +30,8 @@ const STEER_ANGLES := [0.0, 35.0, -35.0, 70.0, -70.0, 105.0, -105.0]
 @export var villager_name := "Nobody"
 
 var settlement: Settlement
+## Sent by a good god to talk the evil god's people round.
+var missionary := false
 var terrain: Terrain
 var job := Jobs.Job.NONE
 var state := State.IDLE
@@ -89,6 +91,11 @@ var _harmless_flight := false
 ## Which death this body belongs to, so an old corpse timer can't clear a
 ## body that has since risen.
 var _corpse_id := 0
+## Their fear just before the hand last picked them up: a sacrifice is
+## judged by the terror they brought with them, not the handling.
+var fear_before_hand := 0.0
+var _job_before_offering := Jobs.Job.NONE
+var _center_before_offering := Vector3.ZERO
 
 
 func _ready() -> void:
@@ -112,6 +119,7 @@ func _ready() -> void:
 	_model = VillagerModel.new()
 	add_child(_model)
 	_model.set_job(job)
+	refresh_look()
 	_rng.seed = hash(villager_name) ^ get_instance_id()
 	_timer = _rng.randf_range(0.0, 2.0)
 	hunger = _rng.randf_range(0.0, 0.5)
@@ -121,6 +129,17 @@ func _ready() -> void:
 
 func is_alive() -> bool:
 	return state != State.DEAD
+
+
+## Whether they are at their job's site, working (or praying) now.
+func is_working() -> bool:
+	return state == State.WORKING
+
+
+## Dresses them for their village: a good god's people wear bleached cloth.
+func refresh_look() -> void:
+	if _model:
+		_model.set_bleached(settlement != null and settlement.good and not undead)
 
 
 func can_grab() -> bool:
@@ -223,6 +242,10 @@ func describe() -> String:
 		text += ", sick"
 	if state == State.OFFERED:
 		text += ", on the altar"
+	if missionary:
+		text += ", a missionary"
+	if settlement and settlement.good:
+		text += ", of %s" % settlement.village_name
 	if carrying != "":
 		text += ", carrying %d %s" % [carry_amount, carrying]
 	if broken:
@@ -266,8 +289,11 @@ func die(cause: String) -> void:
 		freeze = false
 		sleeping = false
 		collision_mask = RESTING_MASK
+	if health == Health.SICK and not cause in ["burned", "lightning"] and Pestilence.current:
+		Pestilence.current.add_corpse(self)  # However they died, the plague is in them.
 	_corpse_id += 1
-	var lifetime := 8.0 if cause == "decayed" else Balance.CORPSE_LIFETIME
+	# The risen dead crumble soon after they fall, however they fall.
+	var lifetime := 8.0 if cause == "decayed" or undead else Balance.CORPSE_LIFETIME
 	get_tree().create_timer(lifetime).timeout.connect(_on_corpse_expired.bind(_corpse_id))
 	died.emit(self, cause)
 
@@ -367,7 +393,7 @@ func on_recover() -> void:
 ## crisp, not fallen apart already, and not in the hand.
 func can_rise() -> bool:
 	return state == State.DEAD and not is_child and not is_held and not is_queued_for_deletion() \
-		and not cause_of_death in ["burned", "lightning", "decayed"]
+		and not undead and not cause_of_death in ["burned", "lightning", "decayed"]
 
 
 ## Gets up again, undead: a worker who never eats, sleeps, fears or prays,
@@ -412,7 +438,10 @@ func grab() -> void:
 	_release_site()
 	_wandering = false
 	_leave_altar()
+	var already_held := is_held
 	super()
+	if is_alive() and not already_held:
+		fear_before_hand = fear
 	if is_alive():
 		Events.terrify(global_position, Balance.FEAR_OF_GRAB_ONLOOKERS, Balance.WITNESS_RADIUS)
 		add_fear(Balance.FEAR_OF_GRAB)
@@ -457,6 +486,9 @@ func drop_at(point: Vector3) -> void:
 ## The next gentle drop lays this villager on [param altar] instead of
 ## setting them on their feet.
 func offer_to(altar: Altar) -> void:
+	if not _altar_valid():
+		_job_before_offering = job
+		_center_before_offering = work_center
 	_altar = altar
 
 
@@ -490,11 +522,15 @@ func _lie_on_altar() -> void:
 
 ## Snatched off the altar (or thrown from it): the ceremony is off.
 func _leave_altar() -> void:
-	if _altar_valid():
+	var was_offered := _altar_valid()
+	if was_offered:
 		_altar.cancel(self)
 	if state == State.OFFERED:
 		rotation = Vector3(0.0, rotation.y, 0.0)
 	_altar = null
+	if was_offered and is_alive():
+		# Reprieved: back to their old job, unless set down by another.
+		set_job(_job_before_offering, _center_before_offering)
 
 
 # --- Simulation ---------------------------------------------------------
@@ -550,7 +586,7 @@ func tick(delta: float) -> void:
 			if _timer <= 0.0:
 				_finish_work()
 		State.TO_STORE:
-			if settlement == null or not is_instance_valid(settlement.storehouse):
+			if settlement == null or settlement.store_for(global_position) == null:
 				state = State.IDLE
 			elif _walk(delta, Balance.CARRY_SPEED):
 				settlement.add_resource(carrying, carry_amount)
@@ -563,7 +599,7 @@ func tick(delta: float) -> void:
 				state = State.IDLE
 				_timer = _rng.randf_range(2.0, 5.0)
 		State.FETCHING:
-			if not _site_valid() or settlement == null or not is_instance_valid(settlement.storehouse):
+			if not _site_valid() or settlement == null or settlement.store_for(global_position) == null:
 				_next_task()
 			elif _walk(delta, Balance.WALK_SPEED):
 				_pick_up_materials()
@@ -667,7 +703,7 @@ func _plan_building() -> void:
 		_dest = Jobs.work_position(site, global_position, _rng)
 		state = State.TO_WORK
 		return
-	if settlement == null or not is_instance_valid(settlement.storehouse):
+	if settlement == null or settlement.store_for(global_position) == null:
 		state = State.IDLE
 		_search_cooldown = Balance.WORK_RETRY_DELAY
 		return
@@ -677,7 +713,7 @@ func _plan_building() -> void:
 	_fetch_kind = need
 	_fetch_amount = mini(Balance.CARRY_CAPACITY, site.unclaimed(need))
 	site.reserve(self, _fetch_kind, _fetch_amount)
-	_dest = settlement.storehouse.deposit_point(global_position)
+	_dest = settlement.store_for(global_position).deposit_point(global_position)
 	state = State.FETCHING
 
 
@@ -734,10 +770,11 @@ func _wait_for(resource: String) -> void:
 
 
 func _go_to_store() -> void:
-	if settlement == null or not is_instance_valid(settlement.storehouse):
+	var store := settlement.store_for(global_position) if settlement else null
+	if store == null:
 		state = State.IDLE
 		return
-	_dest = settlement.storehouse.deposit_point(global_position)
+	_dest = store.deposit_point(global_position)
 	state = State.TO_STORE
 
 

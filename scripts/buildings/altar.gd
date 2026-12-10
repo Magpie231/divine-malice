@@ -121,7 +121,10 @@ func offering_value(villager: Villager, crude := false) -> float:
 		value *= Balance.SACRIFICE_CHILD
 	if villager.broken:
 		value *= Balance.SACRIFICE_BROKEN
-	value *= 1.0 + villager.fear * Balance.SACRIFICE_FEAR_BONUS
+	# A proper sacrifice is judged by the terror they brought to it; the
+	# handling and the slab frighten everyone, so they don't count.
+	var terror := villager.fear if crude else villager.fear_before_hand
+	value *= 1.0 + terror * Balance.SACRIFICE_FEAR_BONUS
 	if crude:
 		value *= Balance.SACRIFICE_CRUDE
 	return value * (1.0 - glut)

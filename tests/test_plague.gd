@@ -266,3 +266,30 @@ func test_a_cleared_plague_corpse_is_forgotten() -> void:
 	_step(pestilence, 2.0)
 	check(pestilence._corpses.is_empty(), "and forgotten once it is gone, without errors")
 	check(other.health == Villager.Health.WELL, "nobody far off caught anything")
+
+
+func test_the_risen_cannot_rise_twice() -> void:
+	var w := _world()
+	var v := _person(w.settlement, Vector3(0, 5, 0), "Twice")
+	await tree.process_frame
+	v.die("plague")
+	_pin(v)
+	v.rise()
+	check(v.undead and v.is_alive(), "raised once")
+	v.die("splat")
+	_pin(v)
+	check(not v.can_rise(), "but a fallen undead stays down")
+
+
+func test_the_sick_who_die_otherwise_are_catching() -> void:
+	var w := _world()
+	var pestilence: Pestilence = w.pestilence
+	var v := _person(w.settlement, Vector3(0, 5, 0), "Starved")
+	var burned := _person(w.settlement, Vector3(10, 5, 0), "Burned")
+	await tree.process_frame
+	v.health = Villager.Health.SICK
+	burned.health = Villager.Health.SICK
+	v.die("starved")
+	burned.die("burned")
+	check(pestilence._corpses.has(v), "a sick body is catching however they died")
+	check(not pestilence._corpses.has(burned), "unless the fire got to it")

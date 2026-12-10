@@ -99,7 +99,7 @@ func burn_out() -> void:
 		_crops.visible = false
 	if _soil_material:
 		_soil_material.albedo_color = Color(0.10, 0.08, 0.07)
-	Events.say(Quips.burned_down("Field"))
+	Settlement.tell_about(self, Quips.burned_down("Field"))
 
 
 ## A random spot among the crops.

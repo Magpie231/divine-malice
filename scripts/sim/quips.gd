@@ -218,3 +218,39 @@ static func shortage(kind: String) -> String:
 
 static func site_delivery(kind: String, amount: int) -> String:
 	return "Building materials delivered by hand. +%d %s on site." % [amount, kind]
+
+
+# --- The good god -------------------------------------------------------
+
+static func kidnapped(villager_name: String, village: String) -> String:
+	return "%s of %s has been adopted. They will come to love you." % [villager_name, village]
+
+
+static func village_converted(village: String) -> String:
+	return "%s has seen enough. Their god has gone quiet, and they are yours now." % village
+
+
+static func village_emptied(village: String) -> String:
+	return "Nobody is left in %s to object. Its houses and stores are yours." % village
+
+
+static func missionary_arrived(villager_name: String, village: String) -> String:
+	return "%s has walked over from %s to talk to your followers about kindness." % [villager_name, village]
+
+
+static func defected(villager_name: String, village: String) -> String:
+	return "%s has gone to live in %s. Their new god has promised to be nice." % [villager_name, village]
+
+
+static func missionary_left(villager_name: String) -> String:
+	return "%s goes home, pleased with the day's work." % villager_name
+
+
+static func good_rain(village: String) -> String:
+	return "A gentle rain falls on the fires in %s. How thoughtful." % village
+
+
+static func good_healed(count: int, village: String) -> String:
+	if count == 1:
+		return "Someone in %s has been cured of the plague. Their god is very hands-on." % village
+	return "%d people in %s have been cured of the plague. Their god is very hands-on." % [count, village]

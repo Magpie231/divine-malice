@@ -169,6 +169,10 @@ func _prune() -> void:
 		var villager := selection[k]
 		if not is_instance_valid(villager) or not villager.is_alive():
 			selection.remove_at(k)
+		elif settlement and villager.settlement != settlement:
+			# Defected, or kidnapped back.
+			villager.set_selected(false)
+			selection.remove_at(k)
 
 
 ## Draws the box while right-dragging.

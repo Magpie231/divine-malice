@@ -200,6 +200,20 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **What:** a body getting up again: cold green sparks or wisps rising from it (bible "Raising" colour), about 1.5 seconds. Same rules as WI-17 (one-shot, emitting, origin at the body, built for 1 m; the game scales it by 0.8 and adds a green flash).
 - **Budget:** cheap, like WI-12.
 
+### WI-20 · Shrine
+- **Status:** open
+- **Slot:** `assets/models/buildings/shrine.glb`
+- **What:** the good god's temple in a rival village. Same footprint and rules as the temple (WI-11): 10 × 8 m, door on +Z, origin at ground level in the centre, worshippers kneel on the forecourt in front of the door. The same village culture as the player's, but whitewashed and well kept, smug rather than grand: a gold dome or finial and a gold sun disc (`#FFD161`, emissive) over the door. When the village converts the game swaps it for the evil temple (WI-11), so the two should read as the same building type, one cared for, one corrupted.
+- **Budget:** see the bible (large building row).
+
+### WI-21 · Blessing effect
+- **Status:** open
+- **Slot:** `assets/effects/blessing.tscn`
+- **What:** the good god healing someone: gold motes rising gently around a body, about 1.5 seconds. Same rules as WI-17 (one-shot, emitting, origin at the body, built for 1 m; the game scales it by 0.7 and adds a gold flash). Saccharine, not majestic.
+- **Budget:** cheap, like WI-12.
+
+**Note on WI-06 (villager):** a good god's people wear bleached cloth (bible "Good villagers"), with the job colour washed out; on the placeholder the game tints the cloth and wrap. A custom model needs the same tintable `cloth` material, or a `bleached` variant.
+
 **Note on WI-06 (villager):** the plague and undeath change how villagers look. On the placeholder the game tints the skin sallow for the sick and grey-green for the undead, darkens the undead's cloth, holds their arms out in front, and makes them lurch. A custom villager model will need the same: either name its skin material `skin` and cloth material `cloth` so the game can tint them, or add `sick` and `undead` variants. Useful animations: `cough`, and `shamble` (the undead walk). Say which you prefer in WI-06's notes.
 
 **Note on the Hellfire great miracle:** its burning stones reuse the fireball model (WI-13) at 0.8 scale, with the fire effect (WI-12) trailing behind them, and each stone bursts with the explosion effect at 4.5 m. No separate asset is needed unless the reuse looks wrong.

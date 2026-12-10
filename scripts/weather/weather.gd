@@ -264,7 +264,7 @@ func _blow_people_over(dt: float) -> void:
 			if _gale_message_time <= 0.0:
 				# One message now and then, not one per person.
 				_gale_message_time = GALE_MESSAGE_INTERVAL
-				Events.say(Quips.blown_over(v.villager_name))
+				Settlement.tell(v.settlement, Quips.blown_over(v.villager_name))
 
 
 func _storm_strike(cloud: Cloud) -> void:

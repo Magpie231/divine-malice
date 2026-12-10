@@ -289,3 +289,42 @@ const STARTING_VILLAGERS := 10
 const STARTING_WOOD := 30
 const STARTING_STONE := 20
 const STARTING_FOOD := 40
+
+# Rival good gods
+## How far the rival village is founded from the player's, at least.
+const RIVAL_MIN_DISTANCE := 150.0
+const RIVAL_VILLAGERS := 9
+const RIVAL_WORSHIPPERS := 2
+const RIVAL_STARTING_FOOD := 60
+const RIVAL_STARTING_BELIEF := 40.0
+## A good village's devotion to start with, and how much each praying
+## worshipper adds per second, up to DEVOTION_MAX (kept below 1, so that
+## enough awe always converts).
+const DEVOTION_START := 0.6
+const DEVOTION_PER_WORSHIPPER := 0.0002
+const DEVOTION_MAX := 0.9
+## Awe gained per unit of fear felt, averaged over the village, and how
+## fast it fades (per second).
+const AWE_PER_FEAR := 0.5
+const AWE_DECAY := 0.001
+## The least awe that converts a village, however weak its devotion.
+const AWE_TO_CONVERT := 0.4
+## Fear felt by a villager stolen from their village.
+const FEAR_OF_KIDNAP := 0.6
+## The good god's healing: seconds between rounds, and belief per cure.
+const GOOD_HEAL_INTERVAL := 4.0
+const GOOD_HEAL_COST := 5.0
+## The good god's rain on fires: seconds between checks, and its cost.
+const GOOD_RAIN_INTERVAL := 6.0
+const GOOD_RAIN_COST := 15.0
+## Missionaries: seconds between them, their cost, how long one preaches,
+## how close they must be, and who listens.
+const MISSIONARY_INTERVAL := 150.0
+const MISSIONARY_COST := 30.0
+const MISSIONARY_PREACH_TIME := 40.0
+const MISSIONARY_RADIUS := 12.0
+## Despair a follower needs before they will listen to a missionary, and
+## the chance per second, per unit of despair, that they defect.
+const DEFECT_DESPAIR := 0.45
+const DEFECT_CHANCE := 0.15
+const MISSIONARY_MAX_CONVERTS := 2

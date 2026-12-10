@@ -63,6 +63,11 @@ func infect(villager: Villager) -> bool:
 
 
 ## How many villagers are infected now (incubating or sick).
+## [param body], dead while sick, stays catching for a while.
+func add_corpse(body: Villager) -> void:
+	_corpses[body] = Balance.PLAGUE_CORPSE_TIME
+
+
 func infected_count() -> int:
 	var n := 0
 	for node in get_tree().get_nodes_in_group("villagers"):
@@ -134,15 +139,14 @@ func _advance_illness(v: Villager, dt: float) -> void:
 		Events.terrify(v.global_position, Balance.FEAR_OF_PLAGUE, Balance.WITNESS_RADIUS * 0.5)
 		if _report_cooldown <= 0.0:
 			_report_cooldown = 15.0
-			Events.say(Quips.fell_sick(v.villager_name))
+			Settlement.tell(v.settlement, Quips.fell_sick(v.villager_name))
 		return
 	# The end of the sickness: death or recovery.
 	var chance := Balance.PLAGUE_CHILD_DEATH_CHANCE if v.is_child else Balance.PLAGUE_DEATH_CHANCE
 	if v.hunger >= 1.0:
 		chance += Balance.PLAGUE_HUNGER_DEATH
 	if _rng.randf() < chance:
-		v.die("plague")
-		_corpses[v] = Balance.PLAGUE_CORPSE_TIME
+		v.die("plague")  # The body is remembered by add_corpse.
 	else:
 		v.health = Villager.Health.IMMUNE
 		v.on_recover()

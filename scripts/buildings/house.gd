@@ -80,7 +80,7 @@ func on_ignite() -> void:
 
 ## Burns to the ground. The family will have to find somewhere else.
 func burn_out() -> void:
-	Events.say(Quips.burned_down("House"))
+	Settlement.tell_about(self, Quips.burned_down("House"))
 	Events.terrify(global_position, Balance.FEAR_OF_FIRE, Balance.WITNESS_RADIUS)
 	Effects.scorch(get_parent(), global_position, Vector2(SIZE.x + 2.0, SIZE.z + 2.0))
 	for villager in residents:

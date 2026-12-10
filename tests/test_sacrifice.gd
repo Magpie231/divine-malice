@@ -82,11 +82,10 @@ func test_a_villager_dropped_on_the_altar_is_sacrificed() -> void:
 	check(v.is_offered(), "she is laid on the slab")
 	check(altar.has_victim(v), "and the ceremony begins")
 	check(altar.is_on_slab(v.global_position), "on the slab itself")
-	var fear := v.fear
+	check(v.fear > 0.5, "terrified by the handling and the slab")
 	_run([v], altar, Balance.SACRIFICE_TIME + 0.2)
 	check(not v.is_alive() and v.cause_of_death == "sacrificed", "then she is sacrificed")
-	var expected := Balance.SACRIFICE_BELIEF * (1.0 + fear * Balance.SACRIFICE_FEAR_BONUS)
-	check_near(settlement.belief, expected, 1.0, "for a burst of belief, more for her terror")
+	check_near(settlement.belief, Balance.SACRIFICE_BELIEF, 1.0, "calm before the hand took her, she is worth the base")
 	check_near(altar.glut, Balance.ALTAR_GLUT_PER_SACRIFICE, 0.01, "and the altar is a little glutted")
 
 
@@ -139,8 +138,12 @@ func test_offerings_are_worth_more_or_less() -> void:
 	adult.broken = true
 	check_near(altar.offering_value(adult), base * Balance.SACRIFICE_BROKEN, 0.01, "the broken are worth the most")
 	adult.broken = false
+	adult.fear_before_hand = 1.0
+	check_near(altar.offering_value(adult), base * (1.0 + Balance.SACRIFICE_FEAR_BONUS), 0.01, "terror brought to the altar adds value")
 	adult.fear = 1.0
-	check_near(altar.offering_value(adult), base * (1.0 + Balance.SACRIFICE_FEAR_BONUS), 0.01, "terror adds value")
+	adult.fear_before_hand = 0.0
+	check_near(altar.offering_value(adult), base, 0.01, "terror from the handling doesn't")
+	check_near(altar.offering_value(adult, true), base * (1.0 + Balance.SACRIFICE_FEAR_BONUS) * Balance.SACRIFICE_CRUDE, 0.01, "a crude death counts whatever terror they died in")
 	adult.fear = 0.0
 	altar.glut = 0.5
 	check_near(altar.offering_value(adult), base * 0.5, 0.01, "a glutted altar pays less")
@@ -254,3 +257,17 @@ func test_a_freed_victim_is_forgotten() -> void:
 	victim.free()  # Gone mid-ceremony.
 	altar._physics_process(0.1)
 	check(altar._victims.is_empty(), "and forgotten once freed, without errors")
+
+
+func test_a_reprieved_victim_goes_back_to_work() -> void:
+	var w := _world()
+	var settlement: Settlement = w.settlement
+	var altar: Altar = w.altar
+	var v := _villager(settlement, Vector3(0, 5, 6), "Esi")
+	await tree.process_frame
+	v.set_job(Jobs.Job.WOODCUTTER, Vector3(-30, 5, 20))
+	_hand_drop(v, altar.global_position)
+	_run([v], altar, 0.5)
+	check(v.is_offered() and v.job == Jobs.Job.NONE, "on the slab she has no job")
+	v.grab()
+	check(v.job == Jobs.Job.WOODCUTTER and v.work_center.distance_to(Vector3(-30, 5, 20)) < 0.1, "snatched back, she is a woodcutter again")

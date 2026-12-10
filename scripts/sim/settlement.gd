@@ -4,6 +4,11 @@ extends Node3D
 ## construction sites the player has placed, and its people. It also runs
 ## the village's life: meals from the store, homes, births and growing up,
 ## and keeps the god's belief and the reach of its influence.
+##
+## The player's village is [member Settlement.player]. A [member good]
+## village belongs to a rival good god: its people are devoted to their
+## god, and what they see of yours builds awe. When awe overtakes
+## devotion, or nobody is left, the player's village absorbs it.
 
 signal stock_changed(kind: String, total: int)
 signal villager_died(villager: Villager, cause: String)
@@ -11,6 +16,8 @@ signal building_finished(building: Node3D)
 signal villager_born(villager: Villager)
 ## The area of influence grew or shrank.
 signal influence_changed
+## A rival village went over to the player (sent by the rival).
+signal converted(by: Settlement)
 
 ## Gap kept between footprints (metres), so there is room to walk.
 const BUILDING_GAP := 1.5
@@ -19,7 +26,22 @@ const HOUSING_INTERVAL := 2.0
 
 @export var terrain: Terrain
 
+## The player's village, while there is one.
+static var player: Settlement
+
+## The first store; [member stores] holds every one, the villages it has
+## absorbed included.
 var storehouse: Storehouse
+var stores: Array[Storehouse] = []
+## Whether this village belongs to a good god.
+var good := false
+var village_name := ""
+## A good village's love for its own god, from 0 to 1. Worship raises it.
+var devotion := 0.0
+## How much the evil god's displays have impressed a good village.
+var awe := 0.0
+## Set once a good village has been absorbed; it is an empty husk after.
+var is_converted := false
 var stock := {"wood": 0, "stone": 0, "food": 0}
 var villagers: Array[Villager] = []
 var buildings: Array[Node3D] = []
@@ -28,6 +50,7 @@ var sites: Array[ConstructionSite] = []
 var belief := 0.0
 
 var _footprints := {}  # building or site -> Rect2
+var _exit_callbacks := {}  # building or villager -> Callable on tree_exiting
 var _last_shortage := {}  # resource -> msec
 var _housing_timer := 0.0
 var _rng := RandomNumberGenerator.new()
@@ -35,8 +58,23 @@ var _terrified := false
 var _despairing := false
 
 
+func _enter_tree() -> void:
+	add_to_group("settlements")
+	if good:
+		add_to_group("rivals")
+	elif player == null or not is_instance_valid(player):
+		player = self
+
+
+func _exit_tree() -> void:
+	if player == self:
+		player = null
+
+
 func _ready() -> void:
 	Events.terror.connect(terrify)
+	if good and devotion <= 0.0:
+		devotion = Balance.DEVOTION_START
 
 
 func _physics_process(delta: float) -> void:
@@ -60,7 +98,7 @@ func simulate_life(delta: float) -> void:
 			villager.age += delta
 			if villager.age >= Balance.CHILD_GROWTH_TIME:
 				villager.grow_up()
-				Events.say(Quips.grown_up(villager.villager_name))
+				say(Quips.grown_up(villager.villager_name))
 	_housing_timer -= delta
 	if _housing_timer <= 0.0:
 		_housing_timer = HOUSING_INTERVAL
@@ -69,6 +107,8 @@ func simulate_life(delta: float) -> void:
 		_breed(house, delta)
 	add_belief(float(adult_count()) * Balance.BELIEF_PASSIVE * delta)
 	_report_mood()
+	if good:
+		_keep_faith(delta)
 
 
 # --- Fear and despair ---------------------------------------------------
@@ -76,12 +116,19 @@ func simulate_life(delta: float) -> void:
 ## Frightens everyone within [param radius] of [param point]: up to
 ## [param amount] fear, less towards the edge.
 func terrify(point: Vector3, amount: float, radius: float) -> void:
+	var felt := 0.0
 	for villager in villagers:
 		if not villager.is_alive():
 			continue
 		var d := villager.global_position.distance_to(point)
 		if d <= radius:
-			villager.add_fear(amount * (1.0 - 0.5 * d / radius))
+			var fear := amount * (1.0 - 0.5 * d / radius)
+			villager.add_fear(fear)
+			if not villager.undead:
+				felt += fear
+	if good and felt > 0.0:
+		# Awe is how much of the village saw it, and how bad it was.
+		awe = minf(awe + felt / maxf(adult_count() + child_count(), 1.0) * Balance.AWE_PER_FEAR, 1.0)
 
 
 func average_fear() -> float:
@@ -111,7 +158,7 @@ func _feel(villager: Villager, delta: float) -> void:
 	villager.fear = maxf(villager.fear - Balance.FEAR_DECAY * delta, 0.0)
 	if not villager.broken and villager.despair >= Balance.BROKEN_DESPAIR:
 		villager.set_broken(true)
-		Events.say(Quips.broken(villager.villager_name))
+		say(Quips.broken(villager.villager_name))
 	elif villager.broken and villager.despair <= Balance.BROKEN_RECOVERY:
 		villager.set_broken(false)
 
@@ -122,14 +169,14 @@ func _report_mood() -> void:
 	var fear := average_fear()
 	if not _terrified and fear >= 0.5:
 		_terrified = true
-		Events.say(Quips.terrified())
+		say(Quips.terrified())
 	elif _terrified and fear < 0.2:
 		_terrified = false
-		Events.say(Quips.calm())
+		say(Quips.calm())
 	var despair := average_despair()
 	if not _despairing and despair >= 0.4:
 		_despairing = true
-		Events.say(Quips.despairing())
+		say(Quips.despairing())
 	elif _despairing and despair < 0.2:
 		_despairing = false
 
@@ -209,8 +256,8 @@ func ritual_altar() -> Altar:
 func influence_circles() -> Array[Vector3]:
 	var circles: Array[Vector3] = []
 	var sources: Array[Node3D] = buildings.duplicate()
-	if storehouse:
-		sources.append(storehouse)
+	for store in stores:
+		sources.append(store)
 	for building in sources:
 		if not is_instance_valid(building) or building.is_queued_for_deletion():
 			continue
@@ -313,20 +360,43 @@ func assign_homes() -> void:
 	_match_lonely()
 
 
-## Adults living alone move in together, so that a thinned-out village
-## still has couples to breed.
+## Spreads adults out so that houses with a free bed have couples: an
+## adult living alone gets a partner from another lonely house, from a
+## full house (which can't breed anyway) or from a house with adults to
+## spare. Empty houses are filled the same way, from full or crowded ones.
 func _match_lonely() -> void:
-	var lonely: Array[House] = []
-	for house in houses():
-		if house.adult_count() == 1 and house.has_room():
-			lonely.append(house)
-	while lonely.size() >= 2:
-		var host: House = lonely.pop_back()
-		var other: House = lonely.pop_back()
-		for resident in other.residents:
-			if not resident.is_child:
-				host.move_in(resident)
-				break
+	for _move: int in 8:
+		if not _make_one_match():
+			return
+
+
+func _make_one_match() -> bool:
+	var all_houses := houses()
+	for want: int in [1, 0]:
+		for house in all_houses:
+			if house.adult_count() != want or not house.has_room():
+				continue
+			var donor := _spare_adult(all_houses, house, want == 1)
+			if donor:
+				house.move_in(donor)
+				return true
+	return false
+
+
+## An adult who can move into [param target] without breaking up a couple
+## that could still breed; null if there is none.
+func _spare_adult(all_houses: Array[House], target: House, lonely_ok: bool) -> Villager:
+	for house in all_houses:
+		if house == target:
+			continue
+		var adults := house.adult_count()
+		var can_spare := adults >= 3 or (adults >= 2 and not house.has_room()) or (lonely_ok and adults == 1)
+		if not can_spare:
+			continue
+		for resident in house.residents:
+			if not resident.is_child and not resident.undead:
+				return resident
+	return null
 
 
 ## A new child, born at [param house]'s door.
@@ -335,7 +405,7 @@ func spawn_child(house: House) -> Villager:
 	var child := spawn_villager(at, Jobs.Job.NONE, Names.pick(_rng), true)
 	house.move_in(child)
 	villager_born.emit(child)
-	Events.say(Quips.birth(child.villager_name))
+	say(Quips.birth(child.villager_name))
 	return child
 
 
@@ -396,23 +466,67 @@ func take_resource(kind: String, amount: int) -> int:
 	return got
 
 
+## Puts news from [param village] in the feed: a rival's news is marked
+## with its name. With no village, it is the player's news.
+static func tell(village: Settlement, text: String) -> void:
+	if village and is_instance_valid(village) and village.good:
+		Events.say("In %s: %s" % [village.village_name, text])
+	else:
+		Events.say(text)
+
+
+## News about [param node]: from whichever village owns it.
+static func tell_about(node: Node, text: String) -> void:
+	tell(owner_of(node), text)
+
+
+## Puts [param text] in the player's message feed, if this is the
+## player's village: a rival's grumbles are its own business.
+func say(text: String) -> void:
+	if not good:
+		Events.say(text)
+
+
 ## Says that the store has run out of [param kind], but not too often.
 func report_shortage(kind: String, text := "") -> void:
 	var now := Time.get_ticks_msec()
 	if now - _last_shortage.get(kind, -1000000) < Balance.SHORTAGE_MESSAGE_INTERVAL * 1000.0:
 		return
 	_last_shortage[kind] = now
-	Events.say(text if text != "" else Quips.shortage(kind))
+	say(text if text != "" else Quips.shortage(kind))
 
 
 func build_storehouse(at: Vector3) -> Storehouse:
-	storehouse = Storehouse.new()
-	storehouse.settlement = self
-	add_child(storehouse)
-	storehouse.global_position = at
+	var store := Storehouse.new()
+	store.settlement = self
+	add_child(store)
+	store.global_position = at
 	var rect := BuildingDefs.footprint_rect(at, Vector2(Storehouse.SIZE.x, Storehouse.SIZE.z), 0)
-	_register(storehouse, rect, true)
-	return storehouse
+	_register(store, rect, true)
+	return store
+
+
+## The nearest store to [param point], or null if there is none.
+func store_for(point: Vector3) -> Storehouse:
+	var best: Storehouse = null
+	var best_d := INF
+	for store in stores:
+		if not is_instance_valid(store) or store.is_queued_for_deletion():
+			continue
+		var d := _flat_distance(store.global_position, point)
+		if d < best_d:
+			best_d = d
+			best = store
+	return best
+
+
+## The settlement that owns [param node] (a building or a site), or null
+## for things that belong to nobody, such as trees.
+static func owner_of(node: Node) -> Settlement:
+	if node == null or not is_instance_valid(node) or not node.has_meta("settlement"):
+		return null
+	var owner_settlement = node.get_meta("settlement")
+	return owner_settlement if is_instance_valid(owner_settlement) else null
 
 
 func build_field(at: Vector3, size := Vector2(14.0, 10.0)) -> Field:
@@ -446,6 +560,19 @@ func build_altar(at: Vector3, quarter := 0) -> Altar:
 	return altar
 
 
+## A finished temple, straight away: the good god's if this village is
+## good (for the rival village and tests).
+func build_temple(at: Vector3, quarter := 0) -> Temple:
+	var rect := BuildingDefs.footprint_rect(at, BuildingDefs.size(BuildingDefs.Kind.TEMPLE), quarter)
+	var ground := _level_ground(at, rect)
+	var temple_node := Temple.new()
+	temple_node.good = good
+	add_child(temple_node)
+	temple_node.global_transform = Transform3D(Basis(Vector3.UP, quarter * PI * 0.5), Vector3(at.x, ground, at.z))
+	_register(temple_node, rect, true)
+	return temple_node
+
+
 # --- Construction -------------------------------------------------------
 
 ## Why a [param kind] can't go at [param at] turned by [param quarter]
@@ -468,11 +595,11 @@ func can_place(kind: BuildingDefs.Kind, at: Vector3, quarter := 0) -> String:
 		return "Your followers cannot build on water."
 	if high - low > Balance.BUILD_MAX_RISE:
 		return "Too steep to build on."
-	if storehouse and not in_influence(at):
+	if not stores.is_empty() and not in_influence(at):
 		return "Outside your influence."
 	var spaced := rect.grow(BUILDING_GAP)
-	for other: Node in _footprints:
-		if is_instance_valid(other) and spaced.intersects(_footprints[other]):
+	for other: Rect2 in all_footprints():
+		if spaced.intersects(other):
 			return "Something is already built there."
 	var clear := rect.grow(0.5)
 	for node in get_tree().get_nodes_in_group("trees"):
@@ -507,7 +634,7 @@ func place_site(kind: BuildingDefs.Kind, at: Vector3, quarter := 0) -> Construct
 		if villager.job == Jobs.Job.BUILDER:
 			villager.poke()
 	var drafted := _draft_builders(site)
-	Events.say(Quips.site_placed(site.display_name(), drafted))
+	say(Quips.site_placed(site.display_name(), drafted))
 	return site
 
 
@@ -551,33 +678,92 @@ func _on_site_completed(site: ConstructionSite, building: Node3D) -> void:
 	add_child(building)
 	building.global_transform = site.global_transform
 	_register(building, site.footprint_rect(), BuildingDefs.blocks(site.kind))
-	Events.say(Quips.built(site.display_name()))
+	say(Quips.built(site.display_name()))
 	building_finished.emit(building)
 
 
 ## Records a building's footprint, and makes it solid to walkers if
 ## [param solid]. Footprints are forgotten when the building goes.
 func _register(building: Node3D, rect: Rect2, solid: bool) -> void:
-	_footprints[building] = rect
-	if building != storehouse and not building is ConstructionSite:
-		buildings.append(building)
-		influence_changed.emit()
 	if solid and terrain:
 		# Every cell the walls overlap is blocked, so shrink the rectangle a
 		# little: a wall that only grazes a cell shouldn't close it.
 		terrain.nav().block_rect(building.get_instance_id(), rect.grow(-0.4))
-	building.tree_exiting.connect(_on_building_gone.bind(building))
+	_take_building(building, rect)
+
+
+## Makes [param building] (already placed and blocking) this village's.
+func _take_building(building: Node3D, rect: Rect2) -> void:
+	_footprints[building] = rect
+	building.set_meta("settlement", self)
+	if building is Storehouse:
+		var store := building as Storehouse
+		store.settlement = self
+		stores.append(store)
+		if storehouse == null or not is_instance_valid(storehouse):
+			storehouse = store
+		influence_changed.emit()
+	elif building is ConstructionSite:
+		var site := building as ConstructionSite
+		site.settlement = self
+		if not sites.has(site):
+			sites.append(site)
+		if not site.completed.is_connected(_on_site_completed):
+			site.completed.connect(_on_site_completed)
+	else:
+		buildings.append(building)
+		influence_changed.emit()
+	var callback := _on_building_gone.bind(building)
+	_exit_callbacks[building] = callback
+	building.tree_exiting.connect(callback)
+
+
+## Lets go of [param building] without removing it (another village is
+## taking it over).
+func _release_building(building: Node3D) -> void:
+	if _exit_callbacks.has(building):
+		if building.tree_exiting.is_connected(_exit_callbacks[building]):
+			building.tree_exiting.disconnect(_exit_callbacks[building])
+		_exit_callbacks.erase(building)
+	if building is ConstructionSite and building.completed.is_connected(_on_site_completed):
+		building.completed.disconnect(_on_site_completed)
+	_forget_building(building)
 
 
 func _on_building_gone(building: Node3D) -> void:
+	_exit_callbacks.erase(building)
+	_forget_building(building)
+	if terrain:
+		terrain.nav().unblock(building.get_instance_id())
+
+
+func _forget_building(building: Node3D) -> void:
 	_footprints.erase(building)
 	if building is ConstructionSite:
 		sites.erase(building)
+	if building is Storehouse:
+		stores.erase(building)
+		if storehouse == building:
+			storehouse = stores[0] if not stores.is_empty() else null
+		influence_changed.emit()
 	if buildings.has(building):
 		buildings.erase(building)
 		influence_changed.emit()
-	if terrain:
-		terrain.nav().unblock(building.get_instance_id())
+
+
+## Every village's footprints: buildings and sites, the rivals' included.
+func all_footprints() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var villages: Array = get_tree().get_nodes_in_group("settlements") if is_inside_tree() else [self]
+	if not villages.has(self):
+		villages.append(self)
+	for village: Settlement in villages:
+		if village.is_queued_for_deletion() or village.terrain != terrain:
+			continue
+		for other: Node in village._footprints:
+			if is_instance_valid(other):
+				out.append(village._footprints[other])
+	return out
 
 
 ## Flattens the ground under [param rect] to its average height, and
@@ -588,9 +774,8 @@ func _level_ground(at: Vector3, rect: Rect2) -> float:
 	# Leave the ground under everything already built alone, out to the
 	# next grid vertex so the slope between vertices doesn't tilt it either.
 	var keep: Array[Rect2] = []
-	for other: Node in _footprints:
-		if is_instance_valid(other):
-			keep.append((_footprints[other] as Rect2).grow(terrain.cell_size))
+	for other: Rect2 in all_footprints():
+		keep.append(other.grow(terrain.cell_size))
 	terrain.flatten(Vector3(at.x, 0.0, at.z), reach, ground, 4.0, keep)
 	_reseat(Vector3(at.x, 0.0, at.z), reach + 4.0)
 	return ground
@@ -633,10 +818,7 @@ func spawn_villager(at: Vector3, job: Jobs.Job, villager_name: String, child := 
 	villager.work_center = at
 	add_child(villager)
 	villager.global_position = Vector3(at.x, terrain.height_at(at.x, at.z) if terrain else at.y, at.z)
-	villagers.append(villager)
-	villager.died.connect(_on_villager_died)
-	villager.risen.connect(_on_villager_risen)
-	villager.tree_exiting.connect(_on_villager_gone.bind(villager))
+	_take_villager(villager)
 	return villager
 
 
@@ -644,23 +826,135 @@ func living_count() -> int:
 	return villagers.size()
 
 
+func _take_villager(villager: Villager) -> void:
+	villager.settlement = self
+	if villager.is_alive() and not villagers.has(villager):
+		villagers.append(villager)
+	villager.died.connect(_on_villager_died)
+	villager.risen.connect(_on_villager_risen)
+	var callback := _on_villager_gone.bind(villager)
+	_exit_callbacks[villager] = callback
+	villager.tree_exiting.connect(callback)
+
+
+func _release_villager(villager: Villager) -> void:
+	villagers.erase(villager)
+	if villager.died.is_connected(_on_villager_died):
+		villager.died.disconnect(_on_villager_died)
+	if villager.risen.is_connected(_on_villager_risen):
+		villager.risen.disconnect(_on_villager_risen)
+	if _exit_callbacks.has(villager):
+		if villager.tree_exiting.is_connected(_exit_callbacks[villager]):
+			villager.tree_exiting.disconnect(_exit_callbacks[villager])
+		_exit_callbacks.erase(villager)
+
+
+## Takes [param villager] from whichever village they belonged to: a
+## kidnapping, a defection or a conversion. Unless [param keep_job], they
+## drop their old work and wait where they are; a home in their old
+## village is given up.
+func adopt(villager: Villager, keep_job := false) -> void:
+	var old := villager.settlement
+	if old == self:
+		return
+	if old and is_instance_valid(old):
+		old._release_villager(villager)
+	_take_villager(villager)
+	if villager.has_home() and owner_of(villager.home) != self:
+		villager.home.residents.erase(villager)
+		villager.home = null
+	if not keep_job:
+		villager.set_job(Jobs.Job.NONE, villager.global_position)
+	villager.refresh_look()
+
+
+## Takes over everything [param other] has: its people, its buildings,
+## its stores and the goods in them. [param other] is left an empty husk.
+func absorb(other: Settlement) -> void:
+	if other == self or other.is_converted:
+		return
+	other.is_converted = true
+	for villager in other.villagers.duplicate():
+		adopt(villager, true)
+	# The dead too, so that whoever raises them later gets them.
+	for node in get_tree().get_nodes_in_group("corpses"):
+		var body := node as Villager
+		if body and body.settlement == other:
+			other._release_villager(body)
+			_take_villager(body)
+	for building: Node3D in other._footprints.keys():
+		if not is_instance_valid(building):
+			continue
+		var rect: Rect2 = other._footprints[building]
+		other._release_building(building)
+		_take_building(building, rect)
+		if building is Temple:
+			(building as Temple).set_good(false)
+	for kind: String in other.stock:
+		add_resource(kind, other.stock[kind])
+		other.stock[kind] = 0
+	other.belief = 0.0
+	other.set_physics_process(false)
+	other.converted.emit(self)
+
+
 func _on_villager_died(villager: Villager, cause: String) -> void:
 	villagers.erase(villager)
 	villager_died.emit(villager, cause)
 	if cause == "ritual":
 		return  # The ritual announces itself, once for the whole ring.
-	var altar := altar_under(villager.global_position)
+	var altar := altar_at(get_tree(), villager.global_position)
 	if altar:
-		# Died on the slab: whatever the cause, the god takes it.
-		altar.receive(villager, self, cause != "sacrificed")
+		# Died on the slab: whatever the cause, the altar's god takes it.
+		var taker := owner_of(altar)
+		altar.receive(villager, taker if taker else self, cause != "sacrificed")
 	else:
-		Events.say(Quips.death(villager.villager_name, cause))
+		say(Quips.death(villager.villager_name, cause))
+
+
+## The altar of any village whose slab is under [param point], or null.
+static func altar_at(scene_tree: SceneTree, point: Vector3) -> Altar:
+	for node in scene_tree.get_nodes_in_group("altars"):
+		var altar := node as Altar
+		if altar.is_queued_for_deletion():
+			continue
+		if altar.is_on_slab(point) and absf(point.y - altar.global_position.y) < 4.0:
+			return altar
+	return null
 
 
 func _on_villager_risen(villager: Villager) -> void:
+	if good and player and is_instance_valid(player):
+		# Raised by the evil god, they serve the evil god.
+		player.adopt(villager, true)
+		return
 	if not villagers.has(villager):
 		villagers.append(villager)
 
 
 func _on_villager_gone(villager: Villager) -> void:
 	villagers.erase(villager)
+	_exit_callbacks.erase(villager)
+
+
+# --- A good village's faith ---------------------------------------------
+
+## Worship deepens devotion; awe fades. When awe overtakes devotion, or the
+## village is empty, the player's village takes it over.
+func _keep_faith(delta: float) -> void:
+	if is_converted:
+		return
+	var praying := 0
+	for villager in villagers:
+		if villager.job == Jobs.Job.WORSHIPPER and villager.is_working():
+			praying += 1
+	devotion = minf(devotion + praying * Balance.DEVOTION_PER_WORSHIPPER * delta, maxf(devotion, Balance.DEVOTION_MAX))
+	awe = maxf(awe - Balance.AWE_DECAY * delta, 0.0)
+	if player == null or not is_instance_valid(player) or player.is_converted:
+		return
+	if villagers.is_empty():
+		Events.say(Quips.village_emptied(village_name))
+		player.absorb(self)
+	elif awe >= devotion and awe >= Balance.AWE_TO_CONVERT:
+		Events.say(Quips.village_converted(village_name))
+		player.absorb(self)

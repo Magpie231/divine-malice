@@ -71,7 +71,7 @@ func _physics_process(delta: float) -> void:
 
 func _absorb(prop: Grabbable, kind: String, amount: int) -> void:
 	settlement.add_resource(kind, amount)
-	Events.say(Quips.delivery(kind, amount))
+	Settlement.tell_about(self, Quips.delivery(kind, amount))
 	prop.queue_free()
 
 
@@ -101,7 +101,7 @@ func burn_out() -> void:
 		for kind: String in ["wood", "food"]:
 			var lost := floori(settlement.stock.get(kind, 0) * Balance.STOREHOUSE_FIRE_LOSS)
 			settlement.take_resource(kind, lost)
-	Events.say(Quips.burned_down("Storehouse"))
+	Settlement.tell_about(self, Quips.burned_down("Storehouse"))
 
 
 ## The village granary: a broad clay store under two scooped reed roofs,

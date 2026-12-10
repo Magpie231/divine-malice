@@ -12,6 +12,8 @@ const SACRIFICE_COLOR := Color(0.95, 0.20, 0.30)
 ## Plague's sickly yellow-green, and the cold green of the risen dead.
 const MIASMA_COLOR := Color(0.55, 0.60, 0.22, 0.35)
 const RAISE_COLOR := Color(0.45, 0.85, 0.55)
+## The good god's gold, for healing.
+const BLESSING_COLOR := Color(1.0, 0.82, 0.38)
 
 
 ## Flames sized to [param extent] (metres), to add as a child of whatever
@@ -188,6 +190,11 @@ static func sacrifice(parent: Node, point: Vector3, size := 1.0) -> Node3D:
 ## Green wisps rising from a corpse as it gets up again. Frees itself.
 static func raise(parent: Node, point: Vector3) -> Node3D:
 	return _soul_burst(parent, point, 0.8, RAISE_COLOR, Assets.FX_RAISE)
+
+
+## Gold motes rising around someone the good god has healed. Frees itself.
+static func blessing(parent: Node, point: Vector3) -> Node3D:
+	return _soul_burst(parent, point, 0.7, BLESSING_COLOR, Assets.FX_BLESSING)
 
 
 ## A low, slow, sickly haze of [param radius] metres, for the plague's
