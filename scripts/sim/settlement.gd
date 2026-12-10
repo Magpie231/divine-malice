@@ -929,8 +929,7 @@ func build_house(at: Vector3, quarter := 0) -> House:
 	return house
 
 
-## A finished nursery, straight away (for tests).
-## A finished pest house at [param at] (for setting up a village, and tests).
+## A finished pest house at [param at] (for the good god, and tests).
 func build_pest_house(at: Vector3, quarter := 0) -> PestHouse:
 	var rect := BuildingDefs.footprint_rect(at, BuildingDefs.size(BuildingDefs.Kind.PEST_HOUSE), quarter)
 	var ground := _level_ground(at, rect)
@@ -941,6 +940,7 @@ func build_pest_house(at: Vector3, quarter := 0) -> PestHouse:
 	return pest_house
 
 
+## A finished nursery, straight away (for tests).
 func build_nursery(at: Vector3, quarter := 0) -> Nursery:
 	var rect := BuildingDefs.footprint_rect(at, BuildingDefs.size(BuildingDefs.Kind.NURSERY), quarter)
 	var ground := _level_ground(at, rect)

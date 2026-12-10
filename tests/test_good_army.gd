@@ -363,3 +363,28 @@ func test_a_farmer_armed_leaves_his_field_to_a_woman() -> void:
 	check(god.army_target() > 1, "room for two (%d of %d adults)" % [god.army_target(), rival.adult_count()])
 	check(god.train_defender() == farmer, "then the farmer")
 	check(wife.job == Jobs.Job.FARMER and wife.work_center.distance_to(Vector3(50, 5, 10)) < 0.5, "and his field passes to a woman")
+
+
+func test_the_good_god_puts_up_a_pest_house_when_healing_runs_out() -> void:
+	var w := _world()
+	var rival: Settlement = w.rival
+	var god: GoodGod = w.god
+	var well := _person(rival, Vector3(40, 5, 6), "Ayo")
+	await tree.process_frame
+	check(god.raise_pest_house() == null, "no plague, no pest house")
+	rival.belief = 0.0
+	var sick := _person(rival, Vector3(42, 5, 4), "Bisi")
+	sick.health = Villager.Health.SICK
+	sick.health_time = 1000.0
+	var pest_house := god.raise_pest_house()
+	check(pest_house != null and rival.pest_houses().size() == 1, "the plague gets past the healing, and a pest house appears")
+	if pest_house == null:
+		return
+	check(pest_house.global_position.distance_to(rival.storehouse.global_position) >= 25.0, "at a polite distance from the homes")
+	check(god.raise_pest_house() == null, "one is enough")
+	var other := _person(rival, Vector3(44, 5, 4), "Chidi")
+	other.health = Villager.Health.SICK
+	other.health_time = 1000.0
+	other.on_sicken()
+	check(other.sickbed == pest_house, "the next to fall sick takes a mat there")
+	check(well.sickbed == null, "and the well stay at home")

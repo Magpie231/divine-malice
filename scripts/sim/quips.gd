@@ -362,6 +362,10 @@ static func good_threat(level: int) -> String:
 			return "Your village now frightens the good god. Its faithful will come often, in numbers, and they won't leave early."
 
 
+static func good_pest_house() -> String:
+	return "A pest house has appeared overnight, freshly whitewashed, with flowers on the gate. The sick are being made very comfortable, over there."
+
+
 static func good_volunteers(count: int) -> String:
 	return "A new house has appeared, freshly whitewashed. %d volunteers have moved in, eager to help." % count
 

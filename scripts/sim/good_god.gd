@@ -55,6 +55,7 @@ func step(dt: float) -> void:
 	if _heal_timer <= 0.0:
 		_heal_timer = Balance.GOOD_HEAL_INTERVAL
 		heal()
+		raise_pest_house()
 	_rain_timer -= dt
 	if _rain_timer <= 0.0:
 		_rain_timer = Balance.GOOD_RAIN_INTERVAL
@@ -312,18 +313,10 @@ func reinforce() -> Array[Villager]:
 	if store == null:
 		return arrived
 	var house: House = null
-	var centre := store.global_position
-	for ring: float in [13.0, 17.0, 21.0, 25.0, 29.0]:
-		for k: int in 12:
-			var a := k * TAU / 12.0 + ring * 0.37
-			var p := centre + Vector3(cos(a), 0.0, sin(a)) * ring
-			p.y = settlement.terrain.height_at(p.x, p.z)
-			if settlement.can_place(BuildingDefs.Kind.HOUSE, p) == "":
-				house = settlement.build_house(p)
-				break
-		if house:
-			break
-	var door := house.door_point() if house else centre
+	var spot := _free_spot(BuildingDefs.Kind.HOUSE, store.global_position, [13.0, 17.0, 21.0, 25.0, 29.0])
+	if spot != Vector3.INF:
+		house = settlement.build_house(spot)
+	var door := house.door_point() if house else store.global_position
 	for k: int in Balance.THREAT_VOLUNTEERS:
 		var v := settlement.spawn_villager(door + Vector3(k * 1.2, 0.0, 1.5), Jobs.Job.NONE, Names.pick(_rng), false, 0)
 		arrived.append(v)
@@ -332,6 +325,37 @@ func reinforce() -> Array[Villager]:
 	settlement.assign_homes()
 	Settlement.tell(settlement, Quips.good_volunteers(arrived.size()))
 	return arrived
+
+
+## The first free spot for a [param kind] on rings of [param rings] metres
+## around [param centre], or Vector3.INF.
+func _free_spot(kind: BuildingDefs.Kind, centre: Vector3, rings: Array) -> Vector3:
+	for ring: float in rings:
+		for k: int in 12:
+			var a := k * TAU / 12.0 + ring * 0.37
+			var p := centre + Vector3(cos(a), 0.0, sin(a)) * ring
+			p.y = settlement.terrain.height_at(p.x, p.z)
+			if settlement.can_place(kind, p) == "":
+				return p
+	return Vector3.INF
+
+
+## When the plague gets past the healing (the belief has run out), the good
+## god puts up a pest house overnight, at a polite distance from the homes.
+## Returns it, or null if none was needed or there was no room.
+func raise_pest_house() -> PestHouse:
+	var store := settlement.storehouse
+	if store == null or not settlement.pest_houses().is_empty():
+		return null
+	if not settlement.villagers.any(func(v: Villager) -> bool: return v.health == Villager.Health.SICK):
+		return null
+	var spot := _free_spot(BuildingDefs.Kind.PEST_HOUSE, store.global_position, [26.0, 31.0, 36.0, 42.0, 48.0])
+	if spot == Vector3.INF:
+		return null
+	var pest_house := settlement.build_pest_house(spot)
+	Effects.blessing(settlement, pest_house.global_position + Vector3.UP * 2.0)
+	Settlement.tell(settlement, Quips.good_pest_house())
+	return pest_house
 
 
 ## Defenders standing about away from their posts (a raid over, or a

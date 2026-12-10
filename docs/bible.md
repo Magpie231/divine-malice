@@ -27,7 +27,7 @@ The living reference for what this game *is*: its vision, tone, look and convent
 
 ## Sound
 
-**Status: provisional** (Claude's proposal, 2026-12-10; Magpie has settled the screams). The game now has synthesised placeholder sounds that follow this direction.
+**Status: approved** (Claude's proposal, with screams added and the rest approved by Magpie, 2026-12-10). The game has synthesised placeholder sounds that follow this direction until recordings arrive (WI-26).
 
 - **The mortals sound small, dry and handmade.** Wood knocks, clay thuds, reed rustles, a spade in red earth. Their tools are close and percussive, never orchestral.
 - **The god sounds enormous and a little ridiculous.** Miracles are low, slow and heavy: a rumble that takes its time, a boom with a long tail. Thunder rolls. A miracle you can't afford gets a flat, deflating "bwomp".
@@ -148,7 +148,7 @@ Corruption uses purple-black scorch and mauve ash. Exact shader and material val
 - How should corruption spread through terrain and buildings, and how should it affect villagers?
 - Villagers are hard to see from the default camera height. Check whether silhouettes, cloth accents and loads are clear in the approved style. Use the results to tune contrast or camera zoom.
 - Do the good gods have a visible avatar, or only their followers and glowing works?
-- Music and sound direction: a provisional direction is in "Sound" above, awaiting Magpie.
+- Music: none yet. The "Sound" section says what it should be like if it comes.
 
 ## Change log
 
@@ -188,3 +188,4 @@ Corruption uses purple-black scorch and mauve ash. Exact shader and material val
 - **2026-12-10:** Quarantine (Magpie's call). The pest house is a shabby clay hut in a fenced yard of reed mats, with a yellow-green rag on a pole by the gate. The comedy is the family's relief, not the patient's suffering ("The family has aired the bed.", "Visiting hours are never."). Asked for art as WI-25.
 - **2026-12-10:** Sound (Magpie asked for placeholder SFX). Added a provisional "Sound" section: small, dry, handmade sounds for the mortals; enormous, slightly ridiculous ones for the god; no screams; saccharine chimes for the good god; wooden tines for the interface. Every sound is a synthesised placeholder until recordings arrive through the audio slots (WI-26).
 - **2026-12-10:** Screams (Magpie: "There should be screams of course, when villagers are set on fire or the village is burning"). Replaced "Villagers don't scream" in the Sound section: villagers scream while burning, when thrown hard (cut off by the landing), and when a building catches fire; a witness shrieks at a violent death. Voices are pitched by sex and age.
+- **2026-12-10:** Magpie approved the Sound section ("All of that sounds good"). Olumbeni's god puts up a whitewashed pest house, with flowers on the gate, when its healing runs out.
