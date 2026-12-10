@@ -160,3 +160,106 @@ func test_defenders_win_a_fair_fight_with_their_god_behind_them() -> void:
 	var guards_left := guards.filter(func(v: Villager) -> bool: return v.is_alive()).size()
 	check(raiders_left == 0, "the raiders are beaten (%d left)" % raiders_left)
 	check(guards_left >= 2, "the shields keep most defenders alive (%d left)" % guards_left)
+
+
+## An army of [param count], with enough villagers behind it that the
+## good god wants that many.
+func _big_army(w: Dictionary, count: int) -> Array[Villager]:
+	for k: int in ceili(count / Balance.GOOD_ARMY_SHARE):
+		_person(w.rival, Vector3(40 + k * 1.5, 5, -8), "Extra%d" % k)
+	return _armed(w, count)
+
+
+func test_the_good_god_sends_raiding_parties() -> void:
+	var w := _world()
+	var god: GoodGod = w.god
+	var rival: Settlement = w.rival
+	var player: Settlement = w.player
+	await tree.process_frame
+	var army := _big_army(w, 6)
+	check(army.size() >= 5, "an army to send (%d)" % army.size())
+	var belief := rival.belief
+	var party := god.send_raid()
+	check(party.size() == Balance.GOOD_RAID_FIRST_PARTY, "the first party is small (%d)" % party.size())
+	check_near(rival.belief, belief - Balance.GOOD_RAID_COST, 0.01, "and costs belief")
+	for v in party:
+		check(v.is_raiding() and not v.is_defending() and v._raid_target == player, "%s is off to raid the evil village" % v.villager_name)
+	check(god.defenders_at_home().size() == army.size() - party.size(), "the rest stay on guard")
+	var second := god.send_raid()
+	check(second.size() == mini(Balance.GOOD_RAID_FIRST_PARTY + 1, (army.size() - party.size()) / 2), "each party is bigger, but never more than half the guard (%d)" % second.size())
+	_run(party, 30.0)
+	check(player.in_influence(party[0].global_position), "they reach the evil god's land")
+
+
+func test_no_raid_without_an_army_or_belief() -> void:
+	var w := _world()
+	var god: GoodGod = w.god
+	var rival: Settlement = w.rival
+	await tree.process_frame
+	_armed(w, Balance.GOOD_RAID_MIN_ARMY - 1)
+	check(god.send_raid().is_empty(), "too few defenders to spare any")
+	_armed(w, 3)
+	rival.belief = Balance.GOOD_RAID_COST - 1.0
+	check(god.send_raid().is_empty(), "nor without the belief to bless them")
+
+
+func test_soldiers_at_home_rally_and_raiders_spare_children() -> void:
+	var w := _world()
+	var player: Settlement = w.player
+	var barracks: Barracks = w.barracks
+	await tree.process_frame
+	var guard := _person(player, Vector3(-30, 5, -12), "Guard")
+	guard.set_job(Jobs.Job.SOLDIER, barracks.global_position, barracks)
+	var child := _person(player, Vector3(-44, 5, 8), "Small")
+	child.is_child = true
+	var adult := _person(player, Vector3(-40, 5, 8), "Big")
+	_big_army(w, 4)
+	var raider: Villager = (w.god as GoodGod).send_raid()[0]
+	raider.global_position = Vector3(-45, 5, 6)
+	check(raider.is_armed_intruder_in(player), "a raider on the evil god's land")
+	check(player.call_to_arms() == 1 and guard.is_defending(), "the soldier at the barracks goes to meet them")
+	check(raider._pick_foe() != child, "the raiders spare children")
+	child.global_position = Vector3(-45, 5, 7)
+	adult.global_position = Vector3(-30, 5, 30)
+	var foe := raider._pick_foe()
+	check(foe != child and foe != null, "even when one is closest (%s)" % (foe.villager_name if foe else "nobody"))
+	check(player.scatter_from_raiders() >= 1, "and the evil god's people run from them")
+
+
+func test_defenders_walk_back_to_their_posts() -> void:
+	var w := _world()
+	var god: GoodGod = w.god
+	await tree.process_frame
+	var army := _armed(w, 2)
+	var d := army[0]
+	d.global_position = Vector3(-20, 5, 0)
+	d.state = Villager.State.IDLE
+	god.recall_soldiers()
+	check(d.state == Villager.State.MOVING and d.job == Jobs.Job.SOLDIER, "an idle defender far from their post heads back, still a defender")
+	_run([d], 40.0)
+	check(d._flat(d.global_position, d.work_center) < 3.0, "and gets there (%.1f m off, state %d)" % [d._flat(d.global_position, d.work_center), d.state])
+
+
+func test_good_raiders_save_two_souls_each_then_go_home() -> void:
+	var w := _world()
+	var player: Settlement = w.player
+	await tree.process_frame
+	_big_army(w, 4)
+	var raider: Villager = (w.god as GoodGod).send_raid()[0]
+	var victim := _person(player, Vector3(-45, 5, 6), "Victim")
+	raider.global_position = Vector3(-45, 5, 5)
+	var heard: Array[String] = []
+	var on_message := func(text: String) -> void: heard.append(text)
+	tree.root.get_node("Events").message.connect(on_message)
+	for _k: int in 60:
+		if not victim.is_alive():
+			break
+		raider._strike(victim)
+	tree.root.get_node("Events").message.disconnect(on_message)
+	check(not victim.is_alive() and victim.cause_of_death == "saved", "a blow from the faithful saves a soul")
+	var about := heard.filter(func(t: String) -> bool: return t.contains("Victim"))
+	check(about.size() == 1, "and the village hears of it once (%d)" % about.size())
+	check(victim.can_rise(), "the saved can still be raised")
+	raider._raid_kills = Balance.GOOD_RAID_KILLS
+	raider.tick(0.1)
+	check(not raider.is_raiding() and raider.job == Jobs.Job.SOLDIER, "two souls saved, the raider heads home")

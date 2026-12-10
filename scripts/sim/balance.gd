@@ -445,3 +445,18 @@ const GOOD_ARMY_MAX := 8
 const GOOD_TRAIN_MIN_FOOD := 20
 ## Defenders stand guard on a ring this far from the village's store.
 const GOOD_GUARD_RADIUS := 14.0
+## The good god's raiding parties: the first sets out this long into the
+## game (seconds), then one every GOOD_RAID_INTERVAL. Each costs belief and
+## needs a fed village with at least GOOD_RAID_MIN_ARMY defenders at home.
+## The first party is GOOD_RAID_FIRST_PARTY strong and each later one
+## brings one more, up to GOOD_RAID_MAX, never more than half the guard.
+const GOOD_RAID_FIRST := 600.0
+const GOOD_RAID_INTERVAL := 300.0
+const GOOD_RAID_COST := 20.0
+const GOOD_RAID_MIN_ARMY := 4
+const GOOD_RAID_FIRST_PARTY := 2
+const GOOD_RAID_MAX := 5
+## A good raider goes home after saving this many souls, or after this long
+## (seconds) away, whichever comes first.
+const GOOD_RAID_KILLS := 2
+const GOOD_RAID_TIME := 120.0

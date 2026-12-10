@@ -3,8 +3,9 @@ extends Node
 ## The rival good god, who looks after one [Settlement]: it heals the
 ## village's sick, rains on its fires, turns aside soldiers' blows, trains
 ## an army of defenders who stand guard and fight off raiders, sends the
-## rest of its people running from them, and now and then sends a
-## missionary to talk the evil god's most miserable followers round. It
+## rest of its people running from them, sends raiding parties against the
+## evil god's village, and now and then sends a missionary to talk the
+## evil god's most miserable followers round. It
 ## pays for all of it with its village's belief. It stops once the village
 ## is converted.
 
@@ -15,6 +16,9 @@ var _rain_timer := 0.0
 var _mission_timer := Balance.MISSIONARY_INTERVAL
 var _flee_timer := 0.0
 var _train_timer := 0.0
+var _raid_timer := Balance.GOOD_RAID_FIRST
+## Raiding parties sent so far: each is one stronger than the last.
+var raids_sent := 0
 var _alarm_quiet := INF
 var _last_shield_message := -INF
 var _rng := RandomNumberGenerator.new()
@@ -57,12 +61,17 @@ func step(dt: float) -> void:
 	if _train_timer <= 0.0:
 		_train_timer = Balance.GOOD_TRAIN_INTERVAL
 		train_defender()
+	_raid_timer -= dt
+	if _raid_timer <= 0.0:
+		# If it can't go now (no army, no belief, no food), it tries again soon.
+		_raid_timer = Balance.GOOD_RAID_INTERVAL if not send_raid().is_empty() else 20.0
 	_alarm_quiet += dt
 	_flee_timer -= dt
 	if _flee_timer <= 0.0:
 		_flee_timer = 0.5
 		call_to_arms()
 		scatter_from_raiders()
+		recall_soldiers()
 	if missionary:
 		_tend_mission(dt)
 	else:
@@ -153,26 +162,13 @@ func guard_post(k: int) -> Vector3:
 	return centre + Vector3(cos(a), 0.0, sin(a)) * Balance.GOOD_GUARD_RADIUS
 
 
-## Sends every defender who isn't already fighting after the armed
-## intruders on the village's land. Returns how many were sent.
+## Sends every defender who isn't already fighting (or away raiding) after
+## the armed intruders on the village's land. Returns how many were sent.
 func call_to_arms() -> int:
-	var intruders: Array[Villager] = []
-	for node in settlement.get_tree().get_nodes_in_group("villagers"):
-		var v := node as Villager
-		if v.is_armed_intruder_in(settlement):
-			intruders.append(v)
+	var intruders := settlement.armed_intruders()
 	if intruders.is_empty():
 		return 0
-	var sent := 0
-	for defender in defenders():
-		if defender.is_defending() or defender.is_held:
-			continue
-		var nearest := intruders[0]
-		for v in intruders:
-			if _flat_distance(v.global_position, defender.global_position) < _flat_distance(nearest.global_position, defender.global_position):
-				nearest = v
-		if defender.defend(nearest.global_position):
-			sent += 1
+	var sent := settlement.call_to_arms(intruders)
 	if sent > 0 and _alarm_quiet > 30.0:
 		Settlement.tell(settlement, Quips.good_call_to_arms(settlement.village_name))
 	_alarm_quiet = 0.0
@@ -182,26 +178,59 @@ func call_to_arms() -> int:
 ## The village's people run from any raider near them (its defenders stand
 ## their ground). Returns how many ran.
 func scatter_from_raiders() -> int:
-	var raiders: Array[Villager] = []
-	for node in settlement.get_tree().get_nodes_in_group("villagers"):
-		var v := node as Villager
-		if v.is_raiding() and v.settlement != settlement:
-			raiders.append(v)
-	if raiders.is_empty():
-		return 0
-	var ran := 0
-	for villager in settlement.villagers:
-		var nearest: Villager = null
-		var nearest_d := Balance.FLEE_RADIUS
-		for raider in raiders:
-			var d := _flat_distance(raider.global_position, villager.global_position)
-			if d < nearest_d:
-				nearest_d = d
-				nearest = raider
-		if nearest and villager.state != Villager.State.MOVING and villager.job != Jobs.Job.SOLDIER:
-			villager.flee_from(nearest.global_position)
-			ran += 1
-	return ran
+	return settlement.scatter_from_raiders()
+
+
+## Defenders the village could send raiding now: at home, on their feet,
+## not fighting.
+func defenders_at_home() -> Array[Villager]:
+	var out: Array[Villager] = []
+	for v in defenders():
+		if not v.is_raiding() and not v.is_held and v.is_on_foot():
+			out.append(v)
+	return out
+
+
+## How many the next raiding party takes from [param at_home] defenders.
+func raid_party_size(at_home: int) -> int:
+	return mini(mini(Balance.GOOD_RAID_FIRST_PARTY + raids_sent, Balance.GOOD_RAID_MAX), at_home / 2)
+
+
+## Sends a party of defenders to raid the evil god's village, if the
+## village can spare them, pay and feed them, and isn't under attack
+## itself. Returns the party (empty if none went).
+func send_raid() -> Array[Villager]:
+	var party: Array[Villager] = []
+	var player := Settlement.player
+	if player == null or not is_instance_valid(player) or player.is_converted or player.storehouse == null:
+		return party
+	if not settlement.armed_intruders().is_empty():
+		return party  # Busy at home.
+	var at_home := defenders_at_home()
+	if at_home.size() < Balance.GOOD_RAID_MIN_ARMY or settlement.stock.food < Balance.GOOD_TRAIN_MIN_FOOD:
+		return party
+	if not settlement.spend_belief(Balance.GOOD_RAID_COST):
+		return party
+	var target := player.storehouse.global_position
+	# Those on the side facing the evil village go.
+	at_home.sort_custom(func(a: Villager, b: Villager) -> bool:
+		return _flat_distance(a.global_position, target) < _flat_distance(b.global_position, target))
+	for v in at_home.slice(0, raid_party_size(at_home.size())):
+		if v.raid(target, player):
+			party.append(v)
+	if party.is_empty():
+		return party
+	raids_sent += 1
+	Events.say(Quips.good_raid(party.size(), settlement.village_name))
+	return party
+
+
+## Defenders standing about away from their posts (a raid over, or a
+## fight won) walk back to them.
+func recall_soldiers() -> void:
+	for v in defenders():
+		if v.state == Villager.State.IDLE and _flat_distance(v.global_position, v.work_center) > 8.0:
+			v.return_to_post()
 
 
 ## Sends a rain cloud over a fire in the village, if there is one, no rain

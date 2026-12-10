@@ -41,6 +41,8 @@ var devotion := 0.0
 ## How much the evil god's displays have impressed a good village.
 var awe := 0.0
 var _fire_timer := 0.0
+var _guard_timer := 0.0
+var _rally_quiet := INF
 ## Set once a good village has been absorbed; it is an empty husk after.
 var is_converted := false
 ## The good god watching over this village, if any (a [GoodGod]).
@@ -91,6 +93,17 @@ func simulate_life(delta: float) -> void:
 		_fire_timer = 1.0
 		fight_fires()
 		bury_the_dead()
+	_rally_quiet += delta
+	_guard_timer -= delta
+	if _guard_timer <= 0.0 and guardian == null:
+		# A good village's god does this itself, and has its own things to say.
+		_guard_timer = 0.5
+		var intruders := armed_intruders()
+		if not intruders.is_empty():
+			if call_to_arms(intruders) > 0 and _rally_quiet > 30.0:
+				say(Quips.soldiers_rally())
+			_rally_quiet = 0.0
+		scatter_from_raiders()
 	for villager in villagers.duplicate():
 		if not is_instance_valid(villager) or not villager.is_alive():
 			continue
@@ -117,6 +130,68 @@ func simulate_life(delta: float) -> void:
 	_report_mood()
 	if good:
 		_keep_faith(delta)
+
+
+# --- Defence --------------------------------------------------------------
+
+## Everyone else's soldiers and raiders on this village's land.
+func armed_intruders() -> Array[Villager]:
+	var out: Array[Villager] = []
+	if not is_inside_tree():
+		return out
+	for node in get_tree().get_nodes_in_group("villagers"):
+		var v := node as Villager
+		if v and v.is_armed_intruder_in(self):
+			out.append(v)
+	return out
+
+
+## Sends every soldier at home (not already out raiding or fighting) after
+## the nearest armed intruder on the village's land (all of them, unless
+## [param intruders] is given). Returns how many went.
+func call_to_arms(intruders: Array[Villager] = []) -> int:
+	if intruders.is_empty():
+		intruders = armed_intruders()
+	if intruders.is_empty():
+		return 0
+	var sent := 0
+	for soldier in villagers:
+		if soldier.job != Jobs.Job.SOLDIER or not soldier.is_alive() or soldier.is_raiding() or soldier.is_held:
+			continue
+		var nearest := intruders[0]
+		for v in intruders:
+			if _flat_distance(v.global_position, soldier.global_position) < _flat_distance(nearest.global_position, soldier.global_position):
+				nearest = v
+		if soldier.defend(nearest.global_position):
+			sent += 1
+	return sent
+
+
+## The village's people run from any raider near them (its soldiers stand
+## their ground). Returns how many ran.
+func scatter_from_raiders() -> int:
+	if not is_inside_tree():
+		return 0
+	var raiders: Array[Villager] = []
+	for node in get_tree().get_nodes_in_group("villagers"):
+		var v := node as Villager
+		if v and v.is_raiding() and v.settlement != self and not v.is_defending():
+			raiders.append(v)
+	if raiders.is_empty():
+		return 0
+	var ran := 0
+	for villager in villagers:
+		var nearest: Villager = null
+		var nearest_d := Balance.FLEE_RADIUS
+		for raider in raiders:
+			var d := _flat_distance(raider.global_position, villager.global_position)
+			if d < nearest_d:
+				nearest_d = d
+				nearest = raider
+		if nearest and villager.state != Villager.State.MOVING and villager.job != Jobs.Job.SOLDIER:
+			villager.flee_from(nearest.global_position)
+			ran += 1
+	return ran
 
 
 # --- Fear and despair ---------------------------------------------------

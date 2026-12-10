@@ -111,6 +111,9 @@ var _defending := false
 var _scan_timer := 0.0
 var _strike_timer := 0.0
 var _raid_quiet := 0.0
+## How long this raid has lasted, and how many it has killed.
+var _raid_age := 0.0
+var _raid_kills := 0
 ## The burning building they are beating at.
 var fire_target: Node3D
 ## The body they are burying (gravediggers), or who is burying this body.
@@ -634,7 +637,7 @@ func _leave_altar() -> void:
 ## Sends a soldier to kill the people of other villages around
 ## [param point]. A soldier in the hand goes once set down. Returns
 ## whether they went (or will).
-func raid(point: Vector3) -> bool:
+func raid(point: Vector3, against: Settlement = null) -> bool:
 	if not is_alive() or job != Jobs.Job.SOLDIER:
 		return false
 	if not _is_on_foot():
@@ -644,12 +647,14 @@ func raid(point: Vector3) -> bool:
 		return false
 	_release_site()
 	_raid_point = point
-	_raid_target = Settlement.hostile_at(get_tree(), point)
+	_raid_target = against if against else Settlement.hostile_at(get_tree(), point)
 	_defending = false
 	_foe = null
 	_scan_timer = 0.0
 	_strike_timer = Balance.STRIKE_TIME * 0.5
 	_raid_quiet = 0.0
+	_raid_age = 0.0
+	_raid_kills = 0
 	_wandering = false
 	state = State.RAIDING
 	return true
@@ -666,6 +671,17 @@ func defend(point: Vector3) -> bool:
 		return false
 	_raid_target = null
 	_defending = true
+	return true
+
+
+## Walks an idle soldier back to their post (their work centre), job and
+## all. Returns whether they set off.
+func return_to_post() -> bool:
+	if not is_alive() or state != State.IDLE or is_held or carrying != "":
+		return false
+	_wandering = false
+	_dest = work_center
+	state = State.MOVING
 	return true
 
 
@@ -843,6 +859,10 @@ func flee_from(point: Vector3) -> void:
 
 
 func _tick_raid(delta: float) -> void:
+	_raid_age += delta
+	if _satisfied():
+		_end_raid()
+		return
 	_scan_timer -= delta
 	if _scan_timer <= 0.0 or (_foe != null and not _foe_valid(_foe)):
 		_scan_timer = 0.5
@@ -853,8 +873,7 @@ func _tick_raid(delta: float) -> void:
 		if _flat(global_position, _raid_point) < 4.0 or _walk(delta, speed):
 			_raid_quiet += delta
 			if _raid_quiet >= Balance.RAID_GIVE_UP:
-				state = State.IDLE
-				set_job(Jobs.Job.SOLDIER, work_center)  # Back to the barracks.
+				_end_raid()
 		return
 	_raid_quiet = 0.0
 	var gap := _flat(global_position, _foe.global_position)
@@ -875,6 +894,20 @@ func _tick_raid(delta: float) -> void:
 	_strike(_foe)
 
 
+## Whether a good god's raider has done enough: they raid to save souls,
+## not to empty villages.
+func _satisfied() -> bool:
+	if _defending or settlement == null or not settlement.good:
+		return false
+	return _raid_kills >= Balance.GOOD_RAID_KILLS or _raid_age >= Balance.GOOD_RAID_TIME
+
+
+func _end_raid() -> void:
+	_defending = false
+	state = State.IDLE
+	set_job(Jobs.Job.SOLDIER, work_center)  # Back to the barracks, or their post.
+
+
 ## Steps straight at [param point], for the last few metres of a chase.
 func _lunge(point: Vector3, step: float) -> void:
 	var to := Vector2(point.x - global_position.x, point.z - global_position.z)
@@ -890,6 +923,9 @@ func _lunge(point: Vector3, step: float) -> void:
 ## One blow at [param foe]: a fright, and often a death, unless their god
 ## turns it aside.
 func _strike(foe: Villager) -> void:
+	if not foe.is_alive():
+		_foe = null
+		return
 	if _model:
 		_model.strike()
 	foe.add_fear(0.3)
@@ -899,8 +935,13 @@ func _strike(foe: Villager) -> void:
 	if guardian and is_instance_valid(guardian) and guardian.shield(foe):
 		return
 	var their_village := foe.settlement
-	foe.die("slain")
-	Settlement.tell(their_village, Quips.death(foe.villager_name, "slain"))
+	var by_the_good := settlement != null and settlement.good
+	foe.die("saved" if by_the_good else "slain")
+	_raid_kills += 1
+	if their_village and their_village.good:
+		# A good village keeps its own news quiet; the player hears of it here.
+		# (The player's village announces its own dead.)
+		Settlement.tell(their_village, Quips.death(foe.villager_name, "slain"))
 	if GameState.current and settlement == Settlement.player:
 		GameState.current.enemies_slain += 1
 	_foe = null
@@ -922,10 +963,11 @@ func _pick_foe() -> Villager:
 				best = v
 		return best
 	var target_alive := _raid_target != null and is_instance_valid(_raid_target) and not _raid_target.is_converted
+	var merciful := settlement != null and settlement.good
 	for node in get_tree().get_nodes_in_group("villagers"):
 		var v := node as Villager
-		if not _foe_valid(v):
-			continue
+		if not _foe_valid(v) or (merciful and v.is_child):
+			continue  # The good god's raiders spare children. They are not monsters.
 		var d := _flat(v.global_position, global_position)
 		# Anyone near where they were sent and within a chase; and the raided
 		# village's own people anywhere on its land, so nobody hides at the edge.

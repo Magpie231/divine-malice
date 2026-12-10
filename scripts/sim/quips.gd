@@ -30,6 +30,10 @@ const DEATHS := {
 		"%s has been put to the spear. It was not a fair fight. It was never meant to be.",
 		"%s met one of your soldiers. Briefly.",
 	],
+	"saved": [
+		"%s has been saved from you by the faithful of a better god. Permanently.",
+		"The faithful have saved %s's soul. The rest of %s stays here.",
+	],
 	"plague": [
 		"%s has died of the plague. Nobody is volunteering to move the body.",
 		"The plague has taken %s. It is not giving them back.",
@@ -313,6 +317,14 @@ static func good_recruit(villager_name: String) -> String:
 
 static func good_call_to_arms(_village: String) -> String:
 	return "The defenders are coming for your soldiers. They have prayed about it first."
+
+
+static func good_raid(count: int, village: String) -> String:
+	return "%d of %s's faithful are marching on your village to save your followers from you. With spears." % [count, village]
+
+
+static func soldiers_rally() -> String:
+	return "Your soldiers leave off drilling to deal with the visitors."
 
 
 static func shielded(villager_name: String) -> String:
