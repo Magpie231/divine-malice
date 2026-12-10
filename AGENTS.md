@@ -222,7 +222,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-23 · Grave
-- **Status:** open
+- **Status:** in progress
 - **Slot:** `assets/models/props/grave.glb`
 - **What:** where a follower was buried by their neighbours: a low mound of turned earth about 0.9 × 2 m and 0.35 m high, its long side along Z, with a rough wooden stake at the −Z end. Origin at ground level in the centre. Dug in a hurry, with no love: a crooked stake, maybe a dropped spade. Dozens may exist, and they sink away after fifteen minutes (the game removes them).
 - **Budget:** under 300 triangles.
