@@ -85,11 +85,11 @@ static func _push(at: Vector3, centre: Vector3, radius: float, strength: float) 
 
 ## Corpses near [param point] that Raise the Dead can lift: adults, not
 ## burned to a crisp, not already fallen apart, not in the hand.
-static func raisable_corpses(tree: SceneTree, point: Vector3) -> Array[Villager]:
+static func raisable_corpses(tree: SceneTree, point: Vector3, radius := Balance.RAISE_RADIUS) -> Array[Villager]:
 	var out: Array[Villager] = []
 	for node in tree.get_nodes_in_group("corpses"):
 		var v := node as Villager
-		if v and v.can_rise() and Vector2(v.global_position.x - point.x, v.global_position.z - point.z).length() <= Balance.RAISE_RADIUS:
+		if v and v.can_rise() and Vector2(v.global_position.x - point.x, v.global_position.z - point.z).length() <= radius:
 			out.append(v)
 	return out
 
@@ -102,6 +102,63 @@ static func raisable_graves(tree: SceneTree, point: Vector3) -> Array[Grave]:
 		if g and g.can_rise() and Vector2(g.global_position.x - point.x, g.global_position.z - point.z).length() <= Balance.RAISE_RADIUS:
 			out.append(g)
 	return out
+
+
+## Graves within Open the Graves' reach of [param point] that still hold
+## someone who could get up, however old.
+static func openable_graves(tree: SceneTree, point: Vector3) -> Array[Grave]:
+	var out: Array[Grave] = []
+	for node in tree.get_nodes_in_group("graves"):
+		var g := node as Grave
+		if g and g.can_be_opened() and Vector2(g.global_position.x - point.x, g.global_position.z - point.z).length() <= Balance.OPEN_GRAVES_RADIUS:
+			out.append(g)
+	return out
+
+
+## Open the Graves: every grave near [param point] gives up its dead, and
+## every body lying there gets up, all for the evil god. Returns how many.
+static func open_graves(parent: Node, point: Vector3) -> int:
+	if Settlement.player == null:
+		return 0
+	var raised := 0
+	for v in raisable_corpses(parent.get_tree(), point, Balance.OPEN_GRAVES_RADIUS):
+		Effects.raise(parent, v.global_position)
+		v.rise()
+		raised += 1
+	for g in openable_graves(parent.get_tree(), point):
+		var at := g.global_position
+		if g.rise_for(Settlement.player, true):
+			Effects.raise(parent, at)
+			Effects.dust(parent, at, 1.2)
+			raised += 1
+	if raised > 0:
+		Events.terrify(point, Balance.FEAR_OF_MIRACLE * 1.5, Balance.MIRACLE_FEAR_RADIUS * 1.5)
+		Events.say(Quips.graves_opened(raised))
+	return raised
+
+
+## The god's soldiers within Bloodlust's reach of [param point].
+static func bloodlust_soldiers(settlement: Settlement, point: Vector3) -> Array[Villager]:
+	var out: Array[Villager] = []
+	if settlement == null:
+		return out
+	for v in settlement.villagers:
+		if v.job == Jobs.Job.SOLDIER and v.is_alive() and not v.undead \
+				and Vector2(v.global_position.x - point.x, v.global_position.z - point.z).length() <= Balance.BLOODLUST_RADIUS:
+			out.append(v)
+	return out
+
+
+## Bloodlust: the soldiers near [param point] go into a frenzy. Returns how many.
+static func bloodlust(parent: Node, settlement: Settlement, point: Vector3) -> int:
+	var frenzied := bloodlust_soldiers(settlement, point)
+	for v in frenzied:
+		v.frenzy(Balance.BLOODLUST_TIME)
+		Effects.sacrifice(parent, v.global_position + Vector3.UP, 0.5)
+	if not frenzied.is_empty():
+		Sound.play(&"war_drum")
+		Events.say(Quips.bloodlust(frenzied.size()))
+	return frenzied.size()
 
 
 ## Whether Raise the Dead has anything to work on near [param point].

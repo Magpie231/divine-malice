@@ -318,6 +318,8 @@ Each item below has a slot path: when the file appears at that path, the game us
 
 **WI-06 variants:** the `spear` mesh appears on soldiers, including the good god's defenders in bleached cloth, and animates with the `strike` clip. The `cloth` material takes the rival’s bleached colour and returns to barkcloth on conversion. The `skin` and `cloth` materials carry the sickness, undead and charred tints.
 
+**Note on Open the Graves and Bloodlust (great miracles):** Open the Graves reuses the raising effect (WI-19) and the procedural dust at each grave; Bloodlust reuses the sacrifice effect (WI-17) at half scale on each soldier and makes the villager's `cloth` material glow the god's red (emission) for its 90 seconds, so keep `cloth` a standard material. Neither needs new art unless the reuse looks wrong.
+
 **Note on the Hellfire great miracle:** its burning stones reuse the fireball model (WI-13) at 0.8 scale, with the fire effect (WI-12) trailing behind them, and each stone bursts with the explosion effect at 4.5 m. No separate asset is needed unless the reuse looks wrong.
 
 ### WI-28 · Well

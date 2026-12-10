@@ -14,6 +14,7 @@ extends Node3D
 
 const TEXT_COLOR := Color(0.96, 0.92, 0.86)
 const DIM_COLOR := Color(0.55, 0.52, 0.50)
+const BAR_FONT_SIZE := 14
 
 @export var god_camera: GodCamera
 @export var god_hand: GodHand
@@ -52,7 +53,7 @@ func _ready() -> void:
 	layer.add_child(_bar)
 	for k: int in MiracleDefs.BAR.size():
 		var label := Label.new()
-		label.add_theme_font_size_override("font_size", 14)
+		label.add_theme_font_size_override("font_size", BAR_FONT_SIZE)
 		label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.8))
 		label.add_theme_constant_override("outline_size", 4)
 		label.mouse_filter = Control.MOUSE_FILTER_STOP  # Click to take it up.
@@ -176,6 +177,11 @@ func check(point: Vector3) -> String:
 		return "Nothing here will catch."
 	if kind == MiracleDefs.Kind.RAISE_DEAD and not MiracleEffects.anyone_to_raise(get_tree(), point):
 		return Quips.no_corpses()
+	if kind == MiracleDefs.Kind.OPEN_GRAVES and MiracleEffects.openable_graves(get_tree(), point).is_empty() \
+			and MiracleEffects.raisable_corpses(get_tree(), point, Balance.OPEN_GRAVES_RADIUS).is_empty():
+		return Quips.no_graves()
+	if kind == MiracleDefs.Kind.BLOODLUST and MiracleEffects.bloodlust_soldiers(settlement, point).is_empty():
+		return Quips.no_soldiers_near()
 	var souls := MiracleDefs.souls(kind)
 	if souls > 0:
 		var altar := settlement.ritual_altar()
@@ -236,6 +242,10 @@ func cast(point: Vector3) -> Variant:
 			var hellfire := Hellfire.create(point, settlement.terrain, _rng.randi())
 			_world().add_child(hellfire)
 			return hellfire
+		MiracleDefs.Kind.OPEN_GRAVES:
+			return MiracleEffects.open_graves(_world(), point)
+		MiracleDefs.Kind.BLOODLUST:
+			return MiracleEffects.bloodlust(_world(), settlement, point)
 	return null
 
 
@@ -359,6 +369,18 @@ func _on_bar_input(event: InputEvent, k: int) -> void:
 		get_viewport().set_input_as_handled()
 
 
+## The key that takes up miracle [param k] on the bar, as the player sees it.
+static func key_label(k: int) -> String:
+	var action := "miracle_%d" % (k + 1)
+	if InputMap.has_action(action):
+		for event in InputMap.action_get_events(action):
+			var key := event as InputEventKey
+			if key:
+				var code := key.keycode if key.keycode != KEY_NONE else key.physical_keycode
+				return "`" if code == KEY_QUOTELEFT else OS.get_keycode_string(code)
+	return str(k + 1)
+
+
 func _refresh_bar() -> void:
 	if _bar_labels.is_empty():
 		return
@@ -373,11 +395,25 @@ func _refresh_bar() -> void:
 		var cost := MiracleDefs.cost(kind)
 		if k == selected and god_hand:
 			cost = cost_at(god_hand.pointer)
-		var text := "%d  %s  (%d)" % [k + 1, MiracleDefs.display_name(kind), roundi(cost)]
+		var key := key_label(k)
+		var text := "%s  %s  (%d)" % [key, MiracleDefs.display_name(kind), roundi(cost)]
 		var souls := MiracleDefs.souls(kind)
 		if souls > 0:
-			text = "%d  %s  (%d + %d souls)" % [k + 1, MiracleDefs.display_name(kind), roundi(cost), souls]
+			text = "%s  %s  (%d + %d)" % [key, MiracleDefs.display_name(kind), roundi(cost), souls]
 		label.text = "[ %s ]" % text if k == selected else text
 		var color := MiracleDefs.color(kind) if k == selected else TEXT_COLOR
 		var ready := belief >= cost and ring >= MiracleDefs.souls(kind)
 		label.add_theme_color_override("font_color", color if ready else DIM_COLOR)
+	_fit_bar()
+
+
+## Shrinks the bar's text until it fits across a narrow window.
+func _fit_bar() -> void:
+	var room := get_viewport().get_visible_rect().size.x - 40.0
+	for font_size: int in range(BAR_FONT_SIZE, 8, -1):
+		var width := float(_bar.get_theme_constant("separation")) * (_bar_labels.size() - 1)
+		for label in _bar_labels:
+			label.add_theme_font_size_override("font_size", font_size)
+			width += label.get_minimum_size().x
+		if width <= room:
+			return

@@ -22,10 +22,16 @@ func can_rise() -> bool:
 	return risable and _age < Balance.GRAVE_FRESH_TIME and not is_queued_for_deletion()
 
 
+## Whether Open the Graves can pull someone out of this grave, however old.
+func can_be_opened() -> bool:
+	return risable and not is_queued_for_deletion()
+
+
 ## Breaks the grave open and returns its occupant, undead, working for
-## [param settlement]. Returns null if it can't rise.
-func rise_for(settlement: Settlement) -> Villager:
-	if not can_rise() or settlement == null:
+## [param settlement]. Returns null if it can't rise. With [param any_age]
+## (Open the Graves), old graves give up their dead too.
+func rise_for(settlement: Settlement, any_age := false) -> Villager:
+	if settlement == null or not (can_be_opened() if any_age else can_rise()):
 		return null
 	var v := settlement.spawn_villager(global_position, Jobs.Job.NONE, buried_name, false, 1 if female else 0)
 	v.rotation.y = rotation.y

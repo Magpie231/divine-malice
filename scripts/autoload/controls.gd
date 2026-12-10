@@ -43,6 +43,8 @@ const DEFAULT_KEYS := {
 	"miracle_7": [KEY_7],
 	"miracle_8": [KEY_8],
 	"miracle_9": [KEY_9],
+	"miracle_10": [KEY_0],
+	"miracle_11": [KEY_QUOTELEFT],
 	"pause": [KEY_P, KEY_PAUSE],
 	"speed_up": [KEY_EQUAL, KEY_KP_ADD],
 	"speed_down": [KEY_MINUS, KEY_KP_SUBTRACT],
