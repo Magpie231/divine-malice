@@ -77,6 +77,11 @@ var _timer := 0.0
 var _search_cooldown := 0.0
 var _shun_cooldown := 0.0
 var _wandering := false
+## Hurrying home out of the rain (a kind of wandering).
+var _sheltering := false
+## The physics frame on which the weather last found this villager under
+## heavy rain.
+var rained_on_frame := -1000
 var _stuck_time := 0.0
 var _rest_time := 0.0
 var _landed := false
@@ -432,6 +437,13 @@ func on_recover() -> void:
 ## keeps going).
 func _bedridden() -> bool:
 	return health == Health.SICK and is_alive() and not undead and not missionary and has_home()
+
+
+## Whether rain is falling here hard enough to send someone idle home.
+func _caught_in_rain() -> bool:
+	if undead or not has_home():
+		return false
+	return Engine.get_physics_frames() - rained_on_frame <= Weather.RAIN_MEMORY_FRAMES
 
 
 ## Off home to lie by the door until it passes, one way or the other.
@@ -1220,12 +1232,19 @@ func _tick_idle(delta: float) -> void:
 			if state != State.IDLE:
 				return
 	if _wandering:
-		if _walk(delta, Balance.WANDER_SPEED):
+		if _walk(delta, Balance.SHELTER_SPEED if _sheltering else Balance.WANDER_SPEED):
 			_wandering = false
 		return
 	_timer -= delta
 	if _timer <= 0.0:
 		_timer = _rng.randf_range(3.0, 7.0)
+		_sheltering = _caught_in_rain()
+		if _sheltering:
+			# Nothing to do and wet: home, to huddle under the eaves.
+			if _flat(global_position, home.door_point()) > 2.5:
+				_dest = home.door_point() + Vector3(_rng.randf_range(-1.5, 1.5), 0.0, _rng.randf_range(0.0, 1.0))
+				_wandering = true
+			return
 		var a := _rng.randf() * TAU
 		var r := _rng.randf() * Balance.WANDER_RADIUS
 		var p := work_center + Vector3(cos(a) * r, 0.0, sin(a) * r)

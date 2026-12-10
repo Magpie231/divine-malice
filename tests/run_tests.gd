@@ -2,7 +2,8 @@ extends SceneTree
 ## Headless test runner. From the project folder:
 ##   godot --headless --path . -s tests/run_tests.gd
 ## Runs every test_* method of every tests/test_*.gd script (each extends
-## TestCase) and exits with status 1 if anything fails.
+## TestCase) and exits with status 1 if anything fails. Set TEST_ONLY to
+## part of a file name to run only the matching files.
 
 
 func _initialize() -> void:
@@ -15,6 +16,9 @@ func _run() -> void:
 		if file.begins_with("test_") and file.ends_with(".gd") and file != "test_case.gd":
 			files.append(file)
 	files.sort()
+	var only := OS.get_environment("TEST_ONLY")
+	if only != "":
+		files = files.filter(func(f: String) -> bool: return f.contains(only))
 	var passed := 0
 	var failed := 0
 	for file in files:

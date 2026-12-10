@@ -22,6 +22,9 @@ static var current: Weather
 ## any gust the god has summoned.
 ## Shortest gap between "blown over" messages (seconds).
 const GALE_MESSAGE_INTERVAL := 20.0
+## How long a villager remembers being rained on (physics frames): a
+## little longer than the half-second between soakings.
+const RAIN_MEMORY_FRAMES := 45
 
 var wind := Vector2.ZERO
 ## How wet the island's climate is, 0 to 1. Rain raises it, heat dries it.
@@ -128,6 +131,7 @@ func step(dt: float) -> void:
 		_water_fields(_effect_elapsed)
 		_blow_people_over(_effect_elapsed)
 		_storm_dread(_effect_elapsed)
+		_soak()
 		_effect_elapsed = 0.0
 	if fire:
 		fire.wind = wind
@@ -279,6 +283,28 @@ func _blow_people_over(dt: float) -> void:
 				# One message now and then, not one per person.
 				_gale_message_time = GALE_MESSAGE_INTERVAL
 				Settlement.tell(v.settlement, Quips.blown_over(v.villager_name))
+
+
+## Marks everyone under heavy rain, so that those with nothing to do go
+## home to shelter.
+func _soak() -> void:
+	if not is_inside_tree():
+		return
+	var raining: Array[Cloud] = []
+	for cloud in clouds:
+		if is_instance_valid(cloud) and cloud.is_raining():
+			raining.append(cloud)
+	if raining.is_empty():
+		return
+	var frame := Engine.get_physics_frames()
+	for node in get_tree().get_nodes_in_group("villagers"):
+		var v := node as Villager
+		if v == null or not v.is_alive():
+			continue
+		for cloud in raining:
+			if cloud.rain_at(v.global_position) >= Balance.SHELTER_RAIN:
+				v.rained_on_frame = frame
+				break
 
 
 ## A raining storm frightens everyone under it, a little at a time. Over a

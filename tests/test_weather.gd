@@ -324,3 +324,32 @@ func test_a_storm_overhead_is_frightening() -> void:
 		weather._storm_dread(0.5)
 	check(under.fear > 0.15, "twenty seconds under a storm is frightening (%.2f)" % under.fear)
 	check(away.fear == 0.0, "out from under it, nobody minds")
+
+
+func test_the_idle_shelter_from_the_rain() -> void:
+	var w := _world()
+	var s: Settlement = w.settlement
+	var weather: Weather = w.weather
+	var house := s.build_house(Vector3(20, 5, -15))
+	var wet := s.spawn_villager(Vector3(-12, 5, 2), Jobs.Job.NONE, "Wet")
+	var dry := s.spawn_villager(Vector3(-12, 5, 30), Jobs.Job.NONE, "Dry")
+	await tree.process_frame
+	for v in [wet, dry]:
+		v.hunger = -1000.0
+		v.set_physics_process(false)
+		v.home = house
+		house.residents.append(v)
+	weather.set_physics_process(false)
+	weather.spawn_cloud(Cloud.Kind.RAIN, Vector3(-12, 0, 0), 14.0)
+	check(weather.rain_at(wet.global_position) >= Balance.SHELTER_RAIN, "it is pouring on one of them")
+	var start := wet._flat(wet.global_position, house.door_point())
+	weather._soak()
+	for v in [wet, dry]:
+		v._timer = 0.0
+		v._tick_idle(0.1)
+	check(wet._sheltering and wet._wandering, "with nothing to do, they head home")
+	check(not dry._sheltering, "someone in the dry carries on idling")
+	for _k: int in 200:
+		wet._tick_idle(0.1)
+	var now := wet._flat(wet.global_position, house.door_point())
+	check(now < start - 10.0, "and hurry towards the door (%.1f m to %.1f m)" % [start, now])

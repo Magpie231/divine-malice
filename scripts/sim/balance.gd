@@ -6,6 +6,10 @@ const WALK_SPEED := 3.2
 const CARRY_SPEED := 2.4
 const WANDER_SPEED := 1.4
 const WANDER_RADIUS := 7.0
+## Rain this heavy (0 to 1) sends anyone with nothing to do home to shelter
+## by the door, at this share of a run.
+const SHELTER_RAIN := 0.3
+const SHELTER_SPEED := 2.6
 
 # Work
 ## Most a builder carries from the store at once.
