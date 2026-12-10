@@ -55,7 +55,6 @@ func step(dt: float) -> void:
 	if _heal_timer <= 0.0:
 		_heal_timer = Balance.GOOD_HEAL_INTERVAL
 		heal()
-		raise_pest_house()
 	_rain_timer -= dt
 	if _rain_timer <= 0.0:
 		_rain_timer = Balance.GOOD_RAIN_INTERVAL
@@ -74,6 +73,7 @@ func step(dt: float) -> void:
 	if _flee_timer <= 0.0:
 		_flee_timer = 0.5
 		call_to_arms()
+		plan_pest_house()
 		scatter_from_raiders()
 		recall_soldiers()
 	if missionary:
@@ -340,22 +340,34 @@ func _free_spot(kind: BuildingDefs.Kind, centre: Vector3, rings: Array) -> Vecto
 	return Vector3.INF
 
 
-## When the plague gets past the healing (the belief has run out), the good
-## god puts up a pest house overnight, at a polite distance from the homes.
-## Returns it, or null if none was needed or there was no room.
-func raise_pest_house() -> PestHouse:
+## The first time the plague shows itself in the village, its people start
+## building a pest house, at a polite distance from the homes. Returns the
+## site, or null if there's no plague, one is built or being built already,
+## or there's no room.
+func plan_pest_house() -> ConstructionSite:
 	var store := settlement.storehouse
 	if store == null or not settlement.pest_houses().is_empty():
 		return null
+	for site in settlement.sites:
+		if is_instance_valid(site) and site.kind == BuildingDefs.Kind.PEST_HOUSE:
+			return null
 	if not settlement.villagers.any(func(v: Villager) -> bool: return v.health == Villager.Health.SICK):
 		return null
 	var spot := _free_spot(BuildingDefs.Kind.PEST_HOUSE, store.global_position, [26.0, 31.0, 36.0, 42.0, 48.0])
 	if spot == Vector3.INF:
 		return null
-	var pest_house := settlement.build_pest_house(spot)
-	Effects.blessing(settlement, pest_house.global_position + Vector3.UP * 2.0)
+	var site := settlement.place_site(BuildingDefs.Kind.PEST_HOUSE, spot)
+	if site == null:
+		return null
+	if settlement.builder_count() == 0:
+		# Nobody idle to draft: someone at prayer puts down their hands.
+		for v in settlement.villagers:
+			if v.is_alive() and not v.is_child and v.health != Villager.Health.SICK and v.job in [Jobs.Job.NONE, Jobs.Job.WORSHIPPER]:
+				v.set_job(Jobs.Job.BUILDER, site.global_position, site)
+				break
+	site.completed.connect(func(_s: ConstructionSite, _b: Node3D) -> void: Settlement.tell(settlement, Quips.good_pest_house_built()))
 	Settlement.tell(settlement, Quips.good_pest_house())
-	return pest_house
+	return site
 
 
 ## Defenders standing about away from their posts (a raid over, or a

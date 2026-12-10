@@ -1069,8 +1069,8 @@ func _draft_builders(site: ConstructionSite) -> int:
 	for villager in villagers:
 		if drafted >= wanted:
 			break
-		if villager.job != Jobs.Job.NONE or villager.is_child or villager.broken:
-			continue
+		if villager.job != Jobs.Job.NONE or villager.is_child or villager.broken or villager.health == Villager.Health.SICK:
+			continue  # The sick have somewhere else to be.
 		if villager.is_alive() and not villager.is_held:
 			villager.set_job(Jobs.Job.BUILDER, site.global_position, site)
 			if villager.job == Jobs.Job.BUILDER:

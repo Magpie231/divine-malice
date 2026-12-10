@@ -363,7 +363,11 @@ static func good_threat(level: int) -> String:
 
 
 static func good_pest_house() -> String:
-	return "A pest house has appeared overnight, freshly whitewashed, with flowers on the gate. The sick are being made very comfortable, over there."
+	return "Someone has the plague. The faithful are building a pest house, prayerfully, a long way from their own."
+
+
+static func good_pest_house_built() -> String:
+	return "The pest house is finished, freshly whitewashed, with flowers on the gate. The sick will be made very comfortable, over there."
 
 
 static func good_volunteers(count: int) -> String:

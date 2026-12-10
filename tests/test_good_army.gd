@@ -365,26 +365,35 @@ func test_a_farmer_armed_leaves_his_field_to_a_woman() -> void:
 	check(wife.job == Jobs.Job.FARMER and wife.work_center.distance_to(Vector3(50, 5, 10)) < 0.5, "and his field passes to a woman")
 
 
-func test_the_good_god_puts_up_a_pest_house_when_healing_runs_out() -> void:
+func test_the_good_village_builds_a_pest_house_when_the_plague_comes() -> void:
 	var w := _world()
 	var rival: Settlement = w.rival
 	var god: GoodGod = w.god
-	var well := _person(rival, Vector3(40, 5, 6), "Ayo")
+	rival.add_resource("wood", 200)
+	rival.add_resource("stone", 200)
+	rival.add_resource("food", 200)
+	var builder := _person(rival, Vector3(40, 5, 6), "Ayo")
 	await tree.process_frame
-	check(god.raise_pest_house() == null, "no plague, no pest house")
-	rival.belief = 0.0
+	check(god.plan_pest_house() == null, "no plague, no pest house")
 	var sick := _person(rival, Vector3(42, 5, 4), "Bisi")
 	sick.health = Villager.Health.SICK
 	sick.health_time = 1000.0
-	var pest_house := god.raise_pest_house()
-	check(pest_house != null and rival.pest_houses().size() == 1, "the plague gets past the healing, and a pest house appears")
-	if pest_house == null:
+	var site := god.plan_pest_house()
+	check(site != null and site.kind == BuildingDefs.Kind.PEST_HOUSE, "the plague comes, and they set out a pest house")
+	if site == null:
 		return
-	check(pest_house.global_position.distance_to(rival.storehouse.global_position) >= 25.0, "at a polite distance from the homes")
-	check(god.raise_pest_house() == null, "one is enough")
+	check(site.global_position.distance_to(rival.storehouse.global_position) >= 25.0, "at a polite distance from the homes")
+	check(god.plan_pest_house() == null, "one is enough")
+	check(builder.job == Jobs.Job.BUILDER, "and someone is set to build it")
+	var built := []
+	site.completed.connect(func(_s: Variant, b: Node3D) -> void: built.append(b))
+	check(sick.job != Jobs.Job.BUILDER, "though not the one who's sick")
+	_run([builder, sick], 400.0, 0.25)
+	check(rival.pest_houses().size() == 1, "which they do")
+	if rival.pest_houses().is_empty():
+		return
 	var other := _person(rival, Vector3(44, 5, 4), "Chidi")
 	other.health = Villager.Health.SICK
 	other.health_time = 1000.0
 	other.on_sicken()
-	check(other.sickbed == pest_house, "the next to fall sick takes a mat there")
-	check(well.sickbed == null, "and the well stay at home")
+	check(other.sickbed == rival.pest_houses()[0], "and the next to fall sick takes a mat there")
