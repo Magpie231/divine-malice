@@ -82,6 +82,9 @@ func _ready() -> void:
 		_rig = _custom
 		_anim = _custom.find_child("AnimationPlayer", true, false) as AnimationPlayer
 		_spear = _custom.find_child("spear", true, false) as MeshInstance3D
+		_staff = _custom.find_child("staff", true, false) as MeshInstance3D
+		if _staff:
+			_staff.visible = _elder
 		_bind_custom_materials()
 		_bind_head_wrap()
 		_show_spear(false)

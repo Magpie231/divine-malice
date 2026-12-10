@@ -314,7 +314,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 
 **WI-06 women:** every villager is a woman or a man, and the game tells them apart from above by a tall indigo head wrap on women. The model includes the woven `head_wrap` mesh rigged to `Head`. The game hides it by default and shows it on women, with the bible colour, a bleached tint for the rival and a darkened tint for the undead. If the mesh is missing, the game builds a placeholder and attaches it to the same bone. Other differences (a wrap skirt, a slighter build) are welcome if they share the rig and clips.
 
-**WI-06 elders:** villagers grow old. The game shows an elder by stooping the model forward (about 11°), slowing its clips to 75%, fading the cloth towards grey and adding a placeholder walking staff (a thin 1.6 m pole in the right hand). A real `staff` mesh rigged to the right hand, hidden by default, would replace it; the game would show it on elders. Mourners kneel by the dead using the `mope` clip.
+**WI-06 elders:** villagers grow old. The game shows an elder by stooping the model forward (about 11°), slowing its clips to 75%, fading the cloth towards grey and carrying a 1.6 m forked palm staff. The `staff` mesh is rigged to the right hand and hidden until the villager grows old. Mourners kneel by the dead using the `mope` clip.
 
 **WI-06 variants:** the `spear` mesh appears on soldiers, including the good god's defenders in bleached cloth, and animates with the `strike` clip. The `cloth` material takes the rival’s bleached colour and returns to barkcloth on conversion. The `skin` and `cloth` materials carry the sickness, undead and charred tints.
 
@@ -323,20 +323,20 @@ Each item below has a slot path: when the file appears at that path, the game us
 **Note on the Hellfire great miracle:** its burning stones reuse the fireball model (WI-13) at 0.8 scale, with the fire effect (WI-12) trailing behind them, and each stone bursts with the explosion effect at 4.5 m. No separate asset is needed unless the reuse looks wrong.
 
 ### WI-28 · Well
-- **Status:** in progress
+- **Status:** done (fitted basalt, a reed canopy and a suspended draw bucket)
 - **Slot:** `assets/models/buildings/well.glb`
 - **What:** the village well, where firefighters fill their buckets. Footprint 3 × 3 m, origin at ground level in the centre. A ring of fitted stone about 2 m across and 0.9 m high with dark water inside, two posts and a crossbar with a rope and a bucket, and a scrap of reed roof, about 2.6 m to the top. Firefighters stand on any side to draw water, so keep the ring clear all round. The village's stone and reed; worn, much used.
 - **Damage:** buildings now break (see the design's "Buildings that break"): the game swaps a damaged building's materials for its own damage shader, copying the albedo, normal and roughness textures, roughness, metallic and emission. Keep to standard PBR materials (no custom shaders) so the damage shows.
 - **Budget:** under 1,500 triangles.
 
 ### WI-29 · Bucket
-- **Status:** in progress
+- **Status:** done (banded palm staves, a rope handle and visible water)
 - **Slot:** `assets/models/props/bucket.glb`
 - **What:** the wooden bucket a firefighter carries over their head, full of water. About 0.45 m across and 0.4 m tall, origin at the centre of its base; the game holds it at the villager's carry point (1.95 m, like the other loads in WI-06). Water at the brim. A rope handle is welcome.
 - **Budget:** under 300 triangles. Dozens may be carried at once.
 
 ### WI-30 · Splash effect
-- **Status:** in progress
+- **Status:** done (one-shot water arcs, fine spray and a pale steam puff)
 - **Slot:** `assets/effects/splash.tscn`
 - **What:** a bucket of water thrown on a fire: a burst of drops arcing out and a puff of white steam, about 1.5 seconds. Built for a **1 m** scale with the origin where the water lands, about 1.6 m up the burning wall; the game doesn't scale it. One-shot and emitting on its own; the game removes it after 1.6 seconds. Cold, pale water colours against the fire's orange.
 - **Budget:** cheap, like WI-12. It must work on the Compatibility renderer.
