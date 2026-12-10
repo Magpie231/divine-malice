@@ -27,7 +27,7 @@ The living reference for what this game *is*: its vision, tone, look and convent
 
 ## Sound
 
-**Status: approved** (Claude's proposal, with screams added and the rest approved by Magpie, 2026-12-10). The game has synthesised placeholder sounds that follow this direction until recordings arrive (WI-26).
+**Status: approved** (Claude's proposal, with screams added and the rest approved by Magpie, 2026-12-10). WI-26 fills all 41 sound slots with original sound design and credited CC0 recordings. The game falls back to the synthesised cues if a slot file is missing.
 
 - **The mortals sound small, dry and handmade.** Wood knocks, clay thuds, reed rustles, a spade in red earth. Their tools are close and percussive, never orchestral.
 - **The god sounds enormous and a little ridiculous.** Miracles are low, slow and heavy: a rumble that takes its time, a boom with a long tail. Thunder rolls. A miracle you can't afford gets a flat, deflating "bwomp".
@@ -190,3 +190,4 @@ Corruption uses purple-black scorch and mauve ash. Exact shader and material val
 - **2026-12-10:** Screams (Magpie: "There should be screams of course, when villagers are set on fire or the village is burning"). Replaced "Villagers don't scream" in the Sound section: villagers scream while burning, when thrown hard (cut off by the landing), and when a building catches fire; a witness shrieks at a violent death. Voices are pitched by sex and age.
 - **2026-12-10:** Magpie approved the Sound section ("All of that sounds good"). Olumbeni builds its own pest house when the plague first shows itself there (Magpie's call); finished, it is "freshly whitewashed, with flowers on the gate".
 - **2026-12-10:** WI-24 and WI-25 use the village's rammed earth and woven reed. The nursery opens onto a scuffed yard with toy blocks and a line of small wraps. The pest house keeps six reed mats clear behind the sickness pennant. Olumbeni's builders put up limewashed walls and tie flowers to the gate. The villager model has a fitted indigo wrap rigged to the head, with woven texture preserved through rival and undead tints.
+- **2026-12-10:** WI-26 supplies 41 production cues, including recorded screams, dry tool impacts, low miracle tails, wooden interface tines and five seamless ambience loops. The [audio credits](../assets/audio/CREDITS.md) record the sources and licences.
