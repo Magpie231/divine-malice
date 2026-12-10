@@ -5,6 +5,9 @@ extends Node3D
 ## of the game. Units are metres; the island is centred on the origin and
 ## sea level is y = 0.
 
+## Corruption's colours on the plain ground (bible: mauve ash, purple-black scorch).
+const CORRUPT_ASH := Color(0.55, 0.44, 0.53)
+const CORRUPT_SCORCH := Color(0.16, 0.10, 0.18)
 const CHUNK_CELLS := 32
 const SEA_LEVEL := 0.0
 const COLLISION_LAYER := 1
@@ -38,6 +41,11 @@ var wear := PackedFloat32Array()
 ## How trodden the ground is at each vertex (0 to 1): paths worn by feet.
 ## Grass grows back over paths nobody walks.
 var paths := PackedFloat32Array()
+## How corrupted the ground is at each vertex (0 to 1): the god's mark on
+## the land (see Corruption). Drawn as mauve ash, then purple-black scorch.
+var corruption := PackedFloat32Array()
+var _corrupt := {}  # vertex index -> true, for every vertex with any corruption
+var _corrupt_shown := {}  # vertex index -> the value last drawn
 var _dirty_chunks := {}  # chunk index -> true, waiting to be redrawn
 var _redraw_timer := 0.0
 var _regrow_timer := 0.0
@@ -59,6 +67,8 @@ func _ready() -> void:
 		wear = saved.wear
 		if saved.has("paths"):
 			paths = saved.paths
+		if saved.has("corruption"):
+			corruption = saved.corruption
 	if heights.is_empty():
 		generate()
 	build()
@@ -110,6 +120,15 @@ func build() -> void:
 	if paths.size() != heights.size():
 		paths.resize(heights.size())
 		paths.fill(0.0)
+	if corruption.size() != heights.size():
+		corruption.resize(heights.size())
+		corruption.fill(0.0)
+	_corrupt.clear()
+	_corrupt_shown.clear()
+	for k: int in corruption.size():
+		if corruption[k] > 0.0:
+			_corrupt[k] = true
+			_corrupt_shown[k] = corruption[k]
 	var textured := _textured_material()
 	if textured:
 		_material = textured
@@ -302,9 +321,11 @@ func _rebuild_chunk(cx: int, cz: int) -> void:
 	var positions := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var colors := PackedColorArray()
+	var uvs := PackedVector2Array()  # x: corruption, for the shader
 	positions.resize(w * d)
 	normals.resize(w * d)
 	colors.resize(w * d)
+	uvs.resize(w * d)
 	for j: int in d:
 		for i: int in w:
 			var k := j * w + i
@@ -315,6 +336,13 @@ func _rebuild_chunk(cx: int, cz: int) -> void:
 			var c := _ground_color(p, n)
 			var k_all := (j0 + j) * verts_per_side + i0 + i
 			c.a = maxf(wear[k_all], smoothstep(0.12, 0.85, paths[k_all]) * 0.85)
+			var rot := corruption[k_all]
+			if rot > 0.0:
+				# The plain (untextured) ground shows it in its vertex colour.
+				var tint := CORRUPT_ASH.lerp(CORRUPT_SCORCH, smoothstep(0.45, 0.9, rot))
+				c = Color(c.r, c.g, c.b).lerp(tint, smoothstep(0.05, 0.4, rot) * 0.85)
+				c.a = maxf(wear[k_all], smoothstep(0.12, 0.85, paths[k_all]) * 0.85)
+			uvs[k] = Vector2(rot, 0.0)
 			colors[k] = c
 	var indices := PackedInt32Array()
 	indices.resize((w - 1) * (d - 1) * 6)
@@ -338,6 +366,7 @@ func _rebuild_chunk(cx: int, cz: int) -> void:
 	arrays[Mesh.ARRAY_VERTEX] = positions
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_COLOR] = colors
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
 	arrays[Mesh.ARRAY_INDEX] = indices
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
@@ -363,6 +392,108 @@ func tread(at: Vector3, amount := Balance.PATH_TREAD) -> void:
 	# Only redraw when the path would look different.
 	if floori(before * 8.0) != floori(paths[k] * 8.0) and not _chunks.is_empty():
 		_dirty_chunks[mini(j / CHUNK_CELLS, _chunks_per_side - 1) * _chunks_per_side + mini(i / CHUNK_CELLS, _chunks_per_side - 1)] = true
+
+
+## How corrupted the ground is at [param x], [param z] (0 to 1).
+func corruption_at(x: float, z: float) -> float:
+	if corruption.is_empty():
+		return 0.0
+	var i := clampi(roundi((x + half_extent) / cell_size), 0, cells)
+	var j := clampi(roundi((z + half_extent) / cell_size), 0, cells)
+	return corruption[j * verts_per_side + i]
+
+
+## Corrupts the ground within [param radius] of [param center]: by up to
+## [param amount] at the centre, less towards the edge, and never past
+## [param ceiling] there (so a steady seep settles into a cone).
+func add_corruption(center: Vector3, radius: float, amount: float, ceiling := 1.0) -> void:
+	if corruption.is_empty() or radius <= 0.0:
+		return
+	var i0 := clampi(floori((center.x - radius + half_extent) / cell_size), 0, cells)
+	var i1 := clampi(ceili((center.x + radius + half_extent) / cell_size), 0, cells)
+	var j0 := clampi(floori((center.z - radius + half_extent) / cell_size), 0, cells)
+	var j1 := clampi(ceili((center.z + radius + half_extent) / cell_size), 0, cells)
+	for j: int in range(j0, j1 + 1):
+		for i: int in range(i0, i1 + 1):
+			var x := i * cell_size - half_extent
+			var z := j * cell_size - half_extent
+			var f := 1.0 - Vector2(x - center.x, z - center.z).length() / radius
+			if f <= 0.0:
+				continue
+			var k := j * verts_per_side + i
+			var limit := ceiling * f
+			if corruption[k] < limit:
+				corruption[k] = minf(limit, corruption[k] + amount * f)
+				_touch_corruption(k)
+
+
+## One step of corruption creeping and fading, [param dt] seconds long.
+## Where it is at least [param spread_min] it creeps into its neighbours,
+## each [param falloff] less, but only inside [param circles] (x, z,
+## radius: the god's influence). Outside them it fades by [param fade] a
+## second.
+func spread_corruption(dt: float, circles: Array[Vector3], spread_min: float, falloff: float, rate: float, fade: float) -> void:
+	var changes := {}
+	for key: int in _corrupt.keys():
+		var c := corruption[key]
+		var i := key % verts_per_side
+		var j := key / verts_per_side
+		if not _in_circles(i, j, circles):
+			changes[key] = maxf(0.0, c - fade * dt)
+			continue
+		if c < spread_min:
+			continue
+		var target := c - falloff
+		for o: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var ii := i + o.x
+			var jj := j + o.y
+			if ii < 0 or jj < 0 or ii > cells or jj > cells:
+				continue
+			var nk := jj * verts_per_side + ii
+			var n: float = changes.get(nk, corruption[nk])
+			if n < target and _in_circles(ii, jj, circles):
+				changes[nk] = n + (target - n) * minf(rate * dt, 1.0)
+	for key: int in changes:
+		corruption[key] = changes[key]
+		_touch_corruption(key)
+
+
+## How many vertices carry any corruption.
+func corrupted_vertex_count() -> int:
+	return _corrupt.size()
+
+
+func _in_circles(i: int, j: int, circles: Array[Vector3]) -> bool:
+	var x := i * cell_size - half_extent
+	var z := j * cell_size - half_extent
+	for c in circles:
+		if (x - c.x) * (x - c.x) + (z - c.y) * (z - c.y) <= c.z * c.z:
+			return true
+	return false
+
+
+## Keeps the index of corrupted vertices, and redraws when it would show.
+func _touch_corruption(k: int) -> void:
+	if corruption[k] > 0.0:
+		_corrupt[k] = true
+	else:
+		_corrupt.erase(k)
+	if absf(corruption[k] - _corrupt_shown.get(k, 0.0)) >= 0.04 or (corruption[k] == 0.0 and _corrupt_shown.has(k)):
+		if corruption[k] > 0.0:
+			_corrupt_shown[k] = corruption[k]
+		else:
+			_corrupt_shown.erase(k)
+		_mark_vertex_dirty(k % verts_per_side, k / verts_per_side)
+
+
+## Marks every chunk that draws vertex ([param i], [param j]) for redrawing.
+func _mark_vertex_dirty(i: int, j: int) -> void:
+	if _chunks.is_empty():
+		return
+	for cz: int in [j / CHUNK_CELLS, (j - 1) / CHUNK_CELLS]:
+		for cx: int in [i / CHUNK_CELLS, (i - 1) / CHUNK_CELLS]:
+			if cx >= 0 and cz >= 0 and cx < _chunks_per_side and cz < _chunks_per_side:
+				_dirty_chunks[cz * _chunks_per_side + cx] = true
 
 
 ## How trodden the ground is at [param x], [param z] (0 to 1).

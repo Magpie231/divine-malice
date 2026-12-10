@@ -26,15 +26,20 @@ uniform vec2 sun_slope = vec2(0.0);
 // A cold snap's frost on open, level ground, 0 (none) to 1 (hard frost).
 uniform float frost = 0.0;
 uniform vec3 frost_color = vec3(0.86, 0.89, 0.92);
+// Corruption (UV.x per vertex): mauve ash at its edge, purple-black scorch where it is thick.
+uniform vec3 corrupt_ash = vec3(0.55, 0.44, 0.53);
+uniform vec3 corrupt_scorch = vec3(0.16, 0.10, 0.18);
 
 varying vec3 world_pos;
 varying vec3 world_normal;
 varying float wear;
+varying float corrupt;
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	wear = COLOR.a;
+	corrupt = UV.x;
 	TANGENT = normalize(vec3(1.0, 0.0, 0.0) - NORMAL * NORMAL.x);
 	BINORMAL = normalize(cross(TANGENT, NORMAL));
 }
@@ -91,6 +96,14 @@ void fragment() {
 	float rime = frost * smoothstep(0.6, 0.85, up) * smoothstep(0.3, 1.2, y)
 		* smoothstep(0.3, 0.7, v * 0.6 + grain * 0.6 + frost * 0.15) * (1.0 - w[2] * 0.6);
 	albedo = mix(albedo, frost_color, rime * 0.7);
+	// Corruption: the grass greys to ash, then chars to purple-black, ragged at the edge.
+	// The ground's own light and shade show through, so it stays ground.
+	float rot = corrupt + (v - 0.5) * 0.3 + (grain - 0.5) * 0.2;
+	float ash = smoothstep(0.08, 0.35, rot);
+	float scorch = smoothstep(0.5, 0.85, rot);
+	float shade = dot(albedo, vec3(0.3, 0.59, 0.11));
+	albedo = mix(albedo, corrupt_ash * (0.45 + 1.6 * shade) * (0.85 + 0.3 * grain), ash * 0.8);
+	albedo = mix(albedo, corrupt_scorch * (0.7 + 0.6 * grain), scorch * 0.9);
 	ALBEDO = albedo * grade * lit;
 	NORMAL_MAP = normal_map;
 	NORMAL_MAP_DEPTH = normal_depth;

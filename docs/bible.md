@@ -124,7 +124,13 @@ Budgets are targets, not hard limits. Go over them when it visibly improves some
 | Celebrant | `#9E141F` blood red (kneels in the altar's ring, waiting to be spent) |
 | Soldier | `#241F21` black iron, with a tall spear |
 
-Corruption uses purple-black scorch and mauve ash. Exact shader and material values remain open.
+Corruption uses purple-black scorch and mauve ash. Provisional values (2026-12-10, awaiting Magpie's approval):
+
+| Use | Colour |
+|---|---|
+| Corruption ash (thinly rotten ground, the edge of a building's stain) | `#8C7087` mauve ash, shaded by the ground beneath |
+| Corruption scorch (rotten ground, the stain on walls) | `#291A2E` purple-black |
+| Withered tree | `#2B1A2E` purple-black bark, no leaves |
 
 ## Scale and units
 
@@ -149,7 +155,7 @@ Corruption uses purple-black scorch and mauve ash. Exact shader and material val
 ## Open questions
 
 - What does the player's god look like beyond the hand? Is it ever seen?
-- How should corruption spread through terrain and buildings, and how should it affect villagers?
+- How should corruption spread through terrain and buildings, and how should it affect villagers? A provisional version is in the game (design, "Corruption (provisional)"): the temple and sacrifices rot the ground, it creeps only through the god's influence, and it unsettles people while strengthening the god's prayers. Magpie to confirm or redirect.
 - Villagers are hard to see from the default camera height. Check whether silhouettes, cloth accents and loads are clear in the approved style. Use the results to tune contrast or camera zoom.
 - Do the good gods have a visible avatar, or only their followers and glowing works?
 - Music: none yet. The "Sound" section says what it should be like if it comes.
@@ -204,3 +210,4 @@ Corruption uses purple-black scorch and mauve ash. Exact shader and material val
 - **2026-12-10:** Despair has consequences (Magpie's list). The feed treats a riot as a petty civic matter ("They have brought sticks, and grievances.") and desertion as poor manners; a broken villager who lies down on the altar unasked is presented as initiative. Riots are the one place where your own people hurt your buildings, so their damage is chips and the odd torch, not a demolition.
 - **2026-12-10:** A rival that grows (Magpie's list). Olumbeni plans its own fields, houses, a well and a nursery; the feed reports it with mild exasperation ("They are building it together, singing, which slows them down."). The good plan their families, and pray when their bellies are full.
 - **2026-12-10:** Fog and cold snaps (Magpie's list). Fog is pale, damp grey (`#BDC2C2`) and swallows everything beyond a stone's throw; it hides the god's cruelty from onlookers, which "suits some of us". A cold snap thins the light to blue (`#C7DBFF`), lays patchy rime (`#DCE3EB`) on open ground rather than a blanket of snow, and freezes the shallows (`#C9DCE6`); rain falls as slow snow. Deaths from cold are deadpan ("They were found sitting very still, looking surprised."), and the cold takes the old and the homeless, never children.
+- **2026-12-10:** Corruption, provisional (Magpie's list, ahead of an answer to the open question). Grass greys to mauve ash (`#8C7087`) and chars to purple-black scorch (`#291A2E`), with the ground's texture showing through; walls take a streaked stain from the footings up; trees wither to bare purple-black trunks. The feed treats it as an estate agent would ("The ground around your temple has gone the colour of a bruise. Nothing grows on it, and everyone prays a little harder there.").

@@ -101,13 +101,15 @@ func try_seed() -> TreeProp:
 
 
 ## Whether a sapling can come up at [param at]: dry, not too high or steep,
-## clear of other trees, rocks and anything built.
+## not corrupted, clear of other trees, rocks and anything built.
 func can_grow_at(at: Vector3) -> bool:
 	if terrain == null:
 		return false
 	var h := terrain.height_at(at.x, at.z)
 	if h < 1.8 or h > 38.0 or terrain.normal_at(at.x, at.z).y < 0.86:
 		return false
+	if terrain.corruption_at(at.x, at.z) >= Balance.CORRUPT_SAPLING:
+		return false  # Nothing green takes on corrupted ground.
 	var here := Vector2(at.x, at.z)
 	for node in get_tree().get_nodes_in_group("trees"):
 		var p := (node as Node3D).global_position

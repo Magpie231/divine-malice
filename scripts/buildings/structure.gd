@@ -46,6 +46,8 @@ var integrity := 1.0
 var burnt := 0.0
 ## How blackened it is, 0 to 1.
 var charred := 0.0
+## How corrupted the ground under it is (0 to 1): the stain on its walls.
+var corruption := 0.0
 ## Holes knocked in it: Vector4(local x, y, z, radius).
 var holes: Array[Vector4] = []
 ## Whether it is burning now (the burned edges glow).
@@ -193,6 +195,15 @@ func set_burn(fraction: float, burning: bool) -> void:
 	if integrity > limit:
 		integrity = limit
 		_note_peak()
+	_refresh()
+
+
+## Stains it with the corruption of the ground it stands on (0 to 1).
+## Mending doesn't wash it off; only the ground clearing does.
+func set_corruption(amount: float) -> void:
+	if _fallen or absf(amount - corruption) < 0.02 and not (amount == 0.0 and corruption > 0.0):
+		return
+	corruption = clampf(amount, 0.0, 1.0)
 	_refresh()
 
 
@@ -383,7 +394,7 @@ static func debris_count() -> int:
 # --- Look ----------------------------------------------------------------
 
 func _refresh() -> void:
-	var damaged := not holes.is_empty() or burnt > 0.0 or charred > 0.0
+	var damaged := not holes.is_empty() or burnt > 0.0 or charred > 0.0 or corruption > 0.02
 	if not damaged:
 		_restore_materials()
 		return
@@ -403,6 +414,7 @@ func _refresh() -> void:
 		m.set_shader_parameter("burn", burnt)
 		m.set_shader_parameter("span", Vector2(base, _box.size.y + 1.5))
 		m.set_shader_parameter("embers", 1.0 if alight else 0.0)
+		m.set_shader_parameter("corruption", corruption)
 
 
 ## Every mesh of the building, but not the flames or anything else that

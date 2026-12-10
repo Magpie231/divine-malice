@@ -46,6 +46,12 @@ func can_be_worked() -> bool:
 
 ## How much a harvest from this field yields, compared with normal.
 func yield_factor() -> float:
+	var blight := 1.0 - (Corruption.current.at(global_position) * Balance.CORRUPT_FIELD_CUT if Corruption.current else 0.0)
+	return _weather_yield() * blight
+
+
+## The weather's part of the harvest: frost, drought and rain.
+func _weather_yield() -> float:
 	if frosted:
 		return Balance.COLD_FIELD_YIELD
 	# Ordinary weather gives an ordinary harvest; drought cuts it, rain helps.

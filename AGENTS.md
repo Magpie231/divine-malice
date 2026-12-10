@@ -350,6 +350,8 @@ Each item below has a slot path: when the file appears at that path, the game us
 
 **Note on fog and frost:** fog is the environment's own depth fog, thickened and tinted by the weather; frost is drawn by the terrain shader (`frost`) and the frozen shallows by the water shader (`ice`), so neither needs art. If the terrain textures (WI-04) gain a frost or snow layer, say so here and it can replace the tint.
 
+**Note on corruption (provisional):** rotten ground is drawn by the terrain shader (`corrupt_ash`, `corrupt_scorch`, from the terrain's UV.x), the stain on walls by the building damage shader (`corruption`), and withered trees by swapping a burnt tree's bark for a flat purple-black material (bible colours), so none of it needs art. If the terrain textures (WI-04) gain an ash or blight layer, or the trees a withered variant, say so here and it can replace the tint.
+
 **Building damage art notes:** rubble (the pieces knocked off buildings) and the dust of a collapse are procedural, coloured from the bible's clay, reed, stone and burnt colours. If the art wants real rubble pieces, propose a slot here.
 
 ### Coming later (not ready yet)

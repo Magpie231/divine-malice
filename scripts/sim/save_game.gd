@@ -116,7 +116,7 @@ static func capture(main: Node) -> Dictionary:
 	var data := {
 		"version": VERSION,
 		"meta": {},
-		"terrain": {"seed": terrain.map_seed, "heights": terrain.heights, "wear": terrain.wear, "paths": terrain.paths},
+		"terrain": {"seed": terrain.map_seed, "heights": terrain.heights, "wear": terrain.wear, "paths": terrain.paths, "corruption": terrain.corruption},
 		"trees": [],
 		"boulders": [],
 		"villages": [],
@@ -127,7 +127,7 @@ static func capture(main: Node) -> Dictionary:
 		if tree.is_queued_for_deletion():
 			continue
 		data.trees.append({"id": id.call(tree), "kind": tree.kind, "size": tree.size, "at": tree.global_transform,
-			"rooted": tree.rooted, "wood": tree.wood, "charred": tree.charred, "growth": tree.growth, "snag_age": tree.snag_age})
+			"rooted": tree.rooted, "wood": tree.wood, "charred": tree.charred, "withered": tree.withered, "growth": tree.growth, "snag_age": tree.snag_age})
 	for node in main.get_tree().get_nodes_in_group("boulders"):
 		var boulder := node as Boulder
 		if boulder.is_queued_for_deletion():
@@ -154,6 +154,8 @@ static func capture(main: Node) -> Dictionary:
 	if game:
 		data["game"] = {"outcome": game.outcome, "elapsed": game.elapsed, "deaths": game.deaths.duplicate(),
 			"slain": game.enemies_slain, "speed": game.speed_index}
+	if Corruption.current:
+		data["corruption"] = {"souls": Corruption.current.souls, "timer": Corruption.current._timer}
 	var woodland := Woodland.current
 	if woodland:
 		data["woodland"] = {"max": woodland.max_trees, "seed": woodland._seed_timer, "grow": woodland._grow_timer}
@@ -326,7 +328,10 @@ static func restore(main: Node, data: Dictionary) -> void:
 			tree.rooted = false
 			tree.freeze = false
 		if t.charred:
-			tree.burn_out()
+			if t.get("withered", false):
+				tree.wither()
+			else:
+				tree.burn_out()
 			tree.wood = t.wood
 		nodes[int(t.id)] = tree
 	for b: Dictionary in data.boulders:
@@ -424,6 +429,9 @@ static func restore_late(data: Dictionary) -> void:
 		game.deaths = g.deaths
 		game.enemies_slain = g.slain
 		game.set_speed(g.speed)
+	if Corruption.current and data.has("corruption"):
+		Corruption.current.souls = data.corruption.souls
+		Corruption.current._timer = data.corruption.timer
 	var woodland := Woodland.current
 	if woodland and data.has("woodland"):
 		woodland.max_trees = data.woodland.max

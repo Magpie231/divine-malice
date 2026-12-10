@@ -479,6 +479,14 @@ static func good_pest_house_built() -> String:
 	return "The pest house is finished, freshly whitewashed, with flowers on the gate. The sick will be made very comfortable, over there."
 
 
+static func corruption_spreads() -> String:
+	return "The ground around your temple has gone the colour of a bruise. Nothing grows on it, and everyone prays a little harder there."
+
+
+static func corruption_reaches() -> String:
+	return "The ground under their houses has gone the colour of a bruise. They are praying about it, less well than before."
+
+
 static func fog_rolls_in() -> String:
 	return "A fog has come in off the sea. Nobody can see what anyone is doing, which suits some of us."
 

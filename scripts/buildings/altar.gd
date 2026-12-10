@@ -156,6 +156,8 @@ func receive(villager: Villager, settlement: Settlement, crude: bool) -> float:
 				other.despair = maxf(other.despair - Balance.SACRIFICE_RELIEF, 0.0)
 	Events.say(Quips.sacrificed(villager.villager_name, roundi(value), crude, glut >= Balance.ALTAR_GLUT_MAX))
 	Effects.sacrifice(get_parent(), slab_point(), 1.0)
+	if Corruption.current and settlement and settlement == Settlement.player:
+		Corruption.current.feed(global_position)
 	return value
 
 

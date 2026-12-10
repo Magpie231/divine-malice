@@ -708,3 +708,48 @@ const MOURN_TIME := 15.0
 const MOURN_DESPAIR := 0.08
 const GRAVE_VISIT_CHANCE := 0.004
 const GRAVE_VISIT_TIME := 10.0
+
+
+# Corruption (provisional; see Corruption)
+## Corruption is worked out every CORRUPT_TICK seconds. Each sacrifice
+## blots CORRUPT_PER_SACRIFICE within CORRUPT_ALTAR_RADIUS of its altar.
+## The temple seeps CORRUPT_SEEP a second into a cone CORRUPT_TEMPLE_RADIUS
+## wide, CORRUPT_RADIUS_PER_SOUL wider for every soul sacrificed, up to
+## CORRUPT_TEMPLE_MAX. Ground at least CORRUPT_SPREAD_MIN corrupted creeps
+## into its neighbours (CORRUPT_FALLOFF less each, CORRUPT_SPREAD_RATE of
+## the way a second), inside the god's influence only; outside it fades by
+## CORRUPT_FADE a second. Hellfire's craters and opened graves blot too.
+const CORRUPT_TICK := 2.0
+const CORRUPT_PER_SACRIFICE := 0.3
+const CORRUPT_ALTAR_RADIUS := 8.0
+const CORRUPT_SEEP := 0.01
+const CORRUPT_TEMPLE_RADIUS := 10.0
+const CORRUPT_RADIUS_PER_SOUL := 0.75
+const CORRUPT_TEMPLE_MAX := 40.0
+const CORRUPT_SPREAD_MIN := 0.5
+const CORRUPT_FALLOFF := 0.1
+const CORRUPT_SPREAD_RATE := 0.02
+const CORRUPT_FADE := 0.002
+const CORRUPT_HELLFIRE := 0.6
+const CORRUPT_HELLFIRE_RADIUS := 6.0
+const CORRUPT_GRAVE := 0.4
+const CORRUPT_GRAVE_RADIUS := 3.5
+## What it does: trees wither on ground at least CORRUPT_WITHER corrupted;
+## a field yields CORRUPT_FIELD_CUT less at full corruption; everyone on it
+## keeps fear of at least CORRUPT_UNEASE times the corruption and despairs
+## by CORRUPT_DESPAIR a second at full; the god's worshippers pray
+## CORRUPT_WORSHIP more (a good god's that much less); the undead fall
+## apart CORRUPT_UNDEAD_SLOWER slower; and a good village loses
+## CORRUPT_DEVOTION_DRAIN devotion a second times the corruption under its
+## buildings.
+const CORRUPT_WITHER := 0.6
+## No sapling comes up on ground at least this corrupted.
+const CORRUPT_SAPLING := 0.3
+## The feed remarks on it once this many patches of ground are corrupted.
+const CORRUPT_NOTICED := 40
+const CORRUPT_FIELD_CUT := 0.6
+const CORRUPT_UNEASE := 0.3
+const CORRUPT_DESPAIR := 0.0015
+const CORRUPT_WORSHIP := 0.5
+const CORRUPT_UNDEAD_SLOWER := 0.5
+const CORRUPT_DEVOTION_DRAIN := 0.002

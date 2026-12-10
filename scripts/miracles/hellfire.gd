@@ -77,6 +77,8 @@ func _land(point: Vector3) -> void:
 		MiracleEffects.fizzle(get_parent(), Vector3(point.x, 0.0, point.z))
 	else:
 		MiracleEffects.fireball_blast(get_parent(), point, Balance.HELLFIRE_BLAST_RADIUS, Balance.HELLFIRE_KILL_RADIUS)
+		if Corruption.current:
+			Corruption.current.blot(point, Balance.CORRUPT_HELLFIRE_RADIUS, Balance.CORRUPT_HELLFIRE)
 
 
 ## A burning stone: the fireball's art, smaller, or a glowing placeholder.

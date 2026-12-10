@@ -125,7 +125,8 @@ func simulate_life(delta: float) -> void:
 			continue
 		if villager.undead:
 			# No meals, no feelings: just the slow business of falling apart.
-			villager.undead_time -= delta
+			var rot := Corruption.current.at(villager.global_position) if Corruption.current else 0.0
+			villager.undead_time -= delta * (1.0 - rot * Balance.CORRUPT_UNDEAD_SLOWER)
 			if villager.undead_time <= 0.0:
 				villager.die("decayed")
 			continue
@@ -325,7 +326,10 @@ func spend_belief(amount: float) -> bool:
 
 ## How much harder [param villager] prays than a calm villager would.
 func worship_multiplier(villager: Villager) -> float:
-	return 1.0 + villager.fear * Balance.FEAR_WORSHIP_BONUS
+	var rot := Corruption.current.at(villager.global_position) if Corruption.current else 0.0
+	# Corrupted ground: the god's own pray harder on it, a good god's falter.
+	var ground := 1.0 - rot * Balance.CORRUPT_WORSHIP if good and not is_converted else 1.0 + rot * Balance.CORRUPT_WORSHIP
+	return (1.0 + villager.fear * Balance.FEAR_WORSHIP_BONUS) * ground
 
 
 ## How much faster [param villager] works and walks than a calm villager.
