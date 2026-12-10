@@ -4,6 +4,8 @@ extends Node3D
 ## back into the ground after a while.
 
 const SIZE := Vector3(0.9, 0.35, 2.0)
+const SINK_TIME := 4.0
+const SINK_DEPTH := 0.95
 
 ## Who lies here.
 var buried_name := ""
@@ -11,6 +13,7 @@ var buried_name := ""
 ## not burned). Raise the Dead reaches it while the grave is fresh.
 var risable := false
 var _age := 0.0
+var _visual: Node3D
 
 
 ## Whether Raise the Dead can still pull someone out of this grave.
@@ -34,13 +37,18 @@ func rise_for(settlement: Settlement) -> Villager:
 func _ready() -> void:
 	add_to_group("graves")
 	var custom := Assets.instance_or_null(Assets.GRAVE)
-	add_child(custom if custom else _make_placeholder())
+	_visual = custom if custom else _make_placeholder()
+	add_child(_visual)
 
 
 func _physics_process(delta: float) -> void:
 	_age += delta
 	if _age >= Balance.GRAVE_LIFETIME:
 		queue_free()
+		return
+	var remaining := Balance.GRAVE_LIFETIME - _age
+	if remaining < SINK_TIME:
+		_visual.position.y = -SINK_DEPTH * (1.0 - remaining / SINK_TIME)
 
 
 func _make_placeholder() -> Node3D:

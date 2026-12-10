@@ -28,6 +28,7 @@ const BLEACHED := Color(0.90, 0.87, 0.78)
 
 var walking := false
 var working := false
+var work_animation: StringName = &"work"
 var pose := Pose.NORMAL
 var fear := 0.0
 var despair := 0.0
@@ -56,6 +57,7 @@ var _cough_pose := 0.0
 var _striking := 0.0
 var _bleached := false
 var _spear: MeshInstance3D
+var _work_tools: Dictionary[StringName, Node3D] = {}
 
 static var _ring_material: StandardMaterial3D
 static var _carry_meshes: Dictionary = {}
@@ -72,6 +74,8 @@ func _ready() -> void:
 		_spear = _custom.find_child("spear", true, false) as MeshInstance3D
 		_bind_custom_materials()
 		_show_spear(false)
+		_bind_work_tool(&"beat", "FireSack")
+		_bind_work_tool(&"dig", "GraveSpade")
 	else:
 		_build_placeholder()
 	_build_carry_items()
@@ -112,6 +116,13 @@ func _show_spear(on: bool) -> void:
 		_rig.add_child(_spear)
 	if _spear:
 		_spear.visible = on
+
+
+func _bind_work_tool(clip: StringName, node_name: String) -> void:
+	var tool := _custom.find_child(node_name, true, false) as Node3D
+	if tool:
+		tool.hide()
+		_work_tools[clip] = tool
 
 
 ## Fear makes them tremble; despair drains the colour from their clothes
@@ -311,12 +322,17 @@ func _play_custom() -> void:
 				anim_name = "mope"
 			elif working:
 				var ritual := _job in [Jobs.Job.WORSHIPPER, Jobs.Job.CELEBRANT]
-				anim_name = "pray" if ritual and _anim.has_animation("pray") else "work"
+				if work_animation != &"work" and _anim.has_animation(work_animation):
+					anim_name = String(work_animation)
+				else:
+					anim_name = "pray" if ritual and _anim.has_animation("pray") else "work"
 			elif walking:
 				if _any_carry_visible():
 					anim_name = "carry"
 				else:
 					anim_name = "shamble" if _undead and _anim.has_animation("shamble") else "walk"
+	for clip: StringName in _work_tools:
+		_work_tools[clip].visible = clip == StringName(anim_name)
 	if anim_name == "dead" and _anim.assigned_animation == "dead":
 		return
 	if _anim.has_animation(anim_name) and _anim.current_animation != anim_name:

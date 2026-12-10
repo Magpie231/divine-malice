@@ -345,6 +345,7 @@ func test_the_idle_shelter_from_the_rain() -> void:
 	var start := wet._flat(wet.global_position, house.door_point())
 	weather._soak()
 	for v in [wet, dry]:
+		v._wandering = false  # A physics frame may have started a stroll.
 		v._timer = 0.0
 		v._tick_idle(0.1)
 	check(wet._sheltering and wet._wandering, "with nothing to do, they head home")

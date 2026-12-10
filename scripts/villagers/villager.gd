@@ -705,6 +705,7 @@ func _tick_firefighting(delta: float) -> void:
 			return
 		_at_fire = true  # Stay put and beat; don't re-plan every frame.
 	_face(fire_target.global_position)
+	_model.work_animation = &"beat"
 	_model.working = true
 	var target := fire_target
 	if fire.fight(target, delta * _work_rate()):
@@ -759,6 +760,7 @@ func _tick_burying(delta: float) -> void:
 	if _flat(global_position, body.global_position) > 1.4 and not _walk(delta, Balance.WALK_SPEED):
 		return
 	_face(body.global_position)
+	_model.work_animation = &"dig"
 	_model.working = true
 	_timer -= delta * _work_rate()
 	if _timer > 0.0:
@@ -975,6 +977,7 @@ func tick(delta: float) -> void:
 	_shun_cooldown -= delta
 	_model.walking = false
 	_model.working = false
+	_model.work_animation = &"work"
 	_model.set_mood(fear, despair, broken)
 	if burning and _is_on_foot():
 		_tick_burning(delta)
