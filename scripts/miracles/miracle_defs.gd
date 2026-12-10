@@ -2,7 +2,7 @@ class_name MiracleDefs
 ## The god's miracles: what they cost and how they are cast. The miracle
 ## caster reads from here; tuning lives in Balance.
 
-enum Kind { FIREBALL, LIGHTNING, RAIN, STORM, WIND, HEATWAVE, PESTILENCE, RAISE_DEAD, HELLFIRE }
+enum Kind { FIREBALL, LIGHTNING, RAIN, STORM, WIND, HEATWAVE, PESTILENCE, RAISE_DEAD, HELLFIRE, OPEN_GRAVES, BLOODLUST }
 
 ## How a miracle is cast with the hand.
 enum Cast {
@@ -28,10 +28,12 @@ const DEFS := {
 	Kind.RAISE_DEAD: {"name": "Raise the Dead", "cost": Balance.RAISE_DEAD_COST, "cast": Cast.PLACED, "color": Color(0.45, 0.85, 0.55)},
 	# Great miracles also consume a ring of celebrants kneeling at an altar.
 	Kind.HELLFIRE: {"name": "Hellfire", "cost": Balance.HELLFIRE_COST, "cast": Cast.PLACED, "color": Color(0.95, 0.25, 0.15), "souls": Balance.RITUAL_SIZE},
+	Kind.OPEN_GRAVES: {"name": "Open the Graves", "cost": Balance.OPEN_GRAVES_COST, "cast": Cast.PLACED, "color": Color(0.35, 0.75, 0.45), "souls": Balance.RITUAL_SIZE},
+	Kind.BLOODLUST: {"name": "Bloodlust", "cost": Balance.BLOODLUST_COST, "cast": Cast.PLACED, "color": Color(0.95, 0.20, 0.30), "souls": Balance.RITUAL_SIZE},
 }
 
 ## The order of the miracle bar (number keys 1, 2, ...).
-const BAR := [Kind.FIREBALL, Kind.LIGHTNING, Kind.RAIN, Kind.STORM, Kind.WIND, Kind.HEATWAVE, Kind.PESTILENCE, Kind.RAISE_DEAD, Kind.HELLFIRE]
+const BAR := [Kind.FIREBALL, Kind.LIGHTNING, Kind.RAIN, Kind.STORM, Kind.WIND, Kind.HEATWAVE, Kind.PESTILENCE, Kind.RAISE_DEAD, Kind.HELLFIRE, Kind.OPEN_GRAVES, Kind.BLOODLUST]
 
 
 static func display_name(kind: Kind) -> String:

@@ -109,6 +109,26 @@ static func raised(count: int) -> String:
 	return "%d bodies get up again. They are ready for work, and in no hurry." % count
 
 
+static func graves_opened(count: int) -> String:
+	if count == 1:
+		return "A grave opens. Its occupant climbs out, brushes off, and reports for work."
+	return "%d graves open at once. The dead climb out and report for work, some of them in pieces." % count
+
+
+static func no_graves() -> String:
+	return "There is nobody buried here to call up."
+
+
+static func bloodlust(count: int) -> String:
+	if count == 1:
+		return "A soldier's eyes go red. He would like to hurt someone, quickly."
+	return "%d soldiers' eyes go red. They would like to hurt someone, quickly." % count
+
+
+static func no_soldiers_near() -> String:
+	return "Bloodlust needs soldiers. There are none here to fill with it."
+
+
 static func no_corpses() -> String:
 	return "Nobody here is dead enough. Bodies that burned, came apart or have been in the ground too long won't rise."
 

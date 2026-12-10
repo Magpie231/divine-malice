@@ -273,6 +273,19 @@ const BELIEF_PER_CELEBRANT := 0.1
 # Great miracles (paid for in belief and in celebrants consumed)
 const RITUAL_SIZE := 6
 const HELLFIRE_COST := 60.0
+## Open the Graves (a great miracle): every grave within OPEN_GRAVES_RADIUS,
+## however old, gives up its occupant as the god's undead.
+const OPEN_GRAVES_COST := 50.0
+const OPEN_GRAVES_RADIUS := 30.0
+## Bloodlust (a great miracle): the god's soldiers within BLOODLUST_RADIUS
+## go into a frenzy for BLOODLUST_TIME seconds: BLOODLUST_SPEED times as
+## fast, BLOODLUST_KILL times as likely to kill with a blow, and the good
+## god's shields can't turn their blows.
+const BLOODLUST_COST := 40.0
+const BLOODLUST_RADIUS := 40.0
+const BLOODLUST_TIME := 90.0
+const BLOODLUST_SPEED := 1.5
+const BLOODLUST_KILL := 2.0
 const HELLFIRE_TIME := 12.0
 const HELLFIRE_STONES := 16
 const HELLFIRE_RADIUS := 24.0

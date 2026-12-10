@@ -86,6 +86,7 @@ func test_followers_put_out_a_house_fire_with_water_from_a_well() -> void:
 	check(is_instance_valid(house) and not house.is_queued_for_deletion() and not fire.is_burning(house), "they put it out before it burns down")
 	var structure := Structure.of(house)
 	check(structure.burnt > 0.0 and structure.burnt < 0.6, "it is scarred but standing (%.2f burned)" % structure.burnt)
+	_run(s, fire, 0.5)  # A moment for the others to see it's out.
 	var still := 0
 	for v in people:
 		if v.is_alive() and v.is_fighting_fire():

@@ -131,6 +131,8 @@ var _foe: Villager
 var _defending := false
 var _scan_timer := 0.0
 var _strike_timer := 0.0
+## Seconds of Bloodlust left: faster, deadlier, and past the good god's shields.
+var frenzy_time := 0.0
 var _raid_quiet := 0.0
 ## How long this raid has lasted, and how many it has killed.
 var _raid_age := 0.0
@@ -687,7 +689,7 @@ func _go_home_sick() -> void:
 ## crisp, not fallen apart already, and not in the hand.
 func can_rise() -> bool:
 	return state == State.DEAD and not is_child and not is_held and not is_queued_for_deletion() \
-		and not undead and not cause_of_death in ["burned", "lightning", "decayed"]
+		and not undead and not cause_of_death in ["burned", "lightning", "decayed", "ritual"]  # A great miracle took the soul.
 
 
 ## Climbs out of a fresh grave: someone just spawned for the god, made
@@ -1278,7 +1280,7 @@ func _tick_raid(delta: float) -> void:
 	if _scan_timer <= 0.0 or (_foe != null and not _foe_valid(_foe)):
 		_scan_timer = 0.5
 		_foe = _pick_foe()
-	var speed := Balance.WALK_SPEED * Balance.SOLDIER_SPEED
+	var speed := Balance.WALK_SPEED * Balance.SOLDIER_SPEED * (Balance.BLOODLUST_SPEED if is_frenzied() else 1.0)
 	if _foe == null:
 		_dest = _raid_point
 		if _flat(global_position, _raid_point) < 4.0 or _walk(delta, speed):
@@ -1341,10 +1343,11 @@ func _strike(foe: Villager) -> void:
 		_model.strike()
 	Sound.play(&"strike", global_position)
 	foe.add_fear(0.3)
-	if _rng.randf() >= Balance.STRIKE_KILL_CHANCE:
+	var kill_chance := Balance.STRIKE_KILL_CHANCE * (Balance.BLOODLUST_KILL if is_frenzied() else 1.0)
+	if _rng.randf() >= kill_chance:
 		return
 	var guardian = foe.settlement.guardian if foe.settlement else null
-	if guardian and is_instance_valid(guardian) and guardian.shield(foe):
+	if guardian and is_instance_valid(guardian) and not is_frenzied() and guardian.shield(foe):
 		return
 	var their_village := foe.settlement
 	var by_the_good := settlement != null and settlement.good
@@ -1484,8 +1487,26 @@ func _make_noise(delta: float) -> void:
 
 
 ## Advances this villager's behaviour by [param delta] seconds.
+## Goes into a Bloodlust frenzy for [param seconds].
+func frenzy(seconds: float) -> void:
+	if not is_alive() or undead:
+		return
+	frenzy_time = maxf(frenzy_time, seconds)
+	fear = 0.0
+	_model.set_frenzy(true)
+
+
+func is_frenzied() -> bool:
+	return frenzy_time > 0.0 and is_alive()
+
+
 func tick(delta: float) -> void:
 	_shun_cooldown -= delta
+	if frenzy_time > 0.0:
+		frenzy_time -= delta
+		fear = 0.0  # Nothing frightens them now.
+		if frenzy_time <= 0.0:
+			_model.set_frenzy(false)
 	_model.walking = false
 	_model.working = false
 	_model.work_animation = &"work"

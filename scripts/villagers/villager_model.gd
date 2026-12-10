@@ -187,6 +187,16 @@ func set_elder(on: bool) -> void:
 		_cloth_material.albedo_color = CLOTH.lerp(Color(0.74, 0.71, 0.66), 0.45) if on else CLOTH
 
 
+## A Bloodlust frenzy: the cloth glows the god's red.
+func set_frenzy(on: bool) -> void:
+	_cloth_material.emission_enabled = on
+	if on:
+		_cloth_material.emission = Color(0.95, 0.2, 0.3)
+		_cloth_material.emission_energy_multiplier = 0.8
+	if _anim:
+		_anim.speed_scale = 1.4 if on else (0.75 if _elder else 1.0)
+
+
 ## A grown woman wears a tall head wrap.
 func set_woman(on: bool) -> void:
 	_woman = on
