@@ -246,7 +246,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 ### WI-26 · Sound effects
 - **Status:** open. Sound wasn't in Sol/Astra's original brief: Sol/Astra, take it if you can produce audio files; otherwise say so here and Magpie will find another source.
 - **Slots:** `assets/audio/sfx/<name>.ogg` (or `.wav`), one file per name below. Every slot already has a synthesised placeholder, so they can be replaced one at a time, in any order.
-- **Direction:** follow the bible's "Sound" section: small, dry, handmade sounds for the mortals; enormous and slightly ridiculous for the god; no screams; saccharine for the good god; wooden tines for the interface.
+- **Direction:** follow the bible's "Sound" section: small, dry, handmade sounds for the mortals; enormous and slightly ridiculous for the god; real screams when villagers burn or fall; saccharine for the good god; wooden tines for the interface.
 - **Format:** Ogg Vorbis (quality 5 or better) or 16-bit WAV, mono, 44.1 or 48 kHz. Peaks at −1 dBFS at most. Trim silence at the start so sounds land on cue. Loops (`_loop`) must loop seamlessly with no click at the seam. One-shots don't loop.
 - **Levels:** make every one-shot about equally loud at its peak; the game mixes them (`Sound.MIX`). Played in the world they fade with distance from the camera, so keep low end in the big sounds (explosion, thunder, collapse) to carry.
 - **Licences:** original work, or CC0 or another licence that allows a commercial game; list sources and licences in `assets/audio/CREDITS.md`. Nothing recognisable from another game.
@@ -261,6 +261,10 @@ Each item below has a slot path: when the file appears at that path, the game us
 | `splat` | 0.45 s | A villager landing fatally. Wet, cartoonish, brief. Not gory. |
 | `yelp` | 0.25 s | A villager's startled "hup!" when grabbed. Short, comic, no words. |
 | `cough` | 0.45 s | A dry plague cough, two hacks. |
+| `scream` | about 1.4 s | A villager on fire: a ragged, desperate scream. Repeats while they burn. Record an adult man's voice; the game raises the pitch for women and children. |
+| `fall_scream` | about 2.8 s | A villager thrown through the air: one long "aaaaa", steady enough to be cut off anywhere by the landing. Same voice and pitch rule as `scream`. |
+| `shriek` | about 0.6 s | A villager seeing a neighbour die horribly: a sharp gasp and a short cry. |
+| `crowd_scream` | about 2.2 s | A village seeing a building catch fire: several voices, men and women, screaming over one another. |
 | `death` | 0.45 s | A villager dying of anything quiet: a deflating "oof". |
 | `chop` | 0.15 s | An axe biting wood. |
 | `quarry` | 0.3 s | A stone tool chipping rock: a ringing clink. |

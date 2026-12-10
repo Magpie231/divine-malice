@@ -92,12 +92,22 @@ func ignite(node: Node3D) -> bool:
 	_burning[node] = {"time": node.burn_duration(), "effect": effect, "fought": 0.0, "fought_age": INF}
 	if node.has_method("on_ignite"):
 		node.on_ignite()
+	if node is StaticBody3D:
+		_cry_out(node.global_position)
 	if not node.has_meta(&"fire_watched"):
 		# Once per node: it may be put out and catch again later.
 		node.set_meta(&"fire_watched", true)
 		node.tree_exiting.connect(_forget.bind(node))
 	_hash_age = INF  # Make sure the next spread check sees the newest map.
 	return true
+
+
+## A building catching fire with people about: the village screams.
+func _cry_out(point: Vector3) -> void:
+	for v in get_tree().get_nodes_in_group("villagers"):
+		if v.is_alive() and not v.undead and v.global_position.distance_to(point) < Balance.CRY_OUT_RADIUS:
+			Sound.play(&"crowd_scream", point, 0.0, 0.1, 1.15 if v.female else 1.0)
+			return
 
 
 ## Puts [param node] out without burning it up.

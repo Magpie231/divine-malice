@@ -27,11 +27,12 @@ The living reference for what this game *is*: its vision, tone, look and convent
 
 ## Sound
 
-**Status: provisional** (Claude's proposal, 2026-12-10, for Magpie to confirm). The game now has synthesised placeholder sounds that follow this direction.
+**Status: provisional** (Claude's proposal, 2026-12-10; Magpie has settled the screams). The game now has synthesised placeholder sounds that follow this direction.
 
 - **The mortals sound small, dry and handmade.** Wood knocks, clay thuds, reed rustles, a spade in red earth. Their tools are close and percussive, never orchestral.
 - **The god sounds enormous and a little ridiculous.** Miracles are low, slow and heavy: a rumble that takes its time, a boom with a long tail. Thunder rolls. A miracle you can't afford gets a flat, deflating "bwomp".
-- **Villagers don't scream.** They yelp when grabbed, go "oof" when they die, and cough when they're sick. The comedy is in the timing: a splat, then the village carrying on.
+- **Villagers scream when it's earned** (Magpie, 2026-12-10). On fire, they scream until it's out or they are. Thrown hard, they scream all the way down, and the landing cuts it off. Someone nearby shrieks when a neighbour is splatted, crushed, struck by lightning or burned to death. A building catching fire sets the village screaming. Day to day they stay small: a yelp when grabbed, an "oof" for a quiet death, a cough when sick. The comedy is still in the timing.
+- **Voices fit the speaker.** Women's voices are higher than men's and children's higher still, and no two villagers sound quite alike.
 - **The good god is saccharine.** Bright little bell chimes for its blessings and a smug two-note call when its faithful set out. Nothing majestic.
 - **Interface sounds are wooden tines** (a kalimba-like plink), quiet and short.
 - **Ambience:** the sea, always; the wind as hard as it blows; rain under rain clouds; crackling fires. A rocking house creaks.
@@ -186,3 +187,4 @@ Corruption uses purple-black scorch and mauve ash. Exact shader and material val
 - **2026-12-10:** Food is carried (Magpie's call). Villagers collect a few meals at the store and eat them wherever they are, so hunger shows up as people trudging to the store, and an empty store as a queue with nothing at the end of it.
 - **2026-12-10:** Quarantine (Magpie's call). The pest house is a shabby clay hut in a fenced yard of reed mats, with a yellow-green rag on a pole by the gate. The comedy is the family's relief, not the patient's suffering ("The family has aired the bed.", "Visiting hours are never."). Asked for art as WI-25.
 - **2026-12-10:** Sound (Magpie asked for placeholder SFX). Added a provisional "Sound" section: small, dry, handmade sounds for the mortals; enormous, slightly ridiculous ones for the god; no screams; saccharine chimes for the good god; wooden tines for the interface. Every sound is a synthesised placeholder until recordings arrive through the audio slots (WI-26).
+- **2026-12-10:** Screams (Magpie: "There should be screams of course, when villagers are set on fire or the village is burning"). Replaced "Villagers don't scream" in the Sound section: villagers scream while burning, when thrown hard (cut off by the landing), and when a building catches fire; a witness shrieks at a violent death. Voices are pitched by sex and age.

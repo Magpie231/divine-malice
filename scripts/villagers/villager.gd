@@ -145,6 +145,9 @@ var _raid_target: Settlement
 ## Seconds since the hand last let go of them.
 var _since_handled := INF
 var _work_noise := 0.0
+var _scream_in := 0.0
+## The scream of a long fall, cut off by the landing.
+var _fall_voice: Array = []
 var _replan_wait := -1.0
 var _center_before_offering := Vector3.ZERO
 
@@ -480,6 +483,9 @@ func on_ignite() -> void:
 		state = State.MOVING
 	add_fear(0.6)
 	Events.terrify(global_position, Balance.FEAR_OF_FIRE, Balance.WITNESS_RADIUS * 0.6)
+	if is_alive():
+		say(&"scream", 2.0)
+		_scream_in = _rng.randf_range(1.6, 2.8)
 	_panic_target()
 
 
@@ -523,18 +529,56 @@ func _panic_target() -> void:
 ## A death's sound, by how it happened. Some deaths bring their own (the
 ## altar, the miracles); some are quiet.
 func _death_noise(cause: String) -> void:
+	Sound.stop(_fall_voice)
 	match cause:
 		"splat", "bowled", "crushed":
 			Sound.play(&"splat", global_position)
+		"burned":
+			say(&"scream", 3.0)
 		"sacrificed", "ritual", "decayed", "drowned", "lightning":
 			pass
 		_:
-			Sound.play(&"death", global_position)
+			say(&"death")
+	if cause in ["splat", "bowled", "crushed", "burned", "lightning"]:
+		_shriek_witness()
+
+
+## Somebody nearby saw that, and says so.
+func _shriek_witness() -> void:
+	var best: Villager = null
+	var best_d := Balance.SHRIEK_RADIUS
+	for node in get_tree().get_nodes_in_group("villagers"):
+		var v := node as Villager
+		if v == self or not v.is_alive() or v.undead or v.indoors or v.is_held:
+			continue
+		var d := v.global_position.distance_to(global_position)
+		if d < best_d:
+			best = v
+			best_d = d
+	if best:
+		get_tree().create_timer(_rng.randf_range(0.15, 0.4), false).timeout.connect(func() -> void:
+			if is_instance_valid(best) and best.is_alive():
+				best.say(&"shriek"))
+
+
+## How high this villager's voice is: women's higher than men's, children's
+## higher still, and everyone a little different.
+func voice_pitch() -> float:
+	var p := 1.55 if is_child else (1.3 if female else 1.0)
+	return p * (1.0 + 0.06 * sin(float(get_instance_id() % 997)))
+
+
+## Says [param sound] (a yelp, a scream) in this villager's own voice.
+## Returns a handle for Sound.stop.
+func say(sound: StringName, volume_db := 0.0) -> Array:
+	if undead:
+		return []  # The risen have nothing left to say.
+	return Sound.start(sound, global_position, volume_db, 0.05, voice_pitch())
 
 
 ## The plague's incubation is over: now they're visibly sick.
 func on_sicken() -> void:
-	Sound.play(&"cough", global_position)
+	say(&"cough")
 	_model.set_sick(true)
 	_model.flinch()
 	# Off home to be ill, once any load is delivered.
@@ -681,8 +725,9 @@ func grab() -> void:
 	_wandering = false
 	_leave_altar()
 	var already_held := is_held
+	Sound.stop(_fall_voice)
 	if is_alive() and not already_held:
-		Sound.play(&"yelp", global_position)
+		say(&"yelp")
 	super()
 	# Fear from a recent handling is the hand's doing, not theirs: grabbing
 	# someone again soon after doesn't make them a better offering.
@@ -708,6 +753,8 @@ func release(velocity: Vector3) -> void:
 	_harmless_flight = false
 	_rest_time = 0.0
 	_landed = false
+	Sound.stop(_fall_voice)
+	_fall_voice = say(&"fall_scream") if velocity.length() > Balance.FALL_SCREAM_SPEED else []
 	_model.pose = VillagerModel.Pose.FLAIL
 	collision_mask = RESTING_MASK | VILLAGER_LAYER
 
@@ -1187,8 +1234,14 @@ func _physics_process(delta: float) -> void:
 
 ## The sounds of a working day: tools at work, and coughing.
 func _make_noise(delta: float) -> void:
+	if burning:
+		_scream_in -= delta
+		if _scream_in <= 0.0:
+			_scream_in = _rng.randf_range(1.6, 2.8)
+			say(&"scream")
+		return
 	if health == Health.SICK and not indoors and _rng.randf() < delta * 0.12:
-		Sound.play(&"cough", global_position)
+		say(&"cough")
 	if not _model.working:
 		_work_noise = 0.0
 		return
@@ -1692,6 +1745,9 @@ func _stand_up() -> void:
 func _on_body_entered(body: Node) -> void:
 	if state != State.AIRBORNE:
 		return
+	if not _landed:
+		Sound.stop(_fall_voice)  # Cut off mid-"aaaa".
+		_fall_voice = []
 	if not _landed and _last_speed > 4.0 and _last_speed <= Balance.LETHAL_IMPACT_SPEED:
 		Sound.play(&"thud", global_position, linear_to_db(clampf(_last_speed / Balance.LETHAL_IMPACT_SPEED, 0.3, 1.0)))
 	_landed = true

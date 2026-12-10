@@ -27,6 +27,8 @@ const MIX := {
 	&"birth": [-10.0, 0.3, 1], &"fireball": [-4.0, 0.1, 2], &"explosion": [0.0, 0.05, 4],
 	&"thunder": [0.0, 0.2, 2], &"cast": [-4.0, 0.1, 2], &"no_belief": [-6.0, 0.3, 1],
 	&"sacrifice": [-2.0, 0.1, 3], &"raise": [-4.0, 0.08, 3], &"blessing": [-8.0, 0.15, 2],
+	&"scream": [-5.0, 0.12, 4], &"fall_scream": [-5.0, 0.05, 3], &"shriek": [-8.0, 0.25, 2],
+	&"crowd_scream": [-4.0, 2.0, 1],
 	&"miasma": [-6.0, 0.3, 2], &"strike": [-10.0, 0.06, 3], &"good_horn": [-6.0, 1.0, 1],
 	&"war_drum": [-4.0, 1.0, 1], &"click": [-14.0, 0.03, 2], &"message": [-20.0, 0.5, 1],
 	&"fire_loop": [-8.0, 0.0, 10], &"rain_loop": [-6.0, 0.0, 6], &"creak_loop": [-10.0, 0.0, 4],
@@ -38,6 +40,7 @@ var _streams := {}
 var _pool_3d: Array[AudioStreamPlayer3D] = []
 var _pool_2d: Array[AudioStreamPlayer] = []
 var _last_start := {}
+var _plays := 0
 var _loops := {}  # name -> Array of the loop players attached in the world
 var _ambient := {}  # name -> AudioStreamPlayer
 var _warm: Thread
@@ -110,16 +113,24 @@ func _mix(sound: StringName) -> Array:
 
 
 ## Plays [param sound] once, at [param at] in the world (or, by default, as
-## part of the interface). Returns false if it was skipped: too soon after
-## the last, too many already playing, or no sound by that name.
-func play(sound: StringName, at := Vector3.INF, volume_db := 0.0, pitch_jitter := 0.08) -> bool:
+## part of the interface), at [param pitch] times its own pitch (a woman's
+## or a child's voice) give or take [param pitch_jitter]. Returns false if
+## it was skipped: too soon after the last, too many already playing, or no
+## sound by that name.
+func play(sound: StringName, at := Vector3.INF, volume_db := 0.0, pitch_jitter := 0.08, pitch := 1.0) -> bool:
+	return not start(sound, at, volume_db, pitch_jitter, pitch).is_empty()
+
+
+## As [method play], but returns a handle for [method stop] (empty if the
+## sound was skipped): a scream can be cut short when the screamer lands.
+func start(sound: StringName, at := Vector3.INF, volume_db := 0.0, pitch_jitter := 0.08, pitch := 1.0) -> Array:
 	var mix := _mix(sound)
 	var now := Time.get_ticks_msec() / 1000.0
 	if now - float(_last_start.get(sound, -INF)) < float(mix[1]):
-		return false
+		return []
 	var s := stream(sound)
 	if s == null:
-		return false
+		return []
 	var voices := 0
 	var free: Node = null
 	var pool: Array = _pool_2d if at == Vector3.INF else _pool_3d
@@ -130,16 +141,27 @@ func play(sound: StringName, at := Vector3.INF, volume_db := 0.0, pitch_jitter :
 		elif free == null:
 			free = p
 	if voices >= int(mix[2]) or free == null:
-		return false
+		return []
 	_last_start[sound] = now
+	_plays += 1
 	free.set_meta(&"sound", sound)
+	free.set_meta(&"play", _plays)
 	free.stream = s
 	free.volume_db = float(mix[0]) + volume_db
-	free.pitch_scale = 1.0 + randf_range(-pitch_jitter, pitch_jitter)
+	free.pitch_scale = pitch * (1.0 + randf_range(-pitch_jitter, pitch_jitter))
 	if free is AudioStreamPlayer3D:
 		(free as AudioStreamPlayer3D).global_position = at
 	free.play()
-	return true
+	return [free, _plays]
+
+
+## Cuts short a sound [method start] began, if it is still the one playing.
+func stop(handle: Array) -> void:
+	if handle.size() != 2 or not is_instance_valid(handle[0]):
+		return
+	var p: Node = handle[0]
+	if p.get_meta(&"play", -1) == handle[1] and p.playing:
+		p.stop()
 
 
 ## Starts the loop [param sound] on [param owner], following it about and

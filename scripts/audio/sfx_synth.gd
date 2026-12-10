@@ -10,6 +10,7 @@ const RATE := 22050
 ## Every sound the game asks for. Names ending in _loop loop seamlessly.
 const NAMES: Array[StringName] = [
 	&"grab", &"throw", &"drop", &"thud", &"splat", &"yelp", &"cough", &"death",
+	&"scream", &"fall_scream", &"shriek", &"crowd_scream",
 	&"chop", &"quarry", &"dig", &"hammer", &"beat", &"deliver",
 	&"place", &"built", &"collapse", &"birth",
 	&"fireball", &"explosion", &"thunder", &"cast", &"no_belief",
@@ -59,6 +60,26 @@ static func make(sound: StringName) -> AudioStreamWAV:
 			b = _buf(0.45)
 			_tone(b, 0.0, 0.4, 260.0, 105.0, 0.35, 6.0, "tri", 0.01)
 			_noise(b, rng, 0.0, 0.3, 0.12, 8.0, 600.0)
+		&"scream":
+			# Burning: a ragged, rising, breaking "aaah".
+			b = _buf(1.4)
+			_voice(b, rng, 0.0, 1.35, [0.0, 560.0, 0.15, 880.0, 0.55, 940.0, 0.8, 760.0, 1.0, 520.0], AH, 0.6, 0.45)
+		&"fall_scream":
+			# Thrown: one long falling "aaaaa", cut off by the landing.
+			b = _buf(2.8)
+			_voice(b, rng, 0.0, 2.75, [0.0, 700.0, 0.1, 820.0, 1.0, 690.0], AH, 0.6, 0.15)
+		&"shriek":
+			# Witnessing a neighbour's end: a sharp intake and a short cry.
+			b = _buf(0.6)
+			_band(b, rng, 0.0, 0.12, 0.25, 4.0, 900.0, 4000.0, true)
+			_voice(b, rng, 0.1, 0.48, [0.0, 820.0, 0.3, 1150.0, 1.0, 980.0], EH, 0.6, 0.3)
+		&"crowd_scream":
+			# A village seeing its houses burn: several voices, overlapping.
+			b = _buf(2.2)
+			for k: int in 6:
+				var f := rng.randf_range(420.0, 980.0)
+				var at := rng.randf_range(0.0, 0.6)
+				_voice(b, rng, at, rng.randf_range(1.0, 1.55), [0.0, f * 0.8, 0.2, f * 1.15, 1.0, f * 0.75], AH if k % 2 == 0 else EH, 0.25, 0.4)
 		&"chop":
 			b = _buf(0.16)
 			_tone(b, 0.0, 0.14, 880.0, 820.0, 0.5, 45.0)
@@ -333,6 +354,64 @@ static func _rumble(b: PackedFloat32Array, rng: RandomNumberGenerator, start: fl
 
 
 ## Friction: a quick, uneven run of clicks, louder in the middle.
+## Vowel formants (Hz) for [method _voice].
+const AH := Vector3(850.0, 1250.0, 2800.0)
+const EH := Vector3(620.0, 1900.0, 2700.0)
+
+
+## A voice: a buzzing glottal source following the pitch contour
+## [param contour] (pairs of time fraction and Hz), shaped by three vowel
+## [param formants] and roughened by [param rough] (0 to 1) as a scream
+## breaks. Fades in quickly and out over the last fifth.
+static func _voice(b: PackedFloat32Array, rng: RandomNumberGenerator, start: float, seconds: float, contour: Array, formants: Vector3, amp: float, rough: float) -> void:
+	var r := _range(b, start, seconds)
+	var n := maxi(r.y - r.x, 1)
+	# Three resonators, one per formant.
+	var b1 := PackedFloat32Array([0.0, 0.0, 0.0])
+	var b2 := PackedFloat32Array([0.0, 0.0, 0.0])
+	var gain := PackedFloat32Array([0.0, 0.0, 0.0])
+	var y1 := PackedFloat32Array([0.0, 0.0, 0.0])
+	var y2 := PackedFloat32Array([0.0, 0.0, 0.0])
+	for j: int in 3:
+		var f: float = formants[j]
+		var rr := exp(-PI * (90.0 + f * 0.08) / RATE)
+		b1[j] = 2.0 * rr * cos(TAU * f / RATE)
+		b2[j] = -rr * rr
+		gain[j] = (1.0 - rr) * [1.0, 0.7, 0.35][j]
+	var phase := 0.0
+	var jitter := 1.0
+	var grit := 1.0
+	for i: int in range(r.x, r.y):
+		var k := i - r.x
+		var t := float(k) / n
+		var f0 := _contour(contour, t) * jitter * (1.0 + 0.03 * sin(TAU * 5.5 * k / RATE))
+		var last := phase
+		phase = fmod(phase + f0 / RATE, 1.0)
+		if phase < last:  # A new glottal pulse: the voice wavers and rasps.
+			jitter = 1.0 + rng.randf_range(-0.02, 0.02) * (1.0 + rough * 2.0)
+			grit = 1.0 - rough * rng.randf() * 0.7
+		var src := (1.0 - 2.0 * phase) * grit + rng.randf_range(-1.0, 1.0) * (0.15 + rough * 0.25)
+		var out := 0.0
+		for j: int in 3:
+			var y := gain[j] * src + b1[j] * y1[j] + b2[j] * y2[j]
+			y2[j] = y1[j]
+			y1[j] = y
+			out += y
+		var env := minf(t / 0.03, 1.0) * minf((1.0 - t) / 0.2, 1.0)
+		b[i] += out * amp * 6.0 * env
+
+
+static func _contour(points: Array, t: float) -> float:
+	var k := 0
+	while k + 3 < points.size() and float(points[k + 2]) < t:
+		k += 2
+	if k + 3 >= points.size():
+		return float(points[k + 1])
+	var t0 := float(points[k])
+	var t1 := float(points[k + 2])
+	return lerpf(float(points[k + 1]), float(points[k + 3]), clampf((t - t0) / maxf(t1 - t0, 0.0001), 0.0, 1.0))
+
+
 static func _creak(b: PackedFloat32Array, rng: RandomNumberGenerator, start: float, seconds: float, amp: float) -> void:
 	var t := 0.0
 	while t < seconds:

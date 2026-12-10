@@ -36,3 +36,54 @@ func test_playing_sounds() -> void:
 	check(AudioServer.is_bus_mute(0), "M mutes")
 	sound.set_muted(false)
 	check(not AudioServer.is_bus_mute(0), "and unmutes")
+
+
+func _playing(sound: Node, name: StringName) -> Array:
+	return sound._pool_3d.filter(func(p: Variant) -> bool: return p.playing and p.get_meta(&"sound", &"") == name)
+
+
+func test_villagers_scream_when_it_is_earned() -> void:
+	var sound: Node = tree.root.get_node("Sound")
+	var terrain := Terrain.new()
+	terrain.cells = 48
+	terrain.cell_size = 2.0
+	terrain.verts_per_side = 49
+	terrain.half_extent = 48.0
+	terrain.heights.resize(49 * 49)
+	terrain.heights.fill(5.0)
+	add(terrain)
+	var settlement := Settlement.new()
+	settlement.terrain = terrain
+	settlement.set_physics_process(false)
+	add(settlement)
+	var fire := FireSystem.new()
+	fire.set_physics_process(false)
+	add(fire)
+	var man := settlement.spawn_villager(Vector3(0, 5, 0), Jobs.Job.NONE, "Kwame")
+	man.set_physics_process(false)
+	var woman := settlement.spawn_villager(Vector3(8, 5, 0), Jobs.Job.NONE, "Ama")
+	woman.female = true
+	woman.set_physics_process(false)
+	var child := settlement.spawn_villager(Vector3(-8, 5, 0), Jobs.Job.NONE, "Kofi")
+	child.is_child = true
+	child.set_physics_process(false)
+	await tree.process_frame
+	check(woman.voice_pitch() > man.voice_pitch() * 1.15 and child.voice_pitch() > woman.voice_pitch(), "women's voices are higher than men's, and children's higher still")
+
+	sound._last_start.clear()
+	check(fire.ignite(man), "he catches fire")
+	check(_playing(sound, &"scream").size() == 1, "and screams")
+
+	sound._last_start.clear()
+	woman.grab()
+	woman.release(Vector3(0, 10, 20))
+	var falling := _playing(sound, &"fall_scream")
+	check(falling.size() == 1, "thrown hard, she screams all the way")
+	woman._on_body_entered(terrain)
+	check(not falling[0].playing if falling.size() > 0 else false, "until she lands")
+
+	sound._last_start.clear()
+	var house := settlement.build_house(Vector3(20, 5, 10))
+	await tree.process_frame
+	check(fire.ignite(house), "a house catches")
+	check(_playing(sound, &"crowd_scream").size() == 1, "and the village screams")

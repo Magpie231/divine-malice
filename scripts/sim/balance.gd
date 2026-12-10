@@ -101,6 +101,12 @@ const FIELD_WORKERS := 3
 # Death and violence (metres per second)
 ## A thrown villager landing faster than this dies.
 const LETHAL_IMPACT_SPEED := 14.0
+## Thrown faster than this (m/s), a villager screams all the way down.
+const FALL_SCREAM_SPEED := 15.0
+## A violent death makes the nearest villager within this distance (m) shriek.
+const SHRIEK_RADIUS := 18.0
+## A building catching fire with a villager this close (m) sets the village screaming.
+const CRY_OUT_RADIUS := 30.0
 ## A flying object hitting a villager faster than this kills them.
 const CRUSH_SPEED := 8.0
 ## Villagers whose resting place is deeper than this under the sea drown.
