@@ -19,6 +19,8 @@ var _train_timer := 0.0
 var _raid_timer := Balance.GOOD_RAID_FIRST
 ## Raiding parties sent so far: each is one stronger than the last.
 var raids_sent := 0
+## The highest threat level announced so far (see threat_level).
+var _announced_threat := 0
 var _alarm_quiet := INF
 var _last_shield_message := -INF
 var _rng := RandomNumberGenerator.new()
@@ -59,12 +61,13 @@ func step(dt: float) -> void:
 		rain_on_fires()
 	_train_timer -= dt
 	if _train_timer <= 0.0:
-		_train_timer = Balance.GOOD_TRAIN_INTERVAL
+		_train_timer = Balance.GOOD_TRAIN_INTERVAL / (1.0 + threat_level() * 0.5)
 		train_defender()
+	_notice_threat()
 	_raid_timer -= dt
 	if _raid_timer <= 0.0:
 		# If it can't go now (no army, no belief, no food), it tries again soon.
-		_raid_timer = Balance.GOOD_RAID_INTERVAL if not send_raid().is_empty() else 20.0
+		_raid_timer = raid_interval() if not send_raid().is_empty() else 20.0
 	_alarm_quiet += dt
 	_flee_timer -= dt
 	if _flee_timer <= 0.0:
@@ -124,7 +127,32 @@ func defenders() -> Array[Villager]:
 
 ## How many defenders the village wants: a share of its adults.
 func army_target() -> int:
-	return mini(Balance.GOOD_ARMY_MAX, roundi(settlement.adult_count() * Balance.GOOD_ARMY_SHARE))
+	var most := Balance.GOOD_ARMY_MAX + Balance.THREAT_ARMY * floori(threat_level())
+	return mini(most, roundi(settlement.adult_count() * Balance.GOOD_ARMY_SHARE))
+
+
+## How dangerous the evil god's village looks: its adults, with soldiers
+## counting extra.
+func threat() -> float:
+	var player := Settlement.player
+	if player == null or not is_instance_valid(player) or player == settlement or player.is_converted:
+		return 0.0
+	var total := 0.0
+	for v in player.villagers:
+		if v.is_alive() and not v.is_child:
+			total += Balance.THREAT_PER_SOLDIER if v.job == Jobs.Job.SOLDIER else 1.0
+	return total
+
+
+## The threat as a level from 0 (a small, harmless village) to
+## THREAT_MAX_LEVEL; it scales the army and the raids. Fractional.
+func threat_level() -> float:
+	return clampf((threat() - Balance.THREAT_BASE) / Balance.THREAT_STEP, 0.0, Balance.THREAT_MAX_LEVEL)
+
+
+## Seconds until the next raid after one sets out.
+func raid_interval() -> float:
+	return Balance.GOOD_RAID_INTERVAL / (1.0 + threat_level() * Balance.THREAT_HASTE)
 
 
 ## Turns one calm adult into a defender, if the village wants more, can pay
@@ -142,15 +170,45 @@ func train_defender() -> Villager:
 			continue
 		if villager.state in [Villager.State.FIREFIGHTING, Villager.State.BURYING, Villager.State.RAIDING] or villager.is_bedridden():
 			continue
-		chosen = villager
-		if villager.job == Jobs.Job.NONE:
-			break  # The idle first.
+		if chosen == null or _spareness(villager) < _spareness(chosen):
+			chosen = villager  # The idle first, the food-gatherers last.
 	if chosen == null:
 		return null
 	settlement.spend_belief(Balance.GOOD_TRAIN_COST)
+	var trade := chosen.job
+	var trade_center := chosen.work_center
 	chosen.set_job(Jobs.Job.SOLDIER, guard_post(defenders().size()))
+	if trade in [Jobs.Job.FARMER, Jobs.Job.FISHER]:
+		_hand_over(trade, trade_center)
 	Settlement.tell(settlement, Quips.good_recruit(chosen.villager_name))
 	return chosen
+
+
+## How readily a man can be spared for a spear: the idle (0), then
+## woodcutters, quarriers and builders (1), then those who bring in food (2).
+static func _spareness(villager: Villager) -> int:
+	match villager.job:
+		Jobs.Job.NONE:
+			return 0
+		Jobs.Job.FARMER, Jobs.Job.FISHER:
+			return 2
+	return 1
+
+
+## A man who brought in food has gone for a soldier: a woman who isn't
+## gathering food or praying takes up his [param trade] at [param center].
+func _hand_over(trade: Jobs.Job, center: Vector3) -> Villager:
+	var best: Villager = null
+	for villager in settlement.villagers:
+		if not villager.is_woman() or villager.undead or villager.missionary or villager.is_held or not villager.is_alive():
+			continue
+		if villager.job in [Jobs.Job.WORSHIPPER, Jobs.Job.FARMER, Jobs.Job.FISHER]:
+			continue
+		if best == null or _spareness(villager) < _spareness(best):
+			best = villager
+	if best:
+		best.set_job(trade, center)
+	return best
 
 
 ## Where defender number [param k] stands guard: on a ring around the
@@ -192,8 +250,13 @@ func defenders_at_home() -> Array[Villager]:
 
 
 ## How many the next raiding party takes from [param at_home] defenders.
+## The bigger the threat, the bigger the party and the more of the guard
+## it takes.
 func raid_party_size(at_home: int) -> int:
-	return mini(mini(Balance.GOOD_RAID_FIRST_PARTY + raids_sent, Balance.GOOD_RAID_MAX), at_home / 2)
+	var level := threat_level()
+	var wanted := Balance.GOOD_RAID_FIRST_PARTY + raids_sent + roundi(level * Balance.THREAT_PARTY)
+	var share := 0.5 + level * Balance.THREAT_SHARE
+	return mini(mini(wanted, Balance.GOOD_RAID_MAX), floori(at_home * share))
 
 
 ## Sends a party of defenders to raid the evil god's village, if the
@@ -215,14 +278,59 @@ func send_raid() -> Array[Villager]:
 	# Those on the side facing the evil village go.
 	at_home.sort_custom(func(a: Villager, b: Villager) -> bool:
 		return _flat_distance(a.global_position, target) < _flat_distance(b.global_position, target))
+	var level := threat_level()
 	for v in at_home.slice(0, raid_party_size(at_home.size())):
 		if v.raid(target, player):
+			v.raid_quota = Balance.GOOD_RAID_KILLS + roundi(level)
+			v.raid_time_limit = Balance.GOOD_RAID_TIME + level * Balance.THREAT_RAID_TIME
 			party.append(v)
 	if party.is_empty():
 		return party
 	raids_sent += 1
 	Events.say(Quips.good_raid(party.size(), settlement.village_name))
 	return party
+
+
+## Says so when the evil village has grown into a new threat level.
+func _notice_threat() -> void:
+	var level := floori(threat_level())
+	if level <= _announced_threat:
+		return
+	Settlement.tell(settlement, Quips.good_threat(level))
+	while _announced_threat < level:
+		_announced_threat += 1
+		reinforce()  # A house and its volunteers for every level, even a leap.
+
+
+## The village grows to meet the threat: the good god raises a new house
+## by its store and volunteers (men, ready for a spear) walk in to fill it.
+## Returns the volunteers.
+func reinforce() -> Array[Villager]:
+	var arrived: Array[Villager] = []
+	var store := settlement.storehouse
+	if store == null:
+		return arrived
+	var house: House = null
+	var centre := store.global_position
+	for ring: float in [13.0, 17.0, 21.0, 25.0, 29.0]:
+		for k: int in 12:
+			var a := k * TAU / 12.0 + ring * 0.37
+			var p := centre + Vector3(cos(a), 0.0, sin(a)) * ring
+			p.y = settlement.terrain.height_at(p.x, p.z)
+			if settlement.can_place(BuildingDefs.Kind.HOUSE, p) == "":
+				house = settlement.build_house(p)
+				break
+		if house:
+			break
+	var door := house.door_point() if house else centre
+	for k: int in Balance.THREAT_VOLUNTEERS:
+		var v := settlement.spawn_villager(door + Vector3(k * 1.2, 0.0, 1.5), Jobs.Job.NONE, Names.pick(_rng), false, 0)
+		arrived.append(v)
+	if house:
+		Effects.blessing(settlement, house.global_position + Vector3.UP * 3.0)
+	settlement.assign_homes()
+	Settlement.tell(settlement, Quips.good_volunteers(arrived.size()))
+	return arrived
 
 
 ## Defenders standing about away from their posts (a raid over, or a

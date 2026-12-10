@@ -465,11 +465,31 @@ const GOOD_RAID_INTERVAL := 300.0
 const GOOD_RAID_COST := 20.0
 const GOOD_RAID_MIN_ARMY := 4
 const GOOD_RAID_FIRST_PARTY := 2
-const GOOD_RAID_MAX := 5
+const GOOD_RAID_MAX := 10
 ## A good raider goes home after saving this many souls, or after this long
 ## (seconds) away, whichever comes first.
 const GOOD_RAID_KILLS := 2
 const GOOD_RAID_TIME := 120.0
+## The good god sizes up the evil village: its adults count one each and
+## its soldiers THREAT_PER_SOLDIER. Past THREAT_BASE, every THREAT_STEP more
+## is a threat level (at most THREAT_MAX_LEVEL). Each level makes the good
+## god arm its men faster and keep more of them (GOOD_ARMY_MAX grows by
+## THREAT_ARMY each), send raids sooner (the interval divided by 1 +
+## THREAT_HASTE per level), with THREAT_PARTY more raiders and a larger
+## share of the guard (THREAT_SHARE more of those at home), each staying
+## to save one more soul and THREAT_RAID_TIME seconds longer.
+const THREAT_PER_SOLDIER := 2.0
+const THREAT_BASE := 12.0
+const THREAT_STEP := 10.0
+const THREAT_MAX_LEVEL := 3.0
+const THREAT_ARMY := 2
+const THREAT_HASTE := 0.35
+const THREAT_PARTY := 2.0
+const THREAT_SHARE := 0.15
+const THREAT_RAID_TIME := 30.0
+## At each new threat level the good god raises a house in its village and
+## this many men come to live in it.
+const THREAT_VOLUNTEERS := 2
 ## The good god's raiders never strike a woman or a child, and never leave
 ## a village with fewer than this many people.
 const GOOD_MERCY_FLOOR := 3

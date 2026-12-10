@@ -308,3 +308,35 @@ func test_women_never_join_an_army() -> void:
 	check(trained.all(func(v: Villager) -> bool: return not v.female), "and only its men")
 	var spawned := player.spawn_villager(Vector3(-30, 5, -16), Jobs.Job.SOLDIER, "Drafted", false, 1)
 	check(not spawned.female, "a soldier is always a man")
+
+
+func test_raids_grow_with_the_evil_village() -> void:
+	var w := _world()
+	var god: GoodGod = w.god
+	var rival: Settlement = w.rival
+	var player: Settlement = w.player
+	await tree.process_frame
+	var army := _big_army(w, 8)
+	check(god.threat_level() == 0.0, "a small village is no threat (%.1f)" % god.threat())
+	var calm_party := god.raid_party_size(army.size())
+	var calm_wait := god.raid_interval()
+	var calm_army := god.army_target()
+	for k: int in 30:
+		var v := _person(player, Vector3(-50 + (k % 10) * 2.0, 5, -30 + (k / 10) * 2.0), "Follower%d" % k, 0 if k < 10 else -1)
+		if k < 6:
+			v.set_job(Jobs.Job.SOLDIER, w.barracks.global_position, w.barracks)
+	check(god.threat_level() >= 2.0, "thirty more people and six soldiers are a threat (%.1f)" % god.threat_level())
+	check(god.raid_interval() < calm_wait, "raids come sooner (%.0f s, from %.0f)" % [god.raid_interval(), calm_wait])
+	check(god.raid_party_size(army.size()) > calm_party, "in bigger parties (%d, from %d)" % [god.raid_party_size(army.size()), calm_party])
+	var party := god.send_raid()
+	check(not party.is_empty() and party[0].raid_quota > Balance.GOOD_RAID_KILLS, "who stay to save more souls each")
+	check(party[0].raid_time_limit > Balance.GOOD_RAID_TIME, "and stay longer")
+	var houses := rival.houses().size()
+	var people := rival.villagers.size()
+	god._notice_threat()
+	check(rival.houses().size() == houses + 2, "the good god raises a house for each level (%d)" % (rival.houses().size() - houses))
+	check(rival.villagers.size() == people + Balance.THREAT_VOLUNTEERS * 2, "volunteers arrive for each level noticed (%d)" % (rival.villagers.size() - people))
+	check(rival.villagers.slice(people).all(func(v: Villager) -> bool: return not v.female), "men, ready for spears")
+	check(god.army_target() > calm_army, "and the good god wants a bigger army (%d, from %d)" % [god.army_target(), calm_army])
+	god._notice_threat()
+	check(rival.villagers.size() == people + Balance.THREAT_VOLUNTEERS * 2, "but only once per level")

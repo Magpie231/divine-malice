@@ -340,6 +340,21 @@ static func good_raid(count: int, village: String) -> String:
 	return "%d of %s's faithful are marching on your village to save your followers from you. With spears." % [count, village]
 
 
+## The good god has noticed the evil village growing (threat [param level]).
+static func good_threat(level: int) -> String:
+	match level:
+		1:
+			return "Your village has been noticed. The faithful are praying for you, and sharpening things."
+		2:
+			return "The good god has decided you need saving more often. Its faithful are drilling in their white wraps."
+		_:
+			return "Your village now frightens the good god. Its faithful will come often, in numbers, and they won't leave early."
+
+
+static func good_volunteers(count: int) -> String:
+	return "A new house has appeared, freshly whitewashed. %d volunteers have moved in, eager to help." % count
+
+
 static func soldiers_rally() -> String:
 	return "Your soldiers leave off drilling to deal with the visitors."
 

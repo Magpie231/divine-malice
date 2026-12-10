@@ -123,6 +123,10 @@ var _raid_quiet := 0.0
 ## How long this raid has lasted, and how many it has killed.
 var _raid_age := 0.0
 var _raid_kills := 0
+## A good raider goes home after saving this many souls or this many
+## seconds away; the good god sets them when it sends a party.
+var raid_quota := Balance.GOOD_RAID_KILLS
+var raid_time_limit := Balance.GOOD_RAID_TIME
 ## The burning building they are beating at.
 var fire_target: Node3D
 ## The body they are burying (gravediggers), or who is burying this body.
@@ -737,6 +741,8 @@ func raid(point: Vector3, against: Settlement = null) -> bool:
 	_raid_quiet = 0.0
 	_raid_age = 0.0
 	_raid_kills = 0
+	raid_quota = Balance.GOOD_RAID_KILLS
+	raid_time_limit = Balance.GOOD_RAID_TIME
 	_wandering = false
 	state = State.RAIDING
 	return true
@@ -982,7 +988,7 @@ func _tick_raid(delta: float) -> void:
 func _satisfied() -> bool:
 	if _defending or settlement == null or not settlement.good:
 		return false
-	return _raid_kills >= Balance.GOOD_RAID_KILLS or _raid_age >= Balance.GOOD_RAID_TIME
+	return _raid_kills >= raid_quota or _raid_age >= raid_time_limit
 
 
 func _end_raid() -> void:
