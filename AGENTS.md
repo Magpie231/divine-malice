@@ -235,6 +235,13 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Construction:** shown squashed from 0 to full height while being built, like the house.
 - **Budget:** see the bible (small building row).
 
+### WI-25 · Pest house
+- **Status:** open
+- **Slot:** `assets/models/buildings/pest_house.glb`
+- **What:** the quarantine, where the village's plague-sick lie out the illness away from their families. The whole compound is 10 × 9 m (X × Z), origin at ground level in the centre, gate on the +Z side. A small clay hut about 5 × 3 m and 2.6 m to the ridge sits at the back (−Z edge), with a low post fence (about 1.1 m) all round the yard and an open gate about 3 m wide in the middle of the +Z side. Six reed mats lie in the yard in two rows of three: mat *k* is centred at x = (k mod 3 − 1) × 2.8 m, z = 0.4 + (k div 3) × 2.2 m, each about 0.9 × 2 m along Z; the sick stand or lie on them, so keep them clear. A tall pole by the gate flying a yellow-green rag (bible sickness colour, `#8C9938`) says keep away. Shabby, hastily built, avoided: a jar of something, a heap of old wraps, no flowers. The game treats everything inside the fence as quarantined, so keep the fence on the 10 × 9 m line.
+- **Construction:** shown squashed from 0 to full height while being built, like the house. Walkers pass through the yard; only the hut is solid.
+- **Budget:** see the bible (small building row).
+
 **WI-06 work tools:** the `beat` loop equips a sack and the `dig` loop equips a spade. The tools are visible only during their matching clip. Saplings (WI-02) use the same trees scaled down to 15% before growing to full size.
 
 **WI-06 women:** every villager is a woman or a man, and the game tells them apart from above by a tall indigo head wrap on women. Until the model has one, the game builds a placeholder wrap and attaches it to the `Head` bone. To replace it, add a mesh named `head_wrap` to `villager.glb`, rigged to the `Head` bone and hidden by default; the game shows it on women and sets its material (bible colour, bleached for the rival, darkened for the undead). Other differences (a wrap skirt, a slighter build) are welcome if they share the rig and clips.

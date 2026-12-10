@@ -123,3 +123,55 @@ func test_the_sick_go_home_and_come_back_when_well() -> void:
 	v.health = Villager.Health.IMMUNE
 	v.on_recover()
 	check(v.state == Villager.State.TO_WORK, "well again, back to the trees")
+
+
+func test_the_sick_go_to_the_pest_house_instead_of_home() -> void:
+	var w := _world()
+	var s: Settlement = w.settlement
+	var house := s.build_house(Vector3(15, 5, -15))
+	var pest_house := s.build_pest_house(Vector3(10, 5, 15))
+	var v := _person(s, Vector3(-8, 5, 12), "Coughing")
+	var wife := _person(s, Vector3(-6, 5, 12), "Wife")
+	await tree.process_frame
+	(w.pestilence as Pestilence).set_physics_process(false)
+	house.move_in(v)
+	house.move_in(wife)
+	_sicken(v)
+	check(v.sickbed == pest_house and pest_house.patient_count() == 1, "falling sick, they take a mat in the pest house")
+	check(v.state == Villager.State.MOVING and v._dest.distance_to(pest_house.bed_point(0)) < 0.5, "and walk there, not home")
+	for _k: int in 400:
+		v.tick(0.1)
+	check(v.is_quarantined(), "inside the fence (%.1f m from the mat)" % v.global_position.distance_to(pest_house.bed_point(0)))
+	check(v.is_bedridden() and v.state == Villager.State.IDLE, "lying there, sent nowhere")
+	# The family keeps its distance, but even at arm's length over the fence...
+	wife.global_position = pest_house.to_global(Vector3(-PestHouse.SIZE.x * 0.5 - 0.6, 0, 0.4))
+	check(not pest_house.contains(wife.global_position) and wife.global_position.distance_to(v.global_position) < Balance.PLAGUE_SPREAD_RADIUS, "his wife leans on the fence, within reach")
+	(w.pestilence as Pestilence)._spread(s.villagers, 600.0)
+	check(wife.health == Villager.Health.WELL, "nobody outside the fence catches it")
+	var orderly := _person(s, pest_house.bed_point(0) + Vector3(1.2, 0, 0), "Orderly")
+	(w.pestilence as Pestilence)._spread(s.villagers, 600.0)
+	check(orderly.health != Villager.Health.WELL, "but anyone who walks in takes their chances")
+	v.health = Villager.Health.IMMUNE
+	v.on_recover()
+	check(v.sickbed == null and pest_house.patient_count() == 0, "well again, they give up the mat")
+
+
+func test_a_full_pest_house_sends_the_rest_home() -> void:
+	var w := _world()
+	var s: Settlement = w.settlement
+	var house := s.build_house(Vector3(15, 5, -15))
+	var pest_house := s.build_pest_house(Vector3(10, 5, 15))
+	var patients: Array[Villager] = []
+	for k: int in Balance.PEST_HOUSE_BEDS + 1:
+		patients.append(_person(s, Vector3(-10 + k, 5, -10), "P%d" % k))
+	await tree.process_frame
+	(w.pestilence as Pestilence).set_physics_process(false)
+	for v in patients:
+		house.move_in(v)
+	for v in patients:
+		_sicken(v)
+	check(pest_house.patient_count() == Balance.PEST_HOUSE_BEDS, "every mat is taken (%d)" % pest_house.patient_count())
+	var last := patients[-1]
+	check(last.sickbed == null and last._dest.distance_to(house.door_point()) < 3.0, "the last one lies at home")
+	patients[0].die("plague")
+	check(pest_house.has_bed(), "a death frees a mat")

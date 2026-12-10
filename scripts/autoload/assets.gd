@@ -20,6 +20,7 @@ const ALTAR := "res://assets/models/buildings/altar.glb"
 const SHRINE := "res://assets/models/buildings/shrine.glb"
 const BARRACKS := "res://assets/models/buildings/barracks.glb"
 const NURSERY := "res://assets/models/buildings/nursery.glb"
+const PEST_HOUSE := "res://assets/models/buildings/pest_house.glb"
 const FIREBALL := "res://assets/models/miracles/fireball.glb"
 const GRAVE := "res://assets/models/props/grave.glb"
 ## Effect scenes (.tscn): see AGENTS.md for how each is scaled.

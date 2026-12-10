@@ -42,6 +42,7 @@ var devotion := 0.0
 var awe := 0.0
 var _fire_timer := 0.0
 var _guard_timer := 0.0
+var _quarantine_quiet := 0.0
 var _tryst_quiet := 0.0
 var _rally_quiet := INF
 ## Set once a good village has been absorbed; it is an empty husk after.
@@ -96,6 +97,7 @@ func simulate_life(delta: float) -> void:
 		bury_the_dead()
 	_rally_quiet += delta
 	_tryst_quiet -= delta
+	_quarantine_quiet -= delta
 	_guard_timer -= delta
 	if _guard_timer <= 0.0 and guardian == null:
 		# A good village's god does this itself, and has its own things to say.
@@ -410,6 +412,26 @@ func nurseries() -> Array[Nursery]:
 	return list
 
 
+func pest_houses() -> Array[PestHouse]:
+	var list: Array[PestHouse] = []
+	for building in buildings:
+		if building is PestHouse and is_instance_valid(building) and not building.is_queued_for_deletion():
+			list.append(building)
+	return list
+
+
+## The nearest of the village's pest houses with a free mat, or null.
+func pest_house_with_bed(point: Vector3) -> PestHouse:
+	var best: PestHouse = null
+	var best_d := INF
+	for house in pest_houses():
+		var d := _flat_distance(house.global_position, point)
+		if d < best_d and house.has_bed():
+			best_d = d
+			best = house
+	return best
+
+
 ## The nearest nursery within reach of [param house]; with [param need_cot],
 ## only one with a free cot. Null if there is none.
 func nursery_for(house: House, need_cot := false) -> Nursery:
@@ -692,6 +714,13 @@ func end_tryst(house: House, conceived: bool) -> Villager:
 	return spawn_child(house, nursery)
 
 
+## Now and then, says that someone has gone to the pest house.
+func mention_quarantine(villager: Villager) -> void:
+	if _quarantine_quiet <= 0.0:
+		_quarantine_quiet = 30.0
+		say(Quips.quarantined(villager.villager_name))
+
+
 func _mention_tryst(woman: Villager, man: Villager) -> void:
 	if _tryst_quiet <= 0.0:
 		_tryst_quiet = Balance.TRYST_MESSAGE_INTERVAL
@@ -854,6 +883,8 @@ func _is_ours(node: Node) -> bool:
 static func building_word(node: Node) -> String:
 	if node is Nursery:
 		return "nursery"
+	if node is PestHouse:
+		return "pest house"
 	if node is House:
 		return "house"
 	if node is Field:
@@ -896,6 +927,17 @@ func build_house(at: Vector3, quarter := 0) -> House:
 
 
 ## A finished nursery, straight away (for tests).
+## A finished pest house at [param at] (for setting up a village, and tests).
+func build_pest_house(at: Vector3, quarter := 0) -> PestHouse:
+	var rect := BuildingDefs.footprint_rect(at, BuildingDefs.size(BuildingDefs.Kind.PEST_HOUSE), quarter)
+	var ground := _level_ground(at, rect)
+	var pest_house := PestHouse.new()
+	add_child(pest_house)
+	pest_house.global_transform = Transform3D(Basis(Vector3.UP, quarter * PI * 0.5), Vector3(at.x, ground, at.z))
+	_register(pest_house, rect, false)
+	return pest_house
+
+
 func build_nursery(at: Vector3, quarter := 0) -> Nursery:
 	var rect := BuildingDefs.footprint_rect(at, BuildingDefs.size(BuildingDefs.Kind.NURSERY), quarter)
 	var ground := _level_ground(at, rect)

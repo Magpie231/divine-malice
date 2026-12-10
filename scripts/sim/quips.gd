@@ -131,6 +131,17 @@ const TRYSTS := [
 ]
 
 
+const QUARANTINED := [
+	"%s has gone to lie in the pest house. The family has aired the bed.",
+	"%s has been walked to the pest house, at a safe distance.",
+	"%s is in the pest house now. Visiting hours are never.",
+]
+
+
+static func quarantined(villager_name: String) -> String:
+	return QUARANTINED[randi() % QUARANTINED.size()] % villager_name
+
+
 ## A couple, [param a] and [param b], called home to make a child.
 static func tryst(a: String, b: String) -> String:
 	return TRYSTS[randi() % TRYSTS.size()] % [a, b]

@@ -41,6 +41,8 @@ var work_target: Node3D = null
 var carrying := ""
 ## Meals carried for the road, eaten wherever they are (see Settlement._feed).
 var rations := 0
+## The pest house where they have a mat while visibly sick, if any.
+var sickbed: PestHouse
 var _food_check := 0.0
 var carry_amount := 0
 var selected := false
@@ -396,6 +398,7 @@ func die(cause: String) -> void:
 		return
 	_come_out()  # Nobody dies unseen.
 	tryst_house = null
+	_leave_sickbed()
 	_release_site()
 	state = State.DEAD
 	cause_of_death = cause
@@ -525,6 +528,7 @@ func on_sicken() -> void:
 
 
 func on_recover() -> void:
+	_leave_sickbed()
 	_model.set_sick(false)
 	if is_alive() and state == State.IDLE:
 		_next_task()  # Back to work.
@@ -535,10 +539,34 @@ func is_bedridden() -> bool:
 	return _bedridden()
 
 
-## Visibly sick, with a home to be sick in (the good god's missionary
-## keeps going).
+## Visibly sick, with a pest house mat or a home to be sick in (the good
+## god's missionary keeps going).
 func _bedridden() -> bool:
-	return health == Health.SICK and is_alive() and not undead and not missionary and has_home()
+	if health != Health.SICK or not is_alive() or undead or missionary:
+		return false
+	return has_home() or _sickbed_valid() or (settlement != null and settlement.pest_house_with_bed(global_position) != null)
+
+
+func _sickbed_valid() -> bool:
+	return sickbed != null and is_instance_valid(sickbed) and not sickbed.is_queued_for_deletion() and sickbed.patients.has(self)
+
+
+## Where they lie while sick: their pest house mat, or by their door.
+func _sick_spot() -> Vector3:
+	if _sickbed_valid():
+		return sickbed.bed_point(sickbed.patients.find(self))
+	return home.door_point() if has_home() else global_position
+
+
+func _leave_sickbed() -> void:
+	if sickbed and is_instance_valid(sickbed):
+		sickbed.discharge(self)
+	sickbed = null
+
+
+## Whether they are lying inside a pest house's fence.
+func is_quarantined() -> bool:
+	return _sickbed_valid() and sickbed.contains(global_position)
 
 
 ## Whether rain is falling here hard enough to send someone idle home.
@@ -549,11 +577,20 @@ func _caught_in_rain() -> bool:
 	return Engine.get_physics_frames() - rained_on_frame <= Weather.RAIN_MEMORY_FRAMES
 
 
-## Off home to lie by the door until it passes, one way or the other.
+## Off to a mat in the pest house, if the village has one free, or home to
+## lie by the door, until it passes one way or the other.
 func _go_home_sick() -> void:
 	_release_site()
-	var door := home.door_point()
-	_dest = door + Vector3(_rng.randf_range(-1.5, 1.5), 0.0, _rng.randf_range(0.0, 1.5))
+	if not _sickbed_valid() and settlement:
+		var pest_house := settlement.pest_house_with_bed(global_position)
+		if pest_house and pest_house.admit(self) >= 0:
+			sickbed = pest_house
+			settlement.mention_quarantine(self)
+	if _sickbed_valid():
+		_dest = _sick_spot()
+	else:
+		var door := home.door_point()
+		_dest = door + Vector3(_rng.randf_range(-1.5, 1.5), 0.0, _rng.randf_range(0.0, 1.5))
 	state = State.MOVING
 
 
@@ -1249,7 +1286,7 @@ func _next_task() -> void:
 		state = State.IDLE
 		return
 	if _bedridden():
-		if _flat(global_position, home.door_point()) > 3.0:
+		if _flat(global_position, _sick_spot()) > (1.0 if _sickbed_valid() else 3.0) or (not _sickbed_valid() and settlement and settlement.pest_house_with_bed(global_position)):
 			_go_home_sick()
 		else:
 			_release_site()

@@ -171,6 +171,12 @@ func _spread(people: Array, dt: float) -> void:
 			sources.append({"at": (corpse as Node3D).global_position, "strength": 1.0, "seen": true})
 	if sources.is_empty():
 		return
+	# Inside a pest house's fence, the sick (and the dead) only reach others
+	# inside the same fence.
+	var quarantine := not get_tree().get_nodes_in_group("pest_houses").is_empty()
+	if quarantine:
+		for s in sources:
+			s.ward = PestHouse.containing(get_tree(), s.at)
 	var wind := Weather.current.wind if Weather.current else Vector2.ZERO
 	var wind_dir := wind.normalized() if wind.length() > 0.3 else Vector2.ZERO
 	for node in people:
@@ -178,8 +184,11 @@ func _spread(people: Array, dt: float) -> void:
 		if target == null or target.health != Villager.Health.WELL or target.undead or not target.is_alive():
 			continue
 		var p := target.global_position
+		var target_ward: PestHouse = PestHouse.containing(get_tree(), p) if quarantine else null
 		var exposure := 0.0
 		for s in sources:
+			if quarantine and s.ward != null and s.ward != target_ward:
+				continue
 			var at: Vector3 = s.at
 			var offset := Vector2(p.x - at.x, p.z - at.z)
 			var d := offset.length()

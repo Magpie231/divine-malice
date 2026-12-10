@@ -379,6 +379,13 @@ const NURSERY_BIRTH_BOOST := 2.0
 const NURSERY_WOOD := 80
 const NURSERY_STONE := 60
 const NURSERY_BUILD_TIME := 30.0
+## The pest house: mats for this many of the visibly sick, who lie there
+## instead of at home and can only give the plague to others inside its
+## fence. The village sends its sick to the nearest one with a free mat.
+const PEST_HOUSE_BEDS := 6
+const PEST_HOUSE_WOOD := 60
+const PEST_HOUSE_STONE := 30
+const PEST_HOUSE_BUILD_TIME := 25.0
 
 # Settlement
 const STARTING_VILLAGERS := 10
