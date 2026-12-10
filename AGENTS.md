@@ -39,6 +39,16 @@ godot --headless --path . --import
 godot --headless --path . -s tests/run_tests.gd
 ```
 
+To build a Linux release (an AppImage in `build/`), install Godot's export templates once, then run the build script. It needs `mksquashfs` (the `squashfs-tools` package) and fetches the AppImage runtime from AppImage's type2-runtime releases:
+
+```bash
+curl -sSL -o templates.tpz https://github.com/godotengine/godot/releases/download/4.5.1-stable/Godot_v4.5.1-stable_export_templates.tpz
+mkdir -p ~/.local/share/godot/export_templates/4.5.1.stable && unzip -j templates.tpz 'templates/linux_*x86_64' 'templates/version.txt' -d ~/.local/share/godot/export_templates/4.5.1.stable
+tools/build_appimage.sh
+```
+
+The version comes from `config/version` in `project.godot`. The export preset (`export_presets.cfg`) leaves out `tests/`, `tools/`, `docs/` and `screenshots/`.
+
 Screenshots need a display. Run them under a virtual X server with the Compatibility renderer:
 
 ```bash
