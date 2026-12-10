@@ -108,11 +108,11 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **What:** four concept images establish the look of the storm-lit island, the working village, the god hand and the village aftermath.
 
 ### WI-06 · Villager
-- **Status:** done (13 clips, tintable skin and cloth, and a soldier spear)
+- **Status:** done (15 clips, tintable skin and cloth, and a soldier spear)
 - **Slot:** `assets/models/villagers/villager.glb`
 - **What:** one rigged mortal, used for every follower. Use the bible’s job colours for tintable cloth accents. A separate material or a mask keeps the woven workwear’s main colours consistent.
 - **Spec:** about 1.8 m tall, origin at the feet, facing −Z. Whatever they carry is held above the head, at about 1.95 m.
-- **Animations** in an `AnimationPlayer`: `idle`, `walk`, `carry` (walking with a load overhead), `work` (a generic chop/dig/haul loop), `held` (dangling and wriggling in the hand), `flail` (thrown through the air), `dead` (lying still). The rig also includes `pray`, `cower`, `mope`, `cough`, `shamble`, and `strike`.
+- **Animations** in an `AnimationPlayer`: `idle`, `walk`, `carry` (walking with a load overhead), `work` (a generic chop/dig/haul loop), `held` (dangling and wriggling in the hand), `flail` (thrown through the air), `dead` (lying still). The rig also includes `pray`, `cower`, `mope`, `cough`, `shamble`, `strike`, `beat`, and `dig`.
 - **Children** use the same model scaled to 62%. If that looks wrong, a separate `villager_child.glb` slot can be added.
 - **Budget:** see the bible (villager row). Hundreds can be on screen.
 
@@ -222,12 +222,12 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-23 · Grave
-- **Status:** in progress
+- **Status:** done (turned-earth mound and crooked stake that sink at expiry)
 - **Slot:** `assets/models/props/grave.glb`
 - **What:** where a follower was buried by their neighbours: a low mound of turned earth about 0.9 × 2 m and 0.35 m high, its long side along Z, with a rough wooden stake at the −Z end. Origin at ground level in the centre. Dug in a hurry, with no love: a crooked stake, maybe a dropped spade. Dozens may exist, and they sink away after fifteen minutes (the game removes them).
 - **Budget:** under 300 triangles.
 
-**Note on WI-06 (villager), firefighting and burials:** firefighters beat at the flames and gravediggers dig, both using the `work` animation for now; `beat` and `dig` loops would be welcome. Saplings (WI-02) use the tree models scaled down to 15% and growing to full size, so trees must still read at a small scale.
+**WI-06 work tools:** the `beat` loop equips a sack and the `dig` loop equips a spade. The tools are visible only during their matching clip. Saplings (WI-02) use the same trees scaled down to 15% before growing to full size.
 
 **WI-06 variants:** the `spear` mesh appears on soldiers and animates with the `strike` clip. The `cloth` material takes the rival’s bleached colour and returns to barkcloth on conversion. The `skin` and `cloth` materials carry the sickness, undead and charred tints.
 
