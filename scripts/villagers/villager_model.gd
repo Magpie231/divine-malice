@@ -1,7 +1,7 @@
 class_name VillagerModel
 extends Node3D
-## Plays the villager rig and tints its job accents. A procedural model supplies
-## the same behaviours when the asset slot is empty.
+## Drives the villager rig, job accents, and visible health states. The same
+## behaviours have a procedural visual when the asset slot is empty.
 
 enum Pose { NORMAL, HELD, FLAIL, DEAD }
 
@@ -13,9 +13,18 @@ const JOB_COLORS := {
 	Jobs.Job.FISHER: Color(0.24, 0.46, 0.72),
 	Jobs.Job.BUILDER: Color(0.78, 0.40, 0.18),
 	Jobs.Job.WORSHIPPER: Color(0.37, 0.17, 0.45),
+	Jobs.Job.CELEBRANT: Color(0.62, 0.08, 0.12),
+	Jobs.Job.SOLDIER: Color(0.14, 0.12, 0.13),
 }
-const SKIN := Color(0.88, 0.70, 0.56)
+const SKIN := Color(0.22, 0.13, 0.09)
+## Undyed barkcloth and plant fibre.
+const CLOTH := Color(0.58, 0.48, 0.32)
 const DEAD_TINT := Color(0.45, 0.47, 0.42)
+## The plague's sallow cast, and the grey-green of the risen dead.
+const SICK_TINT := Color(0.42, 0.40, 0.18)
+const UNDEAD_SKIN := Color(0.27, 0.32, 0.24)
+## A good god's people: cloth bleached almost white, accents washed out.
+const BLEACHED := Color(0.90, 0.87, 0.78)
 
 var walking := false
 var working := false
@@ -25,7 +34,11 @@ var despair := 0.0
 var broken := false
 
 var _rig: Node3D
+## The job-coloured wrap and headband.
 var _body_material := StandardMaterial3D.new()
+var _cloth_material := StandardMaterial3D.new()
+var _legs: Array[Node3D] = []
+var _arms: Array[Node3D] = []
 var _skin_material := StandardMaterial3D.new()
 var _carry: Dictionary = {}  # kind -> Node3D
 var _ring: MeshInstance3D
@@ -36,6 +49,13 @@ var _anim: AnimationPlayer
 var _job := Jobs.Job.NONE
 var _job_color := Color.WHITE
 var _flinch := 0.0
+var _sick := false
+var _undead := false
+var _cough := 0.0
+var _cough_pose := 0.0
+var _striking := 0.0
+var _bleached := false
+var _spear: MeshInstance3D
 
 static var _ring_material: StandardMaterial3D
 static var _carry_meshes: Dictionary = {}
@@ -49,7 +69,9 @@ func _ready() -> void:
 		add_child(_custom)
 		_rig = _custom
 		_anim = _custom.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		_spear = _custom.find_child("spear", true, false) as MeshInstance3D
 		_bind_custom_materials()
+		_show_spear(false)
 	else:
 		_build_placeholder()
 	_build_carry_items()
@@ -60,6 +82,36 @@ func set_job(job: Jobs.Job) -> void:
 	_job = job
 	_job_color = JOB_COLORS.get(job, JOB_COLORS[Jobs.Job.NONE])
 	_apply_tunic()
+	_show_spear(job == Jobs.Job.SOLDIER)
+
+
+## Soldiers carry a tall spear upright at their side.
+func _show_spear(on: bool) -> void:
+	if _custom:
+		if _spear:
+			_spear.visible = on
+		return
+	if on and _spear == null:
+		_spear = MeshInstance3D.new()
+		var shaft := CylinderMesh.new()
+		shaft.top_radius = 0.025
+		shaft.bottom_radius = 0.03
+		shaft.height = 2.4
+		_spear.mesh = shaft
+		_spear.position = Vector3(0.38, 1.15, -0.05)
+		_spear.material_override = _flat(Color(0.30, 0.22, 0.15))
+		var tip := MeshInstance3D.new()
+		var cone := CylinderMesh.new()
+		cone.top_radius = 0.0
+		cone.bottom_radius = 0.06
+		cone.height = 0.3
+		tip.mesh = cone
+		tip.position.y = 1.35
+		tip.material_override = _flat(Color(0.75, 0.74, 0.70))
+		_spear.add_child(tip)
+		_rig.add_child(_spear)
+	if _spear:
+		_spear.visible = on
 
 
 ## Fear makes them tremble; despair drains the colour from their clothes
@@ -82,11 +134,55 @@ func _apply_tunic() -> void:
 		return
 	var grey := Color(_job_color.get_luminance(), _job_color.get_luminance(), _job_color.get_luminance())
 	_body_material.albedo_color = _job_color.lerp(grey, despair * 0.7)
+	if _bleached:
+		_body_material.albedo_color = _body_material.albedo_color.lerp(BLEACHED, 0.6)
+	if _undead:
+		_body_material.albedo_color = _job_color.darkened(0.45)
+
+
+## A good god's follower: bleached cloth. Off again once converted.
+func set_bleached(on: bool) -> void:
+	if on == _bleached or pose == Pose.DEAD:
+		return
+	_bleached = on
+	if not _undead:
+		_cloth_material.albedo_color = BLEACHED if on else CLOTH
+	_apply_tunic()
+
+
+## Sick with the plague: a sallow cast to the skin, and a cough now and then.
+func set_sick(on: bool) -> void:
+	_sick = on
+	if not on:
+		_cough_pose = 0.0
+	if not _undead and pose != Pose.DEAD:
+		_skin_material.albedo_color = SKIN.lerp(SICK_TINT, 0.5) if on else SKIN
+
+
+## Risen from the dead: grey-green skin, mouldering cloth, arms out in
+## front, a stiff shamble.
+func set_undead() -> void:
+	_undead = true
+	_sick = false
+	_cough_pose = 0.0
+	pose = Pose.NORMAL
+	if _custom:
+		_custom.rotation = Vector3.ZERO
+		_custom.position = Vector3.ZERO
+	_skin_material.albedo_color = UNDEAD_SKIN
+	_cloth_material.albedo_color = CLOTH.darkened(0.45)
+	_apply_tunic()
+	set_carry("")
 
 
 func set_carry(kind: String) -> void:
 	for k: String in _carry:
 		_carry[k].visible = (k == kind)
+	# Arms up to hold the load overhead, or down at their sides (out in
+	# front, for the undead).
+	for k: int in _arms.size():
+		_arms[k].rotation.z = (PI * 0.9 if kind != "" else 0.12) * (1.0 if k == 0 else -1.0)
+		_arms[k].rotation.x = -1.3 if _undead and kind == "" else 0.0
 
 
 func set_selected(on: bool) -> void:
@@ -94,41 +190,66 @@ func set_selected(on: bool) -> void:
 		_ring.visible = on
 
 
+## Burnt black (by fire or lightning). Call after set_dead.
+func set_charred() -> void:
+	var soot := Color(0.07, 0.06, 0.06)
+	_body_material.albedo_color = soot
+	_cloth_material.albedo_color = soot
+	_skin_material.albedo_color = soot
+
+
 func set_dead() -> void:
 	pose = Pose.DEAD
 	_body_material.albedo_color = _body_material.albedo_color.lerp(DEAD_TINT, 0.7)
-	_skin_material.albedo_color = _skin_material.albedo_color.lerp(DEAD_TINT, 0.8)
+	_cloth_material.albedo_color = CLOTH.lerp(DEAD_TINT, 0.5)
+	_skin_material.albedo_color = SKIN.lerp(DEAD_TINT, 0.35)
 	if _anim and _anim.has_animation("dead"):
-		# The clip is lying face-up for preview. The physics body already
-		# topples in play, so cancel the clip's ground-plane alignment.
+		# The preview clip lies flat. The physics body already topples in play.
 		_custom.rotation.x = -PI * 0.5
 		_custom.position.z = 0.165
+	_show_spear(false)
 	set_carry("")
 	set_selected(false)
 
 
+## Play the optional soldier clip at the point the simulation strikes.
+func strike() -> void:
+	if _anim and _anim.has_animation("strike"):
+		_striking = _anim.get_animation("strike").length
+		_anim.play("strike")
+		_anim.seek(0.0, true)
+
+
 func _bind_custom_materials() -> void:
-	var meshes := _custom.find_children("*", "MeshInstance3D", true, false)
-	if _custom is MeshInstance3D:
-		meshes.append(_custom)
 	var overrides := {}
-	for instance: MeshInstance3D in meshes:
+	for instance: MeshInstance3D in _custom.find_children("*", "MeshInstance3D", true, false):
 		for index: int in instance.get_surface_override_material_count():
-			var material := instance.mesh.surface_get_material(index)
-			if not material is StandardMaterial3D:
-				continue
-			if material.resource_name not in ["JobAccent", "VillagerSkin"]:
+			var material := instance.mesh.surface_get_material(index) as StandardMaterial3D
+			if material == null or material.resource_name not in ["JobAccent", "skin", "cloth"]:
 				continue
 			if not overrides.has(material.resource_name):
 				overrides[material.resource_name] = material.duplicate()
 			instance.set_surface_override_material(index, overrides[material.resource_name])
 	_body_material = overrides.get("JobAccent", _body_material)
-	_skin_material = overrides.get("VillagerSkin", _skin_material)
+	_skin_material = overrides.get("skin", _skin_material)
+	_cloth_material = overrides.get("cloth", _cloth_material)
+	_skin_material.albedo_color = SKIN
+	_cloth_material.albedo_color = CLOTH
 
 
 func _process(delta: float) -> void:
 	_time += delta
 	_flinch = maxf(_flinch - delta, 0.0)
+	_cough_pose = maxf(_cough_pose - delta, 0.0)
+	_striking = maxf(_striking - delta, 0.0)
+	if _sick and pose == Pose.NORMAL:
+		_cough -= delta
+		if _cough <= 0.0:
+			_cough = randf_range(2.0, 5.0)
+			if _anim and _anim.has_animation("cough"):
+				_cough_pose = _anim.get_animation("cough").length
+			else:
+				_flinch = 0.3
 	var tremble := sin(_time * 40.0) * 0.06 * maxf(fear - 0.5, 0.0)
 	if _anim:
 		_custom.position.x = tremble if pose == Pose.NORMAL else 0.0
@@ -155,10 +276,19 @@ func _process(delta: float) -> void:
 			elif working:
 				# A rhythmic bow: chopping, digging, hauling in a line.
 				_rig.rotation.x = -absf(sin(_time * 4.0)) * 0.55
+			elif walking and _undead:
+				# A stiff, lurching shamble.
+				_phase += delta * 5.0
+				_rig.position.y = absf(sin(_phase)) * 0.05
+				_rig.rotation.z = sin(_phase) * 0.18
 			elif walking:
 				_phase += delta * 9.0
 				_rig.position.y = absf(sin(_phase)) * 0.12
 				_rig.rotation.z = sin(_phase) * 0.06
+		# Legs stride while walking and stand still otherwise.
+	var stride := sin(_phase) * 0.6 if walking and pose == Pose.NORMAL else 0.0
+	for k: int in _legs.size():
+		_legs[k].rotation.x = stride * (1.0 if k == 0 else -1.0)
 
 
 func _play_custom() -> void:
@@ -171,14 +301,22 @@ func _play_custom() -> void:
 		Pose.DEAD:
 			anim_name = "dead"
 		_:
-			if _flinch > 0.0 and _anim.has_animation("cower"):
+			if _striking > 0.0:
+				anim_name = "strike"
+			elif _flinch > 0.0 and _anim.has_animation("cower"):
 				anim_name = "cower"
+			elif _cough_pose > 0.0:
+				anim_name = "cough"
 			elif broken and not walking and _anim.has_animation("mope"):
 				anim_name = "mope"
 			elif working:
-				anim_name = "pray" if _job == Jobs.Job.WORSHIPPER and _anim.has_animation("pray") else "work"
+				var ritual := _job in [Jobs.Job.WORSHIPPER, Jobs.Job.CELEBRANT]
+				anim_name = "pray" if ritual and _anim.has_animation("pray") else "work"
 			elif walking:
-				anim_name = "carry" if _any_carry_visible() else "walk"
+				if _any_carry_visible():
+					anim_name = "carry"
+				else:
+					anim_name = "shamble" if _undead and _anim.has_animation("shamble") else "walk"
 	if anim_name == "dead" and _anim.assigned_animation == "dead":
 		return
 	if _anim.has_animation(anim_name) and _anim.current_animation != anim_name:
@@ -194,38 +332,64 @@ func _any_carry_visible() -> bool:
 
 func _build_placeholder() -> void:
 	_body_material.roughness = 0.9
+	_cloth_material.albedo_color = CLOTH
+	_cloth_material.roughness = 1.0
 	_skin_material.albedo_color = SKIN
-	_skin_material.roughness = 0.8
+	_skin_material.roughness = 0.7
 	_rig = Node3D.new()
 	add_child(_rig)
-	var body := MeshInstance3D.new()
-	var tunic := CylinderMesh.new()
-	tunic.top_radius = 0.2
-	tunic.bottom_radius = 0.36
-	tunic.height = 1.15
-	tunic.radial_segments = 8
-	body.mesh = tunic
-	body.material_override = _body_material
-	body.position.y = 0.62
-	_rig.add_child(body)
-	var head := MeshInstance3D.new()
-	var sphere := SphereMesh.new()
-	sphere.radius = 0.24
-	sphere.height = 0.48
-	sphere.radial_segments = 10
-	sphere.rings = 6
-	head.mesh = sphere
-	head.material_override = _skin_material
-	head.position.y = 1.45
-	_rig.add_child(head)
+	# Long thin legs, pivoting at the hip.
+	for side: float in [-1.0, 1.0]:
+		var hip := Node3D.new()
+		hip.position = Vector3(0.1 * side, 0.62, 0.0)
+		_rig.add_child(hip)
+		_limb(hip, 0.075, 0.62, _skin_material)
+		_legs.append(hip)
+	_part(_cylinder(0.19, 0.30, 0.48), Vector3(0.0, 0.78, 0.0), _cloth_material)  # Skirt.
+	_part(_cylinder(0.23, 0.17, 0.5), Vector3(0.0, 1.24, 0.0), _body_material)  # Wrap, in the job's colour.
+	# Arms, pivoting at the shoulder.
+	for side: float in [1.0, -1.0]:
+		var shoulder := Node3D.new()
+		shoulder.position = Vector3(0.27 * side, 1.44, 0.0)
+		shoulder.rotation.z = 0.12 * side
+		_rig.add_child(shoulder)
+		_limb(shoulder, 0.055, 0.62, _skin_material)
+		_arms.append(shoulder)
+	_part(_cylinder(0.07, 0.08, 0.12), Vector3(0.0, 1.53, 0.0), _skin_material)  # Neck.
+	var head := SphereMesh.new()
+	head.radius = 0.17
+	head.height = 0.38
+	head.radial_segments = 8
+	head.rings = 5
+	_part(head, Vector3(0.0, 1.7, 0.0), _skin_material)
+	_part(_cylinder(0.175, 0.175, 0.07), Vector3(0.0, 1.76, 0.0), _body_material)  # Headband.
 	# A nose, so you can tell which way they're facing (-Z).
-	var nose := MeshInstance3D.new()
-	var nose_box := BoxMesh.new()
-	nose_box.size = Vector3(0.08, 0.08, 0.14)
-	nose.mesh = nose_box
-	nose.material_override = _skin_material
-	nose.position = Vector3(0.0, 1.43, -0.25)
-	_rig.add_child(nose)
+	var nose := BoxMesh.new()
+	nose.size = Vector3(0.07, 0.08, 0.1)
+	_part(nose, Vector3(0.0, 1.68, -0.17), _skin_material)
+
+
+func _part(mesh: Mesh, at: Vector3, material: Material, parent: Node3D = null) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.mesh = mesh
+	instance.material_override = material
+	instance.position = at
+	(parent if parent else _rig).add_child(instance)
+	return instance
+
+
+## A limb hanging down from [param joint].
+func _limb(joint: Node3D, radius: float, length: float, material: Material) -> void:
+	_part(_cylinder(radius, radius * 0.8, length), Vector3(0.0, -length * 0.5, 0.0), material, joint)
+
+
+static func _cylinder(top: float, bottom: float, height: float) -> CylinderMesh:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = top
+	mesh.bottom_radius = bottom
+	mesh.height = height
+	mesh.radial_segments = 7
+	return mesh
 
 
 func _build_carry_items() -> void:

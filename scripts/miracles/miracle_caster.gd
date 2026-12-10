@@ -1,0 +1,371 @@
+class_name MiracleCaster
+extends Node3D
+## Casting miracles with the hand. A number key picks a miracle from the
+## bar; then the left button casts it where the hand is, if the god's
+## influence reaches there and there is belief to pay for it. Right click
+## or Esc puts the miracle away.
+##
+## Thrown miracles (the fireball) appear in the hand and are thrown like
+## anything else: the god hand handles the release. Aimed miracles
+## (lightning) strike where the hand points, again and again while the
+## button is held. Placed miracles (rain, storm, heatwave) happen once
+## where the hand points. Wind is dragged across the land. Great miracles
+## (hellfire) also consume the ring of celebrants kneeling at an altar.
+
+const TEXT_COLOR := Color(0.96, 0.92, 0.86)
+const DIM_COLOR := Color(0.55, 0.52, 0.50)
+
+@export var god_camera: GodCamera
+@export var god_hand: GodHand
+@export var settlement: Settlement
+@export var build_placer: BuildPlacer
+
+## -1 when no miracle is in hand.
+var selected := -1
+
+var _rng := RandomNumberGenerator.new()
+var _striking := false
+var _strike_timer := 0.0
+var _took_primary := false
+var _took_command := false
+var _bar: HBoxContainer
+var _bar_labels: Array[Label] = []
+var _hint: Label
+var _influence: InfluenceView
+var _glow: OmniLight3D
+var _dragging := false
+var _drag_from := Vector3.ZERO
+var _arrow: MeshInstance3D
+
+
+func _ready() -> void:
+	_rng.randomize()
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	_bar = HBoxContainer.new()
+	# Bottom centre: the selection panel has the bottom left, messages the right.
+	_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_bar.position.y -= 16
+	_bar.add_theme_constant_override("separation", 12)
+	layer.add_child(_bar)
+	for k: int in MiracleDefs.BAR.size():
+		var label := Label.new()
+		label.add_theme_font_size_override("font_size", 14)
+		label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.8))
+		label.add_theme_constant_override("outline_size", 4)
+		label.mouse_filter = Control.MOUSE_FILTER_STOP  # Click to take it up.
+		label.gui_input.connect(_on_bar_input.bind(k))
+		_bar.add_child(label)
+		_bar_labels.append(label)
+	_hint = Label.new()
+	_hint.add_theme_font_size_override("font_size", 15)
+	_hint.add_theme_color_override("font_color", TEXT_COLOR)
+	_hint.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.8))
+	_hint.add_theme_constant_override("outline_size", 4)
+	_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_hint.position.y -= 52  # Above the bar.
+	_hint.visible = false
+	layer.add_child(_hint)
+	_influence = InfluenceView.new()
+	_influence.settlement = settlement
+	add_child(_influence)
+	_glow = OmniLight3D.new()
+	_glow.omni_range = 9.0
+	_glow.light_energy = 0.0
+	_glow.shadow_enabled = false
+	if god_hand:
+		god_hand.add_child(_glow)
+	else:
+		add_child(_glow)
+	_arrow = MeshInstance3D.new()
+	var arrow_mesh := BoxMesh.new()
+	arrow_mesh.size = Vector3(0.8, 0.3, 1.0)
+	_arrow.mesh = arrow_mesh
+	var arrow_material := StandardMaterial3D.new()
+	arrow_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	arrow_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	arrow_material.albedo_color = Color(0.85, 0.9, 0.85, 0.6)
+	_arrow.material_override = arrow_material
+	_arrow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_arrow.top_level = true
+	_arrow.visible = false
+	add_child(_arrow)
+	_refresh_bar()
+
+
+## Takes up the miracle at [param index] in the bar, or puts it away if it
+## is already in hand.
+func select(index: int) -> void:
+	if index == selected or index < 0 or index >= MiracleDefs.BAR.size():
+		deselect()
+		return
+	# Whatever the old miracle was doing stops; a held button's release is
+	# still swallowed (_took_primary stays set).
+	_striking = false
+	_dragging = false
+	_arrow.visible = false
+	if build_placer:
+		build_placer.close_menu()
+		build_placer.stop_placing()
+	selected = index
+	var kind: MiracleDefs.Kind = MiracleDefs.BAR[index]
+	var verb := ""
+	match MiracleDefs.cast_style(kind):
+		MiracleDefs.Cast.THROWN:
+			verb = "make one, then throw it"
+		MiracleDefs.Cast.AIMED:
+			verb = "strike (hold to keep striking; free under a storm cloud)"
+		MiracleDefs.Cast.DRAG:
+			verb = "drag across the land the way the wind should blow"
+		_:
+			verb = "cast it here"
+	_hint.text = "%s   ·   Left click: %s   ·   Right click / Esc: put it away" % [MiracleDefs.display_name(kind), verb]
+	_hint.visible = true
+	_influence.show_influence(true)
+	_glow.light_color = MiracleDefs.color(kind)
+	_glow.light_energy = 2.5
+	_refresh_bar()
+
+
+func deselect() -> void:
+	selected = -1
+	_striking = false
+	_dragging = false
+	_arrow.visible = false
+	_hint.visible = false
+	_influence.show_influence(false)
+	_glow.light_energy = 0.0
+	_refresh_bar()
+
+
+func selected_kind() -> int:
+	return MiracleDefs.BAR[selected] if selected >= 0 else -1
+
+
+## What the selected miracle costs at [param point]. Lightning is free
+## under a storm cloud: the storm is doing the work.
+func cost_at(point: Vector3) -> float:
+	if selected < 0:
+		return 0.0
+	var kind: MiracleDefs.Kind = MiracleDefs.BAR[selected]
+	if kind == MiracleDefs.Kind.LIGHTNING and Weather.current and Weather.current.storm_at(point):
+		return 0.0
+	return MiracleDefs.cost(kind)
+
+
+## Why the selected miracle can't be cast at [param point] now, or "".
+func check(point: Vector3) -> String:
+	if selected < 0 or settlement == null:
+		return "No miracle in hand."
+	var kind: MiracleDefs.Kind = MiracleDefs.BAR[selected]
+	if not settlement.in_influence(point):
+		return Quips.out_of_reach()
+	if settlement.belief < cost_at(point):
+		return Quips.no_belief(MiracleDefs.display_name(kind), roundi(MiracleDefs.cost(kind)))
+	if kind in [MiracleDefs.Kind.RAIN, MiracleDefs.Kind.STORM, MiracleDefs.Kind.WIND, MiracleDefs.Kind.HEATWAVE] and Weather.current == null:
+		return "The sky is not listening."
+	if kind == MiracleDefs.Kind.PESTILENCE and Pestilence.current == null:
+		return "Nothing here will catch."
+	if kind == MiracleDefs.Kind.RAISE_DEAD and MiracleEffects.raisable_corpses(get_tree(), point).is_empty():
+		return Quips.no_corpses()
+	var souls := MiracleDefs.souls(kind)
+	if souls > 0:
+		var altar := settlement.ritual_altar()
+		var have := altar.celebrants().size() if altar else 0
+		if have < souls:
+			return Quips.ritual_short(MiracleDefs.display_name(kind), souls, have)
+	return ""
+
+
+## Casts the selected miracle at [param point], paying for it. Returns the
+## fireball for thrown miracles, true/false for aimed ones (whether it
+## struck), or null if it couldn't be cast.
+func cast(point: Vector3) -> Variant:
+	var reason := check(point)
+	if reason != "":
+		Events.say(reason)
+		return null
+	var kind: MiracleDefs.Kind = MiracleDefs.BAR[selected]
+	if kind == MiracleDefs.Kind.WIND:
+		return null  # Wind needs a direction: see cast_wind.
+	settlement.spend_belief(cost_at(point))
+	if MiracleDefs.souls(kind) > 0:
+		_consume_ring(kind)
+	_refresh_bar()
+	match kind:
+		MiracleDefs.Kind.FIREBALL:
+			var ball := Fireball.new()
+			# Placed before it enters the tree (the world root sits at the origin).
+			ball.position = god_hand.hold_point() if god_hand else point + Vector3.UP * 6.0
+			_world().add_child(ball)
+			if god_hand:
+				god_hand.grab(ball)
+			return ball
+		MiracleDefs.Kind.LIGHTNING:
+			MiracleEffects.lightning_strike(_world(), point, _rng)
+			return true
+		MiracleDefs.Kind.RAIN:
+			return Weather.current.spawn_cloud(Cloud.Kind.RAIN, point)
+		MiracleDefs.Kind.STORM:
+			Events.terrify(point, Balance.FEAR_OF_MIRACLE * 0.5, Balance.MIRACLE_FEAR_RADIUS)
+			return Weather.current.spawn_cloud(Cloud.Kind.STORM, point)
+		MiracleDefs.Kind.HEATWAVE:
+			Weather.current.heatwave()
+			return true
+		MiracleDefs.Kind.PESTILENCE:
+			return Pestilence.current.release_miasma(point)
+		MiracleDefs.Kind.RAISE_DEAD:
+			return MiracleEffects.raise_dead(_world(), point)
+		MiracleDefs.Kind.HELLFIRE:
+			var hellfire := Hellfire.create(point, settlement.terrain, _rng.randi())
+			_world().add_child(hellfire)
+			return hellfire
+	return null
+
+
+## Kills the celebrants a great miracle needs, from the fullest altar.
+## check() has already made sure there are enough.
+func _consume_ring(kind: MiracleDefs.Kind) -> void:
+	var need := MiracleDefs.souls(kind)
+	var ring := settlement.ritual_altar().celebrants()
+	for k: int in mini(need, ring.size()):
+		var v := ring[k]
+		Effects.sacrifice(_world(), v.global_position + Vector3.UP, 0.6)
+		v.die("ritual")
+	Events.say(Quips.ritual(need, MiracleDefs.display_name(kind)))
+
+
+## Summons a wind blowing from [param from] towards [param to]: the longer
+## the drag, the stronger the wind. Returns whether it worked.
+func cast_wind(from: Vector3, to: Vector3) -> bool:
+	var reason := check(from)
+	if reason != "":
+		Events.say(reason)
+		return false
+	var drag := Vector2(to.x - from.x, to.z - from.z)
+	if drag.length() < 3.0:
+		Events.say(Quips.wind_needs_drag())
+		return false
+	settlement.spend_belief(cost_at(from))
+	_refresh_bar()
+	var strength := clampf(drag.length() * 0.4, Balance.GUST_MIN, Balance.GUST_MAX)
+	Weather.current.gust(drag, strength)
+	return true
+
+
+func _world() -> Node:
+	return get_parent() if get_parent() else self
+
+
+func _process(delta: float) -> void:
+	_refresh_bar()
+	if selected < 0:
+		return
+	if build_placer and (build_placer.placing or build_placer.menu_open):
+		deselect()
+		return
+	if _dragging and god_hand:
+		var to := god_hand.pointer
+		var span := Vector3(to.x - _drag_from.x, 0.0, to.z - _drag_from.z)
+		_arrow.visible = span.length() > 1.0
+		if _arrow.visible:
+			var forward := span.normalized()
+			var side := Vector3.UP.cross(forward).normalized()
+			_arrow.global_transform = Transform3D(Basis(side, Vector3.UP, forward).scaled_local(Vector3(1.0, 1.0, span.length())), _drag_from.lerp(to, 0.5) + Vector3.UP * 1.0)
+	if _striking and MiracleDefs.cast_style(MiracleDefs.BAR[selected]) == MiracleDefs.Cast.AIMED:
+		_strike_timer -= delta
+		if _strike_timer <= 0.0:
+			_strike_timer = Balance.LIGHTNING_REPEAT
+			if cast(god_hand.pointer if god_hand else Vector3.ZERO) == null:
+				_striking = false
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	for k: int in MiracleDefs.BAR.size():
+		if event.is_action_pressed("miracle_%d" % (k + 1)):
+			select(k)
+			get_viewport().set_input_as_handled()
+			return
+	if event.is_action_released("hand_primary") and _took_primary:
+		_took_primary = false
+		_striking = false
+		if _dragging:
+			_dragging = false
+			_arrow.visible = false
+			cast_wind(_drag_from, god_hand.pointer if god_hand else _drag_from)
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_released("hand_command") and _took_command:
+		_took_command = false
+		get_viewport().set_input_as_handled()
+		return
+	if selected < 0:
+		return
+	if event.is_action_pressed("hand_primary"):
+		if god_hand and god_hand.held:
+			return  # Already holding something: let the hand deal with it.
+		var kind: MiracleDefs.Kind = MiracleDefs.BAR[selected]
+		var point: Vector3 = god_hand.pointer if god_hand else Vector3.ZERO
+		var style := MiracleDefs.cast_style(kind)
+		if style == MiracleDefs.Cast.THROWN:
+			# The hand now holds the fireball and handles the release itself.
+			cast(point)
+		elif style == MiracleDefs.Cast.DRAG:
+			_took_primary = true
+			var reason := check(point)
+			if reason != "":
+				Events.say(reason)
+			else:
+				_dragging = true
+				_drag_from = point
+		elif style == MiracleDefs.Cast.PLACED:
+			_took_primary = true
+			cast(point)
+		else:
+			_took_primary = true
+			if cast(point) != null:
+				_striking = true
+				_strike_timer = Balance.LIGHTNING_REPEAT
+	elif event.is_action_pressed("hand_command"):
+		_took_command = true
+		deselect()
+	elif event.is_action_pressed("clear_selection"):
+		deselect()
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+func _on_bar_input(event: InputEvent, k: int) -> void:
+	var click := event as InputEventMouseButton
+	if click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+		select(k)
+		get_viewport().set_input_as_handled()
+
+
+func _refresh_bar() -> void:
+	if _bar_labels.is_empty():
+		return
+	var belief := settlement.belief if settlement else 0.0
+	var ring := 0
+	if settlement:
+		var altar := settlement.ritual_altar()
+		ring = altar.celebrants().size() if altar else 0
+	for k: int in _bar_labels.size():
+		var kind: MiracleDefs.Kind = MiracleDefs.BAR[k]
+		var label := _bar_labels[k]
+		var cost := MiracleDefs.cost(kind)
+		if k == selected and god_hand:
+			cost = cost_at(god_hand.pointer)
+		var text := "%d  %s  (%d)" % [k + 1, MiracleDefs.display_name(kind), roundi(cost)]
+		var souls := MiracleDefs.souls(kind)
+		if souls > 0:
+			text = "%d  %s  (%d + %d souls)" % [k + 1, MiracleDefs.display_name(kind), roundi(cost), souls]
+		label.text = "[ %s ]" % text if k == selected else text
+		var color := MiracleDefs.color(kind) if k == selected else TEXT_COLOR
+		var ready := belief >= cost and ring >= MiracleDefs.souls(kind)
+		label.add_theme_color_override("font_color", color if ready else DIM_COLOR)

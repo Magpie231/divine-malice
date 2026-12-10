@@ -1,18 +1,29 @@
 class_name Field
 extends StaticBody3D
 ## A crop field. Farmers work it for food. The placeholder is tilled earth,
-## draped over the terrain, with rows of crops.
+## draped over the terrain, with rows of crops. It burns readily, and lies
+## fallow for a while afterwards.
 
 const COLLISION_LAYER := 8
+## Red earth, as in the style frames.
+const SOIL_COLOR := Color(0.42, 0.22, 0.13)
 
 @export var size := Vector2(14.0, 10.0)
 
 var terrain: Terrain
 var work_slots := WorkSlots.new(Balance.FIELD_WORKERS)
+## Seconds until a burnt field has crops again. 0 when growing.
+var fallow_time := 0.0
+## How well watered the crops are, 0 (parched) to 1 (soaked).
+var moisture := Balance.MOISTURE_BASE
+
+var _crops: Node3D
+var _soil_materials: Dictionary[StandardMaterial3D, Color] = {}
 
 
 func _ready() -> void:
 	add_to_group("fields")
+	add_to_group("flammable")
 	collision_layer = COLLISION_LAYER
 	collision_mask = 0
 	var shape := BoxShape3D.new()
@@ -28,7 +39,73 @@ func footprint_radius() -> float:
 
 
 func can_be_worked() -> bool:
-	return true
+	return fallow_time <= 0.0
+
+
+## How much a harvest from this field yields, compared with normal.
+func yield_factor() -> float:
+	# Ordinary weather gives an ordinary harvest; drought cuts it, rain helps.
+	var base := Balance.MOISTURE_BASE
+	if moisture <= base:
+		return lerpf(Balance.FIELD_YIELD_DRY, 1.0, moisture / base)
+	return lerpf(1.0, Balance.FIELD_YIELD_WET, clampf((moisture - base) / (0.8 - base), 0.0, 1.0))
+
+
+## Rain waters the field; otherwise it follows the island's climate, and
+## dries out fast in a heatwave. Called by the weather.
+func weather(rain: float, climate: float, heat: bool, dt: float) -> void:
+	if rain > 0.0:
+		moisture += rain * Balance.FIELD_RAIN_RATE * dt
+	else:
+		var goal := 0.0 if heat else climate
+		var rate := Balance.FIELD_DRYING_RATE * (3.0 if heat else 1.0)
+		moisture = move_toward(moisture, goal, rate * dt)
+	moisture = clampf(moisture, 0.0, 1.0)
+	if fallow_time <= 0.0:
+		_tint_soil()
+
+
+func _physics_process(delta: float) -> void:
+	if fallow_time <= 0.0:
+		return
+	fallow_time -= delta
+	if fallow_time <= 0.0:
+		fallow_time = 0.0
+		if _crops:
+			_crops.visible = true
+		_tint_soil()
+
+
+# --- Fire ---------------------------------------------------------------
+
+func flammability() -> float:
+	return 0.0 if fallow_time > 0.0 else 0.6
+
+
+func burn_duration() -> float:
+	return 14.0
+
+
+func fire_extent() -> Vector3:
+	return Vector3(size.x * 0.8, 1.5, size.y * 0.8)
+
+
+## The crops are gone; the field lies black and fallow until they regrow.
+func burn_out() -> void:
+	fallow_time = Balance.FIELD_REGROW_TIME
+	if _crops:
+		_crops.visible = false
+	_tint_soil()
+	Settlement.tell_about(self, Quips.burned_down("Field"))
+
+
+func _tint_soil() -> void:
+	var dry := clampf(0.5 - moisture, 0.0, 0.5) * 2.0
+	var wet := clampf(moisture - 0.5, 0.0, 0.5) * 0.6
+	for material: StandardMaterial3D in _soil_materials:
+		var base := _soil_materials[material]
+		material.albedo_color = base * Color(0.26, 0.22, 0.23) if fallow_time > 0.0 \
+			else base.lerp(base.lightened(0.25), dry).darkened(wet)
 
 
 ## A random spot among the crops.
@@ -49,8 +126,22 @@ func _build_placeholder() -> void:
 	if custom:
 		custom.scale = Vector3(size.x / 14.0, 1.0, size.y / 10.0)
 		add_child(custom)
-		if terrain:
-			_drape_custom(custom)
+		# The artist's crops are a child named "Crops" (see AGENTS.md, WI-08).
+		_crops = custom.find_child("Crops", true, false) as Node3D
+		if _crops:
+			_crops.visible = fallow_time <= 0.0
+		for instance: MeshInstance3D in custom.find_children("*", "MeshInstance3D", true, false):
+			if terrain:
+				_drape_mesh(instance)
+			if instance == _crops or (_crops != null and _crops.is_ancestor_of(instance)):
+				continue
+			for surface: int in instance.get_surface_override_material_count():
+				var material := instance.mesh.surface_get_material(surface) as StandardMaterial3D
+				if material:
+					var local := material.duplicate() as StandardMaterial3D
+					instance.set_surface_override_material(surface, local)
+					_soil_materials[local] = local.albedo_color
+		_tint_soil()
 		return
 	# Soil: a grid that follows the ground, lifted slightly.
 	var st := SurfaceTool.new()
@@ -72,11 +163,14 @@ func _build_placeholder() -> void:
 	st.generate_normals()
 	var soil := MeshInstance3D.new()
 	soil.mesh = st.commit()
-	soil.material_override = _material(Color(0.40, 0.27, 0.16))
+	var soil_material := _material(SOIL_COLOR)
+	_soil_materials[soil_material] = SOIL_COLOR
+	soil.material_override = soil_material
 	add_child(soil)
 	# Crops: rows of small tufts.
+	# Millet: tall thin stalks with a heavy golden head.
 	var tuft := BoxMesh.new()
-	tuft.size = Vector3(0.45, 0.7, 0.45)
+	tuft.size = Vector3(0.3, 1.1, 0.3)
 	var crops := MultiMesh.new()
 	crops.transform_format = MultiMesh.TRANSFORM_3D
 	crops.mesh = tuft
@@ -89,36 +183,32 @@ func _build_placeholder() -> void:
 			var x := -size.x * 0.5 + 0.6 + c * 0.9
 			var z := -size.y * 0.5 + 0.7 + r * 1.25
 			var basis := Basis(Vector3.UP, float(k) * 1.7).scaled(Vector3.ONE * (0.8 + 0.4 * fmod(k * 0.618, 1.0)))
-			crops.set_instance_transform(k, Transform3D(basis, Vector3(x, _ground(x, z) + 0.35, z)))
+			crops.set_instance_transform(k, Transform3D(basis, Vector3(x, _ground(x, z) + 0.5, z)))
 			k += 1
 	var crop_instance := MultiMeshInstance3D.new()
 	crop_instance.multimesh = crops
-	crop_instance.material_override = _material(Color(0.62, 0.62, 0.22))
+	crop_instance.material_override = _material(Color(0.62, 0.50, 0.24))
 	add_child(crop_instance)
+	_crops = crop_instance
 
 
-## Conform the low crop and soil mesh to the same surface as the placeholder.
-## Each plot needs its own mesh because its terrain can have a different slope.
-func _drape_custom(custom: Node3D) -> void:
-	var meshes := custom.find_children("*", "MeshInstance3D", true, false)
-	if custom is MeshInstance3D:
-		meshes.append(custom)
-	for instance: MeshInstance3D in meshes:
-		var source := instance.mesh as ArrayMesh
-		if source == null:
-			continue
-		var draped := ArrayMesh.new()
-		for surface: int in source.get_surface_count():
-			var arrays := source.surface_get_arrays(surface)
-			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-			for i: int in vertices.size():
-				var local := to_local(instance.to_global(vertices[i]))
-				local.y += _ground(local.x, local.z)
-				vertices[i] = instance.to_local(to_global(local))
-			arrays[Mesh.ARRAY_VERTEX] = vertices
-			draped.add_surface_from_arrays(source.surface_get_primitive_type(surface), arrays)
-			draped.surface_set_material(surface, source.surface_get_material(surface))
-		instance.mesh = draped
+## Each plot has its own surface because the ground underneath can slope.
+func _drape_mesh(instance: MeshInstance3D) -> void:
+	var source := instance.mesh as ArrayMesh
+	if source == null:
+		return
+	var draped := ArrayMesh.new()
+	for surface: int in source.get_surface_count():
+		var arrays := source.surface_get_arrays(surface)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		for i: int in vertices.size():
+			var local := to_local(instance.to_global(vertices[i]))
+			local.y += _ground(local.x, local.z)
+			vertices[i] = instance.to_local(to_global(local))
+		arrays[Mesh.ARRAY_VERTEX] = vertices
+		draped.add_surface_from_arrays(source.surface_get_primitive_type(surface), arrays)
+		draped.surface_set_material(surface, source.surface_get_material(surface))
+	instance.mesh = draped
 
 
 func _material(color: Color) -> StandardMaterial3D:

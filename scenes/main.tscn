@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/world/terrain.gd" id="2_terrain"]
@@ -9,12 +9,16 @@
 [ext_resource type="Script" path="res://scripts/sim/settlement.gd" id="7_settlement"]
 [ext_resource type="Script" path="res://scripts/hand/command_hand.gd" id="8_command"]
 [ext_resource type="Script" path="res://scripts/ui/build_placer.gd" id="9_build"]
+[ext_resource type="Script" path="res://scripts/world/fire_system.gd" id="10_fire"]
+[ext_resource type="Script" path="res://scripts/miracles/miracle_caster.gd" id="11_miracles"]
+[ext_resource type="Script" path="res://scripts/weather/weather.gd" id="12_weather"]
+[ext_resource type="Script" path="res://scripts/world/pestilence.gd" id="13_pestilence"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
-sky_top_color = Color(0.32, 0.45, 0.68, 1)
-sky_horizon_color = Color(0.72, 0.70, 0.66, 1)
-ground_bottom_color = Color(0.12, 0.14, 0.18, 1)
-ground_horizon_color = Color(0.72, 0.70, 0.66, 1)
+sky_top_color = Color(0.17, 0.18, 0.22, 1)
+sky_horizon_color = Color(0.52, 0.45, 0.38, 1)
+ground_bottom_color = Color(0.10, 0.11, 0.14, 1)
+ground_horizon_color = Color(0.52, 0.45, 0.38, 1)
 sun_angle_max = 25.0
 
 [sub_resource type="Sky" id="sky"]
@@ -24,10 +28,10 @@ sky_material = SubResource("sky_material")
 background_mode = 2
 sky = SubResource("sky")
 ambient_light_source = 3
-ambient_light_energy = 0.45
+ambient_light_energy = 0.38
 tonemap_mode = 4
 fog_enabled = true
-fog_light_color = Color(0.68, 0.70, 0.72, 1)
+fog_light_color = Color(0.42, 0.42, 0.46, 1)
 fog_density = 0.0012
 fog_sky_affect = 0.3
 
@@ -38,6 +42,7 @@ script = ExtResource("1_main")
 environment = SubResource("environment")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
+light_color = Color(1, 0.84, 0.64, 1)
 light_energy = 1.0
 shadow_enabled = true
 directional_shadow_max_distance = 600.0
@@ -75,6 +80,26 @@ settlement = NodePath("../Settlement")
 script = ExtResource("6_hud")
 settlement = NodePath("../Settlement")
 command_hand = NodePath("../CommandHand")
+
+[node name="FireSystem" type="Node3D" parent="."]
+script = ExtResource("10_fire")
+
+[node name="Weather" type="Node3D" parent="." node_paths=PackedStringArray("terrain", "fire", "sun", "world_environment")]
+script = ExtResource("12_weather")
+terrain = NodePath("../Terrain")
+fire = NodePath("../FireSystem")
+sun = NodePath("../Sun")
+world_environment = NodePath("../WorldEnvironment")
+
+[node name="Pestilence" type="Node3D" parent="."]
+script = ExtResource("13_pestilence")
+
+[node name="MiracleCaster" type="Node3D" parent="." node_paths=PackedStringArray("god_camera", "god_hand", "settlement", "build_placer")]
+script = ExtResource("11_miracles")
+god_camera = NodePath("../GodCamera")
+god_hand = NodePath("../GodHand")
+settlement = NodePath("../Settlement")
+build_placer = NodePath("../BuildPlacer")
 
 [node name="BuildPlacer" type="Node3D" parent="." node_paths=PackedStringArray("god_camera", "settlement")]
 script = ExtResource("9_build")

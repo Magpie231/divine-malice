@@ -18,6 +18,29 @@ const DEATHS := {
 	"bowled": [
 		"%s was bowled over by a flying colleague.",
 	],
+	"burned": [
+		"%s caught fire and ran about a bit. Then stopped.",
+		"%s has been cremated, slightly ahead of schedule.",
+	],
+	"lightning": [
+		"%s was struck by lightning. It was not a coincidence.",
+		"%s has been smitten.",
+	],
+	"slain": [
+		"%s has been put to the spear. It was not a fair fight. It was never meant to be.",
+		"%s met one of your soldiers. Briefly.",
+	],
+	"plague": [
+		"%s has died of the plague. Nobody is volunteering to move the body.",
+		"The plague has taken %s. It is not giving them back.",
+	],
+	"decayed": [
+		"%s has fallen apart. Again, and for good this time.",
+		"%s has come to pieces. Somebody will have to sweep up.",
+	],
+	"sacrificed": [
+		"%s has been sacrificed.",
+	],
 	"starved": [
 		"%s has starved. The store was empty and so, now, is %s's bed.",
 		"%s starved to death. Food would have helped.",
@@ -38,12 +61,96 @@ static func death(villager_name: String, cause: String) -> String:
 	return line.replace("%s", villager_name)
 
 
+## [param villager_name] was offered on the altar for [param belief].
+## [param crude] when they merely died there; [param glutted] when the
+## altar is as sated as it gets.
+static func sacrificed(villager_name: String, belief: int, crude: bool, glutted: bool) -> String:
+	var line: String
+	if crude:
+		line = ["%s died on the altar. It counts, technically. +%d belief.",
+			"%s arrived at the altar by an unorthodox route. +%d belief."][randi() % 2]
+	else:
+		line = ["%s has been sacrificed. +%d belief.",
+			"%s gave everything. Well, it was taken. +%d belief.",
+			"%s is with the god now. In a manner of speaking. +%d belief."][randi() % 3]
+	line = line % [villager_name, belief]
+	if glutted:
+		line += " The god is full. Offerings are worth little until it gets peckish."
+	return line
+
+
+static func undead_offering(villager_name: String) -> String:
+	return "%s was offered on the altar, but was already dead. The god is not impressed." % villager_name
+
+
+static func fell_sick(villager_name: String) -> String:
+	return ["%s has a cough. Everyone nearby has decided they don't know them." % villager_name,
+		"%s has the plague. The neighbours have started standing further apart." % villager_name,
+		"%s is sick. It is probably nothing. It is the plague." % villager_name][randi() % 3]
+
+
+static func raised(count: int) -> String:
+	if count == 1:
+		return "A body gets up again. It is ready for work, and in no hurry."
+	return "%d bodies get up again. They are ready for work, and in no hurry." % count
+
+
+static func no_corpses() -> String:
+	return "Nobody here is dead enough. Bodies that burned, or came apart, won't rise."
+
+
+## A ring of [param count] celebrants was consumed for [param miracle_name].
+static func ritual(count: int, miracle_name: String) -> String:
+	return "%d celebrants gave themselves to %s. They were not consulted." % [count, miracle_name]
+
+
+static func ritual_short(miracle_name: String, need: int, have: int) -> String:
+	if have == 0:
+		return "%s needs %d celebrants kneeling at an altar. Order followers to one." % [miracle_name, need]
+	return "%s needs %d celebrants kneeling at an altar. %d so far." % [miracle_name, need, have]
+
+
 static func birth(villager_name: String) -> String:
 	return BIRTHS[randi() % BIRTHS.size()] % villager_name
 
 
 static func grown_up(villager_name: String) -> String:
 	return "%s has grown up and is ready for work. Or whatever else you have in mind." % villager_name
+
+
+static func no_belief(miracle_name: String, cost: int) -> String:
+	return "Not enough belief for %s (%d). Your followers must pray harder." % [miracle_name, cost]
+
+
+static func out_of_reach() -> String:
+	return "Your influence does not reach that far."
+
+
+static func fireball_out() -> String:
+	return "The fireball gutters out. Your influence does not reach that far."
+
+
+static func burned_down(building_name: String) -> String:
+	match building_name:
+		"House":
+			return "A house has burned down. Its family is now outdoors, and nervous."
+		"Field":
+			return "A field has burned. The ash will grow something, eventually."
+		"Storehouse":
+			return "The storehouse caught fire. Some of the stock is now smoke."
+	return "%s has burned down." % building_name
+
+
+static func blown_over(villager_name: String) -> String:
+	return "%s has been blown over. The wind is not sorry." % villager_name
+
+
+static func crops_failed() -> String:
+	return "The crops are failing in the drought. The farmers are watering them with their tears, which is not enough."
+
+
+static func wind_needs_drag() -> String:
+	return "Drag across the land to show the wind which way to blow."
 
 
 static func terrified() -> String:
@@ -90,6 +197,8 @@ static func order(count: int, job_name: String) -> String:
 			return "%s sent to build." % who
 		"Worshipper":
 			return "%s sent to pray. Loudly." % who
+		"Celebrant":
+			return "%s sent to kneel at the altar. They have not asked why." % who
 	return "%s on the move." % who
 
 
@@ -97,6 +206,8 @@ static func built(building_name: String) -> String:
 	match building_name:
 		"House":
 			return "A house is finished. Somebody will have to live in it."
+		"Altar":
+			return "The altar is finished. It is very clean. That won't last."
 		"Field":
 			return "A new field is ready. The soil has no idea what's coming."
 	return "%s finished." % building_name
@@ -115,3 +226,65 @@ static func shortage(kind: String) -> String:
 
 static func site_delivery(kind: String, amount: int) -> String:
 	return "Building materials delivered by hand. +%d %s on site." % [amount, kind]
+
+
+# --- The good god -------------------------------------------------------
+
+static func kidnapped(villager_name: String, village: String) -> String:
+	return "%s of %s has been adopted. They will come to love you." % [villager_name, village]
+
+
+static func village_converted(village: String) -> String:
+	return "%s has seen enough. Their god has gone quiet, and they are yours now." % village
+
+
+static func village_emptied(village: String) -> String:
+	return "Nobody is left in %s to object. Its houses and stores are yours." % village
+
+
+static func missionary_arrived(villager_name: String, village: String) -> String:
+	return "%s has walked over from %s to talk to your followers about kindness." % [villager_name, village]
+
+
+static func defected(villager_name: String, village: String) -> String:
+	return "%s has gone to live in %s. Their new god has promised to be nice." % [villager_name, village]
+
+
+static func missionary_left(villager_name: String, village: String) -> String:
+	return "%s goes home to %s, pleased with the day's work." % [villager_name, village]
+
+
+static func good_rain(village: String) -> String:
+	return "A gentle rain falls on the fires in %s. How thoughtful." % village
+
+
+static func good_healed(count: int, village: String) -> String:
+	if count == 1:
+		return "Someone in %s has been cured of the plague. Their god is very hands-on." % village
+	return "%d people in %s have been cured of the plague. Their god is very hands-on." % [count, village]
+
+
+# --- War ----------------------------------------------------------------
+
+static func raid(count: int, village: String) -> String:
+	if count == 1:
+		return "A soldier sets off for %s, alone and very keen." % village
+	return "%d soldiers march on %s. They have been told to be thorough." % [count, village]
+
+
+static func shielded(villager_name: String) -> String:
+	return "A spear glances off %s. Their god is watching, and fussing." % villager_name
+
+
+static func raid_home(count: int) -> String:
+	return "%d soldiers come home. Nobody asks how it went." % count
+
+
+# --- The end ------------------------------------------------------------
+
+static func victory() -> String:
+	return "THE ISLAND IS YOURS\nThe good god has packed up and left. Nobody waved."
+
+
+static func defeat() -> String:
+	return "NOBODY IS LEFT TO WORSHIP YOU\nYou spent them all. It was fun while it lasted."

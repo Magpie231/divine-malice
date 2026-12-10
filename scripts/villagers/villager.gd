@@ -12,8 +12,13 @@ extends Grabbable
 ## construction site (DELIVERING), and work there once everything is in.
 
 signal died(villager: Villager, cause: String)
+## A corpse got up again (Raise the Dead).
+signal risen(villager: Villager)
 
-enum State { IDLE, TO_WORK, WORKING, TO_STORE, MOVING, FETCHING, DELIVERING, PLACING, HELD, AIRBORNE, DEAD }
+enum State { IDLE, TO_WORK, WORKING, TO_STORE, MOVING, FETCHING, DELIVERING, PLACING, HELD, AIRBORNE, OFFERED, RAIDING, DEAD }
+
+## Plague: well, carrying it unknowing, sick, or recovered for good.
+enum Health { WELL, INCUBATING, SICK, IMMUNE }
 
 const ARRIVE_DISTANCE := 0.6
 ## How close a walker gets to a path corner before heading for the next.
@@ -25,6 +30,8 @@ const STEER_ANGLES := [0.0, 35.0, -35.0, 70.0, -70.0, 105.0, -105.0]
 @export var villager_name := "Nobody"
 
 var settlement: Settlement
+## Sent by a good god to talk the evil god's people round.
+var missionary := false
 var terrain: Terrain
 var job := Jobs.Job.NONE
 var state := State.IDLE
@@ -45,9 +52,19 @@ var fear := 0.0
 var despair := 0.0
 ## Broken villagers have given up: they don't work until despair eases.
 var broken := false
+## On fire, and running about. The fire system decides when it ends.
+var burning := false
 ## Seconds lived as a child.
 var age := 0.0
 var home: House
+var health := Health.WELL
+## Seconds left in the current stage of an illness.
+var health_time := 0.0
+## Raised from the dead: works without eating, feels nothing, falls apart
+## in the end.
+var undead := false
+## Seconds until an undead villager falls apart.
+var undead_time := 0.0
 
 var _dest := Vector3.ZERO
 var _path := PackedVector3Array()
@@ -67,12 +84,38 @@ var _place_to := Vector3.ZERO
 var _model: VillagerModel
 var _shape_node: CollisionShape3D
 var _rng := RandomNumberGenerator.new()
+## The altar this villager is being laid on, or lies on.
+var _altar: Altar = null
+## Blown over by the wind: tumbling, but not a danger to others.
+var _harmless_flight := false
+## Which death this body belongs to, so an old corpse timer can't clear a
+## body that has since risen.
+var _corpse_id := 0
+## Their fear just before the hand last picked them up: a sacrifice is
+## judged by the terror they brought with them, not the handling.
+var fear_before_hand := 0.0
+var _job_before_offering := Jobs.Job.NONE
+## A soldier's raid: where they were sent, who they are after, and how
+## long there has been nobody left to attack.
+var _raid_point := Vector3.ZERO
+var _pending_raid := Vector3.INF
+var _foe: Villager
+var _scan_timer := 0.0
+var _strike_timer := 0.0
+var _raid_quiet := 0.0
+## The village a raid was sent against, if the raid point was in one.
+var _raid_target: Settlement
+## Seconds since the hand last let go of them.
+var _since_handled := INF
+var _replan_wait := -1.0
+var _center_before_offering := Vector3.ZERO
 
 
 func _ready() -> void:
 	idle_when_still = false  # Villagers walk by script, frozen or not.
 	super()
 	add_to_group("villagers")
+	add_to_group("flammable")
 	collision_layer = VILLAGER_LAYER
 	collision_mask = 0  # Walking villagers don't push anything around.
 	freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
@@ -89,6 +132,7 @@ func _ready() -> void:
 	_model = VillagerModel.new()
 	add_child(_model)
 	_model.set_job(job)
+	refresh_look()
 	_rng.seed = hash(villager_name) ^ get_instance_id()
 	_timer = _rng.randf_range(0.0, 2.0)
 	hunger = _rng.randf_range(0.0, 0.5)
@@ -100,16 +144,39 @@ func is_alive() -> bool:
 	return state != State.DEAD
 
 
+## Whether they are at their job's site, working (or praying) now.
+func is_working() -> bool:
+	return state == State.WORKING
+
+
+## Dresses them for their village: a good god's people wear bleached cloth.
+func refresh_look() -> void:
+	if _model:
+		_model.set_bleached(settlement != null and settlement.good and not undead)
+
+
 func can_grab() -> bool:
-	return not is_held and state != State.PLACING
+	if is_held or state == State.PLACING:
+		return false
+	# Another god's people are out of the hand's reach beyond your influence.
+	var player := Settlement.player
+	if settlement and player and settlement != player and is_instance_valid(player):
+		return player.in_influence(global_position)
+	return true
 
 
 func has_home() -> bool:
 	return home != null and is_instance_valid(home) and not home.is_queued_for_deletion()
 
 
+## Look for work now rather than after the usual pause (new work appeared).
+func poke() -> void:
+	if state == State.IDLE and job != Jobs.Job.NONE:
+		_search_cooldown = 0.0
+
+
 func add_fear(amount: float) -> void:
-	if not is_alive():
+	if not is_alive() or undead:
 		return
 	fear = clampf(fear + amount, 0.0, 1.0)
 	if amount >= 0.05:
@@ -149,6 +216,8 @@ func set_job(new_job: Jobs.Job, center: Vector3, site: Node3D = null) -> void:
 		return
 	if is_child and new_job != Jobs.Job.NONE:
 		return  # Too small to work. They can still be told where to go.
+	if undead and new_job in [Jobs.Job.WORSHIPPER, Jobs.Job.CELEBRANT]:
+		return  # Nothing left in them to pray with.
 	_release_site()
 	job = new_job
 	work_center = center
@@ -186,6 +255,16 @@ func describe() -> String:
 		return "%s (dead)" % villager_name
 	var role := "child" if is_child else Jobs.job_name(job).to_lower()
 	var text := "%s, %s" % [villager_name, role]
+	if undead:
+		text = "%s (undead, %d min left), %s" % [villager_name, ceili(undead_time / 60.0), role]
+	if health == Health.SICK:
+		text += ", sick"
+	if state == State.OFFERED:
+		text += ", on the altar"
+	if missionary:
+		text += ", a missionary"
+	if settlement and settlement.good:
+		text += ", of %s" % settlement.village_name
 	if carrying != "":
 		text += ", carrying %d %s" % [carry_amount, carrying]
 	if broken:
@@ -207,6 +286,11 @@ func die(cause: String) -> void:
 	_release_site()
 	state = State.DEAD
 	cause_of_death = cause
+	_altar = null
+	if burning and FireSystem.current:
+		FireSystem.current.extinguish(self)
+	burning = false
+	remove_from_group("flammable")
 	Events.terrify(global_position, Balance.FEAR_OF_DEATH * (0.4 if cause == "starved" else 1.0), Balance.WITNESS_RADIUS)
 	carrying = ""
 	carry_amount = 0
@@ -214,6 +298,8 @@ func die(cause: String) -> void:
 	add_to_group("corpses")
 	set_selected(false)
 	_model.set_dead()
+	if cause in ["burned", "lightning"]:
+		_model.set_charred()
 	if not is_held:
 		# Topple over and let physics settle the body.
 		if freeze:
@@ -222,16 +308,163 @@ func die(cause: String) -> void:
 		freeze = false
 		sleeping = false
 		collision_mask = RESTING_MASK
-	get_tree().create_timer(Balance.CORPSE_LIFETIME).timeout.connect(_on_corpse_expired)
+	if health == Health.SICK and not cause in ["burned", "lightning"] and Pestilence.current:
+		Pestilence.current.add_corpse(self)  # However they died, the plague is in them.
+	_corpse_id += 1
+	# The risen dead crumble soon after they fall, however they fall.
+	var lifetime := 8.0 if cause == "decayed" or undead else Balance.CORPSE_LIFETIME
+	get_tree().create_timer(lifetime, false).timeout.connect(_on_corpse_expired.bind(_corpse_id))
 	died.emit(self, cause)
+
+
+# --- Fire and force -----------------------------------------------------
+
+## Flung by a blast: off their feet and into the air, like a throw.
+## A [param harmless] knock (a gust of wind) doesn't bowl over anyone they
+## tumble into.
+func knock(velocity: Vector3, harmless := false) -> void:
+	if not is_alive() or is_held:
+		return
+	_release_site()
+	_wandering = false
+	release(velocity)
+	_harmless_flight = harmless
+
+
+func flammability() -> float:
+	if not is_alive() or is_held or terrain == null:
+		return 0.0
+	var p := global_position
+	if terrain.height_at(p.x, p.z) < 0.2 or terrain.is_near_water(p.x, p.z, 4.0):
+		return 0.0  # In the sea or close enough to jump in: the same test that puts them out.
+	return Balance.VILLAGER_FLAMMABILITY
+
+
+func burn_duration() -> float:
+	return Balance.VILLAGER_BURN_TIME
+
+
+func fire_extent() -> Vector3:
+	return Vector3(0.8, 1.9, 0.8) * (Balance.CHILD_SCALE if is_child else 1.0)
+
+
+func on_ignite() -> void:
+	burning = true
+	_release_site()
+	carrying = ""  # Whatever they had, they drop.
+	carry_amount = 0
+	_model.set_carry("")
+	if _is_on_foot():
+		state = State.MOVING
+	add_fear(0.6)
+	Events.terrify(global_position, Balance.FEAR_OF_FIRE, Balance.WITNESS_RADIUS * 0.6)
+	_panic_target()
+
+
+func on_extinguish() -> void:
+	burning = false
+	if is_alive() and _is_on_foot():
+		_next_task()
+
+
+func burn_out() -> void:
+	burning = false
+	die("burned")
+
+
+## Burning: run, towards the sea if it's close enough to matter.
+func _tick_burning(delta: float) -> void:
+	var p := global_position
+	if terrain.height_at(p.x, p.z) < 0.2 or terrain.is_near_water(p.x, p.z, 4.0):
+		# Made it to the water's edge and threw themselves in.
+		if FireSystem.current:
+			FireSystem.current.extinguish(self)
+		burning = false
+		return
+	if _walk(delta, Balance.WALK_SPEED * Balance.PANIC_SPEED):
+		_panic_target()
+
+
+func _panic_target() -> void:
+	var shore := terrain.nearest_shore(global_position, 40.0) if terrain else Vector3.INF
+	# Water close by is obvious; further off, panic often wins.
+	var close := shore != Vector3.INF and global_position.distance_to(shore) < 15.0
+	if close or (shore != Vector3.INF and _rng.randf() < 0.7):
+		_dest = shore
+	else:
+		var a := _rng.randf() * TAU
+		_dest = global_position + Vector3(cos(a), 0.0, sin(a)) * 10.0
+
+
+# --- Plague and undeath -------------------------------------------------
+
+## The plague's incubation is over: now they're visibly sick.
+func on_sicken() -> void:
+	_model.set_sick(true)
+	_model.flinch()
+
+
+func on_recover() -> void:
+	_model.set_sick(false)
+
+
+## Whether this corpse can be raised: an adult body, not burned to a
+## crisp, not fallen apart already, and not in the hand.
+func can_rise() -> bool:
+	return state == State.DEAD and not is_child and not is_held and not is_queued_for_deletion() \
+		and not undead and not cause_of_death in ["burned", "lightning", "decayed"]
+
+
+## Gets up again, undead: a worker who never eats, sleeps, fears or prays,
+## and falls apart after a few minutes.
+func rise() -> void:
+	if not can_rise():
+		return
+	undead = true
+	undead_time = Balance.UNDEAD_LIFETIME
+	health = Health.IMMUNE
+	health_time = 0.0
+	fear = 0.0
+	despair = 0.0
+	broken = false
+	hunger = 0.0
+	cause_of_death = ""
+	home = null
+	job = Jobs.Job.NONE
+	work_target = null
+	remove_from_group("corpses")
+	add_to_group("villagers")
+	add_to_group("flammable")
+	freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+	freeze = true
+	linear_velocity = Vector3.ZERO
+	angular_velocity = Vector3.ZERO
+	collision_mask = 0
+	var p := global_position
+	global_position = Vector3(p.x, terrain.height_at(p.x, p.z) if terrain else p.y, p.z)
+	rotation = Vector3(0.0, rotation.y, 0.0)
+	state = State.IDLE
+	work_center = global_position
+	_model.set_undead()
+	_model.set_job(job)
+	risen.emit(self)
+	_next_task()
 
 
 # --- The hand -----------------------------------------------------------
 
 func grab() -> void:
 	_release_site()
+	_pending_raid = Vector3.INF
 	_wandering = false
+	_leave_altar()
+	var already_held := is_held
 	super()
+	# Fear from a recent handling is the hand's doing, not theirs: grabbing
+	# someone again soon after doesn't make them a better offering.
+	if is_alive() and not already_held and _since_handled >= Balance.HANDLING_MEMORY:
+		fear_before_hand = fear
+	_since_handled = 0.0
 	if is_alive():
 		Events.terrify(global_position, Balance.FEAR_OF_GRAB_ONLOOKERS, Balance.WITNESS_RADIUS)
 		add_fear(Balance.FEAR_OF_GRAB)
@@ -243,10 +476,12 @@ func grab() -> void:
 
 
 func release(velocity: Vector3) -> void:
+	_leave_altar()
 	super(velocity)
 	if not is_alive():
 		return
 	state = State.AIRBORNE
+	_harmless_flight = false
 	_rest_time = 0.0
 	_landed = false
 	_model.pose = VillagerModel.Pose.FLAIL
@@ -260,14 +495,214 @@ func drop_at(point: Vector3) -> void:
 		return
 	is_held = false
 	_place_from = global_position
-	_place_to = Vector3(point.x, terrain.height_at(point.x, point.z), point.z)
+	if _altar_valid():
+		# Feet at one end of the slab, so the body lies along it.
+		_place_to = _altar.to_global(Vector3(0.0, Altar.SLAB_TOP + 0.15, -0.95))
+	else:
+		_place_to = Vector3(point.x, terrain.height_at(point.x, point.z), point.z)
 	_timer = PLACE_TIME
 	state = State.PLACING
+
+
+# --- The altar ----------------------------------------------------------
+
+## The next gentle drop lays this villager on [param altar] instead of
+## setting them on their feet.
+func offer_to(altar: Altar) -> void:
+	if not _altar_valid():
+		_job_before_offering = job
+		_center_before_offering = work_center
+	_altar = altar
+
+
+## Lying on an altar, waiting for the end.
+func is_offered() -> bool:
+	return state == State.OFFERED and is_alive()
+
+
+## Kneeling in the ring around [param altar] as a celebrant.
+func is_kneeling_at(altar: Altar) -> bool:
+	return is_alive() and job == Jobs.Job.CELEBRANT and state == State.WORKING and work_target == altar
+
+
+## Where this villager is walking to.
+func destination() -> Vector3:
+	return _dest
+
+
+func _altar_valid() -> bool:
+	return _altar != null and is_instance_valid(_altar) and not _altar.is_queued_for_deletion()
+
+
+func _lie_on_altar() -> void:
+	state = State.OFFERED
+	global_position = _place_to
+	rotation = Vector3(PI * 0.5, _altar.global_rotation.y, 0.0)
+	_model.pose = VillagerModel.Pose.HELD  # Wriggling.
+	add_fear(0.5)
+	_altar.begin(self)
+
+
+## Snatched off the altar (or thrown from it): the ceremony is off.
+func _leave_altar() -> void:
+	var was_offered := _altar_valid()
+	if was_offered:
+		_altar.cancel(self)
+	if state == State.OFFERED:
+		rotation = Vector3(0.0, rotation.y, 0.0)
+	_altar = null
+	if was_offered and is_alive():
+		# Reprieved: back to their old job, unless set down by another.
+		set_job(_job_before_offering, _center_before_offering)
+
+
+# --- War ----------------------------------------------------------------
+
+## Sends a soldier to kill the people of other villages around
+## [param point]. A soldier in the hand goes once set down. Returns
+## whether they went (or will).
+func raid(point: Vector3) -> bool:
+	if not is_alive() or job != Jobs.Job.SOLDIER:
+		return false
+	if not _is_on_foot():
+		if is_held or state == State.PLACING:
+			_pending_raid = point
+			return true
+		return false
+	_release_site()
+	_raid_point = point
+	_raid_target = Settlement.hostile_at(get_tree(), point)
+	_foe = null
+	_scan_timer = 0.0
+	_strike_timer = Balance.STRIKE_TIME * 0.5
+	_raid_quiet = 0.0
+	_wandering = false
+	state = State.RAIDING
+	return true
+
+
+func is_raiding() -> bool:
+	return state == State.RAIDING and is_alive()
+
+
+## Runs from [param point] for a while, then gets back to work (a good
+## villager seeing a raider).
+func flee_from(point: Vector3) -> void:
+	if not _is_on_foot() or state == State.RAIDING or broken:
+		return
+	var away := Vector2(global_position.x - point.x, global_position.z - point.z)
+	away = away.normalized() if away.length() > 0.01 else Vector2.RIGHT.rotated(_rng.randf() * TAU)
+	for turn: float in [0.0, 0.7, -0.7, 1.4, -1.4]:
+		var d := away.rotated(turn) * Balance.FLEE_DISTANCE
+		var p := Vector3(global_position.x + d.x, 0.0, global_position.z + d.y)
+		if terrain.height_at(p.x, p.z) > 0.5:
+			_dest = p
+			_wandering = false
+			state = State.MOVING
+			_search_cooldown = 3.0
+			return
+
+
+func _tick_raid(delta: float) -> void:
+	_scan_timer -= delta
+	if _scan_timer <= 0.0 or (_foe != null and not _foe_valid(_foe)):
+		_scan_timer = 0.5
+		_foe = _pick_foe()
+	var speed := Balance.WALK_SPEED * Balance.SOLDIER_SPEED
+	if _foe == null:
+		_dest = _raid_point
+		if _flat(global_position, _raid_point) < 4.0 or _walk(delta, speed):
+			_raid_quiet += delta
+			if _raid_quiet >= Balance.RAID_GIVE_UP:
+				state = State.IDLE
+				set_job(Jobs.Job.SOLDIER, work_center)  # Back to the barracks.
+		return
+	_raid_quiet = 0.0
+	var gap := _flat(global_position, _foe.global_position)
+	if gap > Balance.STRIKE_REACH:
+		if gap < 4.0:
+			_lunge(_foe.global_position, speed * delta)  # The path may stop short by a wall.
+		else:
+			if _flat(_dest, _foe.global_position) > 1.5:
+				_dest = _foe.global_position  # A new path only when they've moved.
+			_walk(delta, speed)
+		return
+	_face(_foe.global_position)
+	_model.working = true
+	_strike_timer -= delta
+	if _strike_timer > 0.0:
+		return
+	_strike_timer = Balance.STRIKE_TIME
+	_strike(_foe)
+
+
+## Steps straight at [param point], for the last few metres of a chase.
+func _lunge(point: Vector3, step: float) -> void:
+	var to := Vector2(point.x - global_position.x, point.z - global_position.z)
+	var d := minf(step * _work_rate(), to.length())
+	var dir := to.normalized()
+	var next := Vector3(global_position.x + dir.x * d, 0.0, global_position.z + dir.y * d)
+	next.y = terrain.height_at(next.x, next.z)
+	global_position = next
+	_face(point)
+	_model.walking = true
+
+
+## One blow at [param foe]: a fright, and often a death, unless their god
+## turns it aside.
+func _strike(foe: Villager) -> void:
+	if _model:
+		_model.strike()
+	foe.add_fear(0.3)
+	if _rng.randf() >= Balance.STRIKE_KILL_CHANCE:
+		return
+	var guardian = foe.settlement.guardian if foe.settlement else null
+	if guardian and is_instance_valid(guardian) and guardian.shield(foe):
+		return
+	var their_village := foe.settlement
+	foe.die("slain")
+	Settlement.tell(their_village, Quips.death(foe.villager_name, "slain"))
+	if GameState.current and settlement == Settlement.player:
+		GameState.current.enemies_slain += 1
+	_foe = null
+
+
+## The nearest person of another village near the raid, or null.
+func _pick_foe() -> Villager:
+	var best: Villager = null
+	var best_d := INF
+	var target_alive := _raid_target != null and is_instance_valid(_raid_target) and not _raid_target.is_converted
+	for node in get_tree().get_nodes_in_group("villagers"):
+		var v := node as Villager
+		if not _foe_valid(v):
+			continue
+		var d := _flat(v.global_position, global_position)
+		# Anyone near where they were sent and within a chase; and the raided
+		# village's own people anywhere on its land, so nobody hides at the edge.
+		var near := _flat(v.global_position, _raid_point) <= Balance.RAID_RADIUS and d <= Balance.RAID_CHASE
+		var hunted := target_alive and v.settlement == _raid_target and _raid_target.in_influence(v.global_position)
+		if not (near or hunted):
+			continue
+		if d < best_d:
+			best_d = d
+			best = v
+	return best
+
+
+func _foe_valid(v: Villager) -> bool:
+	return v != null and is_instance_valid(v) and v.is_alive() and not v.is_held \
+		and v.settlement != null and v.settlement != settlement
+
+
+static func _flat(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
 # --- Simulation ---------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
+	if not is_held:
+		_since_handled += delta
 	if state == State.AIRBORNE or (state == State.DEAD and not freeze):
 		super(delta)
 		if state == State.AIRBORNE:
@@ -287,6 +722,9 @@ func tick(delta: float) -> void:
 	_model.walking = false
 	_model.working = false
 	_model.set_mood(fear, despair, broken)
+	if burning and _is_on_foot():
+		_tick_burning(delta)
+		return
 	match state:
 		State.IDLE:
 			_tick_idle(delta)
@@ -306,15 +744,19 @@ func tick(delta: float) -> void:
 			if job == Jobs.Job.BUILDER:
 				_tick_building(delta)
 				return
-			if job == Jobs.Job.WORSHIPPER:
+			if job == Jobs.Job.SOLDIER:
+				_face(work_target.global_position + work_target.global_basis.z * 20.0)
+				return  # Drilling.
+			if job == Jobs.Job.WORSHIPPER or job == Jobs.Job.CELEBRANT:
 				_face(work_target.global_position)
-				settlement.add_belief(Balance.BELIEF_PER_WORSHIPPER * settlement.worship_multiplier(self) * delta)
+				var rate := Balance.BELIEF_PER_WORSHIPPER if job == Jobs.Job.WORSHIPPER else Balance.BELIEF_PER_CELEBRANT
+				settlement.add_belief(rate * settlement.worship_multiplier(self) * delta)
 				return
 			_timer -= delta * _work_rate()
 			if _timer <= 0.0:
 				_finish_work()
 		State.TO_STORE:
-			if settlement == null or not is_instance_valid(settlement.storehouse):
+			if settlement == null or settlement.store_for(global_position) == null:
 				state = State.IDLE
 			elif _walk(delta, Balance.CARRY_SPEED):
 				settlement.add_resource(carrying, carry_amount)
@@ -327,7 +769,7 @@ func tick(delta: float) -> void:
 				state = State.IDLE
 				_timer = _rng.randf_range(2.0, 5.0)
 		State.FETCHING:
-			if not _site_valid() or settlement == null or not is_instance_valid(settlement.storehouse):
+			if not _site_valid() or settlement == null or settlement.store_for(global_position) == null:
 				_next_task()
 			elif _walk(delta, Balance.WALK_SPEED):
 				_pick_up_materials()
@@ -338,14 +780,35 @@ func tick(delta: float) -> void:
 				_hand_over_materials()
 		State.PLACING:
 			_tick_placing(delta)
+		State.RAIDING:
+			_tick_raid(delta)
+		State.OFFERED:
+			if not _altar_valid():
+				# The altar is gone (burned, demolished): climb down, and
+				# back to work.
+				_altar = null
+				rotation = Vector3(0.0, rotation.y, 0.0)
+				_stand_up()
+				set_job(_job_before_offering, _center_before_offering)
+
+
+## Standing or walking about (not held, flying or dead).
+func is_on_foot() -> bool:
+	return _is_on_foot()
 
 
 func _is_on_foot() -> bool:
-	return state in [State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.MOVING, State.FETCHING, State.DELIVERING]
+	return state in [State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.MOVING, State.FETCHING, State.DELIVERING, State.RAIDING]
 
 
 func _next_task() -> void:
 	_wandering = false
+	if burning:
+		# On fire, nothing else matters: keep running.
+		if _is_on_foot():
+			state = State.MOVING
+		_panic_target()
+		return
 	if carrying != "":
 		_go_to_store()
 		return
@@ -373,7 +836,9 @@ func _find_work() -> bool:
 		return true
 	if not _site_valid():
 		_release_site()
-		var site := Jobs.find_site(get_tree(), job, work_center, Balance.WORK_SEARCH_RADIUS, self)
+		# Builders go wherever there is building to do.
+		var radius := INF if job == Jobs.Job.BUILDER else Balance.WORK_SEARCH_RADIUS
+		var site := Jobs.find_site(get_tree(), job, work_center, radius, self)
 		if site == null:
 			return false
 		_claim(site)
@@ -387,10 +852,11 @@ func _finish_work() -> void:
 		Jobs.Job.FISHER:
 			got = Balance.FISH_LOAD
 		Jobs.Job.FARMER:
-			got = Balance.FARM_LOAD
+			var field := work_target as Field
+			got = roundi(Balance.FARM_LOAD * (field.yield_factor() if field and is_instance_valid(field) else 1.0))
 		_:
 			if _site_valid() and work_target.has_method("take"):
-				got = work_target.take(Balance.CARRY_CAPACITY)
+				got = work_target.take(Balance.GATHER_LOAD)
 	if got > 0:
 		carrying = Jobs.resource_of(job)
 		carry_amount = got
@@ -411,7 +877,7 @@ func _plan_building() -> void:
 		_dest = Jobs.work_position(site, global_position, _rng)
 		state = State.TO_WORK
 		return
-	if settlement == null or not is_instance_valid(settlement.storehouse):
+	if settlement == null or settlement.store_for(global_position) == null:
 		state = State.IDLE
 		_search_cooldown = Balance.WORK_RETRY_DELAY
 		return
@@ -421,7 +887,7 @@ func _plan_building() -> void:
 	_fetch_kind = need
 	_fetch_amount = mini(Balance.CARRY_CAPACITY, site.unclaimed(need))
 	site.reserve(self, _fetch_kind, _fetch_amount)
-	_dest = settlement.storehouse.deposit_point(global_position)
+	_dest = settlement.store_for(global_position).deposit_point(global_position)
 	state = State.FETCHING
 
 
@@ -462,7 +928,12 @@ func _tick_building(delta: float) -> void:
 
 ## Fear makes people hurry.
 func _work_rate() -> float:
-	return settlement.work_multiplier(self) if settlement else 1.0
+	var rate := settlement.work_multiplier(self) if settlement else 1.0
+	if health == Health.SICK:
+		rate *= Balance.PLAGUE_WORK_RATE
+	if undead:
+		rate *= Balance.UNDEAD_WORK_RATE
+	return rate
 
 
 ## The store is out of [param resource]: stand about and try again later.
@@ -473,10 +944,11 @@ func _wait_for(resource: String) -> void:
 
 
 func _go_to_store() -> void:
-	if settlement == null or not is_instance_valid(settlement.storehouse):
+	var store := settlement.store_for(global_position) if settlement else null
+	if store == null:
 		state = State.IDLE
 		return
-	_dest = settlement.storehouse.deposit_point(global_position)
+	_dest = store.deposit_point(global_position)
 	state = State.TO_STORE
 
 
@@ -509,7 +981,14 @@ func _tick_placing(delta: float) -> void:
 	var t := 1.0 - clampf(_timer / PLACE_TIME, 0.0, 1.0)
 	global_position = _place_from.lerp(_place_to, t * t)
 	if _timer <= 0.0:
-		_stand_up()
+		if _altar_valid():
+			_lie_on_altar()
+		else:
+			var reprieved := _altar != null  # Meant for an altar that has gone.
+			_altar = null
+			_stand_up()
+			if reprieved:
+				set_job(_job_before_offering, _center_before_offering)
 
 
 ## Walks towards _dest along a path. Returns true on arrival (or on
@@ -517,7 +996,16 @@ func _tick_placing(delta: float) -> void:
 func _walk(delta: float, speed: float) -> bool:
 	var pos := global_position
 	var nav := terrain.nav()
-	if _path_dest != _dest or _path_version != nav.version:
+	var replan := _path_dest != _dest
+	if not replan and _path_version != nav.version:
+		# The map changed (a building placed, finished or burned): everyone
+		# re-plans, but not all in the same frame.
+		if _replan_wait < 0.0:
+			_replan_wait = _rng.randf() * 0.6
+		_replan_wait -= delta
+		replan = _replan_wait <= 0.0
+	if replan:
+		_replan_wait = -1.0
 		_path = nav.find_path(pos, _dest)
 		_path_index = 0
 		_path_dest = _dest
@@ -546,6 +1034,7 @@ func _walk(delta: float, speed: float) -> bool:
 			_path_dest = Vector3.INF
 			return true
 		return false
+	_stuck_time = 0.0
 	var step := minf(speed * _work_rate() * delta, dist)
 	var next := Vector3(pos.x + dir.x * step, 0.0, pos.z + dir.y * step)
 	next.y = terrain.height_at(next.x, next.z)
@@ -600,13 +1089,17 @@ func _stand_up() -> void:
 	_model.pose = VillagerModel.Pose.NORMAL
 	state = State.IDLE
 	_next_task()
+	if _pending_raid != Vector3.INF:
+		var point := _pending_raid
+		_pending_raid = Vector3.INF
+		raid(point)
 
 
 func _on_body_entered(body: Node) -> void:
 	if state != State.AIRBORNE:
 		return
 	_landed = true
-	if body is Villager and (body as Villager).is_alive() and _last_speed > Balance.CRUSH_SPEED:
+	if body is Villager and (body as Villager).is_alive() and _last_speed > Balance.CRUSH_SPEED and not _harmless_flight:
 		(body as Villager).die("bowled")
 	if _last_speed > Balance.LETHAL_IMPACT_SPEED:
 		die("splat")
@@ -631,6 +1124,11 @@ func _release_site() -> void:
 	work_target = null
 
 
-func _on_corpse_expired() -> void:
-	if is_instance_valid(self) and not is_held:
+func _on_corpse_expired(id: int) -> void:
+	if id != _corpse_id or state != State.DEAD:
+		return  # Got up again since.
+	if is_held:
+		# Still being waved about; try again shortly.
+		get_tree().create_timer(10.0).timeout.connect(_on_corpse_expired.bind(id))
+	else:
 		queue_free()

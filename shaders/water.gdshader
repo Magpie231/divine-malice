@@ -4,8 +4,8 @@ shader_type spatial;
 // it runs on both the Forward+ and Compatibility renderers.
 render_mode blend_mix, cull_back, depth_draw_opaque, specular_schlick_ggx;
 
-uniform vec4 shallow_color : source_color = vec4(0.22, 0.62, 0.62, 1.0);
-uniform vec4 deep_color : source_color = vec4(0.04, 0.17, 0.32, 1.0);
+uniform vec4 shallow_color : source_color = vec4(0.18, 0.48, 0.50, 1.0);
+uniform vec4 deep_color : source_color = vec4(0.05, 0.13, 0.22, 1.0);
 uniform vec4 foam_color : source_color = vec4(0.93, 0.96, 0.95, 1.0);
 uniform float wave_height = 0.22;
 uniform float wave_speed = 0.7;

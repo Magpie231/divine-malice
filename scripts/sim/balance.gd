@@ -8,13 +8,18 @@ const WANDER_SPEED := 1.4
 const WANDER_RADIUS := 7.0
 
 # Work
+## Most a builder carries from the store at once.
 const CARRY_CAPACITY := 10
-const CHOP_TIME := 5.0
-const MINE_TIME := 6.0
-const FARM_TIME := 6.0
+## Seconds of work for one load, and the loads brought back. Tuned in
+## step 13 so that one food worker feeds about four mouths, and the
+## starting crew only just keeps up: idle hands need putting to work.
+const CHOP_TIME := 7.0
+const MINE_TIME := 8.0
+const FARM_TIME := 7.0
 const FISH_TIME := 9.0
-const FARM_LOAD := 8
-const FISH_LOAD := 6
+const GATHER_LOAD := 6  # Wood or stone.
+const FARM_LOAD := 4
+const FISH_LOAD := 3
 ## How far from their work centre villagers look for something to work on.
 const WORK_SEARCH_RADIUS := 80.0
 const FISH_SEARCH_RADIUS := 160.0
@@ -76,12 +81,179 @@ const INFLUENCE_RADIUS := 45.0
 const TEMPLE_INFLUENCE_RADIUS := 90.0
 const STARTING_BELIEF := 50.0
 
+# Miracles (costs in belief)
+const FIREBALL_COST := 25.0
+## Everything within this radius of the blast catches fire and is flung.
+const FIREBALL_RADIUS := 7.0
+## Villagers this close to the blast die outright.
+const FIREBALL_KILL_RADIUS := 2.5
+const FIREBALL_PUSH := 14.0
+const LIGHTNING_COST := 12.0
+## Seconds between strikes while the button is held.
+const LIGHTNING_REPEAT := 0.45
+const LIGHTNING_KILL_RADIUS := 2.0
+const LIGHTNING_IGNITE_RADIUS := 3.0
+## Fear from a miracle, for those who see it.
+const FEAR_OF_MIRACLE := 0.3
+const MIRACLE_FEAR_RADIUS := 50.0
+
+# Fire
+## Base chance per second that fire jumps to a flammable neighbour (before
+## flammability, distance, wind and rain).
+const FIRE_SPREAD_RATE := 0.35
+## A burning villager dies after this long, unless they reach water.
+const VILLAGER_BURN_TIME := 7.0
+## How readily villagers catch fire from flames beside them.
+const VILLAGER_FLAMMABILITY := 0.35
+## Burning villagers run this much faster than they walk.
+const PANIC_SPEED := 1.8
+## Burnt fields grow back after this long.
+const FIELD_REGROW_TIME := 150.0
+## Share of the store's wood and food lost when the storehouse burns.
+const STOREHOUSE_FIRE_LOSS := 0.4
+const FEAR_OF_FIRE := 0.15
+
+# Weather (wind in metres per second)
+const WIND_MIN := 1.0
+const WIND_MAX := 9.0
+## Roughly how often the natural wind picks a new heading and strength.
+const WIND_CHANGE_TIME := 70.0
+## Above this the wind knocks people over and fire runs wild.
+const GALE_STRENGTH := 18.0
+## Chance per second, at twice gale strength, that someone outdoors is blown over.
+const GALE_KNOCK_RATE := 0.08
+## How strongly the wind pushes things flying through the air.
+const WIND_DRAG := 0.08
+const MOISTURE_BASE := 0.45
+## The climate wanders between wet and dry spells: the moisture it settles
+## towards moves this far either side of the base, every few minutes.
+const CLIMATE_SWING := 0.3
+const CLIMATE_CHANGE_TIME := 300.0
+## Moisture each raining cloud adds per second. Kept small: more moisture
+## brings more rain clouds, and too strong a loop soaks the island for good.
+const MOISTURE_PER_RAIN := 0.00015
+## Moisture drifts back to normal over roughly this many seconds.
+const MOISTURE_RELAX_TIME := 300.0
+const HEATWAVE_DRYING := 0.006
+const HEATWAVE_TIME := 90.0
+## Below this moisture the island is in drought.
+const DROUGHT_BELOW := 0.3
+const CLOUDS_BASE := 3
+const CLOUDS_PER_MOISTURE := 8
+const CLOUD_SPAWN_INTERVAL := 20.0
+const NATURAL_STORM_CHANCE := 0.12
+## Seconds between lightning strikes from a storm cloud.
+const STORM_STRIKE_MIN := 5.0
+const STORM_STRIKE_MAX := 11.0
+## Chance per second that heavy rain puts out something burning.
+const RAIN_PUTS_OUT := 0.6
+## Field moisture gained per second in full rain, and how fast it follows
+## the climate otherwise.
+const FIELD_RAIN_RATE := 0.05
+const FIELD_DRYING_RATE := 0.004
+## Harvest multiplier for a parched field and a well-watered one.
+const FIELD_YIELD_DRY := 0.25
+const FIELD_YIELD_WET := 1.25
+
+# Weather miracles (costs in belief)
+const RAIN_COST := 15.0
+const STORM_COST := 40.0
+const WIND_COST := 10.0
+const HEATWAVE_COST := 30.0
+const GUST_MIN := 8.0
+const GUST_MAX := 30.0
+const GUST_TIME := 45.0
+
+# Sacrifice
+const ALTAR_WOOD := 10
+const ALTAR_STONE := 30
+const ALTAR_BUILD_TIME := 20.0
+## Belief from one calm adult sacrificed on the altar, before the
+## multipliers below.
+const SACRIFICE_BELIEF := 40.0
+## Children have less to give.
+const SACRIFICE_CHILD := 0.5
+## The broken are worth the most: they have stopped hoping, which helps.
+const SACRIFICE_BROKEN := 2.0
+## A terrified offering is worth up to this much more.
+const SACRIFICE_FEAR_BONUS := 0.5
+## Someone who merely died on the altar (thrown, struck, burned) counts for
+## this share of a proper sacrifice.
+const SACRIFICE_CRUDE := 0.5
+## How long the ceremony takes once the victim is on the slab (seconds).
+const SACRIFICE_TIME := 1.6
+## Each offering gluts the altar by this much: offerings are worth
+## (1 - glut) of their value. The glut drains away at the recovery rate.
+const ALTAR_GLUT_PER_SACRIFICE := 0.2
+const ALTAR_GLUT_MAX := 0.8
+const ALTAR_GLUT_RECOVERY := 0.2 / 60.0
+## Those who watch a sacrifice lose this much despair: relief, mostly
+## that it wasn't them.
+const SACRIFICE_RELIEF := 0.1
+## How many celebrants can kneel in the ring around one altar.
+const ALTAR_CELEBRANTS := 8
+## Belief per second from each kneeling celebrant (before fear). They are
+## mostly there to be spent.
+const BELIEF_PER_CELEBRANT := 0.1
+
+# Great miracles (paid for in belief and in celebrants consumed)
+const RITUAL_SIZE := 6
+const HELLFIRE_COST := 60.0
+const HELLFIRE_TIME := 12.0
+const HELLFIRE_STONES := 16
+const HELLFIRE_RADIUS := 24.0
+const HELLFIRE_BLAST_RADIUS := 4.5
+const HELLFIRE_KILL_RADIUS := 1.6
+
+# Plague
+const PESTILENCE_COST := 35.0
+const MIASMA_RADIUS := 8.0
+const MIASMA_TIME := 45.0
+## Miasma drifts at this share of the wind speed.
+const MIASMA_DRIFT := 0.6
+## Chance per second of catching it at the heart of the miasma.
+const MIASMA_INFECT_RATE := 0.5
+## Rain clears miasma this many times faster.
+const MIASMA_RAIN_CLEAR := 4.0
+## Seconds of carrying it unknowing, then of being sick.
+const PLAGUE_INCUBATION := 20.0
+const PLAGUE_SICK_TIME := 60.0
+const PLAGUE_DEATH_CHANCE := 0.5
+const PLAGUE_CHILD_DEATH_CHANCE := 0.8
+## The hungry are likelier to die of it.
+const PLAGUE_HUNGER_DEATH := 0.2
+## The sick pass it to anyone this close...
+const PLAGUE_SPREAD_RADIUS := 3.0
+## ...this much further downwind per metre per second of wind...
+const PLAGUE_WIND_REACH := 0.3
+## ...at roughly this chance per second, for one sick neighbour at arm's length.
+const PLAGUE_SPREAD_RATE := 0.06
+## Plague corpses stay catching this long.
+const PLAGUE_CORPSE_TIME := 60.0
+## The sick work and walk at this share of their pace.
+const PLAGUE_WORK_RATE := 0.5
+## Despair per second while sick.
+const PLAGUE_DESPAIR := 0.004
+## Fear for those who see someone fall sick.
+const FEAR_OF_PLAGUE := 0.12
+
+# Undeath
+const RAISE_DEAD_COST := 30.0
+const RAISE_RADIUS := 15.0
+## The undead fall apart after this long (seconds).
+const UNDEAD_LIFETIME := 480.0
+## The undead work and walk at this share of a living pace.
+const UNDEAD_WORK_RATE := 0.7
+
 # Fear and despair (fear and despair run from 0 to 1)
 ## How far away villagers notice something terrible.
 const WITNESS_RADIUS := 35.0
 const FEAR_OF_DEATH := 0.35
 ## Fear for a villager the hand picks up, and for those who see it.
 const FEAR_OF_GRAB := 0.4
+## Seconds after the hand lets go during which a new grab doesn't reset
+## how frightened they were before the hand (for the altar's reckoning).
+const HANDLING_MEMORY := 60.0
 const FEAR_OF_GRAB_ONLOOKERS := 0.08
 ## Fear from something thrown crashing down nearby.
 const FEAR_OF_IMPACT := 0.12
@@ -124,4 +296,72 @@ const CHILD_SCALE := 0.62
 const STARTING_VILLAGERS := 10
 const STARTING_WOOD := 30
 const STARTING_STONE := 20
-const STARTING_FOOD := 40
+const STARTING_FOOD := 60
+
+# Rival good gods
+## How far the rival village is founded from the player's, at least.
+const RIVAL_MIN_DISTANCE := 150.0
+const RIVAL_VILLAGERS := 9
+const RIVAL_WORSHIPPERS := 2
+const RIVAL_STARTING_FOOD := 60
+const RIVAL_STARTING_BELIEF := 40.0
+## The most belief a good god hoards: enough for about twenty shields.
+const GOOD_BELIEF_MAX := 200.0
+## A good village's devotion to start with, and how much each praying
+## worshipper adds per second, up to DEVOTION_MAX (kept below 1, so that
+## enough awe always converts).
+const DEVOTION_START := 0.6
+const DEVOTION_PER_WORSHIPPER := 0.0002
+const DEVOTION_MAX := 0.9
+## Awe gained per unit of fear felt, averaged over the village, and how
+## fast it fades (per second).
+const AWE_PER_FEAR := 0.3
+const AWE_DECAY := 0.0015
+## The least awe that converts a village, however weak its devotion.
+const AWE_TO_CONVERT := 0.4
+## Fear felt by a villager stolen from their village.
+const FEAR_OF_KIDNAP := 0.6
+## The good god's healing: seconds between rounds, and belief per cure.
+const GOOD_HEAL_INTERVAL := 4.0
+const GOOD_HEAL_COST := 5.0
+## The good god's rain on fires: seconds between checks, and its cost.
+const GOOD_RAIN_INTERVAL := 15.0
+const GOOD_RAIN_COST := 15.0
+## Missionaries: seconds between them, their cost, how long one preaches,
+## how close they must be, and who listens.
+const MISSIONARY_INTERVAL := 150.0
+const MISSIONARY_COST := 30.0
+const MISSIONARY_PREACH_TIME := 40.0
+const MISSIONARY_RADIUS := 12.0
+## Despair a follower needs before they will listen to a missionary, and
+## the chance per second, per unit of despair, that they defect.
+const DEFECT_DESPAIR := 0.45
+const DEFECT_CHANCE := 0.15
+const MISSIONARY_MAX_CONVERTS := 2
+## A missionary who hasn't got there and back in this long gives up.
+const MISSIONARY_TIMEOUT := 240.0
+
+# War
+const BARRACKS_WOOD := 30
+const BARRACKS_STONE := 20
+const BARRACKS_BUILD_TIME := 30.0
+## Soldiers a barracks drills at once.
+const BARRACKS_SOLDIERS := 8
+## Soldiers march and charge faster than even a terrified villager runs.
+const SOLDIER_SPEED := 1.7
+## How close a soldier must be to strike, seconds between strikes, and the
+## chance each strike kills.
+const STRIKE_REACH := 1.6
+const STRIKE_TIME := 1.0
+const STRIKE_KILL_CHANCE := 0.5
+## How far from the point they were sent to raiders look for victims,
+## and how far they will chase from where they stand.
+const RAID_RADIUS := 35.0
+const RAID_CHASE := 45.0
+## Seconds with nothing left to attack before raiders go home.
+const RAID_GIVE_UP := 12.0
+## Good villagers run from raiders this close, this far.
+const FLEE_RADIUS := 14.0
+const FLEE_DISTANCE := 12.0
+## Belief the good god spends to turn aside one blow.
+const SHIELD_COST := 10.0

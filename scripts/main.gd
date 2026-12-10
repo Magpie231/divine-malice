@@ -1,7 +1,8 @@
 extends Node3D
 ## Root of a running game: places the sun, founds the player's village on
-## the starting plain, populates the island with trees and boulders, and
-## points the camera at it.
+## the starting plain and a good god's village across the island,
+## populates the island with trees and boulders, and points the camera at
+## the player's village.
 
 @export var tree_attempts := 2500
 @export var boulder_count := 90
@@ -20,13 +21,39 @@ const STARTING_JOBS := [
 	Jobs.Job.WOODCUTTER, Jobs.Job.WOODCUTTER, Jobs.Job.QUARRIER, Jobs.Job.QUARRIER,
 	Jobs.Job.FARMER, Jobs.Job.FARMER, Jobs.Job.FISHER, Jobs.Job.NONE, Jobs.Job.NONE, Jobs.Job.NONE,
 ]
+## The good village's people: farmers, a fisher, a woodcutter, and two
+## at prayer.
+const RIVAL_JOBS := [
+	Jobs.Job.FARMER, Jobs.Job.FARMER, Jobs.Job.FISHER, Jobs.Job.WOODCUTTER, Jobs.Job.QUARRIER,
+	Jobs.Job.WORSHIPPER, Jobs.Job.WORSHIPPER, Jobs.Job.NONE, Jobs.Job.NONE,
+]
+const RIVAL_NAME := "Mercy Point"
+
+## The good god's village, and the good god looking after it.
+var rival: Settlement
+var good_god: GoodGod
+var _clearings: Array[Vector3] = []
 
 
 func _ready() -> void:
 	sun.rotation_degrees = Vector3(-48.0, -35.0, 0.0)
 	var start := find_start_point()
 	_found_village(start)
-	_populate(start)
+	_clearings.append(start)
+	# A rival is the whole point of the game: if the island has no room far
+	# enough away, settle for nearer.
+	var rival_start := Vector3.INF
+	for share: float in [1.0, 0.75, 0.5]:
+		if rival_start == Vector3.INF:
+			rival_start = find_rival_point(start, Balance.RIVAL_MIN_DISTANCE * share)
+	if rival_start != Vector3.INF:
+		_found_rival(rival_start)
+		_clearings.append(rival_start)
+	_populate()
+	var game := GameState.new()
+	game.name = "GameState"
+	game.settlement = settlement
+	add_child(game)
 	god_camera.home_focus = start
 	god_camera.snap(start, 35.0, 50.0, 75.0)
 	if hide_os_cursor and DisplayServer.get_name() != "headless":
@@ -55,16 +82,81 @@ func find_start_point() -> Vector3:
 			z += step
 		x += step
 	return best
+## The flattest low plain at least [param min_distance]
+
+## The flattest low plain at least [constant Balance.RIVAL_MIN_DISTANCE]
+## from [param start], preferring the nearer ones; INF if there is none.
+func find_rival_point(start: Vector3, min_distance := Balance.RIVAL_MIN_DISTANCE) -> Vector3:
+	var best := Vector3.INF
+	var best_score := INF
+	var step := terrain.cell_size * 4.0
+	var r := terrain.half_extent * 0.75
+	var x := -r
+	while x <= r:
+		var z := -r
+		while z <= r:
+			var d := Vector2(x - start.x, z - start.z).length()
+			var h := terrain.height_at(x, z)
+			if d >= min_distance and h > 2.5 and h < 12.0:
+				var roughness := 0.0
+				for o: Vector2 in [Vector2(12, 0), Vector2(-12, 0), Vector2(0, 12), Vector2(0, -12), Vector2(20, 20), Vector2(-20, -20)]:
+					var oh := terrain.height_at(x + o.x, z + o.y)
+					roughness += absf(oh - h) + (20.0 if oh < 1.0 else 0.0)
+				var score := roughness + (d - min_distance) * 0.05
+				if score < best_score:
+					best_score = score
+					best = Vector3(x, h, z)
+			z += step
+		x += step
+	return best
 
 
 func _found_village(start: Vector3) -> void:
-	settlement.terrain = terrain
-	terrain.flatten(start, 6.0, start.y)
-	settlement.build_storehouse(start)
+	_lay_out(settlement, start, STARTING_JOBS, 3, 505)
 	settlement.add_resource("wood", Balance.STARTING_WOOD)
 	settlement.add_resource("stone", Balance.STARTING_STONE)
 	settlement.add_resource("food", Balance.STARTING_FOOD)
 	settlement.add_belief(Balance.STARTING_BELIEF)
+
+
+## The good god's village: a store, a field, three houses, a shrine and
+## nine devoted people in bleached cloth.
+func _found_rival(start: Vector3) -> void:
+	rival = Settlement.new()
+	rival.name = "Rival"
+	rival.good = true
+	rival.village_name = RIVAL_NAME
+	rival.terrain = terrain
+	add_child(rival)
+	_lay_out(rival, start, RIVAL_JOBS, 3, 606)
+	# The shrine faces the store across a forecourt.
+	for k: int in 8:
+		var a := k * TAU / 8.0 + PI * 0.25
+		var p := start + Vector3(cos(a), 0.0, sin(a)) * 20.0
+		p.y = terrain.height_at(p.x, p.z)
+		if rival.can_place(BuildingDefs.Kind.TEMPLE, p) == "":
+			rival.build_temple(p)
+			break
+	rival.add_resource("food", Balance.RIVAL_STARTING_FOOD)
+	rival.add_resource("wood", Balance.STARTING_WOOD)
+	rival.add_belief(Balance.RIVAL_STARTING_BELIEF)
+	# The worshippers go to the shrine now that it stands.
+	var shrine := rival.temple()
+	for villager in rival.villagers:
+		if villager.job == Jobs.Job.WORSHIPPER and shrine:
+			villager.set_job(Jobs.Job.WORSHIPPER, shrine.global_position, shrine)
+	good_god = GoodGod.new()
+	good_god.name = "GoodGod"
+	good_god.settlement = rival
+	add_child(good_god)
+
+
+## A store at [param start], a field beside it, [param house_count]
+## houses and a villager for each of [param jobs].
+func _lay_out(village: Settlement, start: Vector3, jobs: Array, house_count: int, seed_offset: int) -> void:
+	village.terrain = terrain
+	terrain.flatten(start, 6.0, start.y)
+	village.build_storehouse(start)
 	# The field goes on whichever nearby side of the storehouse is flattest.
 	var best := start + Vector3(18.0, 0.0, 0.0)
 	var best_rough := INF
@@ -79,20 +171,20 @@ func _found_village(start: Vector3) -> void:
 			best_rough = rough
 			best = Vector3(p.x, h, p.z)
 	terrain.flatten(best, 7.0, best.y)
-	settlement.build_field(best)
+	village.build_field(best)
 	# Three houses for ten people: a couple of spare beds, so the first
 	# children arrive without the player having to build first.
-	_build_starting_houses(start, 3)
+	_build_starting_houses(village, start, house_count)
 	var rng := RandomNumberGenerator.new()
-	rng.seed = terrain.map_seed + 505
-	for k: int in STARTING_JOBS.size():
-		var a := k * TAU / STARTING_JOBS.size()
+	rng.seed = terrain.map_seed + seed_offset
+	for k: int in jobs.size():
+		var a := k * TAU / jobs.size()
 		var p := start + Vector3(cos(a), 0.0, sin(a)) * rng.randf_range(6.5, 9.0)
-		settlement.spawn_villager(p, STARTING_JOBS[k], Names.pick(rng))
+		village.spawn_villager(p, jobs[k], Names.pick(rng))
 
 
 ## A couple of cottages on whichever spots near the store are free.
-func _build_starting_houses(start: Vector3, count: int) -> void:
+func _build_starting_houses(village: Settlement, start: Vector3, count: int) -> void:
 	var built := 0
 	for ring: float in [13.0, 17.0, 21.0]:
 		for k: int in 12:
@@ -101,12 +193,12 @@ func _build_starting_houses(start: Vector3, count: int) -> void:
 			var a := k * TAU / 12.0 + PI * 0.75
 			var p := start + Vector3(cos(a), 0.0, sin(a)) * ring
 			p.y = terrain.height_at(p.x, p.z)
-			if settlement.can_place(BuildingDefs.Kind.HOUSE, p) == "":
-				settlement.build_house(p)
+			if village.can_place(BuildingDefs.Kind.HOUSE, p) == "":
+				village.build_house(p)
 				built += 1
 
 
-func _populate(start: Vector3) -> void:
+func _populate() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = terrain.map_seed
 	var forest := FastNoiseLite.new()
@@ -115,7 +207,7 @@ func _populate(start: Vector3) -> void:
 	var extent := terrain.half_extent
 	for _k: int in tree_attempts:
 		var p := _random_land_point(rng, extent)
-		if p == Vector3.INF or _in_clearing(p, start):
+		if p == Vector3.INF or _in_clearing(p):
 			continue
 		var dense := forest.get_noise_2d(p.x, p.z) > 0.1
 		if not dense and rng.randf() > 0.06:
@@ -133,7 +225,7 @@ func _populate(start: Vector3) -> void:
 	while placed < boulder_count and guard < boulder_count * 20:
 		guard += 1
 		var p := _random_land_point(rng, extent)
-		if p == Vector3.INF or p.y < 1.0 or _in_clearing(p, start):
+		if p == Vector3.INF or p.y < 1.0 or _in_clearing(p):
 			continue
 		var boulder := Boulder.new()
 		boulder.radius = rng.randf_range(0.6, 2.0)
@@ -154,5 +246,8 @@ func _random_land_point(rng: RandomNumberGenerator, extent: float) -> Vector3:
 	return Vector3(x, h, z)
 
 
-func _in_clearing(p: Vector3, start: Vector3) -> bool:
-	return Vector2(p.x - start.x, p.z - start.z).length() < village_clearing_radius
+func _in_clearing(p: Vector3) -> bool:
+	for start in _clearings:
+		if Vector2(p.x - start.x, p.z - start.z).length() < village_clearing_radius:
+			return true
+	return false

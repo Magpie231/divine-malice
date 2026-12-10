@@ -3,7 +3,7 @@ class_name Jobs
 ## orders (a right-click command or a villager dropped by the hand) become
 ## a job.
 
-enum Job { NONE, WOODCUTTER, QUARRIER, FARMER, FISHER, BUILDER, WORSHIPPER }
+enum Job { NONE, WOODCUTTER, QUARRIER, FARMER, FISHER, BUILDER, WORSHIPPER, CELEBRANT, SOLDIER }
 
 const NAMES := {
 	Job.NONE: "Idle",
@@ -13,6 +13,8 @@ const NAMES := {
 	Job.FISHER: "Fisher",
 	Job.BUILDER: "Builder",
 	Job.WORSHIPPER: "Worshipper",
+	Job.CELEBRANT: "Celebrant",
+	Job.SOLDIER: "Soldier",
 }
 
 ## Groups whose members can be worked, by job.
@@ -22,6 +24,8 @@ const SITE_GROUPS := {
 	Job.FARMER: "fields",
 	Job.BUILDER: "sites",
 	Job.WORSHIPPER: "temples",
+	Job.CELEBRANT: "altars",
+	Job.SOLDIER: "barracks",
 }
 
 ## How close to a work site a dropped villager must land to take that job.
@@ -60,10 +64,19 @@ static func work_time(job: Job) -> float:
 static func can_work(site: Node, worker: Node) -> bool:
 	if site == null or not is_instance_valid(site) or site.is_queued_for_deletion():
 		return false
+	if not belongs_to(site, worker.get("settlement")):
+		return false  # Another village's building.
 	if site.has_method("can_be_worked") and not site.can_be_worked():
 		return false
 	var slots: WorkSlots = site.get("work_slots")
 	return slots != null and slots.is_free_for(worker)
+
+
+## Whether [param site] is free to [param settlement]: its own buildings,
+## or things that belong to nobody (trees, rocks, the sea).
+static func belongs_to(site: Node, settlement: Settlement) -> bool:
+	var owner_settlement := Settlement.owner_of(site)
+	return owner_settlement == null or owner_settlement == settlement
 
 
 ## The best free site for [param job] near [param center], or null.
@@ -105,6 +118,10 @@ static func job_for(target: Node, point: Vector3, on_water: bool, terrain: Terra
 		return Job.BUILDER
 	if target is Temple:
 		return Job.WORSHIPPER
+	if target is Altar:
+		return Job.CELEBRANT
+	if target is Barracks:
+		return Job.SOLDIER
 	if target == null and (on_water or (terrain and terrain.is_shore(point))):
 		return Job.FISHER
 	return Job.NONE
@@ -120,7 +137,11 @@ static func give_order(villager: Villager, target: Node, point: Vector3, on_wate
 		villager.set_job(Job.NONE, (target as Node3D).global_position)
 		villager.order_move((target as Storehouse).deposit_point(villager.global_position))
 		return Job.NONE
+	if not belongs_to(target, villager.settlement):
+		target = null  # Another village's building: just walk there.
 	var job := job_for(target, point, on_water, villager.terrain)
+	if villager.undead and job in [Job.WORSHIPPER, Job.CELEBRANT]:
+		job = Job.NONE  # The undead have nothing left to pray with.
 	if job == Job.NONE:
 		villager.order_move(point)
 	else:
@@ -131,12 +152,20 @@ static func give_order(villager: Villager, target: Node, point: Vector3, on_wate
 
 ## A villager dropped gently by the hand takes the job of whatever they
 ## land next to. Dropped on open ground they keep their job, but now look
-## for work around the new spot.
+## for work around the new spot. Dropped by an altar, they are laid on it.
 static func assign_from_drop(villager: Villager, point: Vector3, on_water := false) -> Job:
+	_kidnap(villager, point)
+	if villager.job == Job.SOLDIER and Settlement.hostile_at(villager.get_tree(), point):
+		villager.raid(point)  # Set down among the enemy: get on with it.
+		return Job.SOLDIER
+	var site := nearest_site(villager.get_tree(), point, DROP_SNAP_RADIUS, villager.settlement)
+	if site is Altar:
+		villager.offer_to(site as Altar)  # Remembers their job, in case of a reprieve.
+		villager.set_job(Job.NONE, site.global_position)
+		return Job.NONE
 	if villager.is_child:
 		villager.set_job(Job.NONE, point)
 		return Job.NONE
-	var site := nearest_site(villager.get_tree(), point, DROP_SNAP_RADIUS)
 	if site is Storehouse:
 		villager.set_job(Job.NONE, site.global_position)
 		return Job.NONE
@@ -148,14 +177,30 @@ static func assign_from_drop(villager: Villager, point: Vector3, on_water := fal
 	return villager.job
 
 
+## A good god's villager set down inside the player's influence, and
+## outside their own village's, belongs to the player now. Terrified.
+static func _kidnap(villager: Villager, point: Vector3) -> void:
+	var home := villager.settlement
+	var player := Settlement.player
+	if home == null or not home.good or player == null or not is_instance_valid(player):
+		return
+	if player.in_influence(point) and not home.in_influence(point):
+		player.adopt(villager)
+		villager.add_fear(Balance.FEAR_OF_KIDNAP)
+		Events.say(Quips.kidnapped(villager.villager_name, home.village_name))
+
+
 ## The nearest work site or storehouse within [param radius] of [param point].
-static func nearest_site(tree: SceneTree, point: Vector3, radius: float) -> Node3D:
+## With [param settlement], other villages' buildings are skipped.
+static func nearest_site(tree: SceneTree, point: Vector3, radius: float, settlement: Settlement = null) -> Node3D:
 	var best: Node3D = null
 	var best_d := radius
-	for group: String in ["trees", "boulders", "fields", "sites", "temples", "storehouses"]:
+	for group: String in ["trees", "boulders", "fields", "sites", "temples", "altars", "barracks", "storehouses"]:
 		for node in tree.get_nodes_in_group(group):
 			var site := node as Node3D
 			if site.get("is_held") == true:
+				continue
+			if settlement and not belongs_to(site, settlement):
 				continue
 			# Distance to the site's edge, so big buildings are easy to hit.
 			var d := _flat_distance(site.global_position, point)

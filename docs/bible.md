@@ -68,17 +68,31 @@ Budgets are targets, not hard limits. Go over them when it visibly improves some
 
 | Element | Colour | Notes |
 |---|---|---|
-| Grass | `#54802B` to `#6B8F33` | Warm and slightly yellow |
-| Sand | `#D4BF87` | |
-| Rock | `#736B63` to `#8C857A` | Steep slopes and peaks |
-| Shallow sea | `#389E9E` | Turquoise over sand |
-| Deep sea | `#0A2B52` | |
+| Grass | `#4D5229` to `#666130` | Olive, dulled to match the storm-lit style frames |
+| Sand | `#B8A680` | |
+| Rock | `#666166` to `#807A7A` | Steep slopes and peaks |
+| Shallow sea | `#2E7A80` | Dark teal |
+| Deep sea | `#0D2138` | |
 | Hand skin | `#765F80` | Grey-violet |
 | Claws | `#380A12` | Dried-blood dark |
 | Selection ring | `#F2334D` | The god's red |
 | Temple glow, influence edge | `#F2334D` | The god's red again: anything that belongs to the god glows this colour |
+| Altar embers, sacrifice | `#F2334D` | The god's red: the altar's ember bowls, and the column of red sparks when someone is offered or a ritual ring is consumed |
+| Miasma, sickness | `#8C9938` | A sickly yellow-green haze, low to the ground. The sick take a sallow cast (`#6B662E`) and cough |
+| Undead | `#45523D` | Grey-green skin, mouldering cloth, the job colour darkened. Arms out in front, a stiff lurch |
+| Raising | `#73D98C` | Cold green sparks rising from the body as it gets up |
+| The good god | `#FFD161` | Gold: the shrine's dome and sun disc, and the shimmer when it heals. Anything that belongs to a good god glows gold, as the evil god's things glow red |
+| Good villagers | `#E6DEC7` | Bleached cloth, almost white, with the job colour washed out. They lose it the moment they become yours |
+| Altar slab | `#211F21` | Dark basalt, with a dried-blood stain (`#660A0F`) down its middle channel |
+| Fire | `#FF8C26` | Flames and the fireball. Hot and yellow at the base, red at the tips, with dark smoke |
+| Lightning | `#BFCCFF` | Cold blue-white. Miracles of the sky are cold, miracles of fire are warm |
+| Burnt | `#171214` | Charred trees and corpses, scorched ground. Close to black, a touch warm |
+| Cloud | `#B3B3B3` | Plain clouds are a dull grey, never white: this is a storm-lit island |
+| Rain cloud | `#73757F` | |
+| Storm cloud | `#30303D` | Nearly black, with a cold violet cast |
+| Rain | `#B3BFD9` | Thin, cold streaks |
 
-**Job colours** (cloth accents and placeholder tunics):
+**Job colours** (cloth accents; on the placeholder villager, the wrap and headband):
 
 | Job | Colour |
 |---|---|
@@ -89,6 +103,8 @@ Budgets are targets, not hard limits. Go over them when it visibly improves some
 | Fisher | `#3D75B8` sea blue |
 | Builder | `#C7662E` rust orange |
 | Worshipper | `#5E2B73` deep violet |
+| Celebrant | `#9E141F` blood red (kneels in the altar's ring, waiting to be spent) |
+| Soldier | `#241F21` black iron, with a tall spear |
 
 Corruption uses purple-black scorch and mauve ash. Exact shader and material values remain open.
 
@@ -119,6 +135,7 @@ Corruption uses purple-black scorch and mauve ash. Exact shader and material val
 - Villagers are hard to see from the default camera height. Check whether silhouettes, cloth accents and loads are clear in the approved style. Use the results to tune contrast or camera zoom.
 - Do the good gods have a visible avatar, or only their followers and glowing works?
 - Music and sound direction.
+- Villager names (`scripts/sim/names.gd`) are still the early Anglo-rustic list (Agnes, Bartholomew…), which doesn't fit the approved African-inspired setting. The culture is fictional, so its naming should be designed rather than borrowed wholesale from one real language. Magpie to decide the approach.
 
 ## Change log
 
@@ -130,5 +147,14 @@ Corruption uses purple-black scorch and mauve ash. Exact shader and material val
 - **2026-12-10:** Magpie asked to retain the landscape and redesign the settlement as a fictional African-inspired culture with Black villagers. Revised all four frames around a red-earth coastal village with woven roofs, lankier proportions and mostly undyed fibre clothing. The revised frames and corruption palette await approval.
 - **2026-12-10:** Refined WI-05 after Magpie’s review. The villagers have much deeper brown skin and show awe and fear through expressive poses. The revised frames propose a darker, visibly faceted late-1990s and early-2000s PC aesthetic with dry humour in the villagers’ behaviour.
 - **2026-12-10:** Magpie approved the four WI-05 frames as the visual style and tone reference. The approval opens the remaining art work items.
+- **2026-12-10:** Placeholder art moved towards the approved frames: villagers have deep brown skin, lean long-limbed bodies and an undyed fibre skirt, with the job colour on a wrap and headband. Houses and the granary are red clay on dark stone plinths under scooped reed roofs, with cobalt jars; fields are millet on red earth; broadleaf trees have flat, acacia-like crowns. Raised the villager names as an open question.
+- **2026-12-10:** Step 8 (weather). Cloud, rain-cloud, storm-cloud and rain colours. Clouds are see-through and thin out when the camera comes close, so weather never hides the village for long. Deadpan for the weather: people blown over by a gale ("The wind is not sorry.") and crops failing in drought.
+- **2026-12-10:** Palette table updated to the darker, olive land and dark teal sea used since the style frames were approved.
+- **2026-12-10:** Step 7 (miracles and fire). Fire, lightning and burnt colours added. Fire's comedy is in the villagers: a burning villager drops what they're carrying and runs for the sea, and the deadpan reports what was lost ("A house has burned down. Its family is now outdoors, and nervous.").
 - **2026-12-10:** Steps 4 to 6 (population, faith, fear). Worshipper colour and the rule that the god's red marks everything that belongs to the god (temple eye, influence edge). Mood is shown on the villagers themselves: fear makes them flinch and tremble, despair drains the colour from their clothes, and broken villagers hang their heads. New deadpan lines for births, growing up, starvation, a terrified village and broken villagers.
-- **2026-12-10:** Built the first production art pass from the approved frames. The settlement uses curved woven roofs, red-earth walls, dark stone footings and indigo jars. The temple adds a pair of basalt spires and the god’s red eye. The hand and villager are rigged, job roles use per-instance cloth accents, and prayer, flinching and despair have rigged poses, and millet plots follow the ground. Terrain maps are available for the splat-blending shader. The original tree collision capsule remains centred on the trunk beneath the wider visual foliage.
+- **2026-12-10:** Step 9 (sacrifice). Altar colours and the celebrant's blood red. Sacrifice stays off-screen in the gory sense: the victim wriggles on the slab, a column of red sparks rises, and the deadpan does the rest ("Ama gave everything. Well, it was taken."). The god gets "full" after several offerings in a row. Onlookers are relieved it wasn't them, which is the joke and the mechanic: a sacrifice eases the despair of those who watch.
+- **2026-12-10:** Step 10 (plague and undeath). Miasma, sickness, undead and raising colours. Plague comedy is social: the neighbours stand further apart ("Everyone nearby has decided they don't know them."). The undead are dry workplace comedy, never horror: "A body gets up again. It is ready for work, and in no hurry."
+- **2026-12-10:** Step 11 (the good god). The rival village is Mercy Point: whitewash, gold and bleached cloth against the evil god's red and dark stone. The good god is never shown, only its interference, and the comedy is its relentless niceness, reported deadpan ("A gentle rain falls on the fires in Mercy Point. How thoughtful."). Defections are the evil god's failure ("Their new god has promised to be nice."); conversion is the village giving up ("Their god has gone quiet, and they are yours now."). A rival's news is prefixed with its name.
+- **2026-12-10:** Step 12 (war). Soldiers wear black iron and carry a tall spear; the barracks is a clay hall ringed with stakes, flying the god's red. War is a massacre played as a workplace report, never a battle: the good villagers run, their god fusses ("A spear glances off Nell. Their god is watching, and fussing."), and the deadpan is in the soldiers' enthusiasm ("They have been told to be thorough."). Soldiers kill; they don't burn. The god does the burning.
+- **2026-12-10:** Step 13 (first complete loop). The end screen keeps the deadpan: winning is the good god leaving quietly ("Nobody waved."), losing is the god's own fault ("You spent them all. It was fun while it lasted."). The tally counts the people spent, not the god's achievements. Placeholder look: a dark wash over the island with centred text, until interface art exists.
+- **2026-12-10:** Built the production art for WI-01 to WI-22. The buildings share red earth and woven roofs. The rival shrine uses whitewash and a gold sun, the altar uses basalt and red embers, and the barracks uses dark stakes and red pennants. The miracle effects use layered flame, smoke and coloured motes. Villagers use tintable fibre and skin materials and rigged reactions to sickness, undeath and combat. Trees lose their foliage when burnt, and crops disappear until the soil recovers.

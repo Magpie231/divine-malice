@@ -94,10 +94,20 @@ func give_orders(target: Node, point: Vector3, on_water := false) -> void:
 	_prune()
 	if selection.is_empty():
 		return
+	var enemy := Settlement.hostile_at(get_tree(), point)
+	var raiders := 0
 	var job := Jobs.Job.NONE
+	var others := 0
 	for villager in selection:
-		job = Jobs.give_order(villager, target, point, on_water)
-	Events.say(Quips.order(selection.size(), Jobs.job_name(job)))
+		if enemy and villager.job == Jobs.Job.SOLDIER and villager.raid(point):
+			raiders += 1
+		else:
+			job = Jobs.give_order(villager, target, point, on_water)
+			others += 1
+	if raiders > 0:
+		Events.say(Quips.raid(raiders, enemy.village_name))
+	if others > 0:
+		Events.say(Quips.order(others, Jobs.job_name(job)))
 
 
 func set_selection(list: Array) -> void:
@@ -168,6 +178,10 @@ func _prune() -> void:
 	for k: int in range(selection.size() - 1, -1, -1):
 		var villager := selection[k]
 		if not is_instance_valid(villager) or not villager.is_alive():
+			selection.remove_at(k)
+		elif settlement and villager.settlement != settlement:
+			# Defected, or kidnapped back.
+			villager.set_selected(false)
 			selection.remove_at(k)
 
 

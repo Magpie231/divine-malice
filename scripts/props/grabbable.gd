@@ -22,11 +22,16 @@ const FALL_OUT_DEPTH := -60.0
 var idle_when_still := true
 
 var is_held := false
+## Set once the hand has let go of this, so intakes (storehouse, building
+## sites) only swallow what the god delivered, not rocks lying nearby.
+var released_by_hand := false
 
 ## Speed during the last physics tick, before any collision slowed it.
 var _last_speed := 0.0
 ## Whether this throw's crash has frightened anyone yet.
 var _impact_reported := false
+## Seconds since release; a dropped prop starts at rest but is still falling.
+var _since_release := 0.0
 
 
 func _ready() -> void:
@@ -68,6 +73,8 @@ func release(velocity: Vector3) -> void:
 	angular_velocity = Vector3(randf_range(-spin, spin), randf_range(-spin, spin), randf_range(-spin, spin))
 	# Anything let go may fall on someone.
 	collision_mask = RESTING_MASK | VILLAGER_LAYER
+	released_by_hand = true
+	_since_release = 0.0
 	_impact_reported = false
 	_update_processing()
 	released.emit(velocity)
@@ -78,19 +85,27 @@ func drop_at(_point: Vector3) -> void:
 	release(Vector3.ZERO)
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if is_held:
 		return
+	_since_release += delta
 	if global_position.y < FALL_OUT_DEPTH:
 		queue_free()
 		return
 	_last_speed = linear_velocity.length()
-	if (collision_mask & VILLAGER_LAYER) and _last_speed < 0.5 and not self is Villager:
+	if (collision_mask & VILLAGER_LAYER) and _last_speed < 0.5 and _since_release > 0.5 and not self is Villager:
 		collision_mask = RESTING_MASK
 	# Crude water drag so thrown things splash down and sink slowly.
 	var underwater := global_position.y < Terrain.SEA_LEVEL
+	# The wind carries things flying through the air, but not things lying
+	# on the ground (they would roll for ever and never fall asleep).
+	var grounded := get_contact_count() > 0
+	if not freeze and not sleeping and not underwater and not grounded and Weather.current:
+		var w := Weather.current.wind
+		apply_central_force(Vector3(w.x, 0.0, w.y) * mass * Balance.WIND_DRAG)
 	linear_damp = 2.5 if underwater else 0.0
-	angular_damp = 2.5 if underwater else 0.0
+	# A little rolling resistance on the ground, so things come to rest.
+	angular_damp = 2.5 if underwater else (1.0 if grounded else 0.0)
 
 
 func _update_processing() -> void:

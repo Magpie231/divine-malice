@@ -10,6 +10,8 @@ enum Mode { HOVER, HOLDING, DRAGGING_LAND }
 const GRAB_MASK := 2 | 4  # props and villagers
 ## How much hand movement history is used to work out a throw, in seconds.
 const THROW_WINDOW := 0.1
+## Clouds are grabbed by their middle: this share of their radius.
+const CLOUD_GRAB_CORE := 0.6
 
 @export var god_camera: GodCamera
 @export var hover_height := 3.0
@@ -72,6 +74,8 @@ func hold_point() -> Vector3:
 
 
 func grab(target: Grabbable) -> void:
+	if held and is_instance_valid(held) and held != target:
+		release()  # Never lose track of something already in the hand.
 	held = target
 	held.grab()
 	mode = Mode.HOLDING
@@ -174,7 +178,18 @@ func _find_grabbable(screen_pos: Vector2) -> Grabbable:
 		if d < best_d:
 			best = g
 			best_d = d
-	return best
+	if best:
+		return best
+	# Nothing to grab on the ground: a cloud, if the pointer is over its
+	# thick middle. Its thin edges let the land be dragged beneath it.
+	var sky := PhysicsRayQueryParameters3D.create(from, to, Cloud.CLOUD_LAYER)
+	var cloud_hit := get_world_3d().direct_space_state.intersect_ray(sky)
+	if not cloud_hit.is_empty() and cloud_hit.collider is Cloud and cloud_hit.collider.can_grab():
+		var cloud := cloud_hit.collider as Cloud
+		var p: Vector3 = cloud_hit.position
+		if Vector2(p.x - cloud.global_position.x, p.z - cloud.global_position.z).length() <= cloud.radius * CLOUD_GRAB_CORE:
+			return cloud
+	return null
 
 
 func _make_shadow() -> MeshInstance3D:

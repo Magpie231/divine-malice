@@ -34,6 +34,7 @@ var _piles := {}  # resource -> MeshInstance3D
 
 func _ready() -> void:
 	add_to_group("sites")
+	add_to_group("flammable")
 	collision_layer = COLLISION_LAYER
 	collision_mask = 0
 	cost = BuildingDefs.cost(kind).duplicate()
@@ -175,6 +176,29 @@ func describe() -> String:
 	return "%s under construction: %s" % [display_name(), ", ".join(parts)]
 
 
+# --- Fire ---------------------------------------------------------------
+
+func flammability() -> float:
+	return 0.5
+
+
+func burn_duration() -> float:
+	return 12.0
+
+
+func fire_extent() -> Vector3:
+	var footprint := BuildingDefs.size(kind)
+	return Vector3(footprint.x, 3.0, footprint.y)
+
+
+## The scaffolding and everything delivered so far go up in smoke.
+func burn_out() -> void:
+	var footprint := BuildingDefs.size(kind)
+	Events.say(Quips.burned_down(display_name() + " site"))
+	Effects.scorch(get_parent(), global_position, footprint + Vector2(1.0, 1.0))
+	queue_free()
+
+
 func _edge_point(angle: float, gap: float) -> Vector3:
 	var half := BuildingDefs.size(kind) * 0.5 + Vector2(gap, gap)
 	var d := Vector2(cos(angle), sin(angle))
@@ -199,7 +223,7 @@ func _physics_process(delta: float) -> void:
 	_intake_timer = INTAKE_INTERVAL
 	for body in _intake.get_overlapping_bodies():
 		var prop := body as Grabbable
-		if prop == null or prop.is_held or prop.is_queued_for_deletion():
+		if prop == null or prop.is_held or prop.is_queued_for_deletion() or not prop.released_by_hand:
 			continue
 		if prop is TreeProp and not (prop as TreeProp).rooted:
 			_absorb(prop, "wood")

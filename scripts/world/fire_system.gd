@@ -1,0 +1,241 @@
+class_name FireSystem
+extends Node3D
+## Fire: what is burning, how it spreads and what it leaves behind.
+##
+## Anything that can burn joins the "flammable" group and provides:
+##   flammability() -> float     0 (won't catch) to 1 (tinder)
+##   burn_duration() -> float    seconds it burns for
+##   fire_extent() -> Vector3    rough size of the flames (metres)
+##   burn_out() -> void          called when it has burned for its duration
+## and optionally:
+##   on_ignite() / on_extinguish()
+##
+## Spread is checked a few times a second against neighbours found in a
+## coarse spatial hash, so thousands of trees cost little. Wind pushes the
+## fire downwind and wetness damps it; the weather sets both.
+
+const CELL := 8.0
+const TICK := 0.25
+## Neighbours within this distance (plus their size) can catch.
+const SPREAD_RADIUS := 6.0
+## Fire only spreads between things within this height of each other, so a
+## burning tree carried low over a village sets it alight, but not high up.
+const SPREAD_HEIGHT := 10.0
+## How often the spatial hash is rebuilt while anything burns (seconds).
+const REHASH_INTERVAL := 3.0
+
+## There is only one fire in the world. Set when the node enters the tree.
+static var current: FireSystem
+
+## Wind over the island in metres per second (x, z). Set by the weather.
+var wind := Vector2.ZERO
+## 0 dry to 1 soaked. Rain raises it; set by the weather.
+var wetness := 0.0
+## 0 to 1. Drought raises it: everything catches more easily.
+var dryness := 0.0
+
+var _burning := {}  # Node3D -> {"time": float, "effect": Node3D}
+var _hash := {}  # Vector2i -> Array[Node3D]
+var _hash_age := INF
+var _timer := 0.0
+var _rng := RandomNumberGenerator.new()
+
+
+func _enter_tree() -> void:
+	current = self
+
+
+func _exit_tree() -> void:
+	if current == self:
+		current = null
+
+
+func is_burning(node: Node) -> bool:
+	return _burning.has(node)
+
+
+func burning_count() -> int:
+	return _burning.size()
+
+
+## Positions of the things burning within [param radius] of [param point].
+func burning_near(point: Vector3, radius: float) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for key in _burning:
+		if is_instance_valid(key):
+			var p := (key as Node3D).global_position
+			if Vector2(p.x - point.x, p.z - point.z).length() <= radius:
+				out.append(p)
+	return out
+
+
+## Sets [param node] alight if it can burn. Returns whether it did.
+func ignite(node: Node3D) -> bool:
+	if node == null or not is_instance_valid(node) or node.is_queued_for_deletion():
+		return false
+	if _burning.has(node) or not node.is_in_group("flammable"):
+		return false
+	if node.flammability() <= 0.0:
+		return false
+	var effect := Effects.flames(node.fire_extent())
+	node.add_child(effect)
+	_burning[node] = {"time": node.burn_duration(), "effect": effect}
+	if node.has_method("on_ignite"):
+		node.on_ignite()
+	if not node.has_meta(&"fire_watched"):
+		# Once per node: it may be put out and catch again later.
+		node.set_meta(&"fire_watched", true)
+		node.tree_exiting.connect(_forget.bind(node))
+	_hash_age = INF  # Make sure the next spread check sees the newest map.
+	return true
+
+
+## Puts [param node] out without burning it up.
+func extinguish(node: Node3D) -> void:
+	if not _burning.has(node):
+		return
+	var entry: Dictionary = _burning[node]
+	_burning.erase(node)
+	if is_instance_valid(entry.effect):
+		entry.effect.queue_free()
+	if is_instance_valid(node) and node.has_method("on_extinguish"):
+		node.on_extinguish()
+
+
+## Sets light to everything flammable within [param radius] of [param point].
+func ignite_area(point: Vector3, radius: float) -> int:
+	_rehash()
+	var lit := 0
+	for node in _near(point, radius + 4.0):
+		if _flat_distance(node.global_position, point) <= radius + _size_of(node):
+			if ignite(node):
+				lit += 1
+	return lit
+
+
+func _physics_process(delta: float) -> void:
+	if _burning.is_empty():
+		return
+	_timer -= delta
+	if _timer > 0.0:
+		return
+	_timer = TICK
+	step(TICK)
+
+
+## Advances every fire by [param dt] seconds: burning down, spreading,
+## and going out in the rain.
+func step(dt: float) -> void:
+	_hash_age += dt
+	if _hash_age >= REHASH_INTERVAL:
+		_rehash()
+	var to_spread: Array[Node3D] = []
+	var doused: Array[Node3D] = []
+	# Untyped: a burning thing may have been freed since the last tick.
+	for key in _burning.keys():
+		if not is_instance_valid(key):
+			_burning.erase(key)
+			continue
+		var node := key as Node3D
+		var entry: Dictionary = _burning[node]
+		# Rain shortens fires, puts them out and stops them spreading.
+		var wet := wetness_at(node.global_position)
+		if node.global_position.y < Terrain.SEA_LEVEL - 0.3:
+			doused.append(node)  # Thrown in the sea.
+			continue
+		entry.time -= dt * (1.0 + wet * 3.0)
+		if wet > 0.3 and _rng.randf() < wet * Balance.RAIN_PUTS_OUT * dt:
+			doused.append(node)
+		elif entry.time <= 0.0:
+			_burning.erase(node)
+			if is_instance_valid(entry.effect):
+				entry.effect.queue_free()
+			node.burn_out()
+		else:
+			to_spread.append(node)
+	for node in doused:
+		extinguish(node)
+	for node in to_spread:
+		if is_instance_valid(node) and _burning.has(node):
+			_spread_from(node, dt)
+
+
+func _spread_from(source: Node3D, dt: float) -> void:
+	var origin := source.global_position
+	var wind_strength := wind.length()
+	var wind_dir := wind / wind_strength if wind_strength > 0.01 else Vector2.ZERO
+	var max_reach := SPREAD_RADIUS + wind_strength * 0.6
+	for node in _near(origin, max_reach + 6.0):
+		if node == source or _burning.has(node) or not is_instance_valid(node):
+			continue
+		var offset := Vector2(node.global_position.x - origin.x, node.global_position.z - origin.z)
+		var d := offset.length()
+		if absf(node.global_position.y - origin.y) > SPREAD_HEIGHT:
+			continue  # Flames don't jump far up or down: a torch held high is safe.
+		var along := offset.dot(wind_dir) / maxf(d, 0.01)
+		# Downwind, flames reach further.
+		var reach := SPREAD_RADIUS + maxf(along, 0.0) * wind_strength * 0.6
+		if d > reach + _size_of(node) + _size_of(source):
+			continue
+		var wind_factor := clampf(1.0 + along * wind_strength * 0.15, 0.15, 4.0)
+		var close := 1.0 - clampf(d / (reach + _size_of(node) + _size_of(source)), 0.0, 1.0)
+		var chance: float = node.flammability() * Balance.FIRE_SPREAD_RATE * wind_factor * (0.4 + close) * dt
+		chance *= (1.0 - wetness_at(node.global_position) * 0.9) * (1.0 + dryness)
+		if _rng.randf() < chance:
+			ignite(node)
+
+
+## How wet it is at [param point], 0 to 1: the island's wetness or the
+## rain falling there, whichever is more.
+func wetness_at(point: Vector3) -> float:
+	var rain := Weather.current.rain_at(point) if Weather.current else 0.0
+	return maxf(wetness, rain)
+
+
+func _rehash() -> void:
+	_hash_age = 0.0
+	_hash.clear()
+	if not is_inside_tree():
+		return
+	for node in get_tree().get_nodes_in_group("flammable"):
+		var n := node as Node3D
+		if n == null or n.is_queued_for_deletion():
+			continue
+		var key := _key(n.global_position)
+		if not _hash.has(key):
+			_hash[key] = []
+		_hash[key].append(n)
+
+
+func _near(point: Vector3, radius: float) -> Array:
+	var result := []
+	var lo := _key(point - Vector3(radius, 0.0, radius))
+	var hi := _key(point + Vector3(radius, 0.0, radius))
+	for j: int in range(lo.y, hi.y + 1):
+		for i: int in range(lo.x, hi.x + 1):
+			var cell: Array = _hash.get(Vector2i(i, j), [])
+			for n in cell:
+				if is_instance_valid(n):
+					result.append(n)
+	return result
+
+
+func _key(p: Vector3) -> Vector2i:
+	return Vector2i(floori(p.x / CELL), floori(p.z / CELL))
+
+
+func _size_of(node: Node3D) -> float:
+	var e: Vector3 = node.fire_extent()
+	return maxf(e.x, e.z) * 0.5
+
+
+func _forget(node: Node3D) -> void:
+	if _burning.has(node):
+		var entry: Dictionary = _burning[node]
+		_burning.erase(node)
+		if is_instance_valid(entry.effect):
+			entry.effect.queue_free()
+
+
+static func _flat_distance(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()

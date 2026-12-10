@@ -7,10 +7,19 @@ Left mouse: grab / throw · drag the land · double-click to fly
   Set a follower down gently by a tree, rock, field or the sea to give them that job
 Right mouse: select a follower · drag a box to select many (Shift adds)
   Then right-click a tree, rock, field, building site, the sea or the ground to give orders · Esc clears
+  Right-click the temple for worshippers (belief), an altar for celebrants, the barracks for soldiers
 B: build menu (then 1, 2 … to choose, R to rotate, left click to plan it)
+1 to 9: miracles; left click to cast (right click or Esc puts it away)
+  Hellfire also needs 6 celebrants kneeling at an altar: right-click an altar to send them
+Set a follower down on an altar to sacrifice them for belief
+Grab a good villager where your influence reaches, set them down in it: they are yours
+Soldiers (from the barracks): right-click inside a rival village to raid it
+Grab a cloud with the left mouse to drag it somewhere else
 Middle mouse: rotate and tilt · Wheel: zoom
 WASD / arrows: pan · Q / E: rotate · Home: return home
-F1: hide this help"""
+P: pause · = and -: game speed · F1: hide this help
+To win, turn every good village: frighten its people until their awe of you
+  outweighs their devotion, or leave nobody in it"""
 
 const MESSAGE_LIFETIME := 8.0
 const MAX_MESSAGES := 6
@@ -24,11 +33,14 @@ var _resources: Label
 var _selection: Label
 var _feed: VBoxContainer
 var _messages: Array[Dictionary] = []  # {label, age}
+var _clock: Label
+var _verdict: ColorRect
+var _verdict_text: Label
 
 
 func _ready() -> void:
 	_help = _label(HELP, 14)
-	_help.position = Vector2(16, 12)
+	_help.position = Vector2(16, 110)  # Below the resource lines.
 	add_child(_help)
 
 	_resources = _label("", 22)
@@ -47,11 +59,33 @@ func _ready() -> void:
 	_feed.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	_feed.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_feed.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_feed.position += Vector2(-16, -16)
+	_feed.position += Vector2(-16, -84)  # Above the miracle bar and its hint.
 	_feed.alignment = BoxContainer.ALIGNMENT_END
 	add_child(_feed)
 
+	_clock = _label("", 18)
+	_clock.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_clock.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_clock.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_clock.position += Vector2(-16, 12)
+	add_child(_clock)
+
+	_verdict = ColorRect.new()
+	_verdict.color = Color(0.05, 0.02, 0.03, 0.72)
+	_verdict.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_verdict.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_verdict.visible = false
+	_verdict_text = _label("", 22)
+	_verdict_text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_verdict_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_verdict_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_verdict.add_child(_verdict_text)
+	add_child(_verdict)
+
+	# The interface keeps working while the game is paused.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	Events.message.connect(_on_message)
+	_connect_game.call_deferred()
 
 
 func _process(delta: float) -> void:
@@ -59,8 +93,13 @@ func _process(delta: float) -> void:
 		var text := "Belief %d     Wood %d     Stone %d     Food %d     Followers %d" % [
 			floori(settlement.belief), settlement.stock.wood, settlement.stock.stone, settlement.stock.food, settlement.living_count()]
 		var children := settlement.child_count()
-		if children > 0:
+		var undead := settlement.undead_count()
+		if children > 0 and undead > 0:
+			text += " (%d young, %d undead)" % [children, undead]
+		elif children > 0:
 			text += " (%d young)" % children
+		elif undead > 0:
+			text += " (%d undead)" % undead
 		text += "     Beds %d/%d" % [settlement.housed_count(), settlement.housing_capacity()]
 		var hungry := settlement.hungry_count()
 		if hungry > 0:
@@ -69,10 +108,21 @@ func _process(delta: float) -> void:
 		var broken := settlement.broken_count()
 		if broken > 0:
 			text += "     Broken %d" % broken
+		var sick := settlement.sick_count()
+		if sick > 0:
+			text += "     Sick %d" % sick
+		if Weather.current and is_instance_valid(settlement.storehouse):
+			text += "\n" + Weather.current.describe(settlement.storehouse.global_position)
+		for node in get_tree().get_nodes_in_group("rivals"):
+			var rival := node as Settlement
+			if not rival.is_converted:
+				text += "\n%s: %d souls, devotion %d%%, awe of you %d%%" % [
+					rival.village_name, rival.living_count(), roundi(rival.devotion * 100.0), roundi(rival.awe * 100.0)]
 		_resources.text = text
 		_resources.size.x = 0  # Let it re-fit, then re-centre.
 		_resources.position.x = (get_viewport().get_visible_rect().size.x - _resources.size.x) * 0.5
 	_selection.text = _selection_text()
+	_clock.text = _clock_text()
 	for k: int in range(_messages.size() - 1, -1, -1):
 		var m := _messages[k]
 		m.age += delta
@@ -86,6 +136,38 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_help"):
 		_help.visible = not _help.visible
+
+
+func _input(event: InputEvent) -> void:
+	# Esc on the verdict dismisses it before anything else hears the key.
+	if _verdict.visible and event.is_action_pressed("clear_selection"):
+		_verdict.visible = false
+		get_viewport().set_input_as_handled()
+
+
+func _connect_game() -> void:
+	if GameState.current:
+		GameState.current.ended.connect(_on_game_ended)
+
+
+func _on_game_ended(won: bool) -> void:
+	var game := GameState.current
+	var title := Quips.victory() if won else Quips.defeat()
+	_verdict_text.text = "%s\n\n%s\n\nEnter: start again     Esc: keep playing" % [
+		title, game.summary()]
+	_verdict.visible = true
+	_help.visible = false
+
+
+func _clock_text() -> String:
+	var game := GameState.current
+	if game == null:
+		return ""
+	if get_tree().paused:
+		return "Paused (P)"
+	if game.speed() > 1.0:
+		return "Speed ×%d" % roundi(game.speed())
+	return ""
 
 
 func _selection_text() -> String:

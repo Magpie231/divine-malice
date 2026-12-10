@@ -86,6 +86,61 @@ func test_a_couple_with_food_has_children() -> void:
 	check(a.is_alive() and b.is_alive(), "the parents are fed")
 
 
+func test_lonely_adults_move_in_together() -> void:
+	var w := _world()
+	var settlement: Settlement = w.settlement
+	var east := settlement.build_house(Vector3(20, 5, 0))
+	var west := settlement.build_house(Vector3(-20, 5, 0))
+	var a := settlement.spawn_villager(Vector3(18, 5, 4), Jobs.Job.NONE, "Agnes")
+	var b := settlement.spawn_villager(Vector3(-18, 5, 4), Jobs.Job.NONE, "Bram")
+	await tree.process_frame
+	settlement.assign_homes()
+	check(a.home != null and a.home == b.home, "the last two adults share a house, not one each")
+	check(east.adult_count() + west.adult_count() == 2, "and both are still housed")
+	settlement.add_resource("food", 200)
+	_live(settlement, Balance.BIRTH_INTERVAL * 1.4)
+	check(settlement.child_count() >= 1, "so the village can still grow")
+
+
+func test_a_full_house_lends_an_adult_to_a_lonely_one() -> void:
+	var w := _world()
+	var settlement: Settlement = w.settlement
+	var full := settlement.build_house(Vector3(20, 5, 0))
+	var lonely := settlement.build_house(Vector3(-20, 5, 0))
+	var parents: Array[Villager] = []
+	for k: int in 2:
+		parents.append(settlement.spawn_villager(Vector3(20, 5, 4 + k), Jobs.Job.NONE, "P%d" % k))
+	for k: int in 2:
+		full.move_in(settlement.spawn_villager(Vector3(20, 5, 6 + k), Jobs.Job.NONE, "C%d" % k, true))
+	for p in parents:
+		full.move_in(p)
+	var alone := settlement.spawn_villager(Vector3(-20, 5, 4), Jobs.Job.NONE, "Alone")
+	lonely.move_in(alone)
+	await tree.process_frame
+	settlement.assign_homes()
+	check(lonely.adult_count() == 2, "the lonely house gets a partner from the full one (%d)" % lonely.adult_count())
+	check(full.adult_count() == 1 and full.residents.size() == 3, "the full house keeps its children")
+	settlement.assign_homes()
+	check(lonely.adult_count() == 2 and full.adult_count() == 1, "and it settles there")
+
+
+func test_matchmaking_does_not_shuffle_for_nothing() -> void:
+	var w := _world()
+	var settlement: Settlement = w.settlement
+	var full := settlement.build_house(Vector3(20, 5, 0))
+	var widowed := settlement.build_house(Vector3(-20, 5, 0))
+	for k: int in 2:
+		full.move_in(settlement.spawn_villager(Vector3(20, 5, 4 + k), Jobs.Job.NONE, "P%d" % k))
+		full.move_in(settlement.spawn_villager(Vector3(20, 5, 6 + k), Jobs.Job.NONE, "C%d" % k, true))
+		widowed.move_in(settlement.spawn_villager(Vector3(-20, 5, 6 + k), Jobs.Job.NONE, "W%d" % k, true))
+	var parent := settlement.spawn_villager(Vector3(-20, 5, 4), Jobs.Job.NONE, "Widow")
+	widowed.move_in(parent)
+	await tree.process_frame
+	settlement.assign_homes()
+	check(full.adult_count() == 2 and widowed.adult_count() == 1, "a move that leaves no bed for a child isn't made")
+	check(parent.home == widowed, "the widow stays put")
+
+
 func test_no_children_without_food_or_home() -> void:
 	var w := _world()
 	var settlement: Settlement = w.settlement

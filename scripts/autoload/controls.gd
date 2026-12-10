@@ -22,6 +22,19 @@ const DEFAULT_KEYS := {
 	"build_choice_3": [KEY_3],
 	"build_choice_4": [KEY_4],
 	"build_choice_5": [KEY_5],
+	"miracle_1": [KEY_1],
+	"miracle_2": [KEY_2],
+	"miracle_3": [KEY_3],
+	"miracle_4": [KEY_4],
+	"miracle_5": [KEY_5],
+	"miracle_6": [KEY_6],
+	"miracle_7": [KEY_7],
+	"miracle_8": [KEY_8],
+	"miracle_9": [KEY_9],
+	"pause": [KEY_P, KEY_PAUSE],
+	"speed_up": [KEY_EQUAL, KEY_KP_ADD],
+	"speed_down": [KEY_MINUS, KEY_KP_SUBTRACT],
+	"restart": [KEY_ENTER, KEY_KP_ENTER],
 }
 
 const DEFAULT_MOUSE := {

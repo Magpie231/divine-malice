@@ -2,14 +2,21 @@ class_name Temple
 extends StaticBody3D
 ## The god's house. Worshippers gather in front of it and pray, which makes
 ## belief. It also reaches out much further than other buildings, widening
-## the area where miracles can be cast.
+## the area where miracles can be cast. A good god's temple (a shrine) is
+## whitewashed and glows gold, until the evil god takes it over.
 
 const COLLISION_LAYER := 8
 const SIZE := Vector3(10.0, 6.0, 8.0)
 ## The god's red, glowing from the temple's eye window.
 const GLOW := Color(0.95, 0.20, 0.30)
+## The good god's gold.
+const GOOD_GLOW := Color(1.0, 0.82, 0.38)
+
+## Whether this is a good god's shrine.
+var good := false
 
 var work_slots := WorkSlots.new(Balance.TEMPLE_WORSHIPPERS)
+var _visual: Node3D
 
 
 func _ready() -> void:
@@ -22,7 +29,19 @@ func _ready() -> void:
 	collision.shape = shape
 	collision.position.y = SIZE.y * 0.5
 	add_child(collision)
-	add_child(make_visual())
+	_visual = make_visual(good)
+	add_child(_visual)
+
+
+## Turns the shrine to the evil god's temple, or back.
+func set_good(on: bool) -> void:
+	if on == good:
+		return
+	good = on
+	if _visual:
+		_visual.queue_free()
+		_visual = make_visual(good)
+		add_child(_visual)
 
 
 func footprint_radius() -> float:
@@ -42,7 +61,9 @@ func work_position(_from: Vector3, rng: RandomNumberGenerator) -> Vector3:
 
 ## The temple's look: the artist's model if there is one, otherwise a
 ## placeholder: a dark stone hall with a spire and a glowing red eye.
-static func make_visual() -> Node3D:
+static func make_visual(is_good := false) -> Node3D:
+	if is_good:
+		return _make_shrine()
 	var custom := Assets.instance_or_null(Assets.TEMPLE)
 	if custom:
 		return custom
@@ -88,6 +109,53 @@ static func make_visual() -> Node3D:
 	eye.material_override = glow
 	root.add_child(eye)
 	_box(root, Vector3(2.0, 2.8, 0.2), Vector3(0, 1.9, SIZE.z * 0.5 - 0.65), _material(Color(0.08, 0.05, 0.06)))  # Door.
+	return root
+
+
+## The good god's shrine: the artist's model, or a whitewashed hall with
+## a gold dome and a gold sun over the door.
+static func _make_shrine() -> Node3D:
+	var custom := Assets.instance_or_null(Assets.SHRINE)
+	if custom:
+		return custom
+	var root := Node3D.new()
+	var white := _material(Color(0.88, 0.85, 0.76))
+	var trim := _material(Color(0.70, 0.62, 0.48))
+	_box(root, Vector3(SIZE.x, 0.6, SIZE.z), Vector3(0, 0.3, 0), trim)  # Plinth.
+	_box(root, Vector3(SIZE.x - 1.4, 3.6, SIZE.z - 1.4), Vector3(0, 2.4, 0), white)  # Hall.
+	_box(root, Vector3(SIZE.x - 0.8, 0.4, SIZE.z - 0.8), Vector3(0, 4.4, 0), trim)  # Eaves.
+	var gold := StandardMaterial3D.new()
+	gold.albedo_color = GOOD_GLOW.darkened(0.2)
+	gold.metallic = 0.6
+	gold.roughness = 0.4
+	gold.emission_enabled = true
+	gold.emission = GOOD_GLOW
+	gold.emission_energy_multiplier = 0.4
+	var dome := MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = 2.6
+	sphere.height = 2.6
+	sphere.is_hemisphere = true
+	dome.mesh = sphere
+	dome.position.y = 4.6
+	dome.material_override = gold
+	root.add_child(dome)
+	var sun := MeshInstance3D.new()
+	var disc := CylinderMesh.new()
+	disc.top_radius = 0.8
+	disc.bottom_radius = 0.8
+	disc.height = 0.1
+	sun.mesh = disc
+	sun.rotation_degrees.x = 90.0
+	sun.position = Vector3(0, 3.6, SIZE.z * 0.5 - 0.65)
+	var glow := StandardMaterial3D.new()
+	glow.albedo_color = GOOD_GLOW
+	glow.emission_enabled = true
+	glow.emission = GOOD_GLOW
+	glow.emission_energy_multiplier = 1.6
+	sun.material_override = glow
+	root.add_child(sun)
+	_box(root, Vector3(2.0, 2.4, 0.2), Vector3(0, 1.7, SIZE.z * 0.5 - 0.65), _material(Color(0.42, 0.30, 0.20)))  # Door.
 	return root
 
 

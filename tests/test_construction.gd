@@ -150,3 +150,55 @@ func test_grabbing_a_builder_cancels_the_fetch() -> void:
 	v.grab()
 	check(site.unclaimed("wood") == 20, "picked up, the promise is cancelled")
 	check(site.work_slots.count() == 0, "and the work slot is free")
+
+
+func test_draft_skips_children_and_the_broken() -> void:
+	var w := _world()
+	var settlement: Settlement = w.settlement
+	var house := settlement.build_house(Vector3(-20, 5, 10))
+	var kid1 := settlement.spawn_child(house)
+	var kid2 := settlement.spawn_child(house)
+	var sad := settlement.spawn_villager(Vector3(6, 5, 6), Jobs.Job.NONE, "Ned")
+	sad.despair = 1.0
+	sad.set_broken(true)
+	var adult := settlement.spawn_villager(Vector3(8, 5, 6), Jobs.Job.NONE, "Agnes")
+	await tree.process_frame
+	settlement.place_site(BuildingDefs.Kind.HOUSE, Vector3(16, 5, 4))
+	check(adult.job == Jobs.Job.BUILDER, "the idle adult is drafted")
+	check(kid1.job == Jobs.Job.NONE and kid2.job == Jobs.Job.NONE and sad.job == Jobs.Job.NONE, "children and the broken are not")
+	check(settlement.builder_count() == 1, "one builder (%d)" % settlement.builder_count())
+
+
+func test_builders_travel_to_distant_sites() -> void:
+	var w := _world()
+	var settlement: Settlement = w.settlement
+	settlement.add_resource("wood", 40)
+	settlement.add_resource("stone", 20)
+	var v := settlement.spawn_villager(Vector3(-40, 5, 0), Jobs.Job.BUILDER, "Bram")
+	v.work_center = Vector3(-200, 0, 0)  # Told to work somewhere far from any site.
+	await tree.process_frame
+	var site := settlement.place_site(BuildingDefs.Kind.HOUSE, Vector3(20, 5, 20))
+	_simulate([v], 2.0)
+	check(v.work_target == site, "an existing builder finds the new site wherever it is (state %d, target %s, site %s)" % [v.state, v.work_target, site])
+
+
+func test_levelling_leaves_neighbours_alone() -> void:
+	var terrain := Terrain.new()
+	terrain.cells = 32
+	terrain.cell_size = 2.0
+	terrain.verts_per_side = 33
+	terrain.half_extent = 32.0
+	terrain.heights.resize(33 * 33)
+	for j: int in 33:
+		for i: int in 33:
+			terrain.heights[j * 33 + i] = 5.0 + (i * 2.0 - 32.0) * 0.08  # A gentle slope along x.
+	add(terrain)
+	var settlement := Settlement.new()
+	settlement.terrain = terrain
+	add(settlement)
+	settlement.build_storehouse(Vector3(-20, 5, -20))
+	var old := settlement.build_house(Vector3(0, 5, 0))
+	var under := terrain.height_at(2.5, 0.0)
+	settlement.place_site(BuildingDefs.Kind.HOUSE, Vector3(7.5, 5, 0))
+	check_near(terrain.height_at(2.5, 0.0), under, 0.01, "the ground under the old house did not move")
+	check(is_instance_valid(old), "the old house still stands")
