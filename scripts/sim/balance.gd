@@ -753,3 +753,16 @@ const CORRUPT_DESPAIR := 0.0015
 const CORRUPT_WORSHIP := 0.5
 const CORRUPT_UNDEAD_SLOWER := 0.5
 const CORRUPT_DEVOTION_DRAIN := 0.002
+
+# --- Music ---------------------------------------------------------------
+## The music director looks at the island every MUSIC_CHECK seconds. War
+## or unease starts at once; the music only calms down once things have
+## stayed calmer for MUSIC_HOLD seconds. The village is uneasy when its
+## average fear or despair reaches MUSIC_FEAR or MUSIC_DESPAIR (or it
+## burns, sickens or riots). After the verdict's sting, MUSIC_STING_REST
+## seconds of silence.
+const MUSIC_CHECK := 1.0
+const MUSIC_HOLD := 20.0
+const MUSIC_FEAR := 0.35
+const MUSIC_DESPAIR := 0.35
+const MUSIC_STING_REST := 20.0

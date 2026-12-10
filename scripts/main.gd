@@ -77,6 +77,9 @@ func _start_systems(home: Vector3) -> void:
 	game.name = "GameState"
 	game.settlement = settlement
 	add_child(game)
+	var director := MusicDirector.new()
+	director.name = "MusicDirector"
+	add_child(director)
 	var menu := GameMenu.new()
 	menu.name = "GameMenu"
 	add_child(menu)

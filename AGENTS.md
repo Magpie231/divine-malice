@@ -65,6 +65,7 @@ The game targets the Forward+ renderer. Shaders must still compile on Compatibil
 - Units are metres. Y is up and sea level is y = 0. The island is centred on the origin.
 - Physics layers: 1 terrain, 2 props, 3 villagers, 4 buildings.
 - Input: game code only refers to action names. Default bindings live in `scripts/autoload/controls.gd`.
+- **Music goes through slots as well:** `assets/audio/music/<name>.ogg` replaces the placeholder in `scripts/audio/music_synth.gd` (WI-27). New pieces get a name in `MusicSynth.NAMES`, a placeholder, a level in `Music.MIX` and a row in WI-27.
 - **Sound goes through slots too.** Game code plays sounds by name through the `Sound` autoload (`scripts/autoload/sound.gd`). A recording at `assets/audio/sfx/<name>.ogg` (or `.wav`) replaces the synthesised placeholder in `scripts/audio/sfx_synth.gd` without code changes. New sounds get a name in `SfxSynth.NAMES`, a placeholder recipe, a mix line in `Sound.MIX` and a row in WI-26.
 - **Art goes through asset slots.** Visuals are requested from `scripts/autoload/assets.gd`. If a file exists at a slot's path it is used; otherwise the code builds a procedural placeholder. Adding art never requires a code change, as long as it follows the slot's spec below.
 - Tests live in `tests/test_*.gd`, extend `TestCase`, and use methods named `test_*`.
@@ -323,6 +324,23 @@ Each item below has a slot path: when the file appears at that path, the game us
 
 **Note on the Hellfire great miracle:** its burning stones reuse the fireball model (WI-13) at 0.8 scale, with the fire effect (WI-12) trailing behind them, and each stone bursts with the explosion effect at 4.5 m. No separate asset is needed unless the reuse looks wrong.
 
+### WI-27 · Music
+- **Status:** open
+- **Slots:** `assets/audio/music/<name>.ogg` (or `.wav`), one file per name below. Every slot already has a synthesised placeholder (`scripts/audio/music_synth.gd`), so they can be replaced one at a time, in any order.
+- **Direction:** follow the bible's "Sound" section on music: sparse and percussive, built on the island's own invented instruments (tuned wood, log and skin drums, tines, rattles), African-inspired but never borrowed from a real tradition's songs, and never a recognisable theme from another game. The god is malevolent and a little ridiculous; the music can smirk, but it should never sound heroic.
+- **How the game uses it:** the music follows the mood of the island (design, "Sound"). **Calm** is played sparsely: one phrase, then 25 to 55 seconds of silence, then another phrase. **Unease** and **war** loop for as long as the mood lasts, and the game crossfades between moods over about three seconds (war arrives in about one). The stings play once over silence when the game is won or lost. Everything plays on the Music bus, whose volume is in the options.
+- **Format:** Ogg Vorbis (quality 5 or better) or 16-bit WAV, stereo welcome, 44.1 or 48 kHz. Peaks at −1 dBFS at most. Trim silence at the start. Loops (`_loop`) must loop seamlessly, including anything still ringing across the seam. Pieces that aren't loops may end on a ringing note but should fade out completely.
+- **Levels:** make pieces roughly equally loud; the game mixes them (`Music.MIX`). The calm phrase sits under the sound effects, so keep it gentle.
+- **Licences:** original work, or CC0 or another licence that allows a commercial game; list sources and licences in `assets/audio/CREDITS.md`.
+
+| Slot name | Length | What it is |
+|---|---|---|
+| `calm` | 25 to 45 s, one-shot | Everyday life in the god's village: a few tine or wood phrases over a soft drum, with space in it. Unhurried, faintly ominous, never sweet. Heard many times, so nothing that wears thin. |
+| `unease_loop` | 20 to 40 s, seamless loop | Something is wrong: fire, plague, a riot, a frightened village. A slow low-drum heartbeat, a shivering rattle, tines that rub against each other. |
+| `war_loop` | 10 to 30 s, seamless loop | Fighting: raiders, your soldiers on a raid, a Bloodlust frenzy. Driving drums, a short riff on tuned wood, rattles. Urgent rather than epic. |
+| `victory` | 3 to 6 s, one-shot | The island is yours: a climbing run and one fat drum hit. Pleased with itself, not noble. |
+| `defeat` | 3 to 6 s, one-shot | Your village has nobody left: wood stumbling down the scale and a slack drum. Deflated, a little comic. |
+
 ### WI-28 · Well
 - **Status:** open
 - **Slot:** `assets/models/buildings/well.glb`
@@ -355,4 +373,4 @@ Each item below has a slot path: when the file appears at that path, the game us
 **Building damage art notes:** rubble (the pieces knocked off buildings) and the dust of a collapse are procedural, coloured from the bible's clay, reed, stone and burnt colours. If the art wants real rubble pieces, propose a slot here.
 
 ### Coming later (not ready yet)
-The quarry, the woodcutter's camp, animals, further miracle effects, interface art (including miracle icons for the bar) and music. Each gets a work item with a slot and specs once its system exists in code.
+The quarry, the woodcutter's camp, animals, further miracle effects and interface art (including miracle icons for the bar). Each gets a work item with a slot and specs once its system exists in code.

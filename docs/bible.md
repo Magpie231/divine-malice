@@ -36,7 +36,7 @@ The living reference for what this game *is*: its vision, tone, look and convent
 - **The good god is saccharine.** Bright little bell chimes for its blessings and a smug two-note call when its faithful set out. Nothing majestic.
 - **Interface sounds are wooden tines** (a kalimba-like plink), quiet and short.
 - **Ambience:** the sea, always; the wind as hard as it blows; rain under rain clouds; crackling fires. A rocking house creaks.
-- **Music:** none yet. If there is music, it should be sparse and percussive, built on the island's own instruments (invented, African-inspired: tuned wood, drums, tines, rattles), never borrowed from a real tradition's songs, and never a recognisable theme from another game.
+- **Music** (built 2026-12-10, with synthesised placeholders until WI-27 is recorded) follows the island's mood: calm, unease or war, with a short sting for winning and losing. It should be sparse and percussive, built on the island's own instruments (invented, African-inspired: tuned wood, drums, tines, rattles), never borrowed from a real tradition's songs, and never a recognisable theme from another game.
 - **Originality:** recordings must be original or carry a licence that allows use in a commercial game (CC0 preferred); list the source and licence of anything not made for the game in `assets/audio/CREDITS.md`.
 
 ## Visual style
@@ -158,7 +158,7 @@ Corruption uses purple-black scorch and mauve ash. Provisional values (2026-12-1
 - How should corruption spread through terrain and buildings, and how should it affect villagers? A provisional version is in the game (design, "Corruption (provisional)"): the temple and sacrifices rot the ground, it creeps only through the god's influence, and it unsettles people while strengthening the god's prayers. Magpie to confirm or redirect.
 - Villagers are hard to see from the default camera height. Check whether silhouettes, cloth accents and loads are clear in the approved style. Use the results to tune contrast or camera zoom.
 - Do the good gods have a visible avatar, or only their followers and glowing works?
-- Music: none yet. The "Sound" section says what it should be like if it comes.
+- Music: the system and placeholders exist (moods: calm, unease, war; stings for the verdict). Should the calm music stay as sparse as it is (a phrase, then up to a minute of silence), and should anything else (corruption, a great miracle, the good god's village) get a mood of its own? Magpie to decide.
 
 ## Change log
 
@@ -211,3 +211,4 @@ Corruption uses purple-black scorch and mauve ash. Provisional values (2026-12-1
 - **2026-12-10:** A rival that grows (Magpie's list). Olumbeni plans its own fields, houses, a well and a nursery; the feed reports it with mild exasperation ("They are building it together, singing, which slows them down."). The good plan their families, and pray when their bellies are full.
 - **2026-12-10:** Fog and cold snaps (Magpie's list). Fog is pale, damp grey (`#BDC2C2`) and swallows everything beyond a stone's throw; it hides the god's cruelty from onlookers, which "suits some of us". A cold snap thins the light to blue (`#C7DBFF`), lays patchy rime (`#DCE3EB`) on open ground rather than a blanket of snow, and freezes the shallows (`#C9DCE6`); rain falls as slow snow. Deaths from cold are deadpan ("They were found sitting very still, looking surprised."), and the cold takes the old and the homeless, never children.
 - **2026-12-10:** Corruption, provisional (Magpie's list, ahead of an answer to the open question). Grass greys to mauve ash (`#8C7087`) and chars to purple-black scorch (`#291A2E`), with the ground's texture showing through; walls take a streaked stain from the footings up; trees wither to bare purple-black trunks. The feed treats it as an estate agent would ("The ground around your temple has gone the colour of a bruise. Nothing grows on it, and everyone prays a little harder there.").
+- **2026-12-10:** Music (Magpie's list). The score follows the island's mood: a sparse calm (a phrase on tines and tuned wood, then silence), an uneasy heartbeat on the low drum when the village burns, sickens, riots or lives in fear, and driving drums for war. Winning gets a climbing run that is "pleased with itself, not noble"; losing, wood stumbling down the scale. All of it on invented instruments in an invented five-step scale, so nothing is borrowed. Placeholders are synthesised until Sol/Astra records WI-27.
