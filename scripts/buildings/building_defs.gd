@@ -100,7 +100,7 @@ static func unique(kind: Kind) -> bool:
 
 
 ## The finished building's look, for the construction site to raise.
-static func make_visual(kind: Kind) -> Node3D:
+static func make_visual(kind: Kind, whitewashed := false) -> Node3D:
 	match kind:
 		Kind.HOUSE:
 			return House.make_visual()
@@ -113,7 +113,7 @@ static func make_visual(kind: Kind) -> Node3D:
 		Kind.NURSERY:
 			return Nursery.make_visual()
 		Kind.PEST_HOUSE:
-			return PestHouse.make_visual()
+			return PestHouse.make_visual(whitewashed)
 	return null
 
 

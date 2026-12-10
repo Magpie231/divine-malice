@@ -1,3 +1,26 @@
 # Audio credits
 
-Sources and licences for any sound not made for this game (see WI-26 in AGENTS.md). None yet: every sound is a synthesised placeholder.
+Divine Malice uses original sound design and the following Freesound recordings. Each recording is licensed under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+
+The game files use edited mono excerpts. They may be layered with original sound design, and the ambience beds are edited to loop.
+
+| Source | Creator | Licence | Game slots |
+|---|---|---|---|
+| [Cartoony Gasp.wav](https://freesound.org/people/randewd/sounds/686364/) | randewd | CC0 1.0 | `yelp` |
+| [Short Double Cough](https://freesound.org/people/qubodup/sounds/743359/) | qubodup | CC0 1.0 | `cough` |
+| [Male Screams [1]](https://freesound.org/people/marc3122/sounds/556976/) | marc3122 | CC0 1.0 | `scream`, `fall_scream` (separate takes from the same performer) |
+| [Woman Screaming](https://freesound.org/people/DanJFilms/sounds/845164/) | DanJFilms | CC0 1.0 | `shriek` |
+| [Crowd in panic](https://freesound.org/people/IENBA/sounds/491405/) | IENBA | CC0 1.0 | `crowd_scream` |
+| [Grunt](https://freesound.org/people/nomiqbomi/sounds/578788/) | nomiqbomi | CC0 1.0 | `death` |
+| [Wood - Chopping 1 snappy](https://freesound.org/people/ldezem/sounds/386224/) | ldezem | CC0 1.0 | `chop` |
+| [Slate hit Stereo](https://freesound.org/people/Sadiquecat/sounds/801970/) | Sadiquecat | CC0 1.0 | `quarry` |
+| [Shovel in dirt](https://freesound.org/people/RavenWolfProds/sounds/503672/) | RavenWolfProds | CC0 1.0 | `dig`, `drop`, `thud` |
+| [Wood Knock](https://freesound.org/people/Mrguff/sounds/369710/) | Mrguff | CC0 1.0 | `hammer`, `deliver`, `place` |
+| [Lightning Thunder Crack](https://freesound.org/people/Infinita08/sounds/729539/) | Infinita08 | CC0 1.0 | `thunder` |
+| [Camp fire](https://freesound.org/people/RCSound99/sounds/654043/) | RCSound99 | CC0 1.0 | `fireball`, `fire_loop` |
+| [Rain ambience](https://freesound.org/people/MattyCauldron/sounds/766183/) | MattyCauldron | CC0 1.0 | `rain_loop` |
+| [Looping Gentle Wind Ambience on an Open Desert Plain.wav](https://freesound.org/people/dhallcomposer/sounds/697217/) | dhallcomposer | CC0 1.0 | `wind_loop` |
+| [Calm ocean waves](https://freesound.org/people/SamsterBirdies/sounds/578524/) | SamsterBirdies | CC0 1.0 | `sea_loop` |
+| [Wood Creak Single V5](https://freesound.org/people/Rudmer_Rotteveel/sounds/506660/) | Rudmer_Rotteveel | CC0 1.0 | `creak_loop` |
+
+Original sound design fills the other WI-26 slots.

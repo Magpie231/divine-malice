@@ -88,7 +88,10 @@ func _recorded(sound: StringName) -> AudioStream:
 	for ext: String in ["ogg", "wav"]:
 		var path := SLOT % [sound, ext]
 		if ResourceLoader.exists(path):
-			return load(path) as AudioStream
+			var recording := load(path) as AudioStream
+			if recording is AudioStreamOggVorbis:
+				recording.loop = String(sound).ends_with("_loop")
+			return recording
 	return null
 
 
