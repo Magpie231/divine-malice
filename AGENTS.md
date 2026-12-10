@@ -236,7 +236,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 
 **Note on WI-06 (villager), firefighting and burials:** firefighters beat at the flames and gravediggers dig, both using the `work` animation for now; `beat` and `dig` loops would be welcome. Saplings (WI-02) use the tree models scaled down to 15% and growing to full size, so trees must still read at a small scale.
 
-**WI-06 variants:** the `spear` mesh appears on soldiers and animates with the `strike` clip. The `cloth` material takes the rival’s bleached colour and returns to barkcloth on conversion. The `skin` and `cloth` materials carry the sickness, undead and charred tints.
+**WI-06 variants:** the `spear` mesh appears on soldiers, including the good god's defenders in bleached cloth, and animates with the `strike` clip. The `cloth` material takes the rival’s bleached colour and returns to barkcloth on conversion. The `skin` and `cloth` materials carry the sickness, undead and charred tints.
 
 **Note on the Hellfire great miracle:** its burning stones reuse the fireball model (WI-13) at 0.8 scale, with the fire effect (WI-12) trailing behind them, and each stone bursts with the explosion effect at 4.5 m. No separate asset is needed unless the reuse looks wrong.
 

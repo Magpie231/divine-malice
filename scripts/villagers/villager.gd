@@ -101,6 +101,8 @@ var _job_before_offering := Jobs.Job.NONE
 var _raid_point := Vector3.ZERO
 var _pending_raid := Vector3.INF
 var _foe: Villager
+## Fighting off raiders on their own village's land, rather than raiding.
+var _defending := false
 var _scan_timer := 0.0
 var _strike_timer := 0.0
 var _raid_quiet := 0.0
@@ -587,6 +589,7 @@ func raid(point: Vector3) -> bool:
 	_release_site()
 	_raid_point = point
 	_raid_target = Settlement.hostile_at(get_tree(), point)
+	_defending = false
 	_foe = null
 	_scan_timer = 0.0
 	_strike_timer = Balance.STRIKE_TIME * 0.5
@@ -594,6 +597,22 @@ func raid(point: Vector3) -> bool:
 	_wandering = false
 	state = State.RAIDING
 	return true
+
+
+## Sends a defender against the intruders on their village's land, starting
+## towards [param point]. Returns whether they went.
+func defend(point: Vector3) -> bool:
+	if is_defending():
+		return true
+	if not raid(point):
+		return false
+	_raid_target = null
+	_defending = true
+	return true
+
+
+func is_defending() -> bool:
+	return _defending and state == State.RAIDING and is_alive()
 
 
 ## Sends them to beat out the fire on [param target] (one of their
@@ -826,10 +845,21 @@ func _strike(foe: Villager) -> void:
 	_foe = null
 
 
-## The nearest person of another village near the raid, or null.
+## The nearest person of another village near the raid, or null. A
+## defender only goes for armed intruders on their own village's land.
 func _pick_foe() -> Villager:
 	var best: Villager = null
 	var best_d := INF
+	if _defending:
+		for node in get_tree().get_nodes_in_group("villagers"):
+			var v := node as Villager
+			if not _foe_valid(v) or not v.is_armed_intruder_in(settlement):
+				continue
+			var d := _flat(v.global_position, global_position)
+			if d <= Balance.RAID_CHASE and d < best_d:
+				best_d = d
+				best = v
+		return best
 	var target_alive := _raid_target != null and is_instance_valid(_raid_target) and not _raid_target.is_converted
 	for node in get_tree().get_nodes_in_group("villagers"):
 		var v := node as Villager
@@ -846,6 +876,16 @@ func _pick_foe() -> Villager:
 			best_d = d
 			best = v
 	return best
+
+
+## Whether this is someone else's soldier (or raider) on [param village]'s
+## land.
+func is_armed_intruder_in(village: Settlement) -> bool:
+	if village == null or settlement == village or not is_alive() or is_held:
+		return false
+	if job != Jobs.Job.SOLDIER and state != State.RAIDING:
+		return false
+	return village.in_influence(global_position)
 
 
 func _foe_valid(v: Villager) -> bool:

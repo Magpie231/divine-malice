@@ -125,8 +125,10 @@ Weather is a major system. It is always there, the player shapes it directly, an
   - **Healing:** every few seconds it cures its sick and infected, for 5 belief each, with a gold shimmer.
   - **Rain:** every 15 seconds it sends a rain cloud, upwind of any fire in its village that isn't already rained on, for 15.
   - **Missionaries:** every two and a half minutes, for 30, it sends a calm adult (not praying) to stand by your store for 40 seconds, then home to their old job. Your followers within 12 m whose despair is at least 45% may defect (more likely the more they despair; at most two per visit) and walk off to Mercy Point to take up their trade there (farming, if their trade was yours: worship, soldiering, building). Kill, sacrifice, kidnap or re-employ the missionary and the visit is over; a missionary who hasn't got there and back in four minutes gives up.
+  - **An army of defenders:** every 20 seconds, for 10, it puts a spear in the hands of a calm adult (the idle first; never a worshipper or the missionary), until about 45% of its adults stand guard (at most eight). It doesn't train anyone while its store holds less than 20 food. Defenders stand guard on a ring 14 m around its store. When anyone else's soldier (or raider) is on the village's land, every defender goes for the nearest one and keeps fighting until none is left within reach. Defenders strike like your soldiers, and their god turns aside the blows aimed at them as it does for everyone. They don't run, and they never leave their own land.
+  - **What that means for war:** soldiers alone lose. In a test, five and then eight soldiers sent into Mercy Point five minutes in, against four defenders and 145 belief, all died without a kill. Bleed the god first, and the same five soldiers win, losing two: a plague or a fire drains its belief through healing and rain, and a fireball or lightning thins the guard. If the village converts, its defenders become your soldiers.
 - Raise the Dead on their corpses and the undead serve you. Their people dying on your altar feed you.
-- *Later:* shields, more than one rival, rivals that build and grow, and conquest by war (step 12).
+- *Later:* more than one rival, rivals that build and grow, and a good army that counter-attacks.
 
 ### Winning and losing
 - **Win** by turning every good village: by awe, by emptying it, or both. With no rival on the island there is nothing to win, and the game simply goes on.
@@ -202,8 +204,8 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - Bodies outside every village's influence lie where they fall for five minutes. Graves are only scenery: Raise the Dead can't reach into them (a later great miracle could).
 - The sick keep working (at half pace); nobody goes home to be ill. A quarantine, or the sick being sent home to infect their families, would be the next step.
 - Villagers eat from the store wherever they are. Walking home or to the store to eat would be more physical, at the cost of a lot of walking.
-- **The first loop is lopsided** (step 13 playthroughs; for Magpie to decide, not yet tuned):
-  - War is the quick win: five soldiers empty Mercy Point about a minute after the raid starts, a few minutes into the game. The good village has nine people, doesn't grow much, and its god can only shield.
+- **The first loop** (step 13 playthroughs; partly tuned since):
+  - War was the quick win. Now the good god keeps an army of defenders (Magpie's call), so soldiers alone lose, and war needs miracles to soften the village first.
   - Awe is the slow win: your influence has to reach Mercy Point first (it starts at least 150 m away).
   - The game is hard to lose. Nothing but the player threatens the village; missionaries take at most two of the despairing every two and a half minutes. Losing means spending everyone yourself, or starving them (eight soldiers out of eleven starved a village in seven minutes).
 - Wood no longer runs out: trees grow back, and in a 25-minute test the forest held at its starting size while two woodcutters worked.

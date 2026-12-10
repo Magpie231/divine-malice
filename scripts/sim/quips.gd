@@ -307,6 +307,14 @@ static func raid(count: int, village: String) -> String:
 	return "%d soldiers march on %s. They have been told to be thorough." % [count, village]
 
 
+static func good_recruit(villager_name: String) -> String:
+	return "%s has been given a spear and a short talk about protecting the innocent." % villager_name
+
+
+static func good_call_to_arms(_village: String) -> String:
+	return "The defenders are coming for your soldiers. They have prayed about it first."
+
+
 static func shielded(villager_name: String) -> String:
 	return "A spear glances off %s. Their god is watching, and fussing." % villager_name
 

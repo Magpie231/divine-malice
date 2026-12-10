@@ -418,3 +418,13 @@ const FLEE_RADIUS := 14.0
 const FLEE_DISTANCE := 12.0
 ## Belief the good god spends to turn aside one blow.
 const SHIELD_COST := 10.0
+## The good god's army: it trains one defender every so often (seconds),
+## for this much belief, until this share of the village's adults (at
+## most GOOD_ARMY_MAX) stand guard, but never while food runs short.
+const GOOD_TRAIN_INTERVAL := 20.0
+const GOOD_TRAIN_COST := 10.0
+const GOOD_ARMY_SHARE := 0.45
+const GOOD_ARMY_MAX := 8
+const GOOD_TRAIN_MIN_FOOD := 20
+## Defenders stand guard on a ring this far from the village's store.
+const GOOD_GUARD_RADIUS := 14.0

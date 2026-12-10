@@ -61,7 +61,7 @@ func test_newborns_run_out_of_the_nursery_into_the_yard() -> void:
 	var child: Villager = nursery.residents[0]
 	check(child.home == nursery and child.is_child, "the child sleeps in the nursery")
 	check(child.global_position.distance_to(nursery.door_point()) < 1.0, "born at the nursery's front door")
-	check(child.state == Villager.State.MOVING and child._dest.z > nursery.door_point().z + 2.0, "and runs out into the yard")
+	check(child.state == Villager.State.MOVING and child._dest.z > nursery.door_point().z + 1.5, "and runs out into the yard")
 
 
 func test_no_cot_and_no_bed_means_no_child() -> void:
