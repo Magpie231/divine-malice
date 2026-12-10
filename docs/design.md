@@ -103,6 +103,13 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - **Weather as a resource:** a good god's village in a drought is ripe for a fire. Your own fields need rain. Timing your weather is part of being a competent tyrant.
 - **Open questions for Magpie:** the first version makes moving clouds by hand free and charges belief for summoning weather. Is that the right split? How fast should weather change on its own (now: wind every minute or so, wet and dry spells every few minutes)? Are there seasons?
 
+### Sound
+- Every sound is asked for by name through the `Sound` autoload, which plays a recording from its slot (`assets/audio/sfx/<name>.ogg` or `.wav`, see WI-26 in AGENTS.md) or, until one exists, a placeholder synthesised in code (`SfxSynth`) from tones, filtered noise and clicks. The direction is in the bible's "Sound" section.
+- **World sounds** are positional: heard from the camera, full within 35 m and fading out by 320 m, so zooming in brings the village up. Each sound has a volume, a shortest gap between starts and a limit on how many play at once, so a busy village makes a texture rather than a wall of noise.
+- **What makes a noise:** the hand grabbing, throwing and setting down; villagers yelping when grabbed, thudding when they land, splatting, dying ("oof") and coughing while sick; woodcutters chopping, quarriers chipping, farmers and gravediggers digging, builders hammering, firefighters beating, loads dropped at the store; buildings planned, finished and burning down; births; every miracle (fireball, explosion, thunder, a low swell for the rest, a deflating note when you can't pay); sacrifice, raising, the good god's blessing chime and its raiders' smug call, your soldiers' war drum; a plague haze hissing; interface clicks and a quiet tine for each message.
+- **Loops** follow what makes them: fires crackle (at most ten at once), rain falls under rain clouds, and a rocking house creaks. The sea is always there and the wind rises with its speed.
+- M mutes everything.
+
 ### Plague and undeath
 - **Miasma:** the Pestilence miracle releases a low, sickly haze 16 m across (8 m radius). It drifts at a little over half the wind's speed for 45 seconds, and anyone it rolls over may catch the plague. Rain washes it away several times faster.
 - **The plague:** the infected carry it unknowing for about 20 seconds, then fall visibly sick (a sallow cast and a cough) for about a minute. The sick walk at half pace and slide into despair. Anyone visibly sick who has a home drops their work (after delivering what they carry) and lies by their door until it passes one way or the other, then goes back to their job. Children play near the door they were born at, so a sick parent at home is a danger to them. The good god's missionary keeps going. Then they die (half of adults, more of the hungry, most children) or recover for good. Onlookers are frightened when someone falls sick.
@@ -172,7 +179,7 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - The build menu's number keys take priority while it is open.
 
 **Game**
-- P pauses (the camera still moves). = and - change the game speed: normal, double, triple.
+- P pauses (the camera still moves). = and - change the game speed: normal, double, triple. M mutes the sound.
 - The miracle bar's entries can also be clicked.
 - F1 to F8 are control groups: Ctrl and the key stores the selection, the key alone selects that group again, and pressing it twice flies the camera to them.
 - H hides the help.
@@ -203,7 +210,7 @@ Weather is a major system. It is always there, the player shapes it directly, an
 **Known gaps**
 - Firefighters beat flames out by hand. Carrying water would need wells (or a bucket chain from the sea, which is usually too far for a 25-second house fire).
 - Heavy rain sends only the idle home (children included; never soldiers or a missionary) to huddle by the door until it passes; workers keep working, so Rain never costs the player labour. Nobody goes inside, since buildings have no interiors. Weather has no sound yet.
-- Miracle effects are particles and lights; there is no sound yet.
+- Sound is synthesised placeholders only (see Sound); nothing has been checked by ear in the game yet.
 - Buildings now cost about three times as much (Magpie's call), so wood and stone are spent as fast as two gatherers each bring them in. Builders carry 20 at a time so the hauling doesn't take longer than the building.
 - Bodies outside every village's influence lie where they fall for five minutes. Raise the Dead reaches only fresh graves; a great miracle that empties a whole graveyard is still to come.
 - **The first loop** (step 13 playthroughs; partly tuned since):

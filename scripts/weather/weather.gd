@@ -133,6 +133,9 @@ func step(dt: float) -> void:
 		_storm_dread(_effect_elapsed)
 		_soak()
 		_effect_elapsed = 0.0
+		# The island's sound bed: the sea always, the wind as hard as it blows.
+		Sound.set_ambient(&"sea_loop", 0.6)
+		Sound.set_ambient(&"wind_loop", 0.15 + wind.length() / 14.0)
 	if fire:
 		fire.wind = wind
 		fire.dryness = dryness

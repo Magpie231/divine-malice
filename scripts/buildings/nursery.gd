@@ -55,6 +55,7 @@ func fire_extent() -> Vector3:
 
 ## Burns to the ground. The children are now everyone's problem.
 func burn_out() -> void:
+	Sound.play(&"collapse", global_position)
 	Settlement.tell_about(self, Quips.burned_down("Nursery"))
 	Events.terrify(global_position, Balance.FEAR_OF_FIRE, Balance.WITNESS_RADIUS)
 	Effects.scorch(get_parent(), global_position, Vector2(BUILDING_SIZE.x + 2.0, BUILDING_SIZE.z + 2.0))

@@ -16,6 +16,7 @@ var tryst: Dictionary = {}
 var _visual: Node3D
 var _visual_rest := Transform3D.IDENTITY
 var _rocking := false
+var _creak: AudioStreamPlayer3D
 var _rock_time := 0.0
 
 
@@ -40,6 +41,10 @@ func set_rocking(on: bool) -> void:
 	if on == _rocking:
 		return
 	_rocking = on
+	if on:
+		_creak = Sound.attach_loop(self, &"creak_loop")
+	elif _creak and is_instance_valid(_creak):
+		_creak.queue_free()
 	if not on and _visual:
 		_visual.transform = _visual_rest
 
@@ -113,6 +118,7 @@ func on_ignite() -> void:
 
 ## Burns to the ground. The family will have to find somewhere else.
 func burn_out() -> void:
+	Sound.play(&"collapse", global_position)
 	Settlement.tell_about(self, Quips.burned_down("House"))
 	Events.terrify(global_position, Balance.FEAR_OF_FIRE, Balance.WITNESS_RADIUS)
 	Effects.scorch(get_parent(), global_position, Vector2(SIZE.x + 2.0, SIZE.z + 2.0))

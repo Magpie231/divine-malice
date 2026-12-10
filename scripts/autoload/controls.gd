@@ -47,6 +47,7 @@ const DEFAULT_KEYS := {
 	"speed_up": [KEY_EQUAL, KEY_KP_ADD],
 	"speed_down": [KEY_MINUS, KEY_KP_SUBTRACT],
 	"restart": [KEY_ENTER, KEY_KP_ENTER],
+	"mute_sound": [KEY_M],
 }
 
 const DEFAULT_MOUSE := {

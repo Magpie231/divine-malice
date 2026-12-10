@@ -78,6 +78,7 @@ func grab(target: Grabbable) -> void:
 		release()  # Never lose track of something already in the hand.
 	held = target
 	held.grab()
+	Sound.play(&"grab", held.global_position)
 	mode = Mode.HOLDING
 
 
@@ -85,8 +86,10 @@ func release() -> void:
 	if held and is_instance_valid(held):
 		var velocity := throw_velocity(estimate_velocity(_history))
 		if velocity != Vector3.ZERO:
+			Sound.play(&"throw", held.global_position, linear_to_db(clampf(velocity.length() / 25.0, 0.3, 1.0)))
 			held.release(velocity)
 		else:
+			Sound.play(&"drop", pointer)
 			var villager := held as Villager
 			if villager and villager.is_alive():
 				Jobs.assign_from_drop(villager, pointer, pointer_on_water)

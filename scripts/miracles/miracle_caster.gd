@@ -112,6 +112,7 @@ func select(index: int) -> void:
 		build_placer.close_menu()
 		build_placer.stop_placing()
 	selected = index
+	Sound.play(&"click")
 	var kind: MiracleDefs.Kind = MiracleDefs.BAR[index]
 	var verb := ""
 	match MiracleDefs.cast_style(kind):
@@ -188,11 +189,19 @@ func cast(point: Vector3) -> Variant:
 	var reason := check(point)
 	if reason != "":
 		Events.say(reason)
+		Sound.play(&"no_belief")
 		return null
 	var kind: MiracleDefs.Kind = MiracleDefs.BAR[selected]
 	if kind == MiracleDefs.Kind.WIND:
 		return null  # Wind needs a direction: see cast_wind.
 	settlement.spend_belief(cost_at(point))
+	match kind:
+		MiracleDefs.Kind.FIREBALL:
+			Sound.play(&"fireball", god_hand.hold_point() if god_hand else point)
+		MiracleDefs.Kind.LIGHTNING:
+			pass  # The thunder says it all.
+		_:
+			Sound.play(&"cast", point)
 	if MiracleDefs.souls(kind) > 0:
 		_consume_ring(kind)
 	_refresh_bar()

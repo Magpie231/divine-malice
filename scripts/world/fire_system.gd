@@ -88,6 +88,7 @@ func ignite(node: Node3D) -> bool:
 		return false
 	var effect := Effects.flames(node.fire_extent())
 	node.add_child(effect)
+	Sound.attach_loop(effect, &"fire_loop")
 	_burning[node] = {"time": node.burn_duration(), "effect": effect, "fought": 0.0, "fought_age": INF}
 	if node.has_method("on_ignite"):
 		node.on_ignite()

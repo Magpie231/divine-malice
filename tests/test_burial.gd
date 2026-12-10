@@ -52,6 +52,9 @@ func test_an_idle_follower_buries_the_dead() -> void:
 	s.bury_the_dead()
 	check(not digger.is_burying(), "nobody buries a body still warm")
 	body.dead_for = Balance.BURY_DELAY
+	# A frozen body set down outside a physics step can report the jump as
+	# speed for a frame; it is lying still.
+	body.linear_velocity = Vector3.ZERO
 	s.bury_the_dead()
 	check(digger.is_burying() and digger.grave_target == body, "after a while an idle follower comes to bury it")
 	_run([digger], Balance.BURY_TIME + 12.0)

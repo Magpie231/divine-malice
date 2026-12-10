@@ -55,6 +55,7 @@ The game targets the Forward+ renderer. Shaders must still compile on Compatibil
 - Units are metres. Y is up and sea level is y = 0. The island is centred on the origin.
 - Physics layers: 1 terrain, 2 props, 3 villagers, 4 buildings.
 - Input: game code only refers to action names. Default bindings live in `scripts/autoload/controls.gd`.
+- **Sound goes through slots too.** Game code plays sounds by name through the `Sound` autoload (`scripts/autoload/sound.gd`). A recording at `assets/audio/sfx/<name>.ogg` (or `.wav`) replaces the synthesised placeholder in `scripts/audio/sfx_synth.gd` without code changes. New sounds get a name in `SfxSynth.NAMES`, a placeholder recipe, a mix line in `Sound.MIX` and a row in WI-26.
 - **Art goes through asset slots.** Visuals are requested from `scripts/autoload/assets.gd`. If a file exists at a slot's path it is used; otherwise the code builds a procedural placeholder. Adding art never requires a code change, as long as it follows the slot's spec below.
 - Tests live in `tests/test_*.gd`, extend `TestCase`, and use methods named `test_*`.
 - Tuning numbers live in `scripts/sim/balance.gd`. Player-facing text, which must follow the bible's tone, lives in `scripts/sim/quips.gd` and `scripts/sim/names.gd`.
@@ -242,6 +243,55 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Construction:** shown squashed from 0 to full height while being built, like the house. Walkers pass through the yard; only the hut is solid.
 - **Budget:** see the bible (small building row).
 
+### WI-26 · Sound effects
+- **Status:** open. Sound wasn't in Sol/Astra's original brief: Sol/Astra, take it if you can produce audio files; otherwise say so here and Magpie will find another source.
+- **Slots:** `assets/audio/sfx/<name>.ogg` (or `.wav`), one file per name below. Every slot already has a synthesised placeholder, so they can be replaced one at a time, in any order.
+- **Direction:** follow the bible's "Sound" section: small, dry, handmade sounds for the mortals; enormous and slightly ridiculous for the god; no screams; saccharine for the good god; wooden tines for the interface.
+- **Format:** Ogg Vorbis (quality 5 or better) or 16-bit WAV, mono, 44.1 or 48 kHz. Peaks at −1 dBFS at most. Trim silence at the start so sounds land on cue. Loops (`_loop`) must loop seamlessly with no click at the seam. One-shots don't loop.
+- **Levels:** make every one-shot about equally loud at its peak; the game mixes them (`Sound.MIX`). Played in the world they fade with distance from the camera, so keep low end in the big sounds (explosion, thunder, collapse) to carry.
+- **Licences:** original work, or CC0 or another licence that allows a commercial game; list sources and licences in `assets/audio/CREDITS.md`. Nothing recognisable from another game.
+- **Variations** (optional): the game varies pitch slightly on every play. If you want real variants, name them `<name>_2`, `<name>_3` and say so here; that needs a small code change.
+
+| Slot name | Length | What it is |
+|---|---|---|
+| `grab` | 0.2 s | A big hand closing on something: a soft, heavy whump. |
+| `throw` | 0.5 s | A whoosh as the hand flings something. Played louder for harder throws. |
+| `drop` | 0.2 s | Something set down gently. |
+| `thud` | 0.35 s | A villager landing hard but alive: a dull body thump on earth. |
+| `splat` | 0.45 s | A villager landing fatally. Wet, cartoonish, brief. Not gory. |
+| `yelp` | 0.25 s | A villager's startled "hup!" when grabbed. Short, comic, no words. |
+| `cough` | 0.45 s | A dry plague cough, two hacks. |
+| `death` | 0.45 s | A villager dying of anything quiet: a deflating "oof". |
+| `chop` | 0.15 s | An axe biting wood. |
+| `quarry` | 0.3 s | A stone tool chipping rock: a ringing clink. |
+| `dig` | 0.3 s | A spade or hoe in red earth: a scrape and a soft thud. |
+| `hammer` | 0.2 s | A mallet on a wooden post. |
+| `beat` | 0.2 s | A sack beating out flames: a muffled flap. |
+| `deliver` | 0.25 s | A load of goods dropped at the store. |
+| `place` | 0.2 s | A building planned: a wooden tick and a stake knocked in. |
+| `built` | 0.9 s | A building finished: two wooden tine notes, delivered without enthusiasm. |
+| `collapse` | 1.6 s | A clay building burning down and falling in. |
+| `birth` | 0.6 s | A child arriving: a small pop and a bright tine. |
+| `fireball` | 0.7 s | A fireball igniting in the hand: a rising, roaring whoosh. |
+| `explosion` | 2.0 s | A fireball bursting: a heavy boom with a long tail. |
+| `thunder` | 2.8 s | A lightning strike: a sharp crack and a rolling rumble. |
+| `cast` | 1.0 s | Any other miracle cast: something vast and displeased stirring, a low dissonant swell. |
+| `no_belief` | 0.55 s | A miracle refused (no belief, out of reach): a flat, deflating two-note bwomp. |
+| `sacrifice` | 1.7 s | A soul torn out on the altar: a deep swell and an upward rush. Uncanny, not gory. |
+| `raise` | 1.7 s | A body getting up again: an eerie rising whistle, wavering. |
+| `blessing` | 1.5 s | The good god healing or shielding: saccharine rising bell chimes. |
+| `miasma` | 2.3 s | A plague haze released: a low, sickly hiss that swells and fades. |
+| `strike` | 0.3 s | A spear thrust: a quick swish and a thunk. |
+| `good_horn` | 1.0 s | The good god's faithful marching out: a bright, smug two-note call. Heard over the whole map. |
+| `war_drum` | 0.95 s | Your soldiers rallying: three low drum hits. Heard over the whole map. |
+| `click` | 0.08 s | Interface click: a dry wooden tick. |
+| `message` | 0.4 s | A new line in the message feed: a very quiet tine. |
+| `fire_loop` | about 2 s, seamless loop | Anything burning: crackle and low roar. |
+| `rain_loop` | about 2 s, seamless loop | Rain falling from a cloud, heard from above. |
+| `wind_loop` | 4 s, seamless loop | The island's wind bed: low, breathy; the game raises its volume with wind speed. |
+| `sea_loop` | 6 s, seamless loop | Surf on the island's shores, slow swells. |
+| `creak_loop` | about 1.5 s, seamless loop | A house rocking on its posts: a wooden creak, a pause, a creak. Two creaks per loop. |
+
 **WI-06 work tools:** the `beat` loop equips a sack and the `dig` loop equips a spade. The tools are visible only during their matching clip. Saplings (WI-02) use the same trees scaled down to 15% before growing to full size.
 
 **WI-06 women:** every villager is a woman or a man, and the game tells them apart from above by a tall indigo head wrap on women. Until the model has one, the game builds a placeholder wrap and attaches it to the `Head` bone. To replace it, add a mesh named `head_wrap` to `villager.glb`, rigged to the `Head` bone and hidden by default; the game shows it on women and sets its material (bible colour, bleached for the rival, darkened for the undead). Other differences (a wrap skirt, a slighter build) are welcome if they share the rig and clips.
@@ -251,4 +301,4 @@ Each item below has a slot path: when the file appears at that path, the game us
 **Note on the Hellfire great miracle:** its burning stones reuse the fireball model (WI-13) at 0.8 scale, with the fire effect (WI-12) trailing behind them, and each stone bursts with the explosion effect at 4.5 m. No separate asset is needed unless the reuse looks wrong.
 
 ### Coming later (not ready yet)
-The quarry, the woodcutter's camp, animals, fog, further miracle effects, and interface art (including miracle icons for the bar). Each gets a work item with a slot and specs once its system exists in code.
+The quarry, the woodcutter's camp, animals, fog, further miracle effects, interface art (including miracle icons for the bar) and music. Each gets a work item with a slot and specs once its system exists in code.

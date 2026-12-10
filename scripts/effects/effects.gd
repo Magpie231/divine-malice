@@ -145,6 +145,7 @@ static func scorch(parent: Node, point: Vector3, size: Vector2, seconds := 90.0)
 
 ## A fiery blast at [param point], added to [param parent]. Frees itself.
 static func explosion(parent: Node, point: Vector3, radius: float) -> Node3D:
+	Sound.play(&"explosion", point, -4.0 if radius < 5.0 else 0.0)
 	var custom := Assets.instance_or_null(Assets.FX_EXPLOSION)
 	# An unscaled root, so the flash isn't stretched along with the art.
 	var root := Node3D.new()
@@ -187,16 +188,19 @@ static func explosion(parent: Node, point: Vector3, radius: float) -> Node3D:
 ## A soul torn out at [param point]: a column of red sparks rising with a
 ## red flash. [param size] scales it (1 for the altar). Frees itself.
 static func sacrifice(parent: Node, point: Vector3, size := 1.0) -> Node3D:
+	Sound.play(&"sacrifice", point, 0.0 if size >= 1.0 else -6.0)
 	return _soul_burst(parent, point, size, SACRIFICE_COLOR, Assets.FX_SACRIFICE)
 
 
 ## Green wisps rising from a corpse as it gets up again. Frees itself.
 static func raise(parent: Node, point: Vector3) -> Node3D:
+	Sound.play(&"raise", point)
 	return _soul_burst(parent, point, 0.8, RAISE_COLOR, Assets.FX_RAISE)
 
 
 ## Gold motes rising around someone the good god has healed. Frees itself.
 static func blessing(parent: Node, point: Vector3) -> Node3D:
+	Sound.play(&"blessing", point)
 	return _soul_burst(parent, point, 0.7, BLESSING_COLOR, Assets.FX_BLESSING)
 
 
@@ -274,6 +278,7 @@ static func _soul_burst(parent: Node, point: Vector3, size: float, color: Color,
 ## A lightning bolt from [param from] down to [param to], with a flash.
 ## Frees itself after a moment.
 static func bolt(parent: Node, from: Vector3, to: Vector3, seed_value: int) -> Node3D:
+	Sound.play(&"thunder", to)
 	var custom := Assets.instance_or_null(Assets.FX_LIGHTNING)
 	var root := Node3D.new()
 	parent.add_child(root)

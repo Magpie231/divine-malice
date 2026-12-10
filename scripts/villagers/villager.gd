@@ -144,6 +144,7 @@ var _at_fire := false
 var _raid_target: Settlement
 ## Seconds since the hand last let go of them.
 var _since_handled := INF
+var _work_noise := 0.0
 var _replan_wait := -1.0
 var _center_before_offering := Vector3.ZERO
 
@@ -396,6 +397,7 @@ func describe() -> String:
 func die(cause: String) -> void:
 	if not is_alive():
 		return
+	_death_noise(cause)
 	_come_out()  # Nobody dies unseen.
 	tryst_house = null
 	_leave_sickbed()
@@ -518,8 +520,21 @@ func _panic_target() -> void:
 
 # --- Plague and undeath -------------------------------------------------
 
+## A death's sound, by how it happened. Some deaths bring their own (the
+## altar, the miracles); some are quiet.
+func _death_noise(cause: String) -> void:
+	match cause:
+		"splat", "bowled", "crushed":
+			Sound.play(&"splat", global_position)
+		"sacrificed", "ritual", "decayed", "drowned", "lightning":
+			pass
+		_:
+			Sound.play(&"death", global_position)
+
+
 ## The plague's incubation is over: now they're visibly sick.
 func on_sicken() -> void:
+	Sound.play(&"cough", global_position)
 	_model.set_sick(true)
 	_model.flinch()
 	# Off home to be ill, once any load is delivered.
@@ -666,6 +681,8 @@ func grab() -> void:
 	_wandering = false
 	_leave_altar()
 	var already_held := is_held
+	if is_alive() and not already_held:
+		Sound.play(&"yelp", global_position)
 	super()
 	# Fear from a recent handling is the hand's doing, not theirs: grabbing
 	# someone again soon after doesn't make them a better offering.
@@ -1062,6 +1079,7 @@ func _strike(foe: Villager) -> void:
 		return
 	if _model:
 		_model.strike()
+	Sound.play(&"strike", global_position)
 	foe.add_fear(0.3)
 	if _rng.randf() >= Balance.STRIKE_KILL_CHANCE:
 		return
@@ -1164,6 +1182,37 @@ func _physics_process(delta: float) -> void:
 	if is_held or not is_alive():
 		return
 	tick(delta)
+	_make_noise(delta)
+
+
+## The sounds of a working day: tools at work, and coughing.
+func _make_noise(delta: float) -> void:
+	if health == Health.SICK and not indoors and _rng.randf() < delta * 0.12:
+		Sound.play(&"cough", global_position)
+	if not _model.working:
+		_work_noise = 0.0
+		return
+	_work_noise -= delta
+	if _work_noise > 0.0:
+		return
+	_work_noise = _rng.randf_range(0.55, 0.9)
+	var noise := &""
+	if state == State.FIREFIGHTING:
+		noise = &"beat"
+	elif state == State.BURYING:
+		noise = &"dig"
+	else:
+		match job:
+			Jobs.Job.WOODCUTTER:
+				noise = &"chop"
+			Jobs.Job.QUARRIER:
+				noise = &"quarry"
+			Jobs.Job.BUILDER:
+				noise = &"hammer"
+			Jobs.Job.FARMER:
+				noise = &"dig"
+	if noise != &"":
+		Sound.play(noise, global_position)
 
 
 ## Advances this villager's behaviour by [param delta] seconds.
@@ -1215,6 +1264,8 @@ func tick(delta: float) -> void:
 			if settlement == null or settlement.store_for(global_position) == null:
 				state = State.IDLE
 			elif _walk(delta, Balance.CARRY_SPEED if carrying != "" else Balance.WALK_SPEED):
+				if carrying != "":
+					Sound.play(&"deliver", global_position)
 				settlement.add_resource(carrying, carry_amount)
 				carrying = ""
 				carry_amount = 0
@@ -1641,6 +1692,8 @@ func _stand_up() -> void:
 func _on_body_entered(body: Node) -> void:
 	if state != State.AIRBORNE:
 		return
+	if not _landed and _last_speed > 4.0 and _last_speed <= Balance.LETHAL_IMPACT_SPEED:
+		Sound.play(&"thud", global_position, linear_to_db(clampf(_last_speed / Balance.LETHAL_IMPACT_SPEED, 0.3, 1.0)))
 	_landed = true
 	if body is Villager and (body as Villager).is_alive() and _last_speed > Balance.CRUSH_SPEED and not _harmless_flight:
 		(body as Villager).die("bowled")

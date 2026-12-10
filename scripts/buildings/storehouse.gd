@@ -98,6 +98,7 @@ func on_ignite() -> void:
 
 
 func burn_out() -> void:
+	Sound.play(&"collapse", global_position)
 	_scorched = 120.0
 	if settlement:
 		# The goods are pooled across the village's stores: this one held

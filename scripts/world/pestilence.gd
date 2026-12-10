@@ -43,6 +43,7 @@ func _physics_process(delta: float) -> void:
 ## Releases a miasma centred on [param point].
 func release_miasma(point: Vector3, radius := Balance.MIASMA_RADIUS) -> Node3D:
 	var node := Effects.miasma(radius)
+	Sound.play(&"miasma", point)
 	node.position = point
 	add_child(node)
 	_miasmas.append({"node": node, "at": point, "age": 0.0, "radius": radius})

@@ -288,6 +288,7 @@ func send_raid() -> Array[Villager]:
 		return party
 	raids_sent += 1
 	Events.say(Quips.good_raid(party.size(), settlement.village_name))
+	Sound.play(&"good_horn")
 	return party
 
 

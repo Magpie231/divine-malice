@@ -288,6 +288,7 @@ func _update_rain() -> void:
 		_rain = Effects.rain(radius, kind == Kind.STORM)
 		_rain.position.y = -2.0
 		add_child(_rain)
+		Sound.attach_loop(_rain, &"rain_loop", 3.0 if kind == Kind.STORM else 0.0)
 	elif not raining and _rain:
 		_rain.queue_free()
 		_rain = null

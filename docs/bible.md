@@ -25,6 +25,19 @@ The living reference for what this game *is*: its vision, tone, look and convent
 
 **Writing voice:** dry, short and deadpan. Interface text can be wry ("Belief: plentiful. Morale: irrelevant."), but it must stay clear. The joke must never hide the information.
 
+## Sound
+
+**Status: provisional** (Claude's proposal, 2026-12-10, for Magpie to confirm). The game now has synthesised placeholder sounds that follow this direction.
+
+- **The mortals sound small, dry and handmade.** Wood knocks, clay thuds, reed rustles, a spade in red earth. Their tools are close and percussive, never orchestral.
+- **The god sounds enormous and a little ridiculous.** Miracles are low, slow and heavy: a rumble that takes its time, a boom with a long tail. Thunder rolls. A miracle you can't afford gets a flat, deflating "bwomp".
+- **Villagers don't scream.** They yelp when grabbed, go "oof" when they die, and cough when they're sick. The comedy is in the timing: a splat, then the village carrying on.
+- **The good god is saccharine.** Bright little bell chimes for its blessings and a smug two-note call when its faithful set out. Nothing majestic.
+- **Interface sounds are wooden tines** (a kalimba-like plink), quiet and short.
+- **Ambience:** the sea, always; the wind as hard as it blows; rain under rain clouds; crackling fires. A rocking house creaks.
+- **Music:** none yet. If there is music, it should be sparse and percussive, built on the island's own instruments (invented, African-inspired: tuned wood, drums, tines, rattles), never borrowed from a real tradition's songs, and never a recognisable theme from another game.
+- **Originality:** recordings must be original or carry a licence that allows use in a commercial game (CC0 preferred); list the source and licence of anything not made for the game in `assets/audio/CREDITS.md`.
+
 ## Visual style
 
 **Status: Approved** (Magpie, 2026-12-10). The [four WI-05 style frames](art/README.md) establish the visual style and tone for future art.
@@ -134,7 +147,7 @@ Corruption uses purple-black scorch and mauve ash. Exact shader and material val
 - How should corruption spread through terrain and buildings, and how should it affect villagers?
 - Villagers are hard to see from the default camera height. Check whether silhouettes, cloth accents and loads are clear in the approved style. Use the results to tune contrast or camera zoom.
 - Do the good gods have a visible avatar, or only their followers and glowing works?
-- Music and sound direction.
+- Music and sound direction: a provisional direction is in "Sound" above, awaiting Magpie.
 
 ## Change log
 
@@ -172,3 +185,4 @@ Corruption uses purple-black scorch and mauve ash. Exact shader and material val
 - **2026-12-10:** The good village is renamed Olumbeni (Magpie's call: "Mercy Point" was an English name in an African-inspired world). It follows the villager-name rules: invented, soft and open-voweled, pleasant to say, and as smug as a place name can be. Earlier entries here still call it Mercy Point.
 - **2026-12-10:** Food is carried (Magpie's call). Villagers collect a few meals at the store and eat them wherever they are, so hunger shows up as people trudging to the store, and an empty store as a queue with nothing at the end of it.
 - **2026-12-10:** Quarantine (Magpie's call). The pest house is a shabby clay hut in a fenced yard of reed mats, with a yellow-green rag on a pole by the gate. The comedy is the family's relief, not the patient's suffering ("The family has aired the bed.", "Visiting hours are never."). Asked for art as WI-25.
+- **2026-12-10:** Sound (Magpie asked for placeholder SFX). Added a provisional "Sound" section: small, dry, handmade sounds for the mortals; enormous, slightly ridiculous ones for the god; no screams; saccharine chimes for the good god; wooden tines for the interface. Every sound is a synthesised placeholder until recordings arrive through the audio slots (WI-26).

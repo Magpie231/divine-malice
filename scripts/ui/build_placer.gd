@@ -102,6 +102,7 @@ func close_menu() -> void:
 
 
 func start_placing(choice: BuildingDefs.Kind) -> void:
+	Sound.play(&"click")
 	close_menu()
 	kind = choice
 	placing = true

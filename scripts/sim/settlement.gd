@@ -106,6 +106,8 @@ func simulate_life(delta: float) -> void:
 		if not intruders.is_empty():
 			if call_to_arms(intruders) > 0 and _rally_quiet > 30.0:
 				say(Quips.soldiers_rally())
+				if not good:
+					Sound.play(&"war_drum")
 			_rally_quiet = 0.0
 		scatter_from_raiders()
 	for villager in villagers.duplicate():
@@ -600,6 +602,7 @@ func _spare_adult(all_houses: Array[House], target: House, need: int, lonely_ok:
 func spawn_child(house: House, nursery: Nursery = null) -> Villager:
 	var at := nursery.door_point() if nursery else house.door_point()
 	var child := spawn_villager(at, Jobs.Job.NONE, Names.pick(_rng), true)
+	Sound.play(&"birth", at)
 	if nursery:
 		nursery.move_in(child)
 		child.order_move(nursery.yard_point(_rng))
@@ -1037,6 +1040,7 @@ func place_site(kind: BuildingDefs.Kind, at: Vector3, quarter := 0) -> Construct
 			villager.poke()
 	var drafted := _draft_builders(site)
 	say(Quips.site_placed(site.display_name(), drafted))
+	Sound.play(&"place", at)
 	return site
 
 
@@ -1081,6 +1085,7 @@ func _on_site_completed(site: ConstructionSite, building: Node3D) -> void:
 	building.global_transform = site.global_transform
 	_register(building, site.footprint_rect(), BuildingDefs.blocks(site.kind))
 	say(Quips.built(site.display_name()))
+	Sound.play(&"built", building.global_position)
 	building_finished.emit(building)
 
 
