@@ -212,6 +212,15 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **What:** the good god healing someone: gold motes rising gently around a body, about 1.5 seconds. Same rules as WI-17 (one-shot, emitting, origin at the body, built for 1 m; the game scales it by 0.7 and adds a gold flash). Saccharine, not majestic.
 - **Budget:** cheap, like WI-12.
 
+### WI-22 · Barracks
+- **Status:** open
+- **Slot:** `assets/models/buildings/barracks.glb`
+- **What:** where soldiers drill. Footprint 8 × 6 m (long side along X), about 4.5 m to the ridge, door on the +Z side, origin at ground level in the centre. Soldiers drill in two ranks in the yard in front of the door, so keep that side open. The village's clay and stone, made martial and a little ridiculous: sharpened stakes, a weapon rack, and a banner in the god's red (`#F2334D`, emissive or bright). It doesn't burn.
+- **Construction:** shown squashed from 0 to full height while being built, like the house.
+- **Budget:** see the bible (small building row).
+
+**Note on WI-06 (villager), soldiers:** soldiers wear black iron (bible job colours) and the placeholder gives them a tall spear held upright at the right side. A custom model needs a `spear` child (hidden unless the villager is a soldier) or a separate attachment slot, and the `work` animation doubles as drill and as a stabbing blow for now; a `strike` animation would be welcome.
+
 **Note on WI-06 (villager):** a good god's people wear bleached cloth (bible "Good villagers"), with the job colour washed out; on the placeholder the game tints the cloth and wrap. A custom model needs the same tintable `cloth` material, or a `bleached` variant.
 
 **Note on WI-06 (villager):** the plague and undeath change how villagers look. On the placeholder the game tints the skin sallow for the sick and grey-green for the undead, darkens the undead's cloth, holds their arms out in front, and makes them lurch. A custom villager model will need the same: either name its skin material `skin` and cloth material `cloth` so the game can tint them, or add `sick` and `undead` variants. Useful animations: `cough`, and `shamble` (the undead walk). Say which you prefer in WI-06's notes.

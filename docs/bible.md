@@ -104,6 +104,7 @@ Budgets are targets, not hard limits. Go over them when it visibly improves some
 | Builder | `#C7662E` rust orange |
 | Worshipper | `#5E2B73` deep violet |
 | Celebrant | `#9E141F` blood red (kneels in the altar's ring, waiting to be spent) |
+| Soldier | `#241F21` black iron, with a tall spear |
 
 Corruption uses purple-black scorch and mauve ash. Exact shader and material values remain open.
 
@@ -154,3 +155,4 @@ Corruption uses purple-black scorch and mauve ash. Exact shader and material val
 - **2026-12-10:** Step 9 (sacrifice). Altar colours and the celebrant's blood red. Sacrifice stays off-screen in the gory sense: the victim wriggles on the slab, a column of red sparks rises, and the deadpan does the rest ("Ama gave everything. Well, it was taken."). The god gets "full" after several offerings in a row. Onlookers are relieved it wasn't them, which is the joke and the mechanic: a sacrifice eases the despair of those who watch.
 - **2026-12-10:** Step 10 (plague and undeath). Miasma, sickness, undead and raising colours. Plague comedy is social: the neighbours stand further apart ("Everyone nearby has decided they don't know them."). The undead are dry workplace comedy, never horror: "A body gets up again. It is ready for work, and in no hurry."
 - **2026-12-10:** Step 11 (the good god). The rival village is Mercy Point: whitewash, gold and bleached cloth against the evil god's red and dark stone. The good god is never shown, only its interference, and the comedy is its relentless niceness, reported deadpan ("A gentle rain falls on the fires in Mercy Point. How thoughtful."). Defections are the evil god's failure ("Their new god has promised to be nice."); conversion is the village giving up ("Their god has gone quiet, and they are yours now."). A rival's news is prefixed with its name.
+- **2026-12-10:** Step 12 (war). Soldiers wear black iron and carry a tall spear; the barracks is a clay hall ringed with stakes, flying the god's red. War is a massacre played as a workplace report, never a battle: the good villagers run, their god fusses ("A spear glances off Nell. Their god is watching, and fussing."), and the deadpan is in the soldiers' enthusiasm ("They have been told to be thorough."). Soldiers kill; they don't burn. The god does the burning.

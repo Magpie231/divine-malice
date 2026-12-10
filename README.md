@@ -19,6 +19,8 @@ Open the folder in Godot 4.5 or later and press Play.
 | Right-click a building site | Make the selected followers builders |
 | Right-click the temple | Make the selected followers worshippers |
 | Right-click an altar | Make the selected followers celebrants, kneeling ready for a great miracle |
+| Right-click the barracks | Make the selected followers soldiers |
+| Right-click inside a rival village with soldiers selected | Raid it (or set a soldier down there with the hand) |
 | B | Build menu (1, 2… choose, R rotates, left-click plans, Shift plans several, right-click cancels) |
 | 1 to 9 | Take up Fireball, Lightning, Rain, Storm, Wind, Heatwave, Pestilence, Raise the Dead, Hellfire (again, right-click or Esc to put it away). Hellfire also consumes six kneeling celebrants |
 | Left mouse with a miracle | Fireball: make one in the hand, then throw it. Lightning: strike (hold to keep striking). Wind: drag the way it should blow. Others: cast there |

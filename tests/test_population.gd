@@ -124,6 +124,23 @@ func test_a_full_house_lends_an_adult_to_a_lonely_one() -> void:
 	check(lonely.adult_count() == 2 and full.adult_count() == 1, "and it settles there")
 
 
+func test_matchmaking_does_not_shuffle_for_nothing() -> void:
+	var w := _world()
+	var settlement: Settlement = w.settlement
+	var full := settlement.build_house(Vector3(20, 5, 0))
+	var widowed := settlement.build_house(Vector3(-20, 5, 0))
+	for k: int in 2:
+		full.move_in(settlement.spawn_villager(Vector3(20, 5, 4 + k), Jobs.Job.NONE, "P%d" % k))
+		full.move_in(settlement.spawn_villager(Vector3(20, 5, 6 + k), Jobs.Job.NONE, "C%d" % k, true))
+		widowed.move_in(settlement.spawn_villager(Vector3(-20, 5, 6 + k), Jobs.Job.NONE, "W%d" % k, true))
+	var parent := settlement.spawn_villager(Vector3(-20, 5, 4), Jobs.Job.NONE, "Widow")
+	widowed.move_in(parent)
+	await tree.process_frame
+	settlement.assign_homes()
+	check(full.adult_count() == 2 and widowed.adult_count() == 1, "a move that leaves no bed for a child isn't made")
+	check(parent.home == widowed, "the widow stays put")
+
+
 func test_no_children_without_food_or_home() -> void:
 	var w := _world()
 	var settlement: Settlement = w.settlement

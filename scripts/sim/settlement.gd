@@ -42,6 +42,8 @@ var devotion := 0.0
 var awe := 0.0
 ## Set once a good village has been absorbed; it is an empty husk after.
 var is_converted := false
+## The good god watching over this village, if any (a [GoodGod]).
+var guardian: Node
 var stock := {"wood": 0, "stone": 0, "food": 0}
 var villagers: Array[Villager] = []
 var buildings: Array[Node3D] = []
@@ -374,7 +376,8 @@ func _make_one_match() -> bool:
 	var all_houses := houses()
 	for want: int in [1, 0]:
 		for house in all_houses:
-			if house.adult_count() != want or not house.has_room():
+			# Room for the newcomer and still a bed to spare for a child.
+			if house.adult_count() != want or house.residents.size() + 2 > house.capacity:
 				continue
 			var donor := _spare_adult(all_houses, house, want == 1)
 			if donor:
@@ -473,6 +476,15 @@ static func tell(village: Settlement, text: String) -> void:
 		Events.say("In %s: %s" % [village.village_name, text])
 	else:
 		Events.say(text)
+
+
+## The rival village whose influence covers [param point], or null.
+static func hostile_at(scene_tree: SceneTree, point: Vector3) -> Settlement:
+	for node in scene_tree.get_nodes_in_group("rivals"):
+		var rival := node as Settlement
+		if not rival.is_converted and not rival.is_queued_for_deletion() and rival.in_influence(point):
+			return rival
+	return null
 
 
 ## News about [param node]: from whichever village owns it.
@@ -874,14 +886,7 @@ func absorb(other: Settlement) -> void:
 	if other == self or other.is_converted:
 		return
 	other.is_converted = true
-	for villager in other.villagers.duplicate():
-		adopt(villager, true)
-	# The dead too, so that whoever raises them later gets them.
-	for node in get_tree().get_nodes_in_group("corpses"):
-		var body := node as Villager
-		if body and body.settlement == other:
-			other._release_villager(body)
-			_take_villager(body)
+	# Buildings first, so that people keep their homes.
 	for building: Node3D in other._footprints.keys():
 		if not is_instance_valid(building):
 			continue
@@ -890,6 +895,14 @@ func absorb(other: Settlement) -> void:
 		_take_building(building, rect)
 		if building is Temple:
 			(building as Temple).set_good(false)
+	for villager in other.villagers.duplicate():
+		adopt(villager, true)
+	# The dead too, so that whoever raises them later gets them.
+	for node in get_tree().get_nodes_in_group("corpses"):
+		var body := node as Villager
+		if body and body.settlement == other:
+			other._release_villager(body)
+			_take_villager(body)
 	for kind: String in other.stock:
 		add_resource(kind, other.stock[kind])
 		other.stock[kind] = 0

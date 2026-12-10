@@ -26,6 +26,10 @@ const DEATHS := {
 		"%s was struck by lightning. It was not a coincidence.",
 		"%s has been smitten.",
 	],
+	"slain": [
+		"%s has been put to the spear. It was not a fair fight. It was never meant to be.",
+		"%s met one of your soldiers. Briefly.",
+	],
 	"plague": [
 		"%s has died of the plague. Nobody is volunteering to move the body.",
 		"The plague has taken %s. It is not giving them back.",
@@ -242,8 +246,8 @@ static func defected(villager_name: String, village: String) -> String:
 	return "%s has gone to live in %s. Their new god has promised to be nice." % [villager_name, village]
 
 
-static func missionary_left(villager_name: String) -> String:
-	return "%s goes home, pleased with the day's work." % villager_name
+static func missionary_left(villager_name: String, village: String) -> String:
+	return "%s goes home to %s, pleased with the day's work." % [villager_name, village]
 
 
 static func good_rain(village: String) -> String:
@@ -254,3 +258,19 @@ static func good_healed(count: int, village: String) -> String:
 	if count == 1:
 		return "Someone in %s has been cured of the plague. Their god is very hands-on." % village
 	return "%d people in %s have been cured of the plague. Their god is very hands-on." % [count, village]
+
+
+# --- War ----------------------------------------------------------------
+
+static func raid(count: int, village: String) -> String:
+	if count == 1:
+		return "A soldier sets off for %s, alone and very keen." % village
+	return "%d soldiers march on %s. They have been told to be thorough." % [count, village]
+
+
+static func shielded(villager_name: String) -> String:
+	return "A spear glances off %s. Their god is watching, and fussing." % villager_name
+
+
+static func raid_home(count: int) -> String:
+	return "%d soldiers come home. Nobody asks how it went." % count

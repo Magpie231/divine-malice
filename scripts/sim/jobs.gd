@@ -3,7 +3,7 @@ class_name Jobs
 ## orders (a right-click command or a villager dropped by the hand) become
 ## a job.
 
-enum Job { NONE, WOODCUTTER, QUARRIER, FARMER, FISHER, BUILDER, WORSHIPPER, CELEBRANT }
+enum Job { NONE, WOODCUTTER, QUARRIER, FARMER, FISHER, BUILDER, WORSHIPPER, CELEBRANT, SOLDIER }
 
 const NAMES := {
 	Job.NONE: "Idle",
@@ -14,6 +14,7 @@ const NAMES := {
 	Job.BUILDER: "Builder",
 	Job.WORSHIPPER: "Worshipper",
 	Job.CELEBRANT: "Celebrant",
+	Job.SOLDIER: "Soldier",
 }
 
 ## Groups whose members can be worked, by job.
@@ -24,6 +25,7 @@ const SITE_GROUPS := {
 	Job.BUILDER: "sites",
 	Job.WORSHIPPER: "temples",
 	Job.CELEBRANT: "altars",
+	Job.SOLDIER: "barracks",
 }
 
 ## How close to a work site a dropped villager must land to take that job.
@@ -118,6 +120,8 @@ static func job_for(target: Node, point: Vector3, on_water: bool, terrain: Terra
 		return Job.WORSHIPPER
 	if target is Altar:
 		return Job.CELEBRANT
+	if target is Barracks:
+		return Job.SOLDIER
 	if target == null and (on_water or (terrain and terrain.is_shore(point))):
 		return Job.FISHER
 	return Job.NONE
@@ -151,6 +155,9 @@ static func give_order(villager: Villager, target: Node, point: Vector3, on_wate
 ## for work around the new spot. Dropped by an altar, they are laid on it.
 static func assign_from_drop(villager: Villager, point: Vector3, on_water := false) -> Job:
 	_kidnap(villager, point)
+	if villager.job == Job.SOLDIER and Settlement.hostile_at(villager.get_tree(), point):
+		villager.raid(point)  # Set down among the enemy: get on with it.
+		return Job.SOLDIER
 	var site := nearest_site(villager.get_tree(), point, DROP_SNAP_RADIUS, villager.settlement)
 	if site is Altar:
 		villager.offer_to(site as Altar)  # Remembers their job, in case of a reprieve.
@@ -188,7 +195,7 @@ static func _kidnap(villager: Villager, point: Vector3) -> void:
 static func nearest_site(tree: SceneTree, point: Vector3, radius: float, settlement: Settlement = null) -> Node3D:
 	var best: Node3D = null
 	var best_d := radius
-	for group: String in ["trees", "boulders", "fields", "sites", "temples", "altars", "storehouses"]:
+	for group: String in ["trees", "boulders", "fields", "sites", "temples", "altars", "barracks", "storehouses"]:
 		for node in tree.get_nodes_in_group(group):
 			var site := node as Node3D
 			if site.get("is_held") == true:

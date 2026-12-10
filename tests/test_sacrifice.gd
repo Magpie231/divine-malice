@@ -271,3 +271,18 @@ func test_a_reprieved_victim_goes_back_to_work() -> void:
 	check(v.is_offered() and v.job == Jobs.Job.NONE, "on the slab she has no job")
 	v.grab()
 	check(v.job == Jobs.Job.WOODCUTTER and v.work_center.distance_to(Vector3(-30, 5, 20)) < 0.1, "snatched back, she is a woodcutter again")
+
+
+func test_a_victim_whose_altar_vanishes_goes_back_to_work() -> void:
+	var w := _world()
+	var settlement: Settlement = w.settlement
+	var altar: Altar = w.altar
+	var v := _villager(settlement, Vector3(0, 5, 6), "Kwame")
+	await tree.process_frame
+	v.set_job(Jobs.Job.QUARRIER, Vector3(-30, 5, 20))
+	_hand_drop(v, altar.global_position)
+	_run([v], altar, 0.5)
+	check(v.is_offered(), "on the slab")
+	altar.free()
+	_run([v], null, 0.2)
+	check(v.is_alive() and v.job == Jobs.Job.QUARRIER, "the altar gone, he climbs down and goes back to quarrying")

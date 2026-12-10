@@ -45,7 +45,11 @@ The tension: terror increases output now, but despair lowers the birth rate. Squ
   - Each offering gluts the altar: offerings are worth less (down to a fifth) until the god gets peckish again, about a minute per offering. A steady trickle of victims pays better than a queue.
   - Onlookers within 35 m lose a little despair: relief, mostly that it wasn't them. Sacrifice is how a squeezed village lets off steam, and the broken are both the best offerings and the ones the village can spare.
 - **Rituals:** right-click an altar with followers selected and they become **celebrants**, kneeling in a ring of up to eight around it. They mutter a little belief while they wait. A **great miracle** consumes a ring of them at once (six, from whichever altar has the most), on top of its belief cost. Children can't be celebrants.
-- **War:** villagers become soldiers and attack rival villages, which is conquest as an alternative to conversion.
+- **War:** conquest, the alternative to conversion.
+  - **The barracks** (30 wood, 20 stone, 8 × 6 m) drills up to eight **soldiers** in its yard. Order followers to it, or drop them by it. Children can't be soldiers; the undead can.
+  - **Raids:** right-click inside a rival village's influence with soldiers selected (or set a soldier down there with the hand) and they march on it, faster than anyone can run. Each picks the nearest of the rival's people within 35 m of where they were sent and chases them (up to 45 m); each blow frightens, and half of them kill. Soldiers don't burn buildings: arson is the god's job.
+  - **Defence:** the good god turns aside killing blows for 10 belief each, while its belief lasts, and its people run from any raider within 14 m, then go back to work.
+  - With nobody left to attack for 12 seconds, soldiers go home to their barracks. Killing builds awe in the onlookers as any death does, and a village with nobody left in it is yours, buildings and all.
 - **Undead labour:** Raise the Dead turns corpses into workers who don't eat (see Plague and undeath).
 
 ### Miracles (first set)
@@ -104,15 +108,15 @@ Weather is a major system. It is always there, the player shapes it directly, an
 
 ### Rival good gods
 - **Mercy Point** is founded at the start, at least 150 m from your village on the flattest open plain: a store, a field, three houses, a shrine, and nine people in bleached cloth, two of them at prayer. It lives by the same rules as your village (work, meals, births, fear) but its news only reaches you marked with its name, and only when it's yours to care about.
-- **Ownership:** each village works only its own buildings, plus whatever belongs to nobody (trees, rocks, the sea). An order on another village's building just walks your people there. Nobody can build on another village's footprint, but you may build right up to their door.
+- **Ownership:** each village works only its own buildings, plus whatever belongs to nobody (trees, rocks, the sea). An order on another village's building just walks your people there. Nobody can build on another village's footprint, but you may build as close to theirs as to your own (the usual 1.5 m gap).
 - **Devotion** (60% at the start) grows while their worshippers pray, to at most 90%.
 - **Awe:** fear felt by their people builds awe of you: a miracle that frightens the whole village adds about a sixth. Deaths, crashes, fires, plague and grabs all count, as anywhere. Awe fades by about 6% a minute.
 - **Conversion:** when awe overtakes devotion (and is at least 40%), the village goes over to you whole: its people keep their jobs, its worshippers pray to you, the shrine becomes your temple, its store becomes one of yours (people use the nearest store, and the goods are pooled), and its influence is added to yours. A village with nobody left in it is simply yours.
 - **Kidnapping:** carry one of their people into your influence (outside their own) and set them down, and they are yours, and terrified.
 - **The good god** spends its village's belief to look after it:
   - **Healing:** every few seconds it cures its sick and infected, for 5 belief each, with a gold shimmer.
-  - **Rain:** it sends a rain cloud over any fire in its village that isn't already rained on, for 15.
-  - **Missionaries:** every two and a half minutes, for 30, it sends a calm adult to stand by your store for 40 seconds. Your followers within 12 m whose despair is at least 45% may defect (more likely the more they despair; at most two per visit) and walk off to Mercy Point. Kill, sacrifice or kidnap the missionary and the visit is over.
+  - **Rain:** every 15 seconds it sends a rain cloud, upwind of any fire in its village that isn't already rained on, for 15.
+  - **Missionaries:** every two and a half minutes, for 30, it sends a calm adult (not praying) to stand by your store for 40 seconds, then home to their old job. Your followers within 12 m whose despair is at least 45% may defect (more likely the more they despair; at most two per visit) and walk off to Mercy Point to take up their trade there (farming, if their trade was yours: worship, soldiering, building). Kill, sacrifice, kidnap or re-employ the missionary and the visit is over; a missionary who hasn't got there and back in four minutes gives up.
 - Raise the Dead on their corpses and the undead serve you. Their people dying on your altar feed you.
 - *Later:* shields, more than one rival, rivals that build and grow, and conquest by war (step 12).
 
@@ -124,10 +128,12 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - Drag on empty ground to drag the land. Double-click to fly the camera there.
 - Set a villager down by an altar to sacrifice them.
 - Carry one of the good village's people into your influence and set them down to make them yours.
+- Set a soldier down inside a rival village to start a raid there.
 
 **Right mouse: the commanding hand**
 - Click a follower to select them. Drag a box to select a group. Shift adds to the selection. Esc clears it.
-- With followers selected, right-click a target to give the obvious order: a tree, a boulder, a field, a building site, the temple, an altar (to kneel there as celebrants), the sea, the storehouse, or open ground to walk there and wait.
+- With followers selected, right-click a target to give the obvious order: a tree, a boulder, a field, a building site, the temple, an altar (to kneel there as celebrants), the barracks (to become soldiers), the sea, the storehouse, or open ground to walk there and wait.
+- With soldiers selected, right-click inside a rival village to raid it (anyone else selected just walks there).
 
 **Building**
 - B opens the build menu. Pick a building with its button or number key.
@@ -166,7 +172,7 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - [x] **9. Sacrifice.** The altar: sacrifice by hand for belief (worth more from the broken and the terrified, less when the altar is glutted), crude offerings, relief for onlookers. Celebrants kneel in a ring; the Hellfire great miracle consumes six of them.
 - [x] **10. Plague and undeath.** Pestilence: a drifting miasma, incubation, sickness, death or immunity, spread from person to person further downwind, catching corpses, rain clearing it. Raise the Dead: undead labourers who don't eat, feel or pray, and fall apart after eight minutes.
 - [x] **11. The good god.** A rival village with devotion, awe and conversion; ownership of buildings, several stores, kidnapping; the good god heals, rains on fires and sends missionaries who lure away the despairing.
-- [ ] **12. War.** Barracks, soldiers, attacking villages.
+- [x] **12. War.** Barracks and soldiers; raids on rival villages with chasing, killing blows and fleeing villagers; the good god's shields.
 - [ ] **13. First complete loop.** On-screen interface, winning and losing, a tuning pass.
 
 **Known gaps**

@@ -315,7 +315,7 @@ const FEAR_OF_KIDNAP := 0.6
 const GOOD_HEAL_INTERVAL := 4.0
 const GOOD_HEAL_COST := 5.0
 ## The good god's rain on fires: seconds between checks, and its cost.
-const GOOD_RAIN_INTERVAL := 6.0
+const GOOD_RAIN_INTERVAL := 15.0
 const GOOD_RAIN_COST := 15.0
 ## Missionaries: seconds between them, their cost, how long one preaches,
 ## how close they must be, and who listens.
@@ -328,3 +328,30 @@ const MISSIONARY_RADIUS := 12.0
 const DEFECT_DESPAIR := 0.45
 const DEFECT_CHANCE := 0.15
 const MISSIONARY_MAX_CONVERTS := 2
+## A missionary who hasn't got there and back in this long gives up.
+const MISSIONARY_TIMEOUT := 240.0
+
+# War
+const BARRACKS_WOOD := 30
+const BARRACKS_STONE := 20
+const BARRACKS_BUILD_TIME := 30.0
+## Soldiers a barracks drills at once.
+const BARRACKS_SOLDIERS := 8
+## Soldiers march and charge faster than even a terrified villager runs.
+const SOLDIER_SPEED := 1.7
+## How close a soldier must be to strike, seconds between strikes, and the
+## chance each strike kills.
+const STRIKE_REACH := 1.6
+const STRIKE_TIME := 1.0
+const STRIKE_KILL_CHANCE := 0.5
+## How far from the point they were sent to raiders look for victims and
+## buildings to burn, and how far they will chase from where they stand.
+const RAID_RADIUS := 35.0
+const RAID_CHASE := 45.0
+## Seconds with nothing left to attack before raiders go home.
+const RAID_GIVE_UP := 12.0
+## Good villagers run from raiders this close, this far.
+const FLEE_RADIUS := 14.0
+const FLEE_DISTANCE := 12.0
+## Belief the good god spends to turn aside one blow.
+const SHIELD_COST := 10.0

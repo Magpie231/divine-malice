@@ -1,7 +1,8 @@
 class_name GoodGod
 extends Node
 ## The rival good god, who looks after one [Settlement]: it heals the
-## village's sick, rains on its fires, and now and then sends a missionary
+## village's sick, rains on its fires, turns aside soldiers' blows, sends
+## its people running from raiders, and now and then sends a missionary
 ## to talk the evil god's most miserable followers round. It pays for all
 ## of it with its village's belief. It stops once the village is converted.
 
@@ -10,6 +11,8 @@ var settlement: Settlement
 var _heal_timer := 0.0
 var _rain_timer := 0.0
 var _mission_timer := Balance.MISSIONARY_INTERVAL
+var _flee_timer := 0.0
+var _last_shield_message := -INF
 var _rng := RandomNumberGenerator.new()
 
 ## The missionary out now, if any, and how their visit is going.
@@ -18,10 +21,16 @@ var _preach_time := 0.0
 var _converts := 0
 var _arrived := false
 var _going_home := false
+var _mission_age := 0.0
+## The missionary's own job, to go back to afterwards.
+var _home_job := Jobs.Job.NONE
+var _home_center := Vector3.ZERO
 
 
 func _ready() -> void:
 	_rng.seed = 9091
+	if settlement:
+		settlement.guardian = self
 
 
 func _physics_process(delta: float) -> void:
@@ -40,6 +49,10 @@ func step(dt: float) -> void:
 	if _rain_timer <= 0.0:
 		_rain_timer = Balance.GOOD_RAIN_INTERVAL
 		rain_on_fires()
+	_flee_timer -= dt
+	if _flee_timer <= 0.0:
+		_flee_timer = 0.5
+		scatter_from_raiders()
 	if missionary:
 		_tend_mission(dt)
 	else:
@@ -67,6 +80,45 @@ func heal() -> int:
 	return cured
 
 
+## Turns aside a killing blow at [param villager], if the village can pay.
+func shield(villager: Villager) -> bool:
+	if settlement == null or settlement.is_converted or villager.settlement != settlement:
+		return false
+	if not settlement.spend_belief(Balance.SHIELD_COST):
+		return false
+	Effects.blessing(settlement, villager.global_position + Vector3.UP)
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - _last_shield_message > 20.0:
+		_last_shield_message = now
+		Events.say(Quips.shielded(villager.villager_name))
+	return true
+
+
+## The village's people run from any raider near them. Returns how many
+## ran.
+func scatter_from_raiders() -> int:
+	var raiders: Array[Villager] = []
+	for node in settlement.get_tree().get_nodes_in_group("villagers"):
+		var v := node as Villager
+		if v.is_raiding() and v.settlement != settlement:
+			raiders.append(v)
+	if raiders.is_empty():
+		return 0
+	var ran := 0
+	for villager in settlement.villagers:
+		var nearest: Villager = null
+		var nearest_d := Balance.FLEE_RADIUS
+		for raider in raiders:
+			var d := _flat_distance(raider.global_position, villager.global_position)
+			if d < nearest_d:
+				nearest_d = d
+				nearest = raider
+		if nearest and villager.state != Villager.State.MOVING:
+			villager.flee_from(nearest.global_position)
+			ran += 1
+	return ran
+
+
 ## Sends a rain cloud over a fire in the village, if there is one, no rain
 ## is falling on it yet and the village can pay. Returns the cloud.
 func rain_on_fires() -> Cloud:
@@ -76,13 +128,15 @@ func rain_on_fires() -> Cloud:
 		return null
 	for circle in settlement.influence_circles():
 		var center := Vector3(circle.x, 0.0, circle.y)
-		for p in fires.burning_near(center, Balance.INFLUENCE_RADIUS):
+		for p in fires.burning_near(center, circle.z):
 			if weather.rain_at(p) > 0.2:
 				continue
 			if not settlement.spend_belief(Balance.GOOD_RAIN_COST):
 				return null
 			Events.say(Quips.good_rain(settlement.village_name))
-			return weather.spawn_cloud(Cloud.Kind.RAIN, p)
+			# Upwind of the fire, so the wind carries the rain over it.
+			var drift := weather.wind * 4.0
+			return weather.spawn_cloud(Cloud.Kind.RAIN, p - Vector3(drift.x, 0.0, drift.y))
 	return null
 
 
@@ -99,7 +153,9 @@ func send_missionary() -> Villager:
 	for villager in settlement.villagers:
 		if villager.is_child or villager.undead or villager.is_held or villager.broken:
 			continue
-		if villager.job == Jobs.Job.WORSHIPPER or villager.is_offered():
+		if villager.job == Jobs.Job.WORSHIPPER or villager.is_offered() or villager.fear > 0.5:
+			continue
+		if not villager.is_on_foot() or villager.state == Villager.State.RAIDING:
 			continue
 		chosen = villager
 		break
@@ -108,6 +164,9 @@ func send_missionary() -> Villager:
 	settlement.spend_belief(Balance.MISSIONARY_COST)
 	missionary = chosen
 	missionary.missionary = true
+	_home_job = chosen.job
+	_home_center = chosen.work_center
+	_mission_age = 0.0
 	_preach_time = Balance.MISSIONARY_PREACH_TIME
 	_converts = 0
 	_arrived = false
@@ -121,12 +180,18 @@ func _tend_mission(dt: float) -> void:
 	if not is_instance_valid(missionary) or not missionary.is_alive() or missionary.settlement != settlement:
 		_end_mission()  # Killed, or kidnapped.
 		return
+	_mission_age += dt
+	if _mission_age > Balance.MISSIONARY_TIMEOUT or missionary.job != Jobs.Job.NONE:
+		_end_mission()  # Lost, stuck, or set to some other work by the hand.
+		return
 	if missionary.is_held:
 		return
 	if _going_home:
 		var store := settlement.store_for(missionary.global_position)
 		if store == null or _flat_distance(missionary.global_position, store.global_position) < 12.0:
 			_end_mission()
+		elif missionary.state == Villager.State.IDLE:
+			missionary.order_move(store.deposit_point(missionary.global_position))
 		return
 	var player := Settlement.player
 	if player == null or not is_instance_valid(player) or player.storehouse == null:
@@ -162,13 +227,17 @@ func preach(dt: float) -> void:
 			defect(villager)
 
 
-## [param villager] leaves the player for this village.
+## [param villager] leaves the player for this village, and takes up their
+## trade there (a farmer if their trade was the evil god's business).
 func defect(villager: Villager) -> void:
+	var trade := villager.job
+	if trade in [Jobs.Job.WORSHIPPER, Jobs.Job.CELEBRANT, Jobs.Job.SOLDIER, Jobs.Job.BUILDER, Jobs.Job.NONE]:
+		trade = Jobs.Job.FARMER
 	settlement.adopt(villager)
 	_converts += 1
 	var store := settlement.store_for(villager.global_position)
 	if store:
-		villager.order_move(store.deposit_point(villager.global_position))
+		villager.set_job(trade, store.global_position)
 	Events.say(Quips.defected(villager.villager_name, settlement.village_name))
 
 
@@ -178,12 +247,14 @@ func _go_home() -> void:
 	if store:
 		missionary.order_move(store.deposit_point(missionary.global_position))
 	if _arrived:
-		Events.say(Quips.missionary_left(missionary.villager_name))
+		Events.say(Quips.missionary_left(missionary.villager_name, settlement.village_name))
 
 
 func _end_mission() -> void:
 	if missionary and is_instance_valid(missionary):
 		missionary.missionary = false
+		if missionary.is_alive() and missionary.settlement == settlement and missionary.job == Jobs.Job.NONE:
+			missionary.set_job(_home_job, _home_center)  # Back to work.
 	missionary = null
 
 

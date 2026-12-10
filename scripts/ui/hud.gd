@@ -12,6 +12,7 @@ B: build menu (then 1, 2 … to choose, R to rotate, left click to plan it)
   Hellfire also needs 6 celebrants kneeling at an altar: right-click an altar to send them
 Set a follower down on an altar to sacrifice them for belief
 Carry a good villager into your influence and set them down: they are yours
+Soldiers (from the barracks): right-click inside a rival village to raid it
 Grab a cloud with the left mouse to drag it somewhere else
 Middle mouse: rotate and tilt · Wheel: zoom
 WASD / arrows: pan · Q / E: rotate · Home: return home

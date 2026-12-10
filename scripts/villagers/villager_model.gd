@@ -18,6 +18,7 @@ const JOB_COLORS := {
 	Jobs.Job.BUILDER: Color(0.78, 0.40, 0.18),
 	Jobs.Job.WORSHIPPER: Color(0.37, 0.17, 0.45),
 	Jobs.Job.CELEBRANT: Color(0.62, 0.08, 0.12),
+	Jobs.Job.SOLDIER: Color(0.14, 0.12, 0.13),
 }
 const SKIN := Color(0.22, 0.13, 0.09)
 ## Undyed barkcloth and plant fibre.
@@ -55,6 +56,7 @@ var _sick := false
 var _undead := false
 var _cough := 0.0
 var _bleached := false
+var _spear: MeshInstance3D
 
 static var _ring_material: StandardMaterial3D
 static var _carry_meshes: Dictionary = {}
@@ -77,6 +79,34 @@ func _ready() -> void:
 func set_job(job: Jobs.Job) -> void:
 	_job_color = JOB_COLORS.get(job, JOB_COLORS[Jobs.Job.NONE])
 	_apply_tunic()
+	_show_spear(job == Jobs.Job.SOLDIER)
+
+
+## Soldiers carry a tall spear upright at their side (placeholder only).
+func _show_spear(on: bool) -> void:
+	if _custom:
+		return
+	if on and _spear == null:
+		_spear = MeshInstance3D.new()
+		var shaft := CylinderMesh.new()
+		shaft.top_radius = 0.025
+		shaft.bottom_radius = 0.03
+		shaft.height = 2.4
+		_spear.mesh = shaft
+		_spear.position = Vector3(0.38, 1.15, -0.05)
+		_spear.material_override = _flat(Color(0.30, 0.22, 0.15))
+		var tip := MeshInstance3D.new()
+		var cone := CylinderMesh.new()
+		cone.top_radius = 0.0
+		cone.bottom_radius = 0.06
+		cone.height = 0.3
+		tip.mesh = cone
+		tip.position.y = 1.35
+		tip.material_override = _flat(Color(0.75, 0.74, 0.70))
+		_spear.add_child(tip)
+		_rig.add_child(_spear)
+	if _spear:
+		_spear.visible = on
 
 
 ## Fear makes them tremble; despair drains the colour from their clothes

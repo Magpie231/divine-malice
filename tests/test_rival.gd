@@ -218,3 +218,57 @@ func test_rival_news_is_marked() -> void:
 	Settlement.tell(rival, "A thing happened.")
 	Events.message.disconnect(listen)
 	check(heard.size() == 1 and heard[0].begins_with("In Mercy Point"), "a rival's grumbles stay home, its news is marked (%s)" % [heard])
+
+
+func test_a_missionary_goes_back_to_work_and_defectors_find_work() -> void:
+	var w := _world()
+	var player: Settlement = w.player
+	var rival: Settlement = w.rival
+	var god: GoodGod = w.god
+	rival.build_field(Vector3(40, 5, 25))
+	var preacher := _person(rival, Vector3(40, 5, 5), "Preacher", Jobs.Job.FISHER)
+	var miserable := _person(player, Vector3(-40, 5, 6), "Miserable", Jobs.Job.WORSHIPPER)
+	await tree.process_frame
+	miserable.despair = 1.0
+	rival.add_belief(Balance.MISSIONARY_COST)
+	god.send_missionary()
+	check(preacher.job == Jobs.Job.NONE, "a missionary drops their trade")
+	preacher.global_position = Vector3(-38, 5, 5)
+	for _k: int in 90:
+		god.step(0.5)
+	check(miserable.settlement == rival and miserable.job == Jobs.Job.FARMER, "a worshipper who defects becomes a farmer there")
+	preacher.global_position = Vector3(44, 5, 8)  # Walked home.
+	god.step(0.5)
+	check(god.missionary == null and preacher.job == Jobs.Job.FISHER, "home again, the missionary goes back to fishing")
+
+
+func test_a_lost_missionary_gives_up() -> void:
+	var w := _world()
+	var rival: Settlement = w.rival
+	var god: GoodGod = w.god
+	var preacher := _person(rival, Vector3(40, 5, 5), "Lost")
+	await tree.process_frame
+	rival.add_belief(Balance.MISSIONARY_COST * 2.0)
+	god.send_missionary()
+	preacher.global_position = Vector3(0, 5, 50)  # Set down somewhere odd.
+	preacher.state = Villager.State.IDLE
+	for _k: int in int(Balance.MISSIONARY_TIMEOUT / 0.5) + 2:
+		god.step(0.5)
+	check(god.missionary == null, "after a while the mission is over")
+	god._mission_timer = 0.0
+	god.step(0.5)
+	check(god.missionary != null, "and another can be sent")
+
+
+func test_conversion_keeps_homes() -> void:
+	var w := _world()
+	var player: Settlement = w.player
+	var rival: Settlement = w.rival
+	var house := rival.build_house(Vector3(40, 5, 20))
+	var a := _person(rival, Vector3(40, 5, 15), "A")
+	var b := _person(rival, Vector3(41, 5, 15), "B")
+	await tree.process_frame
+	rival.assign_homes()
+	check(a.home == house and b.home == house, "they live together")
+	player.absorb(rival)
+	check(a.home == house and b.home == house and house.residents.size() == 2, "and still do after conversion")
