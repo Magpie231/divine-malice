@@ -85,14 +85,14 @@ func test_builders_finish_a_house() -> void:
 	var w := _world()
 	var settlement: Settlement = w.settlement
 	var terrain: Terrain = w.terrain
-	settlement.add_resource("wood", 25)
-	settlement.add_resource("stone", 12)
+	settlement.add_resource("wood", Balance.HOUSE_WOOD + 5)
+	settlement.add_resource("stone", Balance.HOUSE_STONE + 2)
 	var a := settlement.spawn_villager(Vector3(5, 5, 6), Jobs.Job.NONE, "Agnes")
 	var b := settlement.spawn_villager(Vector3(-5, 5, 6), Jobs.Job.NONE, "Bram")
 	await tree.process_frame
 	var site := settlement.place_site(BuildingDefs.Kind.HOUSE, Vector3(16, 5, 4))
 	check(a.job == Jobs.Job.BUILDER and b.job == Jobs.Job.BUILDER, "idle villagers are drafted as builders")
-	_simulate([a, b], 90.0)
+	_simulate([a, b], 240.0)
 	check(not is_instance_valid(site) or site.is_queued_for_deletion(), "the site is gone")
 	var houses := _houses(settlement)
 	check(houses.size() == 1, "a house stands (%d)" % houses.size())
@@ -112,9 +112,9 @@ func test_builders_wait_for_materials() -> void:
 	_simulate([v], 10.0)
 	check(site.delivered.wood == 0, "nothing to deliver from an empty store")
 	check(v.job == Jobs.Job.BUILDER and v.carrying == "", "the builder waits empty-handed")
-	settlement.add_resource("wood", 20)
-	settlement.add_resource("stone", 10)
-	_simulate([v], 150.0)
+	settlement.add_resource("wood", Balance.HOUSE_WOOD)
+	settlement.add_resource("stone", Balance.HOUSE_STONE)
+	_simulate([v], 400.0)
 	check(_houses(settlement).size() == 1, "once the store fills, the house gets built")
 	check(settlement.stock.wood == 0 and settlement.stock.stone == 0, "using all of it")
 
@@ -139,16 +139,16 @@ func test_hand_delivers_to_a_site() -> void:
 func test_grabbing_a_builder_cancels_the_fetch() -> void:
 	var w := _world()
 	var settlement: Settlement = w.settlement
-	settlement.add_resource("wood", 40)
-	settlement.add_resource("stone", 20)
+	settlement.add_resource("wood", Balance.HOUSE_WOOD * 2)
+	settlement.add_resource("stone", Balance.HOUSE_STONE * 2)
 	var v := settlement.spawn_villager(Vector3(20, 5, 20), Jobs.Job.NONE, "Wat")
 	await tree.process_frame
 	var site := settlement.place_site(BuildingDefs.Kind.HOUSE, Vector3(16, 5, 4))
 	_simulate([v], 0.5)
 	check(v.state == Villager.State.FETCHING, "the builder sets off for materials (state %d)" % v.state)
-	check(site.unclaimed("wood") < 20, "and has promised some wood")
+	check(site.unclaimed("wood") < Balance.HOUSE_WOOD, "and has promised some wood")
 	v.grab()
-	check(site.unclaimed("wood") == 20, "picked up, the promise is cancelled")
+	check(site.unclaimed("wood") == Balance.HOUSE_WOOD, "picked up, the promise is cancelled")
 	check(site.work_slots.count() == 0, "and the work slot is free")
 
 
@@ -172,8 +172,8 @@ func test_draft_skips_children_and_the_broken() -> void:
 func test_builders_travel_to_distant_sites() -> void:
 	var w := _world()
 	var settlement: Settlement = w.settlement
-	settlement.add_resource("wood", 40)
-	settlement.add_resource("stone", 20)
+	settlement.add_resource("wood", Balance.HOUSE_WOOD * 2)
+	settlement.add_resource("stone", Balance.HOUSE_STONE * 2)
 	var v := settlement.spawn_villager(Vector3(-40, 5, 0), Jobs.Job.BUILDER, "Bram")
 	v.work_center = Vector3(-200, 0, 0)  # Told to work somewhere far from any site.
 	await tree.process_frame

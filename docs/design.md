@@ -16,7 +16,7 @@ The tension: terror increases output now, but despair lowers the birth rate. Squ
 
 ### Belief and influence
 - **Belief** is the god's mana. Worshippers praying at the temple produce most of it, and fear multiplies how much they produce (up to three times for a terrified worshipper). Every adult also mutters a little belief your way, temple or not.
-- **The temple** is unique, expensive (40 wood, 60 stone) and holds up to 12 worshippers. Order followers to it, or drop them by it, to make them worshippers.
+- **The temple** is unique, expensive (150 wood, 220 stone) and holds up to 12 worshippers. Order followers to it, or drop them by it, to make them worshippers.
 - **Influence** is the area within 45 m of any of the village's buildings, and 90 m of the temple. You can only build inside it, miracles are only cast inside it (a fireball carried out of it goes out, though a thrown one flies on), and the hand can only grab another god's people inside it. Clouds can be dragged anywhere. A red ribbon on the ground shows its edge while placing buildings.
 
 ### Fear and despair
@@ -29,6 +29,7 @@ The tension: terror increases output now, but despair lowers the birth rate. Squ
 ### Economy and city-building
 - **Resources:** wood (from forests, which grow back slowly; the hand can also deliver uprooted trees), stone (quarries and outcrops; the hand can carry boulders), food (fields and fishing).
 - **The storehouse** holds a settlement's resources. Goods are physically carried, so where you place buildings matters.
+- **Buildings cost a lot:** a house is 60 wood and 40 stone, a field 30 wood, about two minutes of two gatherers' work; the village starts with 90 wood and 60 stone. Wood and stone are what hold a village back, not the space to build.
 - **Buildings:** houses (wood and stone), storehouse, fields, woodcutter's camp, quarry, temple, altar, barracks.
 - **Construction:** place a blueprint, then builders deliver materials and build it. The hand can drop materials straight onto the site.
 
@@ -39,14 +40,14 @@ The tension: terror increases output now, but despair lowers the birth rate. Squ
 - **Children** are small, can't take jobs (orders only move them) and grow up after 4 minutes. They can still be picked up, thrown and, later, spent.
 
 ### Spending people
-- **The altar** (10 wood, 30 stone, 5 × 5 m) can be built more than once. Like any building it spreads the god's influence.
+- **The altar** (40 wood, 100 stone, 5 × 5 m) can be built more than once. Like any building it spreads the god's influence.
 - **Sacrifice:** set a villager down by an altar with the hand and they are laid on the slab. After a short ceremony (1.6 seconds) they die and the god gets a burst of belief: 40 for a calm adult, half that for a child, double for a broken villager, and up to half as much again for one who was terrified before the hand picked them up (the handling and the slab frighten everyone, so they don't count). Snatch them back off the slab before it's over and they live, and go back to their old job.
   - Anyone who dies on the slab some other way (thrown onto it, struck by lightning, burned) counts as a crude offering, for half.
   - Each offering gluts the altar: offerings are worth less (down to a fifth) until the god gets peckish again, about a minute per offering. A steady trickle of victims pays better than a queue.
   - Onlookers within 35 m lose a little despair: relief, mostly that it wasn't them. Sacrifice is how a squeezed village lets off steam, and the broken are both the best offerings and the ones the village can spare.
 - **Rituals:** right-click an altar with followers selected and they become **celebrants**, kneeling in a ring of up to eight around it. They mutter a little belief while they wait. A **great miracle** consumes a ring of them at once (six, from whichever altar has the most), on top of its belief cost. Children can't be celebrants.
 - **War:** conquest, the alternative to conversion.
-  - **The barracks** (30 wood, 20 stone, 8 × 6 m) drills up to eight **soldiers** in its yard. Order followers to it, or drop them by it. Children can't be soldiers; the undead can.
+  - **The barracks** (120 wood, 90 stone, 8 × 6 m) drills up to eight **soldiers** in its yard. Order followers to it, or drop them by it. Children can't be soldiers; the undead can.
   - **Raids:** right-click inside a rival village's influence with soldiers selected (or set a soldier down there with the hand) and they march on it, faster than anyone can run. Each picks the nearest of the rival's people within 35 m of where they were sent and chases them (up to 45 m); each blow frightens, and half of them kill. Soldiers don't burn buildings: arson is the god's job.
   - **Defence:** the good god turns aside killing blows for 10 belief each, while its belief lasts, and its people run from any raider within 14 m, then go back to work.
   - With nobody left to attack for 12 seconds, soldiers go home to their barracks. Killing builds awe in the onlookers as any death does, and a village with nobody left in it is yours, buildings and all.
@@ -96,7 +97,7 @@ Weather is a major system. It is always there, the player shapes it directly, an
   - **The storehouse** doesn't burn down (the village couldn't survive it) but loses 40% of its share of the village's wood and food (the goods are pooled across its stores), and can't catch again for two minutes.
   - **The temple** is stone and doesn't burn.
   - **Villagers** catch from flames beside them. A burning villager drops everything and runs, for the sea if it's near enough to see, otherwise wherever panic takes them. Reaching the water puts them out; otherwise they die after about seven seconds. Everyone nearby is frightened.
-- **Fighting fires:** when one of a village's buildings (a house, field, store or building site) catches, up to four of its followers within 50 m, the nearest first, run over and beat at the flames with sacks and earth. Worshippers and celebrants keep praying, and anyone the god has sent somewhere keeps going. While it is being fought a fire burns at half speed; about twelve person-seconds of beating puts out a house, up to four times that for a field. Firefighters catch fire a tenth as readily as anyone else, but they do catch, and a burning firefighter runs off and spreads it. Nobody fights tree fires.
+- **Fighting fires:** when one of a village's buildings (a house, field, store or building site) catches, up to four of its followers within 50 m, the nearest first, run over and beat at the flames with sacks and earth. Worshippers and celebrants keep praying, and anyone the god has sent somewhere keeps going. While it is being fought a fire burns at half speed; about twenty person-seconds of beating puts out a house, up to four times that for a field. Firefighters catch fire a tenth as readily as anyone else, but they do catch, and a burning firefighter runs off and spreads it. Nobody fights tree fires.
 - **Weather as a resource:** a good god's village in a drought is ripe for a fire. Your own fields need rain. Timing your weather is part of being a competent tyrant.
 - **Open questions for Magpie:** the first version makes moving clouds by hand free and charges belief for summoning weather. Is that the right split? How fast should weather change on its own (now: wind every minute or so, wet and dry spells every few minutes)? Are there seasons?
 
@@ -195,7 +196,7 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - Firefighters beat flames out by hand. Carrying water would need wells (or a bucket chain from the sea, which is usually too far for a 25-second house fire).
 - Rain doesn't send villagers indoors and storms don't frighten them beyond their lightning. Weather has no sound yet.
 - Miracle effects are particles and lights; there is no sound yet.
-- After the step 13 tuning, food is tight but wood and stone still pile up in a village left alone: in a half-hour test about 530 wood and 550 stone went unspent. Uses for them (bigger buildings, upkeep, offerings) would help more than slower gathering.
+- Buildings now cost about three times as much (Magpie's call), so wood and stone are spent as fast as two gatherers each bring them in. Builders carry 20 at a time so the hauling doesn't take longer than the building.
 - Bodies outside every village's influence lie where they fall for five minutes. Graves are only scenery: Raise the Dead can't reach into them (a later great miracle could).
 - The sick keep working (at half pace); nobody goes home to be ill. A quarantine, or the sick being sent home to infect their families, would be the next step.
 - Villagers eat from the store wherever they are. Walking home or to the store to eat would be more physical, at the cost of a lot of walking.
@@ -203,5 +204,5 @@ Weather is a major system. It is always there, the player shapes it directly, an
   - War is the quick win: five soldiers empty Mercy Point about a minute after the raid starts, a few minutes into the game. The good village has nine people, doesn't grow much, and its god can only shield.
   - Awe is the slow win: your influence has to reach Mercy Point first (it starts at least 150 m away).
   - The game is hard to lose. Nothing but the player threatens the village; missionaries take at most two of the despairing every two and a half minutes. Losing means spending everyone yourself, or starving them (eight soldiers out of eleven starved a village in seven minutes).
-- Wood no longer runs out (trees grow back; in a 25-minute test the forest held at its starting size while two woodcutters worked), so wood and stone pile up all the more.
+- Wood no longer runs out: trees grow back, and in a 25-minute test the forest held at its starting size while two woodcutters worked.
 - Paths use a 2 m grid, so walkers keep a little more clearance from walls than they need. Villagers don't avoid each other.

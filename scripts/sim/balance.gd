@@ -9,7 +9,7 @@ const WANDER_RADIUS := 7.0
 
 # Work
 ## Most a builder carries from the store at once.
-const CARRY_CAPACITY := 10
+const CARRY_CAPACITY := 20
 ## Seconds of work for one load, and the loads brought back. Tuned in
 ## step 13 so that one food worker feeds about four mouths, and the
 ## starting crew only just keeps up: idle hands need putting to work.
@@ -33,7 +33,7 @@ const STONE_PER_RADIUS_CUBED := 30.0
 # Fighting fires
 ## Person-seconds of beating it takes to put out a house-sized fire (bigger
 ## fires take up to four times as long).
-const FIRE_FIGHT_EFFORT := 12.0
+const FIRE_FIGHT_EFFORT := 20.0
 ## How many followers fight one fire, and how far they come from.
 const FIREFIGHTERS_PER_FIRE := 4
 const FIREFIGHT_RADIUS := 50.0
@@ -85,13 +85,13 @@ const DROWN_DEPTH := 1.5
 const CORPSE_LIFETIME := 300.0
 
 # Construction
-const HOUSE_WOOD := 20
-const HOUSE_STONE := 10
+const HOUSE_WOOD := 60
+const HOUSE_STONE := 40
 ## Builder-seconds of work once the materials are on site.
 const HOUSE_BUILD_TIME := 20.0
 ## Residents per house (used from step 4, population).
 const HOUSE_CAPACITY := 4
-const FIELD_WOOD := 8
+const FIELD_WOOD := 30
 const FIELD_BUILD_TIME := 8.0
 ## How many builders can work one site at once.
 const SITE_BUILDERS := 4
@@ -104,8 +104,8 @@ const BUILD_MAX_RISE := 3.0
 const SHORTAGE_MESSAGE_INTERVAL := 20.0
 
 # Faith
-const TEMPLE_WOOD := 40
-const TEMPLE_STONE := 60
+const TEMPLE_WOOD := 150
+const TEMPLE_STONE := 220
 const TEMPLE_BUILD_TIME := 45.0
 ## How many villagers can worship at the temple at once.
 const TEMPLE_WORSHIPPERS := 12
@@ -204,8 +204,8 @@ const GUST_MAX := 30.0
 const GUST_TIME := 45.0
 
 # Sacrifice
-const ALTAR_WOOD := 10
-const ALTAR_STONE := 30
+const ALTAR_WOOD := 40
+const ALTAR_STONE := 100
 const ALTAR_BUILD_TIME := 20.0
 ## Belief from one calm adult sacrificed on the altar, before the
 ## multipliers below.
@@ -339,8 +339,8 @@ const CHILD_SCALE := 0.62
 
 # Settlement
 const STARTING_VILLAGERS := 10
-const STARTING_WOOD := 30
-const STARTING_STONE := 20
+const STARTING_WOOD := 90
+const STARTING_STONE := 60
 const STARTING_FOOD := 60
 
 # Rival good gods
@@ -387,8 +387,8 @@ const MISSIONARY_MAX_CONVERTS := 2
 const MISSIONARY_TIMEOUT := 240.0
 
 # War
-const BARRACKS_WOOD := 30
-const BARRACKS_STONE := 20
+const BARRACKS_WOOD := 120
+const BARRACKS_STONE := 90
 const BARRACKS_BUILD_TIME := 30.0
 ## Soldiers a barracks drills at once.
 const BARRACKS_SOLDIERS := 8
