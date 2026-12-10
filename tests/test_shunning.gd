@@ -118,6 +118,8 @@ func test_the_sick_go_home_and_come_back_when_well() -> void:
 		v.tick(0.1)
 	check(v.global_position.distance_to(house.door_point()) < 3.5, "and lie by the door (%.1f m)" % v.global_position.distance_to(house.door_point()))
 	check(v.state == Villager.State.IDLE and v.job == Jobs.Job.WOODCUTTER, "still a woodcutter, just not today")
+	check(not v.fight_fire(house), "nobody sends them to fight fires")
+	check(v.is_bedridden(), "they are bedridden, so no one sends them to dig graves either")
 	v.health = Villager.Health.IMMUNE
 	v.on_recover()
 	check(v.state == Villager.State.TO_WORK, "well again, back to the trees")

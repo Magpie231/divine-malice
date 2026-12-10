@@ -107,3 +107,22 @@ func test_someone_spawned_between_physics_steps_stays_where_they_were_put() -> v
 	var v := s.spawn_villager(Vector3(30, 5, -20), Jobs.Job.NONE, "Placed")
 	await physics_frames(2)
 	check(v.global_position.distance_to(Vector3(30, 5, -20)) < 0.5, "not snapped back to the origin (%s)" % v.global_position)
+
+
+func test_a_homeless_adult_does_not_keep_a_child_from_a_cot() -> void:
+	var w := _world()
+	var s: Settlement = w.settlement
+	var house := s.build_house(Vector3(10, 5, 0))
+	var nursery := s.build_nursery(Vector3(20, 5, 15))
+	await tree.process_frame
+	for k: int in house.capacity:
+		var v := s.spawn_villager(house.door_point(), Jobs.Job.NONE, "Tenant%d" % k)
+		v.set_physics_process(false)
+		house.move_in(v)
+	var adult := s.spawn_villager(Vector3(0, 5, 10), Jobs.Job.NONE, "Outside")
+	var child := s.spawn_villager(Vector3(0, 5, 12), Jobs.Job.NONE, "Small", true)
+	for v in [adult, child]:
+		v.set_physics_process(false)
+	s.assign_homes()
+	check(not adult.has_home(), "the houses are full, so the adult stays out")
+	check(child.home == nursery, "but the child still gets a cot")

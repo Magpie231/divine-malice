@@ -129,7 +129,9 @@ func train_defender() -> Villager:
 	for villager in settlement.villagers:
 		if villager.is_child or villager.undead or villager.is_held or villager.broken or villager.missionary:
 			continue
-		if villager.job in [Jobs.Job.WORSHIPPER, Jobs.Job.SOLDIER] or not villager.is_on_foot():
+		if villager.job in [Jobs.Job.WORSHIPPER, Jobs.Job.SOLDIER] or not villager.is_on_foot() or villager.fear > 0.5:
+			continue
+		if villager.state in [Villager.State.FIREFIGHTING, Villager.State.BURYING, Villager.State.RAIDING] or villager.is_bedridden():
 			continue
 		chosen = villager
 		if villager.job == Jobs.Job.NONE:
@@ -236,7 +238,7 @@ func send_missionary() -> Villager:
 	for villager in settlement.villagers:
 		if villager.is_child or villager.undead or villager.is_held or villager.broken:
 			continue
-		if villager.job == Jobs.Job.WORSHIPPER or villager.is_offered() or villager.fear > 0.5:
+		if villager.job in [Jobs.Job.WORSHIPPER, Jobs.Job.SOLDIER] or villager.is_offered() or villager.fear > 0.5:
 			continue
 		if not villager.is_on_foot() or villager.state == Villager.State.RAIDING:
 			continue

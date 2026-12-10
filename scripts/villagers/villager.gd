@@ -433,6 +433,11 @@ func on_recover() -> void:
 		_next_task()  # Back to work.
 
 
+## Whether they are lying sick at home (and so not to be sent anywhere).
+func is_bedridden() -> bool:
+	return _bedridden()
+
+
 ## Visibly sick, with a home to be sick in (the good god's missionary
 ## keeps going).
 func _bedridden() -> bool:
@@ -441,7 +446,8 @@ func _bedridden() -> bool:
 
 ## Whether rain is falling here hard enough to send someone idle home.
 func _caught_in_rain() -> bool:
-	if undead or not has_home():
+	# The good god's missionary and anyone's soldiers stay at their posts.
+	if undead or missionary or job == Jobs.Job.SOLDIER or not has_home():
 		return false
 	return Engine.get_physics_frames() - rained_on_frame <= Weather.RAIN_MEMORY_FRAMES
 
@@ -654,6 +660,8 @@ func raid(point: Vector3) -> bool:
 func defend(point: Vector3) -> bool:
 	if is_defending():
 		return true
+	if not _is_on_foot():
+		return false  # Just set down, or worse: called again next time.
 	if not raid(point):
 		return false
 	_raid_target = null
@@ -668,7 +676,7 @@ func is_defending() -> bool:
 ## Sends them to beat out the fire on [param target] (one of their
 ## village's buildings). Returns whether they went.
 func fight_fire(target: Node3D) -> bool:
-	if not is_alive() or burning or is_child or broken or state not in [State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.FETCHING, State.DELIVERING]:
+	if not is_alive() or burning or is_child or broken or _bedridden() or state not in [State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.FETCHING, State.DELIVERING]:
 		return false
 	_release_site()
 	_wandering = false
@@ -1080,6 +1088,7 @@ func _next_task() -> void:
 		if _flat(global_position, home.door_point()) > 3.0:
 			_go_home_sick()
 		else:
+			_release_site()
 			state = State.IDLE
 			_search_cooldown = Balance.WORK_RETRY_DELAY
 		return

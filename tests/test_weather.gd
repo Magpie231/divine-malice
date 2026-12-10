@@ -354,3 +354,23 @@ func test_the_idle_shelter_from_the_rain() -> void:
 		wet._tick_idle(0.1)
 	var now := wet._flat(wet.global_position, house.door_point())
 	check(now < start - 10.0, "and hurry towards the door (%.1f m to %.1f m)" % [start, now])
+
+
+func test_missionaries_and_soldiers_stay_out_in_the_rain() -> void:
+	var w := _world()
+	var s: Settlement = w.settlement
+	var house := s.build_house(Vector3(20, 5, -15))
+	var preacher := s.spawn_villager(Vector3(-12, 5, 2), Jobs.Job.NONE, "Preacher")
+	var guard := s.spawn_villager(Vector3(-10, 5, 2), Jobs.Job.NONE, "Guard")
+	var idler := s.spawn_villager(Vector3(-14, 5, 2), Jobs.Job.NONE, "Idler")
+	await tree.process_frame
+	for v in [preacher, guard, idler]:
+		v.set_physics_process(false)
+		v.home = house
+		house.residents.append(v)
+		v.rained_on_frame = Engine.get_physics_frames()
+	preacher.missionary = true
+	guard.job = Jobs.Job.SOLDIER
+	check(idler._caught_in_rain(), "the idle run for home")
+	check(not preacher._caught_in_rain(), "a missionary keeps preaching in the wet")
+	check(not guard._caught_in_rain(), "and a soldier keeps their post")

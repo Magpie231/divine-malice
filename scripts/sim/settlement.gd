@@ -430,7 +430,7 @@ func assign_homes() -> void:
 					best_d = d
 					best = house
 		if best == null:
-			break
+			continue  # No bed for this one; a child further on may still get a cot.
 		best.move_in(villager)
 	_match_lonely()
 
@@ -659,7 +659,7 @@ func bury_the_dead() -> void:
 		var best: Villager = null
 		var best_d := Balance.BURY_RADIUS
 		for villager in villagers:
-			if villager.state != Villager.State.IDLE or villager.is_child or villager.broken or villager.missionary:
+			if villager.state != Villager.State.IDLE or villager.is_child or villager.broken or villager.missionary or villager.is_bedridden():
 				continue
 			var d := _flat_distance(villager.global_position, body.global_position)
 			if d < best_d:
