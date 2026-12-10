@@ -43,6 +43,8 @@ var awe := 0.0
 var _fire_timer := 0.0
 var _guard_timer := 0.0
 var _quarantine_quiet := 0.0
+var _rioting := false
+var _riot_quiet := 0.0
 ## Trades whose workers died, waiting for someone to take them up.
 var _vacancies: Array[Dictionary] = []
 var _tryst_quiet := 0.0
@@ -99,6 +101,7 @@ func simulate_life(delta: float) -> void:
 		bury_the_dead()
 		repair_buildings()
 		visit_graves()
+		despair_acts(1.0)
 		if not _vacancies.is_empty():
 			fill_vacancies()
 	_rally_quiet += delta
@@ -1549,6 +1552,101 @@ static func mix_generations(people: Array[Villager], rng: RandomNumberGenerator)
 		var share := (k + rng.randf()) / people.size()
 		villager.age = minf(lerpf(Balance.CHILD_GROWTH_TIME, Balance.STARTING_AGE_MAX, share), villager.lifespan - Balance.OLD_AGE_MIN * 0.5)
 		villager.refresh_look()
+
+
+## What the despairing do (the player's village only; a good god keeps its
+## people content): desert to a good village, riot against the god's
+## buildings, or, broken, offer themselves at an altar. [param dt] is the
+## seconds since the last look.
+func despair_acts(dt: float) -> void:
+	if good or not is_inside_tree():
+		return
+	_riot_check(dt)
+	_desertions(dt)
+	_volunteers(dt)
+
+
+func rioters() -> Array[Villager]:
+	var out: Array[Villager] = []
+	for villager in villagers:
+		if villager.is_rioting():
+			out.append(villager)
+	return out
+
+
+func _riot_check(dt: float) -> void:
+	if not rioters().is_empty():
+		return
+	if _rioting:
+		_rioting = false
+		_riot_quiet = Balance.RIOT_COOLDOWN
+		say(Quips.riot_over())
+	_riot_quiet -= dt
+	if _riot_quiet > 0.0:
+		return
+	var crowd: Array[Villager] = []
+	for villager in villagers:
+		if villager.despair >= Balance.RIOT_DESPAIR and not villager.broken and not villager.is_child and not villager.undead:
+			crowd.append(villager)
+	if crowd.size() < Balance.RIOT_MIN_CROWD or crowd.size() < adult_count() * Balance.RIOT_SHARE:
+		return
+	# They blame the god: its temple first, then an altar, then the store.
+	var target: Node3D = temple()
+	if target == null and not altars().is_empty():
+		target = altars()[0]
+	if target == null:
+		target = storehouse
+	if target == null:
+		return
+	var joined := 0
+	for villager in crowd:
+		if villager.join_riot(target):
+			joined += 1
+	if joined > 0:
+		_rioting = true
+		say(Quips.riot(joined, building_word(target)))
+		Sound.play(&"crowd_scream", target.global_position, -8.0)
+
+
+func _desertions(dt: float) -> void:
+	var refuge: Settlement = null
+	var best := INF
+	for node in get_tree().get_nodes_in_group("rivals"):
+		var rival := node as Settlement
+		if rival and rival.good and not rival.is_converted and rival.guardian and rival.storehouse:
+			var d := _flat_distance(rival.storehouse.global_position, storehouse.global_position if storehouse else Vector3.ZERO)
+			if d < best:
+				best = d
+				refuge = rival
+	if refuge == null:
+		return
+	for villager in villagers.duplicate():
+		if villager.despair < Balance.DESERT_DESPAIR or villager.broken or villager.is_child or villager.undead:
+			continue
+		if not villager.is_on_foot() or villager.is_rioting() or villager.state == Villager.State.RAIDING or villager.is_held:
+			continue
+		var chance: float = Balance.DESERT_CHANCE * (villager.despair - Balance.DESERT_DESPAIR) / (1.0 - Balance.DESERT_DESPAIR)
+		if _rng.randf() < chance * dt:
+			say(Quips.deserted(villager.villager_name, refuge.village_name))
+			refuge.guardian.defect(villager, false)
+
+
+func _volunteers(dt: float) -> void:
+	var all := altars()
+	if all.is_empty():
+		return
+	for villager in villagers:
+		if not villager.broken or villager.state != Villager.State.IDLE or _rng.randf() >= Balance.VOLUNTEER_CHANCE * dt:
+			continue
+		var nearest: Altar = null
+		var best := Balance.VOLUNTEER_REACH
+		for altar in all:
+			var d := _flat_distance(altar.global_position, villager.global_position)
+			if d < best:
+				best = d
+				nearest = altar
+		if nearest:
+			villager.volunteer(nearest)
 
 
 ## The dead's housemates nearby go and kneel by the body.

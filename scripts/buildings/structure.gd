@@ -65,6 +65,7 @@ var _shader_materials: Array[ShaderMaterial] = []
 var _fallen := false
 var _rng := RandomNumberGenerator.new()
 var _last_crumble := -INF
+var _battered := 0.0  # Blows since the last chip knocked out of the wall.
 
 
 ## Gives [param node] a structure. [param tough] scales how much it takes
@@ -131,6 +132,26 @@ func hit(point: Vector3, velocity: Vector3, mass: float) -> float:
 	var away := velocity.normalized() if velocity.length() > 0.1 else Vector3.UP
 	_burst(surface, away * clampf(velocity.length() * 0.35, 3.0, 12.0), clampi(roundi(4.0 + damage * 16.0), 4, 16))
 	_crumble(surface)
+	_hurt(damage)
+	return damage
+
+
+## A blow from someone standing at [param from], such as a rioter's stick:
+## a little damage, and every few blows a chip knocked out of the wall.
+func batter(from: Vector3, damage: float) -> float:
+	if _fallen:
+		return 0.0
+	damage /= toughness
+	_battered += damage
+	if _battered >= Balance.BATTER_CHIP:
+		_battered = 0.0
+		var surface := _surface_point(from, center() - from)
+		_add_hole(surface, 0.55)
+		_burst(surface, (from - surface).normalized() * 3.0, 4)
+		var now := Time.get_ticks_msec() / 1000.0
+		if now - _last_crumble > 0.15:
+			_last_crumble = now
+			Sound.play(&"crumble", surface, -6.0)
 	_hurt(damage)
 	return damage
 

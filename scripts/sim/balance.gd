@@ -460,6 +460,40 @@ const MISSIONARY_RADIUS := 12.0
 ## Despair a follower needs before they will listen to a missionary, and
 ## the chance per second, per unit of despair, that they defect.
 const DEFECT_DESPAIR := 0.45
+## Despair's consequences in the player's village.
+## Desertion: a follower with despair over DESERT_DESPAIR walks off to the
+## nearest good village of their own accord, with a chance per second of
+## up to DESERT_CHANCE (at full despair).
+const DESERT_DESPAIR := 0.7
+const DESERT_CHANCE := 0.004
+## Riots: when at least RIOT_MIN_CROWD followers, and RIOT_SHARE of the
+## adults, have despair over RIOT_DESPAIR (the broken excepted), they riot
+## at the god's temple (else an altar, else the store). Each blow
+## (every RIOT_BLOW_TIME seconds) does RIOT_BLOW_DAMAGE (less to tough
+## buildings, see TOUGHNESS), may set it alight
+## (RIOT_TORCH_CHANCE) and eases the rioter's despair by RIOT_RELIEF. A
+## rioter goes home once their despair is down to RIOT_CALM or their fear
+## is up to RIOT_SCATTER_FEAR. Riots are RIOT_COOLDOWN seconds apart. Blows
+## stop doing damage once the building is down to RIOT_FLOOR of its
+## integrity (a torch can still burn it).
+const RIOT_DESPAIR := 0.6
+const RIOT_MIN_CROWD := 4
+const RIOT_SHARE := 0.3
+const RIOT_BLOW_TIME := 1.5
+const RIOT_BLOW_DAMAGE := 0.01
+const RIOT_TORCH_CHANCE := 0.0015
+const RIOT_RELIEF := 0.012
+const RIOT_CALM := 0.35
+const RIOT_SCATTER_FEAR := 0.6
+const RIOT_COOLDOWN := 120.0
+const RIOT_FLOOR := 0.4
+## A wall loses a chip (a small hole) for every BATTER_CHIP of battering.
+const BATTER_CHIP := 0.04
+## The broken offer themselves: each idle broken follower within
+## VOLUNTEER_REACH metres of an altar walks to it and lies down on the slab,
+## with a chance per second of VOLUNTEER_CHANCE.
+const VOLUNTEER_CHANCE := 0.008
+const VOLUNTEER_REACH := 120.0
 const DEFECT_CHANCE := 0.15
 const MISSIONARY_MAX_CONVERTS := 2
 ## A missionary who hasn't got there and back in this long gives up.

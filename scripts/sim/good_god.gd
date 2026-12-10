@@ -529,7 +529,7 @@ func preach(dt: float) -> void:
 
 ## [param villager] leaves the player for this village, and takes up their
 ## trade there (a farmer if their trade was the evil god's business).
-func defect(villager: Villager) -> void:
+func defect(villager: Villager, announce := true) -> void:
 	var trade := villager.job
 	if trade in [Jobs.Job.WORSHIPPER, Jobs.Job.CELEBRANT, Jobs.Job.SOLDIER, Jobs.Job.BUILDER, Jobs.Job.NONE]:
 		trade = Jobs.Job.FARMER
@@ -538,7 +538,8 @@ func defect(villager: Villager) -> void:
 	var store := settlement.store_for(villager.global_position)
 	if store:
 		villager.set_job(trade, store.global_position)
-	Events.say(Quips.defected(villager.villager_name, settlement.village_name))
+	if announce:
+		Events.say(Quips.defected(villager.villager_name, settlement.village_name))
 
 
 func _go_home() -> void:

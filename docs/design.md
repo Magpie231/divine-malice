@@ -24,7 +24,11 @@ The tension: terror increases output now, but despair lowers the birth rate. Squ
 - **Fear** comes from what villagers see: a death nearby (starvation frightens less than a splat), a neighbour picked up by the hand, being picked up themselves, or something thrown crashing down near them. Miracles will add more. Fear fades over a few minutes.
 - Fear makes villagers work and walk up to 60% faster and pray up to three times as hard. Frightened villagers flinch and tremble.
 - **Despair** grows while fear stays above half, and fades slowly once it drops. It drains the colour from a villager's clothes and lowers their house's birth rate (to a tenth at full despair).
-- At 85% despair a villager **breaks**: they drop their work and sit staring until despair falls to 60%. Later: despairing villagers defect to the good gods or riot, and broken villagers make the most valuable sacrifices.
+- At 85% despair a villager **breaks**: they drop their work and sit staring until despair falls to 60%. Broken villagers already make the most valuable sacrifices (see Spending people).
+- **Desertion:** above 70% despair, a villager of yours may slip away to the nearest good village that still has its god, walking out of your influence and becoming one of theirs. With no rival left there is nowhere to run.
+- **Riots:** when at least four of your adults despair above 60% and they are three in ten of the village, they riot. A mob marches on the temple (or an altar, or the store if there is neither), batters it with sticks, knocking chips out of the walls (never below 40% of its strength: ten rioters get there in about a minute and a half), and now and then sets it alight. Each blow lets out a little despair; a rioter goes home when theirs falls to 35%, or when something frightens them badly enough (fear over 60%: a fireball, a grab, a death). A village won't riot again for two minutes after one ends. The broken don't riot; they can't be bothered.
+- **Volunteers:** now and then one of the broken walks to the nearest altar (within 120 m) and lies down on it, waiting their turn if it is busy. The offering counts as theirs: they are still broken, so it is worth the most.
+- Riots and the walk to the altar aren't saved; on loading, rioters and volunteers go back to work.
 
 ### Economy and city-building
 - **Resources:** wood (from forests, which grow back slowly; the hand can also deliver uprooted trees), stone (quarries and outcrops; the hand can carry boulders), food (fields and fishing).
@@ -240,6 +244,7 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - [x] **16. Village life.** Paths worn by feet, old age and elders, mourning and grave visits, trades passed on at death; overlapping generations so villages renew themselves; the good god puts its idle hands to work.
 - [x] **17. Plague as a weapon.** Pestilence reaches anywhere at a price; the good god cures only the visibly sick, one at a time; plague builds awe anywhere and shakes a good village's devotion.
 - [x] **18. More great miracles.** Open the Graves raises a whole graveyard; Bloodlust sends soldiers into a frenzy past the good god's shields. The miracle bar grows to eleven.
+- [x] **19. Despair has consequences.** The despairing desert to the good god, riot against the temple, and the broken lie down on the altar of their own accord.
 
 **Known gaps**
 - Buildings break and burn away as a whole: there are no separate walls and roofs to fall in, and nothing inside a house to see through a hole but darkness.

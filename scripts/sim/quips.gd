@@ -208,6 +208,25 @@ static func grown_old(villager_name: String) -> String:
 	return "%s has grown old. Nobody has offered them a chair." % villager_name
 
 
+## A riot breaks out at one of the god's buildings.
+static func riot(count: int, building_word: String) -> String:
+	return "%d of your followers are rioting at the %s. They have brought sticks, and grievances." % [count, building_word]
+
+
+static func riot_over() -> String:
+	return "The riot is over. Everyone has gone back to work feeling slightly better, and slightly worse."
+
+
+## A despairing follower walks off to a good village.
+static func deserted(villager_name: String, village: String) -> String:
+	return "%s has packed a small bundle and set off for %s. Nobody tried to stop them." % [villager_name, village]
+
+
+## A broken follower lies down on the altar of their own accord.
+static func volunteered(villager_name: String) -> String:
+	return "%s has lain down on the altar of their own accord. They would like it to be over." % villager_name
+
+
 ## Someone takes up a dead worker's trade.
 static func takes_up(heir: String, dead: String, job: Jobs.Job) -> String:
 	match job:

@@ -109,6 +109,14 @@ func cancel(villager: Villager) -> void:
 	_victims.erase(villager)
 
 
+## Whether someone is on the slab now.
+func is_busy() -> bool:
+	for key in _victims.keys():
+		if is_instance_valid(key):
+			return true
+	return false
+
+
 func has_victim(villager: Villager) -> bool:
 	return _victims.has(villager)
 

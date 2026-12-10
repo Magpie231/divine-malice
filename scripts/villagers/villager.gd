@@ -15,7 +15,7 @@ signal died(villager: Villager, cause: String)
 ## A corpse got up again (Raise the Dead).
 signal risen(villager: Villager)
 
-enum State { IDLE, TO_WORK, WORKING, TO_STORE, MOVING, FETCHING, DELIVERING, PLACING, HELD, AIRBORNE, OFFERED, RAIDING, FIREFIGHTING, BURYING, TRYST, DEAD, REPAIRING, MOURNING }
+enum State { IDLE, TO_WORK, WORKING, TO_STORE, MOVING, FETCHING, DELIVERING, PLACING, HELD, AIRBORNE, OFFERED, RAIDING, FIREFIGHTING, BURYING, TRYST, DEAD, REPAIRING, MOURNING, RIOTING, VOLUNTEERING }
 
 ## Plague: well, carrying it unknowing, sick, or recovered for good.
 enum Health { WELL, INCUBATING, SICK, IMMUNE }
@@ -74,6 +74,13 @@ var age := 0.0
 var lifespan := Balance.ELDER_AGE + Balance.OLD_AGE_MAX
 ## The names of housemates they have lost, whose graves they visit.
 var bereaved: Array[String] = []
+## The god's building a rioter is beating, where they stand to do it, and
+## the time to their next blow.
+var riot_target: Node3D = null
+var _riot_spot := Vector3.INF
+var _riot_blow := 0.0
+## The altar a broken villager is walking to, to lie down on of their own accord.
+var _volunteer_altar: Altar = null
 ## Where they kneel while mourning, and what they kneel facing.
 var _mourn_at := Vector3.INF
 var _mourn_focus := Vector3.ZERO
@@ -1206,6 +1213,107 @@ func _tick_mourning(delta: float) -> void:
 		_next_task()
 
 
+# --- Despair -------------------------------------------------------------
+
+## Joins a riot against [param target], one of the god's buildings. Returns
+## whether they went.
+func join_riot(target: Node3D) -> bool:
+	if not is_alive() or undead or is_child or broken or missionary or is_held or indoors or burning:
+		return false
+	if state not in [State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.FETCHING, State.MOVING]:
+		return false
+	_release_site()
+	_wandering = false
+	riot_target = target
+	var structure := Structure.of(target)
+	var c := structure.center() if structure else target.global_position
+	var a := _rng.randf() * TAU
+	_riot_spot = c + Vector3(cos(a), 0.0, sin(a)) * ((structure.reach() if structure else 3.0) + 0.5)
+	if terrain:
+		_riot_spot.y = terrain.height_at(_riot_spot.x, _riot_spot.z)
+	_dest = _riot_spot
+	_riot_blow = _rng.randf_range(0.2, 1.5)
+	state = State.RIOTING
+	return true
+
+
+func is_rioting() -> bool:
+	return state == State.RIOTING and is_alive()
+
+
+func _tick_riot(delta: float) -> void:
+	if riot_target == null or not is_instance_valid(riot_target) or riot_target.is_queued_for_deletion() \
+			or fear >= Balance.RIOT_SCATTER_FEAR or despair <= Balance.RIOT_CALM:
+		_stop_rioting()
+		return
+	if _flat(global_position, _riot_spot) > 1.0 and not _walk(delta, Balance.WALK_SPEED * 1.2):
+		return
+	var structure := Structure.of(riot_target)
+	_face(structure.center() if structure else riot_target.global_position)
+	_model.working = true
+	_riot_blow -= delta
+	if _riot_blow > 0.0:
+		return
+	_riot_blow = Balance.RIOT_BLOW_TIME * _rng.randf_range(0.8, 1.2)
+	Sound.play(&"hammer", global_position, -4.0)
+	if structure and structure.integrity > Balance.RIOT_FLOOR:
+		# Past the floor the blows are only for show: a riot vents, it doesn't demolish.
+		structure.batter(global_position + Vector3.UP * 1.2, Balance.RIOT_BLOW_DAMAGE)
+	despair = maxf(despair - Balance.RIOT_RELIEF, 0.0)  # It helps, a little.
+	if FireSystem.current and _rng.randf() < Balance.RIOT_TORCH_CHANCE:
+		FireSystem.current.ignite(riot_target)
+
+
+func _stop_rioting() -> void:
+	riot_target = null
+	_riot_spot = Vector3.INF
+	_model.working = false
+	if state == State.RIOTING:
+		state = State.IDLE
+	_next_task()
+
+
+## A broken villager walks to [param altar] to lie down on it of their own
+## accord. Returns whether they went.
+func volunteer(altar: Altar) -> bool:
+	if not is_alive() or undead or is_child or not broken or is_held or indoors or burning or missionary:
+		return false
+	if state != State.IDLE or carrying != "":
+		return false
+	_volunteer_altar = altar
+	_dest = altar.global_position + (global_position - altar.global_position).normalized() * (altar.footprint_radius() + 0.8)
+	if terrain:
+		_dest.y = terrain.height_at(_dest.x, _dest.z)
+	state = State.VOLUNTEERING
+	return true
+
+
+func is_volunteering() -> bool:
+	return state == State.VOLUNTEERING and is_alive()
+
+
+func _tick_volunteering(delta: float) -> void:
+	var altar := _volunteer_altar
+	if altar == null or not is_instance_valid(altar) or altar.is_queued_for_deletion() or not broken:
+		_volunteer_altar = null
+		state = State.IDLE
+		_next_task()
+		return
+	if _flat(global_position, _dest) > 1.0 and not _walk(delta, Balance.WALK_SPEED * 0.8):
+		return
+	if altar.is_busy():
+		return  # Waiting their turn.
+	_volunteer_altar = null
+	fear_before_hand = fear
+	offer_to(altar)
+	_place_from = global_position
+	_place_to = altar.to_global(Vector3(0.0, Altar.SLAB_TOP + 0.15, -0.95))
+	_timer = PLACE_TIME
+	state = State.PLACING
+	if settlement:
+		settlement.say(Quips.volunteered(villager_name))
+
+
 ## Buried by [param digger]: gone, with a grave where they lay.
 func lay_to_rest(digger: Villager) -> void:
 	var at := global_position
@@ -1569,6 +1677,10 @@ func tick(delta: float) -> void:
 			_tick_repairing(delta)
 		State.MOURNING:
 			_tick_mourning(delta)
+		State.RIOTING:
+			_tick_riot(delta)
+		State.VOLUNTEERING:
+			_tick_volunteering(delta)
 		State.MOVING:
 			if _walk(delta, Balance.WALK_SPEED):
 				state = State.IDLE
@@ -1607,7 +1719,7 @@ func is_on_foot() -> bool:
 func _is_on_foot() -> bool:
 	if indoors:
 		return false
-	return state in [State.TRYST, State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.MOVING, State.FETCHING, State.DELIVERING, State.RAIDING, State.FIREFIGHTING, State.BURYING]
+	return state in [State.TRYST, State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.MOVING, State.FETCHING, State.DELIVERING, State.RAIDING, State.FIREFIGHTING, State.BURYING, State.REPAIRING, State.MOURNING, State.RIOTING, State.VOLUNTEERING]
 
 
 func _next_task() -> void:
