@@ -148,13 +148,16 @@ func selected_kind() -> int:
 
 
 ## What the selected miracle costs at [param point]. Lightning is free
-## under a storm cloud: the storm is doing the work.
+## under a storm cloud: the storm is doing the work. A miracle that can be
+## sent beyond the god's influence costs more out there.
 func cost_at(point: Vector3) -> float:
 	if selected < 0:
 		return 0.0
 	var kind: MiracleDefs.Kind = MiracleDefs.BAR[selected]
 	if kind == MiracleDefs.Kind.LIGHTNING and Weather.current and Weather.current.storm_at(point):
 		return 0.0
+	if MiracleDefs.casts_far(kind) and settlement and not settlement.in_influence(point):
+		return MiracleDefs.cost(kind) * Balance.FAR_CAST_COST
 	return MiracleDefs.cost(kind)
 
 
@@ -163,10 +166,10 @@ func check(point: Vector3) -> String:
 	if selected < 0 or settlement == null:
 		return "No miracle in hand."
 	var kind: MiracleDefs.Kind = MiracleDefs.BAR[selected]
-	if not settlement.in_influence(point):
+	if not settlement.in_influence(point) and not MiracleDefs.casts_far(kind):
 		return Quips.out_of_reach()
 	if settlement.belief < cost_at(point):
-		return Quips.no_belief(MiracleDefs.display_name(kind), roundi(MiracleDefs.cost(kind)))
+		return Quips.no_belief(MiracleDefs.display_name(kind), roundi(cost_at(point)))
 	if kind in [MiracleDefs.Kind.RAIN, MiracleDefs.Kind.STORM, MiracleDefs.Kind.WIND, MiracleDefs.Kind.HEATWAVE] and Weather.current == null:
 		return "The sky is not listening."
 	if kind == MiracleDefs.Kind.PESTILENCE and Pestilence.current == null:

@@ -259,6 +259,13 @@ func test_casting_costs_belief_and_needs_influence() -> void:
 	check_near(settlement.belief, 100.0, 0.01, "and a failed cast costs nothing")
 	caster.select(caster.selected)
 	check(caster.selected == -1, "choosing it again puts it away")
+	# The plague alone goes beyond the god's influence, at twice the price.
+	var pest := Pestilence.new()
+	add(pest)
+	caster.select(MiracleDefs.BAR.find(MiracleDefs.Kind.PESTILENCE))
+	check_near(caster.cost_at(Vector3(200, 0, 200)), Balance.PESTILENCE_COST * Balance.FAR_CAST_COST, 0.01, "Pestilence costs more far away")
+	check(caster.cast(Vector3(200, 0, 200)) != null, "but it can be sent there")
+	check_near(settlement.belief, 100.0 - Balance.PESTILENCE_COST * Balance.FAR_CAST_COST, 0.01, "at twice the price")
 
 
 func test_switching_miracle_stops_repeat_strikes() -> void:

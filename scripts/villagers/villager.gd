@@ -437,7 +437,8 @@ func die(cause: String) -> void:
 		FireSystem.current.extinguish(self)
 	burning = false
 	remove_from_group("flammable")
-	Events.terrify(global_position, Balance.FEAR_OF_DEATH * (0.4 if cause == "starved" else 1.0), Balance.WITNESS_RADIUS)
+	# A quiet death frightens less; a plague death is known for the god's work.
+	Events.terrify(global_position, Balance.FEAR_OF_DEATH * (0.4 if cause in ["starved", "old age"] else 1.0), Balance.WITNESS_RADIUS, cause == "plague")
 	carrying = ""
 	carry_amount = 0
 	remove_from_group("villagers")

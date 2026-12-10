@@ -281,6 +281,9 @@ const HELLFIRE_KILL_RADIUS := 1.6
 
 # Plague
 const PESTILENCE_COST := 35.0
+## A miracle sent beyond the god's influence (only Pestilence can be) costs
+## this many times as much.
+const FAR_CAST_COST := 2.0
 const MIASMA_RADIUS := 8.0
 const MIASMA_TIME := 45.0
 ## Miasma drifts at this share of the wind speed.
@@ -416,6 +419,9 @@ const GOOD_BELIEF_MAX := 200.0
 const DEVOTION_START := 0.6
 const DEVOTION_PER_WORSHIPPER := 0.0002
 const DEVOTION_MAX := 0.9
+## Devotion a good village loses for each of its people who dies of the
+## plague (their god didn't cure them).
+const PLAGUE_DEVOTION_LOSS := 0.04
 ## Awe gained per unit of fear felt, averaged over the village, and how
 ## fast it fades (per second).
 const AWE_PER_FEAR := 0.3
@@ -424,9 +430,11 @@ const AWE_DECAY := 0.0015
 const AWE_TO_CONVERT := 0.4
 ## Fear felt by a villager stolen from their village.
 const FEAR_OF_KIDNAP := 0.6
-## The good god's healing: seconds between rounds, and belief per cure.
+## The good god's healing of the visibly sick (it can't see the plague while it
+## incubates): seconds between rounds, belief per cure, and cures per round.
 const GOOD_HEAL_INTERVAL := 4.0
-const GOOD_HEAL_COST := 5.0
+const GOOD_HEAL_COST := 15.0
+const GOOD_HEALS_PER_ROUND := 1
 ## The good god's rain on fires: seconds between checks, and its cost.
 const GOOD_RAIN_INTERVAL := 15.0
 const GOOD_RAIN_COST := 15.0

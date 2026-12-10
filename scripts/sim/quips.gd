@@ -387,6 +387,11 @@ static func good_healed(count: int, village: String) -> String:
 	return "%d people in %s have been cured of the plague. Their god is very hands-on." % [count, village]
 
 
+## The good god can't pay for any more cures.
+static func good_out_of_cures(village: String) -> String:
+	return "%s's god has run out of cures. The coughing continues without supervision." % village
+
+
 # --- War ----------------------------------------------------------------
 
 static func raid(count: int, village: String) -> String:

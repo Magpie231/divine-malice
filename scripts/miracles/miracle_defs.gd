@@ -23,7 +23,8 @@ const DEFS := {
 	Kind.STORM: {"name": "Storm", "cost": Balance.STORM_COST, "cast": Cast.PLACED, "color": Color(0.55, 0.50, 0.80)},
 	Kind.WIND: {"name": "Wind", "cost": Balance.WIND_COST, "cast": Cast.DRAG, "color": Color(0.80, 0.85, 0.80)},
 	Kind.HEATWAVE: {"name": "Heatwave", "cost": Balance.HEATWAVE_COST, "cast": Cast.PLACED, "color": Color(1.0, 0.75, 0.3)},
-	Kind.PESTILENCE: {"name": "Pestilence", "cost": Balance.PESTILENCE_COST, "cast": Cast.PLACED, "color": Color(0.62, 0.70, 0.22)},
+	# The plague goes wherever it is sent, influence or not (at a price).
+	Kind.PESTILENCE: {"name": "Pestilence", "cost": Balance.PESTILENCE_COST, "cast": Cast.PLACED, "color": Color(0.62, 0.70, 0.22), "far": true},
 	Kind.RAISE_DEAD: {"name": "Raise the Dead", "cost": Balance.RAISE_DEAD_COST, "cast": Cast.PLACED, "color": Color(0.45, 0.85, 0.55)},
 	# Great miracles also consume a ring of celebrants kneeling at an altar.
 	Kind.HELLFIRE: {"name": "Hellfire", "cost": Balance.HELLFIRE_COST, "cast": Cast.PLACED, "color": Color(0.95, 0.25, 0.15), "souls": Balance.RITUAL_SIZE},
@@ -39,6 +40,12 @@ static func display_name(kind: Kind) -> String:
 
 static func cost(kind: Kind) -> float:
 	return DEFS[kind].cost
+
+
+## Whether [param kind] can be cast beyond the god's influence (costing
+## Balance.FAR_CAST_COST times as much out there).
+static func casts_far(kind: Kind) -> bool:
+	return DEFS[kind].get("far", false)
 
 
 static func cast_style(kind: Kind) -> Cast:

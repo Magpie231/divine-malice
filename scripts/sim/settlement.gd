@@ -217,7 +217,7 @@ func scatter_from_raiders() -> int:
 
 ## Frightens everyone within [param radius] of [param point]: up to
 ## [param amount] fear, less towards the edge.
-func terrify(point: Vector3, amount: float, radius: float) -> void:
+func terrify(point: Vector3, amount: float, radius: float, signed := false) -> void:
 	var felt := 0.0
 	for villager in villagers:
 		if not villager.is_alive():
@@ -227,7 +227,7 @@ func terrify(point: Vector3, amount: float, radius: float) -> void:
 			var before := villager.fear
 			villager.add_fear(amount * (1.0 - 0.5 * d / radius))
 			felt += villager.fear - before  # The terrified can't get much more so.
-	if good and felt > 0.0 and _awed_by_player(point):
+	if good and felt > 0.0 and (_awed_by_player(point) or (signed and player != null and is_instance_valid(player) and player != self)):
 		# Awe is how much of the village saw it, and how bad it was.
 		awe = minf(awe + felt / maxf(adult_count() + child_count(), 1.0) * Balance.AWE_PER_FEAR, 1.0)
 
@@ -1472,6 +1472,9 @@ func absorb(other: Settlement) -> void:
 func _on_villager_died(villager: Villager, cause: String) -> void:
 	villagers.erase(villager)
 	villager_died.emit(villager, cause)
+	if good and cause == "plague" and not is_converted:
+		# Their god let one of them die of it: faith wavers.
+		devotion = maxf(devotion - Balance.PLAGUE_DEVOTION_LOSS, 0.0)
 	if cause == "ritual":
 		return  # The ritual announces itself, once for the whole ring.
 	var altar := altar_at(get_tree(), villager.global_position)

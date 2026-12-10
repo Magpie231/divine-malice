@@ -191,6 +191,56 @@ func test_the_good_god_heals() -> void:
 	check(god.heal() == 1 and patient.health == Villager.Health.IMMUNE, "with belief, the sick are cured for good")
 
 
+func test_the_good_god_cannot_see_the_plague_until_it_shows() -> void:
+	var w := _world()
+	var rival: Settlement = w.rival
+	var god: GoodGod = w.god
+	var carrier := _person(rival, Vector3(40, 5, 5), "Carrier")
+	await tree.process_frame
+	rival.add_belief(Balance.GOOD_BELIEF_MAX)
+	carrier.health = Villager.Health.INCUBATING
+	check(god.heal() == 0 and carrier.health == Villager.Health.INCUBATING, "a carrier who doesn't show it yet goes uncured")
+
+
+func test_an_outbreak_drains_the_good_god() -> void:
+	var w := _world()
+	var rival: Settlement = w.rival
+	var god: GoodGod = w.god
+	var sick: Array[Villager] = []
+	for k: int in 6:
+		sick.append(_person(rival, Vector3(36 + k * 2, 5, 5), "Sick%d" % k))
+	await tree.process_frame
+	rival.add_belief(Balance.GOOD_HEAL_COST * 4.0)
+	for v in sick:
+		v.health = Villager.Health.SICK
+		v.health_time = 60.0
+	sick[3].health_time = 1.0
+	check(god.heal() == 1, "it tends one patient at a time")
+	check(sick[3].health == Villager.Health.IMMUNE, "the nearest to death first")
+	for _k: int in 5:
+		god.heal()
+	check(rival.belief < Balance.GOOD_HEAL_COST, "it spends all its belief on them")
+	var left := 0
+	for v in sick:
+		if v.health == Villager.Health.SICK:
+			left += 1
+	check(left == 2, "and the rest are left to it (%d)" % left)
+
+
+func test_the_plague_awes_a_rival_wherever_it_strikes() -> void:
+	var w := _world()
+	var player: Settlement = w.player
+	var rival: Settlement = w.rival
+	for k: int in 4:
+		_person(rival, Vector3(40 + k * 2, 5, 5), "Villager%d" % k)
+	await tree.process_frame
+	check(not player.in_influence(Vector3(42, 5, 5)), "the rival is out of the player's reach")
+	Events.terrify(Vector3(42, 5, 5), 0.5, 10.0)
+	check(rival.awe == 0.0, "an ordinary fright out there is just a bad day")
+	Events.terrify(Vector3(42, 5, 5), 0.5, 10.0, true)
+	check(rival.awe > 0.0, "the plague is known for the evil god's work, anywhere")
+
+
 func test_the_dead_of_a_good_village_rise_for_you() -> void:
 	var w := _world()
 	var player: Settlement = w.player
@@ -284,3 +334,16 @@ func test_conversion_keeps_homes() -> void:
 	check(a.home == house and b.home == house, "they live together")
 	player.absorb(rival)
 	check(a.home == house and b.home == house and house.residents.size() == 2, "and still do after conversion")
+
+
+func test_an_uncured_plague_death_shakes_devotion() -> void:
+	var w := _world()
+	var rival: Settlement = w.rival
+	var victim := _person(rival, Vector3(40, 5, 5), "Victim")
+	var other := _person(rival, Vector3(44, 5, 5), "Other")
+	await tree.process_frame
+	var before := rival.devotion
+	other.die("splat")
+	check_near(rival.devotion, before, 0.0001, "an ordinary death leaves faith alone")
+	victim.die("plague")
+	check_near(rival.devotion, before - Balance.PLAGUE_DEVOTION_LOSS, 0.0001, "a plague death their god let happen shakes it")

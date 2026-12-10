@@ -12,6 +12,7 @@ Right mouse: select a follower · drag a box to select many (Shift adds)
 B: build menu (then 1, 2 … to choose, R to rotate, left click to plan it)
 1 to 9: miracles; left click to cast (right click or Esc puts it away)
   Hellfire also needs 6 celebrants kneeling at an altar: right-click an altar to send them
+  Pestilence reaches anywhere: beyond your influence it costs twice as much
 Set a follower down on an altar to sacrifice them for belief
 Grab a good villager where your influence reaches, set them down in it: they are yours
 Soldiers (from the barracks): right-click inside a rival village to raid it
@@ -122,6 +123,9 @@ func _process(delta: float) -> void:
 			if not rival.is_converted:
 				text += "\n%s: %d souls, devotion %d%%, awe of you %d%%" % [
 					rival.village_name, rival.living_count(), roundi(rival.devotion * 100.0), roundi(rival.awe * 100.0)]
+				var rival_sick: int = rival.sick_count()
+				if rival_sick > 0:
+					text += ", %d sick" % rival_sick
 		_resources.text = text
 		_resources.size.x = 0  # Let it re-fit, then re-centre.
 		_resources.position.x = (get_viewport().get_visible_rect().size.x - _resources.size.x) * 0.5

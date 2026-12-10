@@ -47,7 +47,7 @@ func release_miasma(point: Vector3, radius := Balance.MIASMA_RADIUS) -> Node3D:
 	node.position = point
 	add_child(node)
 	_miasmas.append({"node": node, "at": point, "age": 0.0, "radius": radius})
-	Events.terrify(point, Balance.FEAR_OF_MIRACLE * 0.5, Balance.MIRACLE_FEAR_RADIUS * 0.5)
+	Events.terrify(point, Balance.FEAR_OF_MIRACLE * 0.5, Balance.MIRACLE_FEAR_RADIUS * 0.5, true)
 	return node
 
 
@@ -139,7 +139,7 @@ func _advance_illness(v: Villager, dt: float) -> void:
 		v.health = Villager.Health.SICK
 		v.health_time = Balance.PLAGUE_SICK_TIME * _rng.randf_range(0.8, 1.2)
 		v.on_sicken()
-		Events.terrify(v.global_position, Balance.FEAR_OF_PLAGUE, Balance.WITNESS_RADIUS * 0.5)
+		Events.terrify(v.global_position, Balance.FEAR_OF_PLAGUE, Balance.WITNESS_RADIUS * 0.5, true)
 		if _report_cooldown <= 0.0:
 			_report_cooldown = 15.0
 			Settlement.tell(v.settlement, Quips.fell_sick(v.villager_name))

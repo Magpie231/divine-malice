@@ -17,6 +17,7 @@ var _mission_timer := Balance.MISSIONARY_INTERVAL
 var _flee_timer := 0.0
 var _train_timer := 0.0
 var _idle_timer := 0.0
+var _out_of_cures := false  # Said once, until it can pay again.
 var _raid_timer := Balance.GOOD_RAID_FIRST
 ## Raiding parties sent so far: each is one stronger than the last.
 var raids_sent := 0
@@ -92,12 +93,22 @@ func step(dt: float) -> void:
 
 ## Cures the village's sick and those still incubating, as far as its
 ## belief goes. Returns how many were cured.
+## A good god only sees suffering: those still carrying it unknowing are
+## left alone until it shows. It tends them one at a time (GOOD_HEALS_PER_ROUND),
+## the nearest to death first, so a big enough outbreak outruns it.
 func heal() -> int:
-	var cured := 0
+	var patients: Array[Villager] = []
 	for villager in settlement.villagers:
-		if villager.health != Villager.Health.SICK and villager.health != Villager.Health.INCUBATING:
-			continue
+		if villager.health == Villager.Health.SICK and villager.is_alive():
+			patients.append(villager)
+	patients.sort_custom(func(a: Villager, b: Villager) -> bool: return a.health_time < b.health_time)
+	var cured := 0
+	var unpaid := 0
+	for villager in patients:
+		if cured >= Balance.GOOD_HEALS_PER_ROUND:
+			break
 		if not settlement.spend_belief(Balance.GOOD_HEAL_COST):
+			unpaid += 1
 			break
 		villager.health = Villager.Health.IMMUNE
 		villager.on_recover()
@@ -105,6 +116,9 @@ func heal() -> int:
 		cured += 1
 	if cured > 0:
 		Events.say(Quips.good_healed(cured, settlement.village_name))
+	if unpaid > 0 and not _out_of_cures:
+		Events.say(Quips.good_out_of_cures(settlement.village_name))
+	_out_of_cures = unpaid > 0
 	return cured
 
 
