@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/effects/textures/haze.png" id="1_d6mcw"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p4rv7"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("1_d6mcw")
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_fj0mt"]
+material = SubResource("StandardMaterial3D_p4rv7")
+size = Vector2(0.67, 1.34)
+
+[sub_resource type="Curve" id="Curve_itmv6"]
+_limits = [0.0, 2.0, 0.0, 1.0]
+_data = [Vector2(0, 0.66), 0.0, 0.0, 0, 0, Vector2(0.33333334, 0.86), 0.0, 0.0, 0, 0, Vector2(0.6666667, 1.1), 0.0, 0.0, 0, 0, Vector2(1, 1.21), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="Gradient" id="Gradient_vrpg6"]
+offsets = PackedFloat32Array(0, 0.33333334, 0.6666667, 1)
+colors = PackedColorArray(0.44, 0.48, 0.19, 0, 0.54, 0.58, 0.24, 0.38, 0.46, 0.52, 0.19, 0.28, 0.3, 0.36, 0.14, 0)
+
+[node name="Miasma" type="Node3D" unique_id=743314554]
+
+[node name="DriftingLobes" type="CPUParticles3D" parent="." unique_id=767843562]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.18, 0)
+cast_shadow = 0
+amount = 34
+lifetime = 4.65
+local_coords = true
+mesh = SubResource("QuadMesh_fj0mt")
+emission_shape = 3
+emission_box_extents = Vector3(0.75, 0.44, 0.75)
+direction = Vector3(0, 1, 0)
+spread = 73.0
+gravity = Vector3(0.008, 0.014, -0.012)
+initial_velocity_min = 0.015
+initial_velocity_max = 0.11
+scale_amount_min = 0.7
+scale_amount_max = 1.18
+scale_amount_curve = SubResource("Curve_itmv6")
+color_ramp = SubResource("Gradient_vrpg6")

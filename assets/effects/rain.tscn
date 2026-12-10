@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/effects/textures/rain_streak.png" id="1_tkpw3"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_diy3n"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("1_tkpw3")
+billboard_mode = 2
+
+[sub_resource type="QuadMesh" id="QuadMesh_s7mjy"]
+material = SubResource("StandardMaterial3D_diy3n")
+size = Vector2(0.075, 1.9)
+
+[node name="Rain" type="Node3D" unique_id=168363497]
+
+[node name="Drops" type="CPUParticles3D" parent="." unique_id=22268171]
+cast_shadow = 0
+amount = 220
+lifetime = 1.47
+preprocess = 1.35
+mesh = SubResource("QuadMesh_s7mjy")
+emission_shape = 1
+emission_sphere_radius = 0.83
+direction = Vector3(0, -1, 0)
+spread = 1.4
+gravity = Vector3(0, -1.25, 0)
+initial_velocity_min = 23.9
+initial_velocity_max = 25.7
+scale_amount_min = 0.64
+scale_amount_max = 1.15
+color = Color(0.7019608, 0.7490196, 0.8509804, 0.44705883)
