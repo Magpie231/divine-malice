@@ -136,7 +136,7 @@ func train_defender() -> Villager:
 		return null
 	var chosen: Villager = null
 	for villager in settlement.villagers:
-		if villager.is_child or villager.undead or villager.is_held or villager.broken or villager.missionary:
+		if villager.is_child or villager.undead or villager.is_held or villager.broken or villager.missionary or villager.female:
 			continue
 		if villager.job in [Jobs.Job.WORSHIPPER, Jobs.Job.SOLDIER] or not villager.is_on_foot() or villager.fear > 0.5:
 			continue

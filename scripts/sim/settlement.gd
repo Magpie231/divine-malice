@@ -1170,6 +1170,8 @@ func spawn_villager(at: Vector3, job: Jobs.Job, villager_name: String, child := 
 	villager.villager_name = villager_name
 	villager.is_child = child
 	villager.female = female == 1 if female >= 0 else women_count(true) < living_count() - women_count(true)
+	if job == Jobs.Job.SOLDIER:
+		villager.female = false  # Armies are men only.
 	villager.settlement = self
 	villager.terrain = terrain
 	villager.job = job

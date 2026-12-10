@@ -127,6 +127,15 @@ static func job_for(target: Node, point: Vector3, on_water: bool, terrain: Terra
 	return Job.NONE
 
 
+static var _turned_away_at := -100000
+
+
+## Whether [param villager] may take up [param job]: armies are men only,
+## on both sides.
+static func can_take(villager: Villager, job: Job) -> bool:
+	return not (job == Job.SOLDIER and villager.female)
+
+
 ## A right-click order: work the target, idle at the storehouse, or walk to
 ## the point and wait there.
 static func give_order(villager: Villager, target: Node, point: Vector3, on_water := false) -> Job:
@@ -142,6 +151,12 @@ static func give_order(villager: Villager, target: Node, point: Vector3, on_wate
 	var job := job_for(target, point, on_water, villager.terrain)
 	if villager.undead and job in [Job.WORSHIPPER, Job.CELEBRANT]:
 		job = Job.NONE  # The undead have nothing left to pray with.
+	if not can_take(villager, job):
+		job = Job.NONE
+		var now := Time.get_ticks_msec()
+		if villager.settlement == Settlement.player and now - _turned_away_at > 2000:
+			_turned_away_at = now  # One word for a whole group sent at once.
+			Events.say(Quips.no_women_soldiers(villager.villager_name))
 	if job == Job.NONE:
 		villager.order_move(point)
 	else:
@@ -170,7 +185,7 @@ static func assign_from_drop(villager: Villager, point: Vector3, on_water := fal
 		villager.set_job(Job.NONE, site.global_position)
 		return Job.NONE
 	var job := job_for(site, point, on_water, villager.terrain)
-	if job != Job.NONE:
+	if job != Job.NONE and can_take(villager, job):
 		villager.set_job(job, site.global_position if site else point, site)
 		return job
 	villager.set_job(villager.job, point)

@@ -315,6 +315,8 @@ func set_job(new_job: Jobs.Job, center: Vector3, site: Node3D = null) -> void:
 		return  # Too small to work. They can still be told where to go.
 	if undead and new_job in [Jobs.Job.WORSHIPPER, Jobs.Job.CELEBRANT]:
 		return  # Nothing left in them to pray with.
+	if not Jobs.can_take(self, new_job):
+		return  # No woman carries a spear, on either side.
 	_release_site()
 	job = new_job
 	work_center = center

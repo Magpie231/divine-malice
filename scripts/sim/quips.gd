@@ -323,6 +323,11 @@ static func raid(count: int, village: String) -> String:
 	return "%d soldiers march on %s. They have been told to be thorough." % [count, village]
 
 
+## [param villager_name], a woman, ordered to the barracks.
+static func no_women_soldiers(villager_name: String) -> String:
+	return "%s is turned away at the barracks. Women are needed elsewhere, as you know." % villager_name
+
+
 static func good_recruit(villager_name: String) -> String:
 	return "%s has been given a spear and a short talk about protecting the innocent." % villager_name
 

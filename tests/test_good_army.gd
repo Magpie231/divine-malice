@@ -44,8 +44,8 @@ func _world() -> Dictionary:
 	return {"terrain": terrain, "player": player, "rival": rival, "god": god, "barracks": barracks}
 
 
-func _person(settlement: Settlement, at: Vector3, villager_name: String) -> Villager:
-	var v := settlement.spawn_villager(at, Jobs.Job.NONE, villager_name)
+func _person(settlement: Settlement, at: Vector3, villager_name: String, female := -1) -> Villager:
+	var v := settlement.spawn_villager(at, Jobs.Job.NONE, villager_name, false, female)
 	v.hunger = -1000.0
 	v.set_physics_process(false)
 	return v
@@ -121,7 +121,7 @@ func test_defenders_go_for_soldiers_on_their_land_and_stand_their_ground() -> vo
 	check(guards.size() == 3, "three defenders (%d)" % guards.size())
 	var visitor := _person(player, Vector3(40, 5, -6), "Visitor")
 	check(god.call_to_arms() == 0, "an unarmed visitor raises no alarm")
-	var raider := _person(player, Vector3(-30, 5, -20), "Spear")
+	var raider := _person(player, Vector3(-30, 5, -20), "Spear", 0)
 	raider.set_job(Jobs.Job.SOLDIER, raider.global_position, w.barracks)
 	check(god.call_to_arms() == 0, "soldiers at home are no business of theirs")
 	raider.global_position = Vector3(36, 5, -4)
@@ -146,7 +146,7 @@ func test_defenders_win_a_fair_fight_with_their_god_behind_them() -> void:
 	var guards := _armed(w, 3)
 	var raiders: Array[Villager] = []
 	for k: int in 3:
-		var r := _person(player, Vector3(30, 5, -4 + k * 3), "Raider%d" % k)
+		var r := _person(player, Vector3(30, 5, -4 + k * 3), "Raider%d" % k, 0)
 		r.set_job(Jobs.Job.SOLDIER, r.global_position, w.barracks)
 		r.raid(Vector3(45, 5, 0))
 		raiders.append(r)
@@ -288,3 +288,23 @@ func test_good_raiders_save_two_souls_each_then_go_home() -> void:
 	raider._raid_kills = Balance.GOOD_RAID_KILLS
 	raider.tick(0.1)
 	check(not raider.is_raiding() and raider.job == Jobs.Job.SOLDIER, "two souls saved, the raider heads home")
+
+
+func test_women_never_join_an_army() -> void:
+	var w := _world()
+	var player: Settlement = w.player
+	await tree.process_frame
+	var woman := _person(player, Vector3(-30, 5, -20), "Ama", 1)
+	check(Jobs.give_order(woman, w.barracks, w.barracks.global_position) == Jobs.Job.NONE, "the barracks turn a woman away")
+	check(woman.job != Jobs.Job.SOLDIER, "she is no soldier")
+	woman.set_job(Jobs.Job.SOLDIER, woman.global_position, w.barracks)
+	check(woman.job != Jobs.Job.SOLDIER, "however she is told")
+	Jobs.assign_from_drop(woman, w.barracks.global_position)
+	check(woman.job != Jobs.Job.SOLDIER, "even set down at the door")
+	var man := _person(player, Vector3(-30, 5, -18), "Kofi", 0)
+	check(Jobs.give_order(man, w.barracks, w.barracks.global_position) == Jobs.Job.SOLDIER, "a man is taken")
+	var trained := _armed(w, 6)
+	check(trained.size() > 0, "the good god arms some of its people (%d)" % trained.size())
+	check(trained.all(func(v: Villager) -> bool: return not v.female), "and only its men")
+	var spawned := player.spawn_villager(Vector3(-30, 5, -16), Jobs.Job.SOLDIER, "Drafted", false, 1)
+	check(not spawned.female, "a soldier is always a man")
