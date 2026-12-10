@@ -158,6 +158,23 @@ func batter(from: Vector3, damage: float) -> float:
 	return damage
 
 
+## The ground heaved unevenly under it, by [param damage]: the walls
+## crack near the footings, worse the more it heaved.
+func heave(damage: float) -> float:
+	if _fallen:
+		return 0.0
+	damage /= toughness
+	if damage < Balance.STRUCTURE_MIN_DAMAGE * 0.5:
+		return 0.0
+	var low := Vector3(_rng.randf_range(_box.position.x, _box.end.x), _box.position.y + _box.size.y * _rng.randf_range(0.05, 0.35), _rng.randf_range(_box.position.z, _box.end.z))
+	var surface := _surface_point(building.to_global(low), building.to_global(low) - center())
+	_add_hole(surface, clampf(0.5 + damage * 2.0, 0.5, 2.0))
+	_burst(surface, Vector3.UP * 3.0, clampi(roundi(3.0 + damage * 10.0), 3, 10))
+	_crumble(surface)
+	_hurt(damage)
+	return damage
+
+
 ## A blast of [param strength] (the damage at its heart) and
 ## [param radius] metres centred at [param point].
 func blast(point: Vector3, radius: float, strength: float) -> float:

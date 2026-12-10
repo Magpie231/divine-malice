@@ -21,6 +21,7 @@ var frosted := false
 
 var _crops: Node3D
 var _soil_materials: Dictionary[StandardMaterial3D, Color] = {}
+var _visuals: Array[Node] = []  # What _build_placeholder made, to lay again.
 
 
 func _ready() -> void:
@@ -137,6 +138,7 @@ func _build_placeholder() -> void:
 	if custom:
 		custom.scale = Vector3(size.x / 14.0, 1.0, size.y / 10.0)
 		add_child(custom)
+		_visuals.append(custom)
 		# The artist's crops are a child named "Crops" (see AGENTS.md, WI-08).
 		_crops = custom.find_child("Crops", true, false) as Node3D
 		if _crops:
@@ -178,6 +180,7 @@ func _build_placeholder() -> void:
 	_soil_materials[soil_material] = SOIL_COLOR
 	soil.material_override = soil_material
 	add_child(soil)
+	_visuals.append(soil)
 	# Crops: rows of small tufts.
 	# Millet: tall thin stalks with a heavy golden head.
 	var tuft := BoxMesh.new()
@@ -200,7 +203,24 @@ func _build_placeholder() -> void:
 	crop_instance.multimesh = crops
 	crop_instance.material_override = _material(Color(0.62, 0.50, 0.24))
 	add_child(crop_instance)
+	_visuals.append(crop_instance)
 	_crops = crop_instance
+
+
+## Lays the field over the ground again, after the land under it moved.
+func redrape() -> void:
+	if _visuals.is_empty():
+		return  # Not laid yet: it will be, over the ground as it is then.
+	for node in _visuals:
+		if is_instance_valid(node):
+			node.free()
+	_visuals.clear()
+	_soil_materials.clear()
+	_crops = null
+	_build_placeholder()
+	if _crops:
+		_crops.visible = fallow_time <= 0.0
+	_tint_soil()
 
 
 ## Each plot has its own surface because the ground underneath can slope.

@@ -5,6 +5,10 @@ extends Node3D
 ## of the game. Units are metres; the island is centred on the origin and
 ## sea level is y = 0.
 
+## The land changed shape within this world-space rectangle (x, z): see
+## [method reshape] and LandShaper.
+signal reshaped(region: Rect2)
+
 ## Corruption's colours on the plain ground (bible: mauve ash, purple-black scorch).
 const CORRUPT_ASH := Color(0.55, 0.44, 0.53)
 const CORRUPT_SCORCH := Color(0.16, 0.10, 0.18)
@@ -53,6 +57,11 @@ var _regrow_chunk := 0
 var _tint_noise := FastNoiseLite.new()
 var _shore_points := PackedVector3Array()
 var _nav: NavGrid
+var _collider_data := PackedFloat32Array()
+var _height_image: Image
+var _height_texture: ImageTexture
+## Chunks to redraw soon because the land under them moved.
+var _reshaped_chunks := {}
 
 
 func _ready() -> void:
@@ -284,6 +293,38 @@ func flatten(center: Vector3, radius: float, height: float, margin := 6.0, keep:
 					break
 			if w > 0.0:
 				heights[j * verts_per_side + i] = lerpf(p.y, height, w)
+	_heights_changed(i0, i1, j0, j1, true)
+
+
+## Raises the ground within [param radius] of [param center] by up to
+## [param rise] metres at the centre (lowers it, if negative), easing to
+## nothing at the edge. The ground never sinks below the sea floor.
+## Returns the vertices touched. The land is low resolution (one height
+## every [member cell_size] metres), so shapes narrower than a few cells
+## come out blunt.
+func reshape(center: Vector3, radius: float, rise: float) -> Rect2i:
+	var i0 := clampi(floori((center.x - radius + half_extent) / cell_size), 0, cells)
+	var i1 := clampi(ceili((center.x + radius + half_extent) / cell_size), 0, cells)
+	var j0 := clampi(floori((center.z - radius + half_extent) / cell_size), 0, cells)
+	var j1 := clampi(ceili((center.z + radius + half_extent) / cell_size), 0, cells)
+	for j: int in range(j0, j1 + 1):
+		for i: int in range(i0, i1 + 1):
+			var p := vertex_position(i, j)
+			var d := Vector2(p.x - center.x, p.z - center.z).length()
+			if d >= radius:
+				continue
+			var k := j * verts_per_side + i
+			heights[k] = maxf(heights[k] + rise * 0.5 * (1.0 + cos(PI * d / radius)), sea_floor)
+	_heights_changed(i0, i1, j0, j1, false)
+	return Rect2i(i0, j0, i1 - i0 + 1, j1 - j0 + 1)
+
+
+## Everything that depends on the heights between vertices
+## ([param i0], [param j0]) and ([param i1], [param j1]) catches up: the
+## paths, the shore, the collider, the water's view of the sea bed and the
+## drawn ground ([param now]: redrawn at once, otherwise over the next few
+## frames).
+func _heights_changed(i0: int, i1: int, j0: int, j1: int, now: bool) -> void:
 	_shore_points.clear()
 	if _nav:
 		_nav.refresh(Rect2i(i0 - 1, j0 - 1, i1 - i0 + 2, j1 - j0 + 2))
@@ -294,8 +335,16 @@ func flatten(center: Vector3, radius: float, height: float, margin := 6.0, keep:
 	var c1 := Vector2i(mini((i1 + 1) / CHUNK_CELLS, _chunks_per_side - 1), mini((j1 + 1) / CHUNK_CELLS, _chunks_per_side - 1))
 	for cz: int in range(c0.y, c1.y + 1):
 		for cx: int in range(c0.x, c1.x + 1):
-			_rebuild_chunk(cx, cz)
-	_build_collider()
+			if now:
+				_rebuild_chunk(cx, cz)
+			else:
+				_reshaped_chunks[cz * _chunks_per_side + cx] = true
+	_update_collider(i0, i1, j0, j1)
+	if _height_texture:
+		_height_image.set_data(verts_per_side, verts_per_side, false, Image.FORMAT_RF, heights.to_byte_array())
+		_height_texture.update(_height_image)
+	var corner := vertex_position(i0, j0)
+	reshaped.emit(Rect2(corner.x, corner.z, (i1 - i0) * cell_size, (j1 - j0) * cell_size))
 
 
 func _find_shore_points() -> void:
@@ -308,9 +357,12 @@ func _find_shore_points() -> void:
 
 
 ## The heightmap as a single-channel float texture (used by the water shader).
+## Kept up to date when the land changes shape.
 func make_height_texture() -> ImageTexture:
-	var image := Image.create_from_data(verts_per_side, verts_per_side, false, Image.FORMAT_RF, heights.to_byte_array())
-	return ImageTexture.create_from_image(image)
+	if _height_texture == null:
+		_height_image = Image.create_from_data(verts_per_side, verts_per_side, false, Image.FORMAT_RF, heights.to_byte_array())
+		_height_texture = ImageTexture.create_from_image(_height_image)
+	return _height_texture
 
 
 func _rebuild_chunk(cx: int, cz: int) -> void:
@@ -510,6 +562,14 @@ func _process(delta: float) -> void:
 		return
 	# Redraw a couple of trodden chunks at a time, not all at once.
 	_redraw_timer -= delta
+	# Land that moved is redrawn quickly, a few chunks a frame.
+	for _k: int in 3:
+		if _reshaped_chunks.is_empty():
+			break
+		var moved: int = _reshaped_chunks.keys()[0]
+		_reshaped_chunks.erase(moved)
+		_dirty_chunks.erase(moved)
+		_rebuild_chunk(moved % _chunks_per_side, moved / _chunks_per_side)
 	if _redraw_timer <= 0.0 and not _dirty_chunks.is_empty():
 		_redraw_timer = 0.5
 		for _k: int in 2:
@@ -664,17 +724,30 @@ func _build_collider() -> void:
 	body.name = "Collider"
 	body.collision_layer = COLLISION_LAYER
 	body.collision_mask = 0
-	var data := PackedFloat32Array()
-	data.resize(heights.size())
+	_collider_data.resize(heights.size())
 	# The shape spaces samples 1 unit apart, so it is scaled up uniformly by
 	# cell_size and the heights are divided to compensate.
 	for k: int in heights.size():
-		data[k] = heights[k] / cell_size
+		_collider_data[k] = heights[k] / cell_size
 	_shape.map_width = verts_per_side
 	_shape.map_depth = verts_per_side
-	_shape.map_data = data
+	_shape.map_data = _collider_data
 	var collision := CollisionShape3D.new()
 	collision.shape = _shape
 	collision.scale = Vector3.ONE * cell_size
 	body.add_child(collision)
 	add_child(body)
+
+
+## Moves the collider's ground between vertices ([param i0], [param j0])
+## and ([param i1], [param j1]) to the new heights, in place: whatever
+## rests on it stays put.
+func _update_collider(i0: int, i1: int, j0: int, j1: int) -> void:
+	if _collider_data.size() != heights.size() or get_node_or_null("Collider") == null:
+		_build_collider()
+		return
+	for j: int in range(j0, j1 + 1):
+		for i: int in range(i0, i1 + 1):
+			var k := j * verts_per_side + i
+			_collider_data[k] = heights[k] / cell_size
+	_shape.map_data = _collider_data

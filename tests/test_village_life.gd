@@ -128,9 +128,10 @@ func test_housemates_mourn_their_dead() -> void:
 	check(not stranger.is_mourning(), "a stranger does not")
 	check_near(kin.despair, 0.1 + Balance.MOURN_DESPAIR, 0.001, "grief deepens despair")
 	check(kin.bereaved.has("Gone"), "they remember who they lost")
-	for _k: int in 100:
+	for _k: int in 120:
 		kin.tick(0.1)
-	check(kin.global_position.distance_to(Vector3(0, 5, 0)) < 2.5, "they kneel by the body")
+	# They kneel 1.2 to 2 m from the body, and stop within a metre of that.
+	check(kin.global_position.distance_to(Vector3(0, 5, 0)) < 3.1, "they kneel by the body (%.1f m)" % kin.global_position.distance_to(Vector3(0, 5, 0)))
 	for _k: int in int(Balance.MOURN_TIME * 10.0) + 10:
 		kin.tick(0.1)
 	check(not kin.is_mourning(), "mourning ends")

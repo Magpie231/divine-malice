@@ -73,6 +73,10 @@ func _start_systems(home: Vector3) -> void:
 	corruption.name = "Corruption"
 	corruption.terrain = terrain
 	add_child(corruption)
+	var shaper := LandShaper.new()
+	shaper.name = "LandShaper"
+	shaper.terrain = terrain
+	add_child(shaper)
 	var game := GameState.new()
 	game.name = "GameState"
 	game.settlement = settlement

@@ -370,6 +370,8 @@ Each item below has a slot path: when the file appears at that path, the game us
 
 **Note on corruption (provisional):** rotten ground is drawn by the terrain shader (`corrupt_ash`, `corrupt_scorch`, from the terrain's UV.x), the stain on walls by the building damage shader (`corruption`), and withered trees by swapping a burnt tree's bark for a flat purple-black material (bible colours), so none of it needs art. If the terrain textures (WI-04) gain an ash or blight layer, or the trees a withered variant, say so here and it can replace the tint.
 
+**Note on the land moving:** the ground's shape can now change during play (design, "The land moving"). The terrain shader already blends rock onto steep slopes and the chunks are redrawn as the land moves, so new hills and craters need no art. If terrain textures (WI-04) gain a scorched or freshly turned layer for craters, propose it here.
+
 **Building damage art notes:** rubble (the pieces knocked off buildings) and the dust of a collapse are procedural, coloured from the bible's clay, reed, stone and burnt colours. If the art wants real rubble pieces, propose a slot here.
 
 ### Coming later (not ready yet)

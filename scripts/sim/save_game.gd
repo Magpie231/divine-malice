@@ -156,6 +156,8 @@ static func capture(main: Node) -> Dictionary:
 			"slain": game.enemies_slain, "speed": game.speed_index}
 	if Corruption.current:
 		data["corruption"] = {"souls": Corruption.current.souls, "timer": Corruption.current._timer}
+	if LandShaper.current:
+		data["land_shapings"] = LandShaper.current.capture()
 	var woodland := Woodland.current
 	if woodland:
 		data["woodland"] = {"max": woodland.max_trees, "seed": woodland._seed_timer, "grow": woodland._grow_timer}
@@ -432,6 +434,8 @@ static func restore_late(data: Dictionary) -> void:
 	if Corruption.current and data.has("corruption"):
 		Corruption.current.souls = data.corruption.souls
 		Corruption.current._timer = data.corruption.timer
+	if LandShaper.current and data.has("land_shapings"):
+		LandShaper.current.restore(data.land_shapings)
 	var woodland := Woodland.current
 	if woodland and data.has("woodland"):
 		woodland.max_trees = data.woodland.max

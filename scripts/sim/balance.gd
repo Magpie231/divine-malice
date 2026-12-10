@@ -766,3 +766,21 @@ const MUSIC_HOLD := 20.0
 const MUSIC_FEAR := 0.35
 const MUSIC_DESPAIR := 0.35
 const MUSIC_STING_REST := 20.0
+
+# --- The land moving ----------------------------------------------------
+## A shaping of the land moves it every LAND_STEP seconds. Each time the
+## ground has twisted a building's footings by LAND_HEAVE_CHIP metres (the
+## difference between its corners' rise), its walls crack for
+## LAND_SHEAR_DAMAGE of its integrity per metre. A building whose ground
+## sinks LAND_DROWN_DEPTH below the sea goes under. Fields are laid over
+## moving ground every LAND_FIELD_RELAY seconds.
+const LAND_STEP := 0.1
+const LAND_HEAVE_CHIP := 0.15
+const LAND_SHEAR_DAMAGE := 0.8
+const LAND_DROWN_DEPTH := 0.5
+const LAND_FIELD_RELAY := 0.5
+## Hellfire's stones dent a crater LAND_CRATER_DEPTH deep and
+## LAND_CRATER_RADIUS across where they land, in LAND_CRATER_TIME seconds.
+const LAND_CRATER_DEPTH := 0.9
+const LAND_CRATER_RADIUS := 4.5
+const LAND_CRATER_TIME := 0.3
