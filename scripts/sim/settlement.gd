@@ -796,6 +796,9 @@ func _register(building: Node3D, rect: Rect2, solid: bool) -> void:
 ## Makes [param building] (already placed and blocking) this village's.
 func _take_building(building: Node3D, rect: Rect2) -> void:
 	_footprints[building] = rect
+	if terrain and not building is ConstructionSite:
+		# Feet and carts wear the ground bare around anything built.
+		terrain.add_wear(Vector3(rect.get_center().x, 0.0, rect.get_center().y), rect.size.length() * 0.5 + 1.0)
 	building.set_meta("settlement", self)
 	if building is Storehouse:
 		var store := building as Storehouse

@@ -99,7 +99,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 ### WI-04 · Ground textures
 - **Status:** done (six tiling albedo, normal and roughness sets)
 - **Path:** `assets/textures/terrain/` (sand, grass, lush grass, rock, sea bed; add dirt if useful)
-- **What:** tiling PBR sets for the terrain. The terrain currently uses flat vertex colours. A splat-blending shader is a code task that will use these once they exist.
+- **What:** tiling PBR sets for the terrain. `shaders/terrain.gdshader` blends them by height, slope and a large-scale variation pattern. The soil layer also shows as worn red earth around buildings. Without the files, the ground falls back to flat vertex colours.
 - **Budget:** see the bible (terrain row).
 
 ### WI-05 · Style frames
@@ -169,6 +169,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **What:** one cloud, used for plain, rain and storm clouds. Model it for a **1 m** radius (about 2 m across, 1 m tall), origin at the centre: the game scales it to each cloud's radius (11 to 17 m) and floats it 38 m up.
 - **Material:** the game replaces the material on every mesh with its own see-through one, to tint the cloud by kind (bible colours) and fade it near the camera. So the shape carries the look: a lumpy, painterly silhouette that reads from above. Prefer a single closed mesh, because overlapping parts show seams when see-through.
 - **Budget:** under 1,500 triangles. A dozen may be in the sky at once.
+- **How the game uses it:** the game averages the normals so the faceted shell shades as soft vapour. It draws the cloud with `shaders/cloud.gdshader`, which thins to nothing at the silhouette. The terrain paints a soft graded shadow under each cloud. The solid shadow-casting twin was dropped because it made hard black pits on the ground.
 
 ### WI-15 · Rain
 - **Status:** done (cold, scaled rain streaks for rain and storm clouds)

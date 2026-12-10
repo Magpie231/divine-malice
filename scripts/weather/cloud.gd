@@ -14,6 +14,10 @@ const ALTITUDE := 38.0
 ## A plain cloud lasts this long before it thins away (seconds).
 const PLAIN_LIFETIME := 240.0
 const FADE_TIME := 8.0
+const CLOUD_SHADER := preload("res://shaders/cloud.gdshader")
+## How much each kind darkens the ground under it (the terrain draws the
+## shadow; see Terrain.set_cloud_shadows).
+const SHADOW_DARKNESS := [0.3, 0.42, 0.58]
 
 @export var kind := Kind.PLAIN
 @export var radius := 14.0
@@ -28,9 +32,12 @@ var strike_timer := 0.0
 
 var _visual: Node3D
 var _rain: Node3D
-var _material: StandardMaterial3D
+var _material: ShaderMaterial
+var _tint := Color.WHITE
+static var _soft_meshes := {}  # Mesh -> its softened copy
 var _fading := false
-var _shadows: Array[MeshInstance3D] = []
+## How dark the cloud's shadow on the ground is, 0 to 1 (fades with it).
+var shadow_strength := 0.0
 ## Thins the cloud when the camera is close above it, so it doesn't hide
 ## the ground the player is looking at. Set by the weather.
 var view_alpha := 1.0
@@ -53,9 +60,8 @@ func _ready() -> void:
 	var collision := CollisionShape3D.new()
 	collision.shape = shape
 	add_child(collision)
-	_material = StandardMaterial3D.new()
-	_material.roughness = 1.0
-	_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_material = ShaderMaterial.new()
+	_material.shader = CLOUD_SHADER
 	_build_visual()
 	set_kind(kind)
 
@@ -66,7 +72,7 @@ func set_kind(new_kind: Kind) -> void:
 	if kind != Kind.PLAIN:
 		water = 1.0
 	if _material:
-		_material.albedo_color = color_of(kind)
+		_set_tint(color_of(kind))
 	_update_rain()
 
 
@@ -118,13 +124,23 @@ func advance(dt: float, wind: Vector2, evaporation: float) -> bool:
 	elif age * evaporation > PLAIN_LIFETIME and not _fading and not is_held:
 		_fading = true
 		age = 0.0
-	var alpha := color_of(kind).a * view_alpha
-	if _fading:
-		for shadow in _shadows:
-			shadow.visible = age < FADE_TIME * 0.5
-		alpha *= maxf(0.0, 1.0 - age / FADE_TIME)
-	_material.albedo_color.a = alpha
+	var fade := maxf(0.0, 1.0 - age / FADE_TIME) if _fading else 1.0
+	var tint := color_of(kind)
+	tint.a *= view_alpha * fade
+	_set_tint(tint)
+	shadow_strength = SHADOW_DARKNESS[kind] * fade
 	return not _fading or age < FADE_TIME
+
+
+func _set_tint(tint: Color) -> void:
+	if tint != _tint:
+		_tint = tint
+		_material.set_shader_parameter("tint", tint)
+
+
+## The cloud's current colour and opacity.
+func tint() -> Color:
+	return _tint
 
 
 # --- The hand -----------------------------------------------------------
@@ -183,6 +199,7 @@ func _build_visual() -> void:
 		if custom is MeshInstance3D:
 			shells.append(custom)
 		for shell: MeshInstance3D in shells:
+			shell.mesh = _softened(shell.mesh)
 			_apply_shell(shell)
 		return
 	_visual = Node3D.new()
@@ -229,15 +246,35 @@ func _build_visual() -> void:
 	_apply_shell(puffs)
 
 
+## The cloud model with its faces' normals averaged, so that it shades as
+## soft vapour rather than cut stone. Made once per mesh.
+static func _softened(source: Mesh) -> Mesh:
+	if source == null:
+		return source
+	if _soft_meshes.has(source):
+		return _soft_meshes[source]
+	var soft := ArrayMesh.new()
+	for surface: int in source.get_surface_count():
+		# Keep only the positions (the material is replaced anyway), so that
+		# corners shared by several faces can be merged...
+		var arrays := source.surface_get_arrays(surface)
+		var bare := []
+		bare.resize(Mesh.ARRAY_MAX)
+		bare[Mesh.ARRAY_VERTEX] = arrays[Mesh.ARRAY_VERTEX]
+		bare[Mesh.ARRAY_INDEX] = arrays[Mesh.ARRAY_INDEX]
+		var st := SurfaceTool.new()
+		st.create_from_arrays(bare)
+		st.index()
+		st.generate_normals()  # ...and share one normal.
+		soft = st.commit(soft)
+	_soft_meshes[source] = soft
+	return soft
+
+
 func _apply_shell(shell: MeshInstance3D) -> void:
 	shell.material_override = _material
+	# No hard shadow-map shadow: the terrain paints a soft graded one.
 	shell.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	# A see-through cloud casts no shadow, so an invisible solid twin does.
-	var shadow := MeshInstance3D.new()
-	shadow.mesh = shell.mesh
-	shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-	shell.add_child(shadow)
-	_shadows.append(shadow)
 
 
 static func _inside_puff(p: Vector3, centre: Vector3, r: float) -> bool:

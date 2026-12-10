@@ -72,7 +72,7 @@ Weather is a major system. It is always there, the player shapes it directly, an
   - **Wind:** one wind over the whole island, wandering in direction and strength (1 to 9 m/s) every minute or so. The interface shows it ("Wind 6 m/s from the west").
   - **Clouds** drift on the wind, coming in from upwind and blowing off the far side of the island. Plain clouds thin away after a few minutes. Rain clouds rain until they run dry (about a minute and a half) and become plain clouds. Storm clouds rain harder and throw down lightning.
   - **Moisture** (0 to 1) is the climate. It wanders between wet and dry spells every few minutes. Rain nudges it up and heat dries it out. Wetter weather brings more clouds and more rain clouds, and storms come only in a wet spell. Below 0.3 the island is in **drought**.
-  - **The light** follows the sky: the more cloud, the dimmer the sun and the thicker the haze. A heatwave brightens it.
+  - **The light** follows the sky: the more cloud, the dimmer the sun and the thicker the haze. A heatwave brightens it. Each cloud lays a soft shadow on the ground, cast along the sun; the darker the cloud, the darker the shadow.
   - *Later:* temperature, cold snaps, fog, seasons.
 - **Direct influence:** the god can push the weather around:
   - Grab a cloud by its thick middle and drag it somewhere; flick it and it sails off before the wind takes it back. This is free. Anything grabbable on the ground under or near the pointer comes first, and the cloud's thin edges let the land be dragged beneath it.

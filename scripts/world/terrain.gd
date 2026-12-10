@@ -25,7 +25,12 @@ var half_extent: float = 0.0
 var _chunks: Array[MeshInstance3D] = []
 var _chunks_per_side: int = 0
 var _shape := HeightMapShape3D.new()
-var _material := StandardMaterial3D.new()
+## Must match MAX_CLOUD_SHADOWS in shaders/terrain.gdshader.
+const MAX_CLOUD_SHADOWS := 16
+var _material: Material = StandardMaterial3D.new()
+## How worn the ground is at each vertex (0 to 1): bare earth around
+## buildings. Shown by the textured ground only.
+var wear := PackedFloat32Array()
 var _tint_noise := FastNoiseLite.new()
 var _shore_points := PackedVector3Array()
 var _nav: NavGrid
@@ -77,9 +82,20 @@ func generate() -> void:
 func build() -> void:
 	_tint_noise.seed = map_seed + 303
 	_tint_noise.frequency = 0.03
-	_material.vertex_color_use_as_albedo = true
-	_material.vertex_color_is_srgb = true
-	_material.roughness = 0.95
+	if wear.size() != heights.size():
+		wear.resize(heights.size())
+		wear.fill(0.0)
+	var textured := _textured_material()
+	if textured:
+		_material = textured
+	else:
+		var plain := _material as StandardMaterial3D
+		if plain == null:
+			plain = StandardMaterial3D.new()
+			_material = plain
+		plain.vertex_color_use_as_albedo = true
+		plain.vertex_color_is_srgb = true
+		plain.roughness = 0.95
 	for chunk in _chunks:
 		chunk.queue_free()
 	_chunks.clear()
@@ -271,7 +287,9 @@ func _rebuild_chunk(cx: int, cz: int) -> void:
 			var n := _grid_normal(i0 + i, j0 + j)
 			positions[k] = p
 			normals[k] = n
-			colors[k] = _ground_color(p, n)
+			var c := _ground_color(p, n)
+			c.a = wear[(j0 + j) * verts_per_side + i0 + i]
+			colors[k] = c
 	var indices := PackedInt32Array()
 	indices.resize((w - 1) * (d - 1) * 6)
 	var n_idx := 0
@@ -298,6 +316,89 @@ func _rebuild_chunk(cx: int, cz: int) -> void:
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	_chunks[cz * _chunks_per_side + cx].mesh = mesh
+
+
+## Wears the ground bare within [param radius] of [param center], fading
+## out over [param margin] (trampled earth around buildings).
+## Paints soft cloud shadows: one (x, z, radius, darkness) disc per cloud,
+## cast from Cloud.ALTITUDE along [param toward_sun]. Only the textured
+## ground draws them.
+func set_cloud_shadows(discs: PackedVector4Array, toward_sun: Vector3) -> void:
+	var shader := _material as ShaderMaterial
+	if shader == null:
+		return
+	var count := mini(discs.size(), MAX_CLOUD_SHADOWS)
+	discs.resize(MAX_CLOUD_SHADOWS)
+	shader.set_shader_parameter("cloud_shadows", discs)
+	shader.set_shader_parameter("cloud_count", count)
+	shader.set_shader_parameter("cloud_altitude", Cloud.ALTITUDE)
+	var height := maxf(toward_sun.y, 0.2)
+	shader.set_shader_parameter("sun_slope", Vector2(toward_sun.x, toward_sun.z) / height)
+
+
+func add_wear(center: Vector3, radius: float, margin := 4.0) -> void:
+	if wear.size() != heights.size():
+		wear.resize(heights.size())
+		wear.fill(0.0)
+	var reach := radius + margin
+	var i0 := clampi(floori((center.x - reach + half_extent) / cell_size), 0, cells)
+	var i1 := clampi(ceili((center.x + reach + half_extent) / cell_size), 0, cells)
+	var j0 := clampi(floori((center.z - reach + half_extent) / cell_size), 0, cells)
+	var j1 := clampi(ceili((center.z + reach + half_extent) / cell_size), 0, cells)
+	for j: int in range(j0, j1 + 1):
+		for i: int in range(i0, i1 + 1):
+			var p := vertex_position(i, j)
+			var d := Vector2(p.x - center.x, p.z - center.z).length()
+			var w := 1.0 - smoothstep(radius, reach, d)
+			var k := j * verts_per_side + i
+			wear[k] = maxf(wear[k], w)
+	if _chunks.is_empty():
+		return
+	var c0 := Vector2i(i0 / CHUNK_CELLS, j0 / CHUNK_CELLS)
+	var c1 := Vector2i(mini(i1 / CHUNK_CELLS, _chunks_per_side - 1), mini(j1 / CHUNK_CELLS, _chunks_per_side - 1))
+	for cz: int in range(c0.y, c1.y + 1):
+		for cx: int in range(c0.x, c1.x + 1):
+			_rebuild_chunk(cx, cz)
+
+
+## The textured ground (WI-04), or null if any texture is missing or can't
+## be read (as on a headless run): then the vertex colours stand in.
+func _textured_material() -> ShaderMaterial:
+	var arrays := {}
+	for map: String in ["albedo", "normal", "roughness"]:
+		var images: Array[Image] = []
+		for layer: String in Assets.TERRAIN_LAYERS:
+			var path := Assets.TERRAIN_TEXTURE % [layer, map]
+			if not ResourceLoader.exists(path):
+				return null
+			var texture := load(path) as Texture2D
+			var image := texture.get_image() if texture else null
+			if image == null or image.is_empty():
+				return null
+			image = image.duplicate() as Image
+			if image.is_compressed():
+				image.decompress()
+			image.convert(Image.FORMAT_RGBA8)
+			if not images.is_empty() and image.get_size() != images[0].get_size():
+				image.resize(images[0].get_width(), images[0].get_height())
+			image.generate_mipmaps()
+			images.append(image)
+		var array := Texture2DArray.new()
+		if array.create_from_images(images) != OK:
+			return null
+		arrays[map] = array
+	var noise := FastNoiseLite.new()
+	noise.seed = map_seed + 707
+	noise.frequency = 0.02
+	noise.fractal_octaves = 3
+	var variation := ImageTexture.create_from_image(noise.get_seamless_image(256, 256))
+	var material := ShaderMaterial.new()
+	material.shader = load("res://shaders/terrain.gdshader")
+	material.set_shader_parameter("albedo_layers", arrays.albedo)
+	material.set_shader_parameter("normal_layers", arrays.normal)
+	material.set_shader_parameter("roughness_layers", arrays.roughness)
+	material.set_shader_parameter("variation", variation)
+	return material
 
 
 func _grid_normal(i: int, j: int) -> Vector3:

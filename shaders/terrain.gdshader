@@ -1,0 +1,89 @@
+shader_type spatial;
+// The island's ground: six tiling texture sets (WI-04) blended by height,
+// slope, a large-scale variation pattern and worn earth around buildings.
+// Layers, in the arrays: 0 sea bed, 1 sand, 2 soil, 3 grass, 4 lush grass,
+// 5 rock. Vertex colour alpha carries the wear. Mapping is planar (x, z).
+render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx;
+
+uniform sampler2DArray albedo_layers : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2DArray normal_layers : filter_linear_mipmap, repeat_enable;
+uniform sampler2DArray roughness_layers : filter_linear_mipmap, repeat_enable;
+uniform sampler2D variation : filter_linear, repeat_enable;
+// Metres one texture tile covers, and the scale of the variation pattern.
+uniform float tile_size = 7.0;
+uniform float variation_scale = 0.008;
+uniform float normal_depth = 0.7;
+// A storm-lit grade over the textures, as in the style frames.
+uniform vec3 grade = vec3(0.86, 0.84, 0.80);
+// Cloud shadows, soft and graded as in the style frames: one disc per cloud
+// (x, z, radius, darkness), cast from cloud_altitude along the sun.
+// sun_slope is the sun direction's (x, z) divided by its height.
+const int MAX_CLOUD_SHADOWS = 16;
+uniform vec4 cloud_shadows[MAX_CLOUD_SHADOWS];
+uniform int cloud_count = 0;
+uniform float cloud_altitude = 38.0;
+uniform vec2 sun_slope = vec2(0.0);
+
+varying vec3 world_pos;
+varying vec3 world_normal;
+varying float wear;
+
+void vertex() {
+	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	wear = COLOR.a;
+	TANGENT = normalize(vec3(1.0, 0.0, 0.0) - NORMAL * NORMAL.x);
+	BINORMAL = normalize(cross(TANGENT, NORMAL));
+}
+
+// Moves the weights a share t of the way towards layer k.
+void towards(inout float w[6], int k, float t) {
+	for (int i = 0; i < 6; i++) {
+		w[i] *= 1.0 - t;
+	}
+	w[k] += t;
+}
+
+void fragment() {
+	float y = world_pos.y;
+	float up = world_normal.y;
+	float v = texture(variation, world_pos.xz * variation_scale).r;
+	float w[6] = float[6](1.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+	towards(w, 1, smoothstep(-6.0, -0.5, y));
+	float green = smoothstep(1.2, 2.8, y);
+	towards(w, 3, green);
+	towards(w, 4, green * smoothstep(0.58, 0.78, v) * (1.0 - smoothstep(16.0, 36.0, y)));
+	towards(w, 2, green * smoothstep(0.74, 0.9, 1.0 - v) * 0.45);
+	towards(w, 2, green * smoothstep(0.05, 0.6, wear));
+	towards(w, 5, max(1.0 - smoothstep(0.66, 0.8, up), smoothstep(48.0, 62.0, y)));
+
+	vec2 uv = world_pos.xz / tile_size;
+	// A second, larger and turned sample breaks up the tiling.
+	vec2 uv_far = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * uv * 0.27;
+	vec3 albedo = vec3(0.0);
+	vec3 normal_map = vec3(0.0);
+	float rough = 0.0;
+	for (int k = 0; k < 6; k++) {
+		if (w[k] < 0.004) {
+			continue;
+		}
+		float layer = float(k);
+		vec3 near = texture(albedo_layers, vec3(uv, layer)).rgb;
+		vec3 far = texture(albedo_layers, vec3(uv_far, layer)).rgb;
+		albedo += mix(near, far, 0.4) * w[k];
+		normal_map += texture(normal_layers, vec3(uv, layer)).rgb * w[k];
+		rough += texture(roughness_layers, vec3(uv, layer)).r * w[k];
+	}
+	float lit = 1.0;
+	for (int k = 0; k < cloud_count; k++) {
+		vec4 c = cloud_shadows[k];
+		vec2 centre = c.xy - sun_slope * (cloud_altitude - y);
+		// The variation pattern ragged the edge so it isn't a perfect disc.
+		float d = length(world_pos.xz - centre) + (v - 0.5) * c.z * 0.5;
+		lit *= 1.0 - c.w * smoothstep(c.z, c.z * 0.35, d);
+	}
+	ALBEDO = albedo * grade * lit;
+	NORMAL_MAP = normal_map;
+	NORMAL_MAP_DEPTH = normal_depth;
+	ROUGHNESS = clamp(rough, 0.35, 1.0);
+}

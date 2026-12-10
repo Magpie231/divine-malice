@@ -80,6 +80,17 @@ func _physics_process(delta: float) -> void:
 	step(delta)
 
 
+## Hands the clouds' shadows to the terrain, which paints them soft.
+func _cast_cloud_shadows() -> void:
+	var discs := PackedVector4Array()
+	for cloud in clouds:
+		if is_instance_valid(cloud) and cloud.shadow_strength > 0.0:
+			var p := cloud.global_position
+			discs.append(Vector4(p.x, p.z, cloud.radius, cloud.shadow_strength))
+	var toward_sun := sun.global_basis.z if sun else Vector3.UP
+	terrain.set_cloud_shadows(discs, toward_sun)
+
+
 ## Advances the weather by [param dt] seconds.
 func step(dt: float) -> void:
 	_update_wind(dt)
@@ -121,6 +132,8 @@ func step(dt: float) -> void:
 		fire.wind = wind
 		fire.dryness = dryness
 	_update_light(dt)
+	if terrain:
+		_cast_cloud_shadows()
 
 
 # --- Questions ----------------------------------------------------------

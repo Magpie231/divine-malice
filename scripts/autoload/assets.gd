@@ -31,6 +31,10 @@ const FX_MIASMA := "res://assets/effects/miasma.tscn"
 const FX_RAISE := "res://assets/effects/raise.tscn"
 const FX_BLESSING := "res://assets/effects/blessing.tscn"
 const CLOUD := "res://assets/models/weather/cloud.glb"
+## Ground texture sets (WI-04): "%s_%s.png" % [layer, map], where map is
+## albedo, normal or roughness. Used together, or not at all.
+const TERRAIN_TEXTURE := "res://assets/textures/terrain/%s_%s.png"
+const TERRAIN_LAYERS: Array[String] = ["sea_bed", "sand", "soil", "grass", "lush_grass", "rock"]
 
 var _cache := {}
 
