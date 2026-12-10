@@ -65,6 +65,9 @@ const SAPLING_START := 0.15
 const SAPLING_GROW_TIME := 300.0
 ## A burnt snag stands this long before it falls and a sapling comes up.
 const SNAG_FALL_TIME := 240.0
+## An uprooted sapling or burnt snag with no wood in it rots away after this
+## long lying on the ground (seconds).
+const DEAD_WOOD_ROT_TIME := 30.0
 
 # How many villagers can work one site at once
 const TREE_WORKERS := 1

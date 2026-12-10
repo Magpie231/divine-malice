@@ -105,3 +105,28 @@ func test_a_body_raised_or_snatched_ends_the_burial() -> void:
 	body.grab()
 	_run([digger], 1.0)
 	check(not digger.is_burying() and is_instance_valid(body), "the god takes the body; the digger gives up")
+
+
+func test_the_grace_counts_only_while_the_body_lies_still() -> void:
+	var w := _world()
+	var s: Settlement = w.settlement
+	var body := _body(s, Vector3(0, 5, 0), "Carried")
+	await tree.process_frame
+	body.dead_for = Balance.BURY_DELAY + 5.0
+	body.is_held = true
+	body._physics_process(0.1)
+	check(body.dead_for == 0.0, "carrying a body around starts the god's thirty seconds again")
+	body.is_held = false
+	body._physics_process(0.5)
+	check(is_equal_approx(body.dead_for, 0.5), "and they count again once it is set down")
+	check(not body.can_be_buried(), "so nobody rushes to bury it")
+
+
+func test_bodies_on_an_altar_or_a_roof_are_left_up_there() -> void:
+	var w := _world()
+	var s: Settlement = w.settlement
+	var up_high := _body(s, Vector3(0, 5, 0), "Offered")
+	await tree.process_frame
+	up_high.global_position.y = 6.3  # Lying on the slab.
+	up_high.dead_for = Balance.BURY_DELAY
+	check(not up_high.can_be_buried(), "nobody digs a grave in an altar")

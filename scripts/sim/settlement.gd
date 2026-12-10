@@ -40,8 +40,8 @@ var village_name := ""
 var devotion := 0.0
 ## How much the evil god's displays have impressed a good village.
 var awe := 0.0
-## Set once a good village has been absorbed; it is an empty husk after.
 var _fire_timer := 0.0
+## Set once a good village has been absorbed; it is an empty husk after.
 var is_converted := false
 ## The good god watching over this village, if any (a [GoodGod]).
 var guardian: Node
@@ -546,8 +546,6 @@ func store_for(point: Vector3) -> Storehouse:
 	return best
 
 
-## The settlement that owns [param node] (a building or a site), or null
-## for things that belong to nobody, such as trees.
 ## Sends followers to beat out the fires in the village's own buildings:
 ## up to a few for each, the nearest first. Worshippers keep praying.
 func fight_fires() -> void:
@@ -619,6 +617,8 @@ static func building_word(node: Node) -> String:
 	return "building"
 
 
+## The settlement that owns [param node] (a building or a site), or null
+## for things that belong to nobody, such as trees.
 static func owner_of(node: Node) -> Settlement:
 	if node == null or not is_instance_valid(node) or not node.has_meta("settlement"):
 		return null

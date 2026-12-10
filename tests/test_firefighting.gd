@@ -119,3 +119,17 @@ func test_nobody_fights_another_village_s_fire() -> void:
 	fire.ignite(theirs)
 	s.fight_fires()
 	check(not mine.is_fighting_fire(), "the neighbours' house is the neighbours' problem")
+
+
+func test_followers_sent_somewhere_are_not_drafted() -> void:
+	var w := _world()
+	var s: Settlement = w.settlement
+	var fire: FireSystem = w.fire
+	var house := s.build_house(Vector3(10, 5, 0))
+	var sent := _person(s, Vector3(0, 5, 0), "Sent")
+	await tree.process_frame
+	sent.order_move(Vector3(-30, 5, 20))
+	var ordered := sent._dest
+	fire.ignite(house)
+	s.fight_fires()
+	check(not sent.is_fighting_fire() and sent._dest == ordered, "the god's orders come first")

@@ -54,11 +54,18 @@ func step(dt: float) -> void:
 		_grow_timer = 0.0
 
 
-## Grows every sapling, and fells snags whose time has come.
+## Grows every sapling, fells snags whose time has come, and lets
+## uprooted saplings and snags with no wood in them rot away.
 func _grow(dt: float) -> void:
 	for node in get_tree().get_nodes_in_group("trees"):
 		var tree_prop := node as TreeProp
-		if tree_prop == null or not tree_prop.rooted or tree_prop.is_queued_for_deletion():
+		if tree_prop == null or tree_prop.is_queued_for_deletion():
+			continue
+		if not tree_prop.rooted:
+			if tree_prop.wood <= 0 and not tree_prop.is_held:
+				tree_prop.snag_age += dt
+				if tree_prop.snag_age >= Balance.DEAD_WOOD_ROT_TIME:
+					tree_prop.queue_free()
 			continue
 		if tree_prop.growth < 1.0 and not tree_prop.charred:
 			tree_prop.set_growth(tree_prop.growth + dt / Balance.SAPLING_GROW_TIME)
@@ -71,15 +78,20 @@ func _grow(dt: float) -> void:
 				plant(at + Vector3.UP * 0.2, kind)  # The ash is good for it.
 
 
-## One seed from a random grown tree. Returns the sapling, or null if the
-## seed fell somewhere unsuitable (or the island is full).
+## One seed from a random grown, living tree. Returns the sapling, or null
+## if the seed fell somewhere unsuitable (or the island is full).
 func try_seed() -> TreeProp:
 	var trees := get_tree().get_nodes_in_group("trees")
-	if trees.size() >= max_trees or trees.is_empty():
+	if trees.size() >= max_trees:
 		return null
-	var parent := trees[_rng.randi() % trees.size()] as TreeProp
-	if parent == null or not parent.rooted or parent.charred or parent.growth < 1.0:
+	var parents: Array[TreeProp] = []
+	for node in trees:
+		var tree_prop := node as TreeProp
+		if tree_prop and tree_prop.rooted and not tree_prop.charred and tree_prop.is_grown() and not tree_prop.is_queued_for_deletion():
+			parents.append(tree_prop)
+	if parents.is_empty():
 		return null
+	var parent := parents[_rng.randi() % parents.size()]
 	var a := _rng.randf() * TAU
 	var d := _rng.randf_range(Balance.TREE_SEED_MIN, Balance.TREE_SEED_MAX)
 	var at := parent.global_position + Vector3(cos(a), 0.0, sin(a)) * d

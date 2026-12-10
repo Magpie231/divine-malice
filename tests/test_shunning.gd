@@ -77,3 +77,21 @@ func test_the_immune_and_the_undead_don_t_care() -> void:
 	await tree.process_frame
 	check(not immune.shun(sick.global_position), "the immune have had it already")
 	check(not dead_one.shun(sick.global_position), "the undead have bigger problems")
+
+
+func test_orders_and_errands_come_before_squeamishness() -> void:
+	var w := _world()
+	var s: Settlement = w.settlement
+	var pestilence: Pestilence = w.pestilence
+	var sick := _person(s, Vector3(0, 5, 0), "Coughing")
+	var sent := _person(s, Vector3(2, 5, 0), "Sent")
+	var carrier := _person(s, Vector3(0, 5, 2), "Carrier")
+	await tree.process_frame
+	pestilence.set_physics_process(false)  # Spread by hand below.
+	_sicken(sick)
+	sent.order_move(Vector3(25, 5, 0))
+	var ordered := sent._dest
+	carrier.carrying = "wood"
+	pestilence._spread(tree.get_nodes_in_group("villagers"), 0.0)
+	check(sent._dest == ordered, "someone sent somewhere keeps going there")
+	check(carrier.state == Villager.State.IDLE, "and nobody drops off a delivery to step aside")

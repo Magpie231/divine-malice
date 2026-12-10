@@ -200,6 +200,8 @@ static func nearest_site(tree: SceneTree, point: Vector3, radius: float, settlem
 			var site := node as Node3D
 			if site.get("is_held") == true:
 				continue
+			if site.has_method("is_grown") and not site.call("is_grown"):
+				continue  # Saplings aren't worth anyone's time yet.
 			if settlement and not belongs_to(site, settlement):
 				continue
 			# Distance to the site's edge, so big buildings are easy to hit.

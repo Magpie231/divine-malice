@@ -94,3 +94,25 @@ func test_a_snag_falls_and_a_sapling_comes_up() -> void:
 		if Vector2(t.global_position.x - 10, t.global_position.z - 10).length() < 0.5:
 			found = t
 	check(found != null and not found.is_grown() and not found.charred, "and a sapling comes up in its place")
+
+
+func test_an_uprooted_sapling_rots_away() -> void:
+	var w := _world()
+	var woodland: Woodland = w.woodland
+	var sapling := woodland.plant(Vector3(0, 5, 0), TreeProp.Kind.PINE)
+	var grown := _tree(w.props, Vector3(10, 5, 0))
+	await tree.process_frame
+	sapling.rooted = false
+	grown.rooted = false
+	for _k: int in ceili(Balance.DEAD_WOOD_ROT_TIME) + 2:
+		woodland.step(1.0)
+	check(sapling.is_queued_for_deletion(), "a pulled-up sapling is no use to anyone and rots")
+	check(not grown.is_queued_for_deletion(), "a felled tree with wood in it waits for a woodcutter")
+
+
+func test_saplings_are_not_work_sites() -> void:
+	var w := _world()
+	var woodland: Woodland = w.woodland
+	woodland.plant(Vector3(0, 5, 0), TreeProp.Kind.PINE)
+	await tree.process_frame
+	check(Jobs.nearest_site(tree, Vector3(1, 5, 0), 5.0) == null, "setting a follower down by a sapling doesn't make them a woodcutter")

@@ -111,6 +111,7 @@ var grave_target: Villager
 var burier: Villager
 ## Seconds since they died.
 var dead_for := 0.0
+var _at_fire := false
 ## The village a raid was sent against, if the raid point was in one.
 var _raid_target: Settlement
 ## Seconds since the hand last let go of them.
@@ -598,11 +599,12 @@ func raid(point: Vector3) -> bool:
 ## Sends them to beat out the fire on [param target] (one of their
 ## village's buildings). Returns whether they went.
 func fight_fire(target: Node3D) -> bool:
-	if not is_alive() or burning or is_child or broken or state not in [State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.MOVING, State.FETCHING, State.DELIVERING]:
+	if not is_alive() or burning or is_child or broken or state not in [State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.FETCHING, State.DELIVERING]:
 		return false
 	_release_site()
 	_wandering = false
 	fire_target = target
+	_at_fire = false
 	_dest = _fire_spot(target)
 	state = State.FIREFIGHTING
 	return true
@@ -629,8 +631,10 @@ func _tick_firefighting(delta: float) -> void:
 		fire_target = null
 		_next_task()
 		return
-	if not _walk(delta, Balance.WALK_SPEED * Balance.PANIC_SPEED):
-		return
+	if not _at_fire:
+		if not _walk(delta, Balance.WALK_SPEED * Balance.PANIC_SPEED):
+			return
+		_at_fire = true  # Stay put and beat; don't re-plan every frame.
 	_face(fire_target.global_position)
 	_model.working = true
 	var target := fire_target
@@ -668,7 +672,11 @@ func can_be_buried() -> bool:
 		return false
 	if burier and is_instance_valid(burier) and burier.is_burying() and burier.grave_target == self:
 		return false
-	return terrain == null or terrain.height_at(global_position.x, global_position.z) > 0.2
+	if terrain == null:
+		return true
+	var ground := terrain.height_at(global_position.x, global_position.z)
+	# Not under the sea, and not up on an altar or a roof.
+	return ground > 0.2 and global_position.y - ground < 0.8
 
 
 func _tick_burying(delta: float) -> void:
@@ -677,7 +685,8 @@ func _tick_burying(delta: float) -> void:
 		grave_target = null
 		_next_task()
 		return
-	_dest = body.global_position
+	if _flat(_dest, body.global_position) > 1.0:
+		_dest = body.global_position
 	if _flat(global_position, body.global_position) > 1.4 and not _walk(delta, Balance.WALK_SPEED):
 		return
 	_face(body.global_position)
@@ -686,12 +695,12 @@ func _tick_burying(delta: float) -> void:
 	if _timer > 0.0:
 		return
 	grave_target = null
-	body.lay_to_rest(villager_name)
+	body.lay_to_rest(self)
 	_next_task()
 
 
 ## Buried by [param digger]: gone, with a grave where they lay.
-func lay_to_rest(digger: String) -> void:
+func lay_to_rest(digger: Villager) -> void:
 	var at := global_position
 	if terrain:
 		at.y = terrain.height_at(at.x, at.z)
@@ -700,8 +709,8 @@ func lay_to_rest(digger: String) -> void:
 	grave.position = at
 	grave.rotation.y = rotation.y
 	get_parent().add_child(grave)
-	if settlement:
-		settlement.say(Quips.buried(villager_name, digger))
+	if digger.settlement:
+		digger.settlement.say(Quips.buried(villager_name, digger.villager_name))
 	remove_from_group("corpses")
 	queue_free()
 
@@ -710,15 +719,14 @@ func is_raiding() -> bool:
 	return state == State.RAIDING and is_alive()
 
 
-## Runs from [param point] for a while, then gets back to work (a good
-## villager seeing a raider).
 ## Steps a few metres away from the visibly sick (or a plague corpse) at
 ## [param point], dropping whatever they were doing for a moment. Returns
-## whether they did.
+## whether they did. Someone walking somewhere on orders, running from
+## fire or carrying goods home keeps going.
 func shun(point: Vector3) -> bool:
-	if not is_alive() or undead or broken or health in [Health.SICK, Health.IMMUNE] or _shun_cooldown > 0.0:
+	if not is_alive() or undead or broken or burning or health in [Health.SICK, Health.IMMUNE] or _shun_cooldown > 0.0:
 		return false
-	if state not in [State.IDLE, State.MOVING, State.TO_WORK, State.WORKING, State.TO_STORE]:
+	if state not in [State.IDLE, State.TO_WORK, State.WORKING] or carrying != "":
 		return false
 	var away := Vector2(global_position.x - point.x, global_position.z - point.z)
 	away = away.normalized() if away.length() > 0.01 else Vector2.RIGHT.rotated(_rng.randf() * TAU)
@@ -736,6 +744,8 @@ func shun(point: Vector3) -> bool:
 	return false
 
 
+## Runs from [param point] for a while, then gets back to work (a good
+## villager seeing a raider).
 func flee_from(point: Vector3) -> void:
 	if not _is_on_foot() or state == State.RAIDING or broken:
 		return
@@ -853,7 +863,8 @@ func _physics_process(delta: float) -> void:
 	if not is_held:
 		_since_handled += delta
 	if state == State.DEAD:
-		dead_for += delta
+		# The burial grace runs only while the body lies still and untouched.
+		dead_for = 0.0 if is_held or linear_velocity.length() > 0.5 else dead_for + delta
 	if state == State.AIRBORNE or (state == State.DEAD and not freeze):
 		super(delta)
 		if state == State.AIRBORNE:

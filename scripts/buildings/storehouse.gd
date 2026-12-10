@@ -64,6 +64,8 @@ func _physics_process(delta: float) -> void:
 		if prop == null or prop.is_held or prop.is_queued_for_deletion() or not prop.released_by_hand:
 			continue
 		if prop is TreeProp and not (prop as TreeProp).rooted:
+			if (prop as TreeProp).wood <= 0:
+				continue  # A sapling or a burnt stick: not worth storing.
 			_absorb(prop, "wood", (prop as TreeProp).wood)
 		elif prop is Boulder:
 			_absorb(prop, "stone", (prop as Boulder).stone)

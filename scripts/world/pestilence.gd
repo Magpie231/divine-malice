@@ -20,6 +20,7 @@ var _miasmas: Array[Dictionary] = []  # {node, at: Vector3, age, radius}
 var _corpses := {}  # Villager (dead of plague) -> seconds still catching
 var _tick := 0.0
 var _report_cooldown := 0.0
+var _shun_report_cooldown := 0.0
 
 
 func _enter_tree() -> void:
@@ -83,6 +84,7 @@ func step(dt: float) -> void:
 		return
 	var people := get_tree().get_nodes_in_group("villagers")
 	_report_cooldown -= dt
+	_shun_report_cooldown -= dt
 	_advance_miasmas(dt, people)
 	for node in people:
 		var v := node as Villager
@@ -184,8 +186,8 @@ func _spread(people: Array, dt: float) -> void:
 			if d < 0.01:
 				continue
 			# The well keep their distance from what they can see is catching.
-			if s.seen and d <= Balance.SHUN_RADIUS and target.shun(at) and _report_cooldown <= 0.0:
-				_report_cooldown = 15.0
+			if s.seen and d <= Balance.SHUN_RADIUS and target.shun(at) and _shun_report_cooldown <= 0.0:
+				_shun_report_cooldown = 15.0
 				Settlement.tell(target.settlement, Quips.shunned(target.villager_name))
 			var along := offset.dot(wind_dir)
 			var reach := Balance.PLAGUE_SPREAD_RADIUS + maxf(along, 0.0) / d * wind.length() * Balance.PLAGUE_WIND_REACH

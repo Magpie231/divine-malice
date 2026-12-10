@@ -70,8 +70,10 @@ func test_clouds_drift_on_the_wind_and_blow_away() -> void:
 	var cloud := weather.spawn_cloud(Cloud.Kind.PLAIN, Vector3(-20, 0, 0))
 	await tree.process_frame
 	check_near(cloud.global_position.y, Cloud.ALTITUDE, 0.01, "clouds float at their altitude")
+	# The awaited frame may already have let the weather drift it a little.
+	var start_x := cloud.global_position.x
 	weather.step(10.0)
-	check_near(cloud.global_position.x, 40.0, 0.5, "and drift downwind")
+	check_near(cloud.global_position.x - start_x, 60.0, 0.5, "and drift downwind")
 	for _k: int in 20:
 		weather.step(1.0)
 	check(not is_instance_valid(cloud) or cloud.is_queued_for_deletion(), "until they leave the island behind")
