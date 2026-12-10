@@ -13,8 +13,8 @@ The game files use edited mono excerpts. They may be layered with original sound
 | [Crowd in panic](https://freesound.org/people/IENBA/sounds/491405/) | IENBA | CC0 1.0 | `crowd_scream` |
 | [Grunt](https://freesound.org/people/nomiqbomi/sounds/578788/) | nomiqbomi | CC0 1.0 | `death` |
 | [Wood - Chopping 1 snappy](https://freesound.org/people/ldezem/sounds/386224/) | ldezem | CC0 1.0 | `chop` |
-| [Slate hit Stereo](https://freesound.org/people/Sadiquecat/sounds/801970/) | Sadiquecat | CC0 1.0 | `quarry` |
-| [Shovel in dirt](https://freesound.org/people/RavenWolfProds/sounds/503672/) | RavenWolfProds | CC0 1.0 | `dig`, `drop`, `thud` |
+| [Slate hit Stereo](https://freesound.org/people/Sadiquecat/sounds/801970/) | Sadiquecat | CC0 1.0 | `quarry`, `crumble` |
+| [Shovel in dirt](https://freesound.org/people/RavenWolfProds/sounds/503672/) | RavenWolfProds | CC0 1.0 | `dig`, `drop`, `thud`, `crumble` |
 | [Wood Knock](https://freesound.org/people/Mrguff/sounds/369710/) | Mrguff | CC0 1.0 | `hammer`, `deliver`, `place` |
 | [Lightning Thunder Crack](https://freesound.org/people/Infinita08/sounds/729539/) | Infinita08 | CC0 1.0 | `thunder` |
 | [Camp fire](https://freesound.org/people/RCSound99/sounds/654043/) | RCSound99 | CC0 1.0 | `fireball`, `fire_loop` |
@@ -22,5 +22,8 @@ The game files use edited mono excerpts. They may be layered with original sound
 | [Looping Gentle Wind Ambience on an Open Desert Plain.wav](https://freesound.org/people/dhallcomposer/sounds/697217/) | dhallcomposer | CC0 1.0 | `wind_loop` |
 | [Calm ocean waves](https://freesound.org/people/SamsterBirdies/sounds/578524/) | SamsterBirdies | CC0 1.0 | `sea_loop` |
 | [Wood Creak Single V5](https://freesound.org/people/Rudmer_Rotteveel/sounds/506660/) | Rudmer_Rotteveel | CC0 1.0 | `creak_loop` |
+| [Water Splash 2](https://freesound.org/people/qubodup/sounds/210427/) | qubodup | CC0 1.0 | `splash` |
+| [Water Pouring Out of Bucket](https://freesound.org/people/Breviceps/sounds/508178/) | Breviceps | CC0 1.0 | `splash` |
+| [Crying man](https://freesound.org/people/SPAudiobooks/sounds/776565/) | SPAudiobooks | CC0 1.0 | `wail` |
 
 Original sound design fills the other WI-26 slots.

@@ -27,7 +27,7 @@ The living reference for what this game *is*: its vision, tone, look and convent
 
 ## Sound
 
-**Status: approved** (Claude's proposal, with screams added and the rest approved by Magpie, 2026-12-10). WI-26 fills all 41 sound slots with original sound design and credited CC0 recordings. The game falls back to the synthesised cues if a slot file is missing.
+**Status: approved** (Claude's proposal, with screams added and the rest approved by Magpie, 2026-12-10). WI-26 fills all 44 sound slots with original sound design and credited CC0 recordings. The game falls back to the synthesised cues if a slot file is missing.
 
 - **The mortals sound small, dry and handmade.** Wood knocks, clay thuds, reed rustles, a spade in red earth. Their tools are close and percussive, never orchestral.
 - **The god sounds enormous and a little ridiculous.** Miracles are low, slow and heavy: a rumble that takes its time, a boom with a long tail. Thunder rolls. A miracle you can't afford gets a flat, deflating "bwomp".
@@ -199,3 +199,4 @@ Corruption uses purple-black scorch and mauve ash. Exact shader and material val
 - **2026-12-10:** Two more great miracles (Magpie's list: "raise a graveyard, and one for war"). **Open the Graves** empties every grave in reach, however old; the dead "climb out and report for work, some of them in pieces". **Bloodlust** turns the god's soldiers' cloth a glowing red and their eyes redder ("They would like to hurt someone, quickly."). Souls a great miracle uses up are gone for good: their bodies can't be raised.
 - **2026-12-10:** WI-28 through WI-30 add a fitted basalt well with a woven reed canopy, a full palm-stave bucket carried overhead, and cold water arcs followed by a pale steam puff. The well uses standard materials so the building damage shader can carry its stone and reed textures through impacts.
 - **2026-12-10:** Elders carry a forked palm staff weighted to the right hand.
+- **2026-12-10:** Three additions to WI-26 give clay impacts a dull crack with falling debris, water a slap followed by steam, and mourning a recorded, wordless cry.
