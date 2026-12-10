@@ -211,7 +211,7 @@ Weather is a major system. It is always there, the player shapes it directly, an
 **Known gaps**
 - Firefighters beat flames out by hand. Carrying water would need wells (or a bucket chain from the sea, which is usually too far for a 25-second house fire).
 - Heavy rain sends only the idle home (children included; never soldiers or a missionary) to huddle by the door until it passes; workers keep working, so Rain never costs the player labour. Nobody goes inside, since buildings have no interiors.
-- Sound is synthesised placeholders only (see Sound); nothing has been checked by ear in the game yet.
+- Every sound slot has a recording (WI-26); the synthesised placeholders remain as a fallback. Levels in the mix (`Sound.MIX`) were set for the placeholders and haven't been checked by ear against the recordings.
 - Buildings now cost about three times as much (Magpie's call), so wood and stone are spent as fast as two gatherers each bring them in. Builders carry 20 at a time so the hauling doesn't take longer than the building.
 - Bodies outside every village's influence lie where they fall for five minutes. Raise the Dead reaches only fresh graves; a great miracle that empties a whole graveyard is still to come.
 - **The first loop** (step 13 playthroughs; partly tuned since):
