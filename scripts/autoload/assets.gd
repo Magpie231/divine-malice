@@ -23,6 +23,8 @@ const NURSERY := "res://assets/models/buildings/nursery.glb"
 const PEST_HOUSE := "res://assets/models/buildings/pest_house.glb"
 const FIREBALL := "res://assets/models/miracles/fireball.glb"
 const GRAVE := "res://assets/models/props/grave.glb"
+const WELL := "res://assets/models/buildings/well.glb"
+const BUCKET := "res://assets/models/props/bucket.glb"
 ## Effect scenes (.tscn): see AGENTS.md for how each is scaled.
 const FX_FIRE := "res://assets/effects/fire.tscn"
 const FX_EXPLOSION := "res://assets/effects/explosion.tscn"
@@ -32,6 +34,7 @@ const FX_SACRIFICE := "res://assets/effects/sacrifice.tscn"
 const FX_MIASMA := "res://assets/effects/miasma.tscn"
 const FX_RAISE := "res://assets/effects/raise.tscn"
 const FX_BLESSING := "res://assets/effects/blessing.tscn"
+const FX_SPLASH := "res://assets/effects/splash.tscn"
 const CLOUD := "res://assets/models/weather/cloud.glb"
 ## Ground texture sets (WI-04): "%s_%s.png" % [layer, map], where map is
 ## albedo, normal or roughness. Used together, or not at all.

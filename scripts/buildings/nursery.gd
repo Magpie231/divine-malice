@@ -26,6 +26,7 @@ func _ready() -> void:
 	collision.position.y = BUILDING_SIZE.y * 0.5
 	add_child(collision)
 	add_child(make_visual())
+	Structure.attach(self, Balance.TOUGHNESS.nursery)
 
 
 func footprint_radius() -> float:

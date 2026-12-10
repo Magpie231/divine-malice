@@ -12,7 +12,7 @@ const NAMES: Array[StringName] = [
 	&"grab", &"throw", &"drop", &"thud", &"splat", &"yelp", &"cough", &"death",
 	&"scream", &"fall_scream", &"shriek", &"crowd_scream",
 	&"chop", &"quarry", &"dig", &"hammer", &"beat", &"deliver",
-	&"place", &"built", &"collapse", &"birth",
+	&"place", &"built", &"collapse", &"birth", &"crumble", &"splash",
 	&"fireball", &"explosion", &"thunder", &"cast", &"no_belief",
 	&"sacrifice", &"raise", &"blessing", &"miasma",
 	&"strike", &"good_horn", &"war_drum",
@@ -123,6 +123,18 @@ static func make(sound: StringName) -> AudioStreamWAV:
 			_tone(b, 0.0, 1.2, 55.0, 38.0, 0.4, 3.0)
 			for k: int in 14:
 				_click(b, rng, rng.randf_range(0.0, 1.1), rng.randf_range(0.1, 0.4), 3000.0)
+		&"crumble":
+			# Clay breaking: a dull crack and a patter of falling pieces.
+			b = _buf(0.7)
+			_noise(b, rng, 0.0, 0.2, 0.7, 14.0, 1800.0)
+			_tone(b, 0.0, 0.18, 120.0, 70.0, 0.4, 16.0)
+			for k: int in 9:
+				_click(b, rng, rng.randf_range(0.08, 0.6), rng.randf_range(0.08, 0.25), 2500.0)
+		&"splash":
+			# A bucket thrown on a fire: a slap of water and a hiss of steam.
+			b = _buf(0.8)
+			_band(b, rng, 0.0, 0.25, 0.6, 9.0, 400.0, 3500.0)
+			_band(b, rng, 0.05, 0.7, 0.35, 3.0, 3000.0, 9000.0, true)
 		&"birth":
 			b = _buf(0.6)
 			_tone(b, 0.0, 0.05, 400.0, 900.0, 0.25, 30.0)

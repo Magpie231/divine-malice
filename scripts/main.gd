@@ -196,12 +196,25 @@ func _lay_out(village: Settlement, start: Vector3, jobs: Array, house_count: int
 	# Three houses for ten people: a couple of spare beds, so the first
 	# children arrive without the player having to build first.
 	_build_starting_houses(village, start, house_count)
+	_build_starting_well(village, start)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = terrain.map_seed + seed_offset
 	for k: int in jobs.size():
 		var a := k * TAU / jobs.size()
 		var p := start + Vector3(cos(a), 0.0, sin(a)) * rng.randf_range(6.5, 9.0)
 		village.spawn_villager(p, jobs[k], Names.pick(rng))
+
+
+## A well near the store, so the village can fight its first fires.
+func _build_starting_well(village: Settlement, start: Vector3) -> void:
+	for ring: float in [9.0, 11.0, 14.0]:
+		for k: int in 8:
+			var a := k * TAU / 8.0 + PI * 0.4
+			var p := start + Vector3(cos(a), 0.0, sin(a)) * ring
+			p.y = terrain.height_at(p.x, p.z)
+			if village.can_place(BuildingDefs.Kind.WELL, p) == "":
+				village.build_well(p)
+				return
 
 
 ## A couple of cottages on whichever spots near the store are free.

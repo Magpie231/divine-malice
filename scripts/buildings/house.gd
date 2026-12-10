@@ -34,6 +34,7 @@ func _ready() -> void:
 	_visual = make_visual()
 	_visual_rest = _visual.transform
 	add_child(_visual)
+	Structure.attach(self, Balance.TOUGHNESS.house)
 
 
 ## The house rocks on its posts while a couple is inside making a child.
@@ -105,7 +106,7 @@ func flammability() -> float:
 
 
 func burn_duration() -> float:
-	return 25.0
+	return Balance.HOUSE_BURN_TIME
 
 
 func fire_extent() -> Vector3:
@@ -122,6 +123,17 @@ func burn_out() -> void:
 	Settlement.tell_about(self, Quips.burned_down("House"))
 	Events.terrify(global_position, Balance.FEAR_OF_FIRE, Balance.WITNESS_RADIUS)
 	Effects.scorch(get_parent(), global_position, Vector2(SIZE.x + 2.0, SIZE.z + 2.0))
+	for villager in residents:
+		if is_instance_valid(villager) and villager.home == self:
+			villager.home = null
+	residents.clear()
+	queue_free()
+
+
+## Knocked flat (the structure has already thrown the rubble about and
+## crushed anyone inside). The family will have to find somewhere else.
+func knock_down() -> void:
+	Settlement.tell_about(self, Quips.knocked_down(Settlement.building_word(self)))
 	for villager in residents:
 		if is_instance_valid(villager) and villager.home == self:
 			villager.home = null

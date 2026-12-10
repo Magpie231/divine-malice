@@ -35,6 +35,9 @@ func _ready() -> void:
 	collision.position = Vector3(0.0, HUT.y * 0.5, -SIZE.y * 0.5 + HUT.z * 0.5 + 0.3)
 	add_child(collision)
 	add_child(make_visual(whitewashed))
+	var structure := Structure.attach(self, Balance.TOUGHNESS.pest_house)
+	if whitewashed:
+		structure.wall_color = Structure.WHITEWASH
 
 
 func footprint_radius() -> float:
@@ -175,3 +178,9 @@ static func make_visual(use_whitewash := false) -> Node3D:
 	root.add_child(rag)
 	VillageStyle.jar(root, Vector3(-hx + 0.8, 0.0, -hz + HUT.z + 0.9), 0.6)
 	return root
+
+
+## Knocked flat: the structure has thrown the rubble about.
+func knock_down() -> void:
+	Settlement.tell_about(self, Quips.knocked_down(Settlement.building_word(self)))
+	queue_free()

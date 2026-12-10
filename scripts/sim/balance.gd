@@ -54,7 +54,7 @@ const STONE_PER_RADIUS_CUBED := 30.0
 ## fires take up to four times as long).
 const FIRE_FIGHT_EFFORT := 20.0
 ## How many followers fight one fire, and how far they come from.
-const FIREFIGHTERS_PER_FIRE := 4
+const FIREFIGHTERS_PER_FIRE := 6
 const FIREFIGHT_RADIUS := 50.0
 ## How much less readily a firefighter catches fire than anyone else.
 const FIREFIGHTER_CARE := 0.1
@@ -519,3 +519,45 @@ const GOOD_MERCY_FLOOR := 3
 ## The evil god's soldiers go for women and children first: one counts as
 ## this many metres nearer than a man when they choose whom to chase.
 const PREY_PREFERENCE := 20.0
+
+## --- Buildings that break and burn away ---
+## Impact energy (joules: half mass times speed squared) that knocks down a
+## house. A middling boulder thrown hard does about a third of that; a big
+## one flattens it. Other buildings scale it by their toughness.
+const STRUCTURE_ENERGY := 200000.0
+## Hits weaker than this share of a building's integrity leave no mark.
+const STRUCTURE_MIN_DAMAGE := 0.03
+## Buildings that can't fall (stores, temples, altars) stop at this.
+const STRUCTURE_FLOOR := 0.15
+## Damage a blast does to a building at its heart (fireball, hellfire), and
+## a lightning bolt's.
+const FIREBALL_STRUCTURE_DAMAGE := 0.7
+const LIGHTNING_STRUCTURE_DAMAGE := 0.15
+## Pieces of rubble in the world at once, and how long each lies there.
+const MAX_DEBRIS := 220
+const DEBRIS_LIFETIME := 30.0
+## Toughness of each building, relative to a house.
+const TOUGHNESS := {"house": 1.0, "nursery": 1.1, "pest_house": 0.8, "barracks": 1.6, "storehouse": 2.0, "altar": 3.0, "temple": 4.0, "well": 1.5}
+## Mending: integrity restored per second of a builder's work, and the wood
+## each tenth of a building's integrity costs.
+const REPAIR_RATE := 0.04
+const REPAIR_WOOD := 4
+const REPAIR_STEP := 0.1
+## How far a mender comes from.
+const REPAIR_RADIUS := 60.0
+## Seconds a house takes to burn away with nobody fighting it; the others
+## scale by size.
+const HOUSE_BURN_TIME := 90.0
+## Firefighting with water: buckets that put out a house-sized fire (more
+## for bigger ones) if they come faster than the flames dry them off
+## (buckets a second), how far from a fire a village looks for water, and
+## how long filling and throwing a bucket take.
+const BUCKETS_TO_PUT_OUT := 6.0
+const WATER_EVAPORATION := 0.12
+const WATER_REACH := 70.0
+const BUCKET_FILL_TIME := 1.2
+const BUCKET_THROW_TIME := 0.6
+## The well: cost and building time.
+const WELL_WOOD := 20
+const WELL_STONE := 30
+const WELL_BUILD_TIME := 15.0

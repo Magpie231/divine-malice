@@ -31,6 +31,9 @@ func _ready() -> void:
 	add_child(collision)
 	_visual = make_visual(good)
 	add_child(_visual)
+	var structure := Structure.attach(self, Balance.TOUGHNESS.temple, false)
+	if good:
+		structure.wall_color = Structure.WHITEWASH
 
 
 ## Turns the shrine to the evil god's temple, or back.
@@ -42,6 +45,10 @@ func set_good(on: bool) -> void:
 		_visual.queue_free()
 		_visual = make_visual(good)
 		add_child(_visual)
+		var structure := Structure.of(self)
+		if structure:
+			structure.wall_color = Structure.WHITEWASH if good else Structure.STONE
+			structure.visual_changed()
 
 
 func footprint_radius() -> float:

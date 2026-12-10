@@ -15,7 +15,7 @@ signal died(villager: Villager, cause: String)
 ## A corpse got up again (Raise the Dead).
 signal risen(villager: Villager)
 
-enum State { IDLE, TO_WORK, WORKING, TO_STORE, MOVING, FETCHING, DELIVERING, PLACING, HELD, AIRBORNE, OFFERED, RAIDING, FIREFIGHTING, BURYING, TRYST, DEAD }
+enum State { IDLE, TO_WORK, WORKING, TO_STORE, MOVING, FETCHING, DELIVERING, PLACING, HELD, AIRBORNE, OFFERED, RAIDING, FIREFIGHTING, BURYING, TRYST, DEAD, REPAIRING }
 
 ## Plague: well, carrying it unknowing, sick, or recovered for good.
 enum Health { WELL, INCUBATING, SICK, IMMUNE }
@@ -136,10 +136,20 @@ var raid_time_limit := Balance.GOOD_RAID_TIME
 var fire_target: Node3D
 ## The body they are burying (gravediggers), or who is burying this body.
 var grave_target: Villager
+## The damaged building they are mending.
+var repair_target: Node3D
+## Integrity mended since they last paid wood for it.
+var _mended := 0.0
 var burier: Villager
 ## Seconds since they died.
 var dead_for := 0.0
 var _at_fire := false
+## Firefighting: off for water, filling the bucket, running back with it,
+## throwing it, or (with no water in reach) beating at the flames.
+enum FirePhase { TO_WATER, FILLING, TO_FIRE, THROWING, BEATING }
+var _fire_phase := FirePhase.BEATING
+## Where they draw water for the fire they are fighting.
+var _water_at := Vector3.INF
 ## The village a raid was sent against, if the raid point was in one.
 var _raid_target: Settlement
 ## Seconds since the hand last let go of them.
@@ -893,13 +903,20 @@ func is_defending() -> bool:
 ## Sends them to beat out the fire on [param target] (one of their
 ## village's buildings). Returns whether they went.
 func fight_fire(target: Node3D) -> bool:
-	if not is_alive() or burning or is_child or broken or _bedridden() or state not in [State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.FETCHING, State.DELIVERING]:
+	if not is_alive() or burning or is_child or broken or _bedridden() or state not in [State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.FETCHING, State.DELIVERING, State.REPAIRING]:
 		return false
 	_release_site()
+	repair_target = null
 	_wandering = false
 	fire_target = target
 	_at_fire = false
-	_dest = _fire_spot(target)
+	_water_at = settlement.water_for(target, global_position) if settlement else Vector3.INF
+	if _water_at == Vector3.INF:
+		_fire_phase = FirePhase.BEATING
+		_dest = _fire_spot(target)
+	else:
+		_fire_phase = FirePhase.TO_WATER
+		_dest = _water_at
 	state = State.FIREFIGHTING
 	return true
 
@@ -922,8 +939,10 @@ func _fire_spot(target: Node3D) -> Vector3:
 func _tick_firefighting(delta: float) -> void:
 	var fire := FireSystem.current
 	if fire_target == null or not is_instance_valid(fire_target) or fire == null or not fire.is_burning(fire_target):
-		fire_target = null
-		_next_task()
+		_stop_firefighting()
+		return
+	if _fire_phase != FirePhase.BEATING:
+		_tick_bucket(delta, fire)
 		return
 	if not _at_fire:
 		if not _walk(delta, Balance.WALK_SPEED * Balance.PANIC_SPEED):
@@ -935,8 +954,63 @@ func _tick_firefighting(delta: float) -> void:
 	var target := fire_target
 	if fire.fight(target, delta * _work_rate()):
 		Settlement.tell_about(target, Quips.fire_beaten(Settlement.building_word(target), villager_name))
-		fire_target = null
-		_next_task()
+		_stop_firefighting()
+
+
+## The bucket run: to the water, fill up, back to the fire, throw, again.
+func _tick_bucket(delta: float, fire: FireSystem) -> void:
+	var target := fire_target
+	match _fire_phase:
+		FirePhase.TO_WATER:
+			_model.working = false
+			if _walk(delta, Balance.WALK_SPEED * Balance.PANIC_SPEED):
+				_fire_phase = FirePhase.FILLING
+				_timer = Balance.BUCKET_FILL_TIME
+		FirePhase.FILLING:
+			_face(_water_at)
+			_model.work_animation = &"work"
+			_model.working = true
+			_timer -= delta * _work_rate()
+			if _timer <= 0.0:
+				_model.working = false
+				_model.set_carry("water")
+				_fire_phase = FirePhase.TO_FIRE
+				_dest = _fire_spot(target)
+		FirePhase.TO_FIRE:
+			if _walk(delta, Balance.WALK_SPEED * Balance.PANIC_SPEED):
+				_fire_phase = FirePhase.THROWING
+				_timer = Balance.BUCKET_THROW_TIME
+				_face(target.global_position)
+				_model.strike()
+		FirePhase.THROWING:
+			_face(target.global_position)
+			_timer -= delta
+			if _timer > 0.0:
+				return
+			_model.set_carry(carrying)
+			var toward := (target.global_position - global_position)
+			toward.y = 0.0
+			var wet := global_position + toward.limit_length(2.5) + Vector3.UP * 1.6
+			Effects.splash(get_parent(), wet)
+			Sound.play(&"splash", wet)
+			if fire.douse(target):
+				Settlement.tell_about(target, Quips.fire_doused(Settlement.building_word(target), villager_name))
+				_stop_firefighting()
+				return
+			# Back for more, from whichever water is nearest now.
+			var water := settlement.water_for(target, global_position) if settlement else Vector3.INF
+			if water != Vector3.INF:
+				_water_at = water
+			_dest = _water_at
+			_fire_phase = FirePhase.TO_WATER
+
+
+func _stop_firefighting() -> void:
+	fire_target = null
+	if _model:
+		_model.working = false
+		_model.set_carry(carrying)
+	_next_task()
 
 
 ## Sends an idle follower to bury [param body]. Returns whether they went.
@@ -992,6 +1066,68 @@ func _tick_burying(delta: float) -> void:
 		return
 	grave_target = null
 	body.lay_to_rest(self)
+	_next_task()
+
+
+## Sends an idle follower to mend [param building]. Returns whether they
+## went.
+func repair(building: Node3D) -> bool:
+	if not is_alive() or burning or is_child or broken or missionary or state != State.IDLE:
+		return false
+	var structure := Structure.of(building)
+	if structure == null or not structure.needs_repair():
+		return false
+	_wandering = false
+	repair_target = building
+	_mended = Balance.REPAIR_STEP  # Pay up front for the first piece.
+	_dest = _beside(structure)
+	state = State.REPAIRING
+	return true
+
+
+func is_repairing() -> bool:
+	return state == State.REPAIRING and is_alive()
+
+
+## A spot just outside [param structure]'s walls on the side they come from.
+func _beside(structure: Structure) -> Vector3:
+	var c := structure.center()
+	var flat := Vector2(global_position.x - c.x, global_position.z - c.z)
+	var dir := flat.normalized() if flat.length() > 0.01 else Vector2(0.0, 1.0)
+	var p := c + Vector3(dir.x, 0.0, dir.y) * (structure.reach() + 0.9)
+	p.y = terrain.height_at(p.x, p.z) if terrain else p.y
+	return p
+
+
+func _tick_repairing(delta: float) -> void:
+	var building := repair_target
+	var structure := Structure.of(building) if building and is_instance_valid(building) else null
+	if structure == null or not structure.needs_repair() or settlement == null:
+		_stop_repairing()
+		return
+	if _flat(global_position, _dest) > 1.2 and not _walk(delta, Balance.WALK_SPEED):
+		return
+	_face(structure.center())
+	_model.work_animation = &"work"
+	_model.working = true
+	if _mended >= Balance.REPAIR_STEP:
+		# Every piece of mending costs wood from the store.
+		if settlement.take_resource("wood", Balance.REPAIR_WOOD) < Balance.REPAIR_WOOD:
+			_stop_repairing()
+			return
+		_mended = 0.0
+	var amount := minf(Balance.REPAIR_RATE * delta * _work_rate(), Balance.REPAIR_STEP - _mended)
+	_mended += amount
+	structure.repair(amount)
+	if structure.integrity >= 1.0:
+		Settlement.tell_about(building, Quips.mended(Settlement.building_word(building)))
+		_stop_repairing()
+
+
+func _stop_repairing() -> void:
+	repair_target = null
+	if _model:
+		_model.working = false
 	_next_task()
 
 
@@ -1258,6 +1394,8 @@ func _make_noise(delta: float) -> void:
 		noise = &"beat"
 	elif state == State.BURYING:
 		noise = &"dig"
+	elif state == State.REPAIRING:
+		noise = &"hammer"
 	else:
 		match job:
 			Jobs.Job.WOODCUTTER:
@@ -1333,6 +1471,8 @@ func tick(delta: float) -> void:
 			_tick_firefighting(delta)
 		State.BURYING:
 			_tick_burying(delta)
+		State.REPAIRING:
+			_tick_repairing(delta)
 		State.MOVING:
 			if _walk(delta, Balance.WALK_SPEED):
 				state = State.IDLE

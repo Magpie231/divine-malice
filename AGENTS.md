@@ -255,7 +255,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-26 · Sound effects
-- **Status:** done (41 mastered Ogg Vorbis cues, including five seamless loops)
+- **Status:** done (41 mastered Ogg Vorbis cues, including five seamless loops); two new rows open (`crumble`, `splash`, still synthesised placeholders)
 - **Slots:** `assets/audio/sfx/<name>.ogg` (or `.wav`), one file per name below. Every slot already has a synthesised placeholder, so they can be replaced one at a time, in any order.
 - **Direction:** follow the bible's "Sound" section: small, dry, handmade sounds for the mortals; enormous and slightly ridiculous for the god; real screams when villagers burn or fall; saccharine for the good god; wooden tines for the interface.
 - **Format:** Ogg Vorbis (quality 5 or better) or 16-bit WAV, mono, 44.1 or 48 kHz. Peaks at −1 dBFS at most. Trim silence at the start so sounds land on cue. Loops (`_loop`) must loop seamlessly with no click at the seam. One-shots don't loop.
@@ -285,7 +285,9 @@ Each item below has a slot path: when the file appears at that path, the game us
 | `deliver` | 0.25 s | A load of goods dropped at the store. |
 | `place` | 0.2 s | A building planned: a wooden tick and a stake knocked in. |
 | `built` | 0.9 s | A building finished: two wooden tine notes, delivered without enthusiasm. |
-| `collapse` | 1.6 s | A clay building burning down and falling in. |
+| `collapse` | 1.6 s | A clay building burning down and falling in. Also plays when one is knocked flat. |
+| `crumble` | about 0.7 s | Something thrown smashing through a clay wall: a dull crack and a patter of falling pieces. **Open.** |
+| `splash` | about 0.8 s | A bucket of water thrown on a fire: a slap of water and a hiss of steam. **Open.** |
 | `birth` | 0.6 s | A child arriving: a small pop and a bright tine. |
 | `fireball` | 0.7 s | A fireball igniting in the hand: a rising, roaring whoosh. |
 | `explosion` | 2.0 s | A fireball bursting: a heavy boom with a long tail. |
@@ -314,6 +316,27 @@ Each item below has a slot path: when the file appears at that path, the game us
 **WI-06 variants:** the `spear` mesh appears on soldiers, including the good god's defenders in bleached cloth, and animates with the `strike` clip. The `cloth` material takes the rival’s bleached colour and returns to barkcloth on conversion. The `skin` and `cloth` materials carry the sickness, undead and charred tints.
 
 **Note on the Hellfire great miracle:** its burning stones reuse the fireball model (WI-13) at 0.8 scale, with the fire effect (WI-12) trailing behind them, and each stone bursts with the explosion effect at 4.5 m. No separate asset is needed unless the reuse looks wrong.
+
+### WI-28 · Well
+- **Status:** open
+- **Slot:** `assets/models/buildings/well.glb`
+- **What:** the village well, where firefighters fill their buckets. Footprint 3 × 3 m, origin at ground level in the centre. A ring of fitted stone about 2 m across and 0.9 m high with dark water inside, two posts and a crossbar with a rope and a bucket, and a scrap of reed roof, about 2.6 m to the top. Firefighters stand on any side to draw water, so keep the ring clear all round. The village's stone and reed; worn, much used.
+- **Damage:** buildings now break (see the design's "Buildings that break"): the game swaps a damaged building's materials for its own damage shader, copying the albedo, normal and roughness textures, roughness, metallic and emission. Keep to standard PBR materials (no custom shaders) so the damage shows.
+- **Budget:** under 1,500 triangles.
+
+### WI-29 · Bucket
+- **Status:** open
+- **Slot:** `assets/models/props/bucket.glb`
+- **What:** the wooden bucket a firefighter carries over their head, full of water. About 0.45 m across and 0.4 m tall, origin at the centre of its base; the game holds it at the villager's carry point (1.95 m, like the other loads in WI-06). Water at the brim. A rope handle is welcome.
+- **Budget:** under 300 triangles. Dozens may be carried at once.
+
+### WI-30 · Splash effect
+- **Status:** open
+- **Slot:** `assets/effects/splash.tscn`
+- **What:** a bucket of water thrown on a fire: a burst of drops arcing out and a puff of white steam, about 1.5 seconds. Built for a **1 m** scale with the origin where the water lands, about 1.6 m up the burning wall; the game doesn't scale it. One-shot and emitting on its own; the game removes it after 1.6 seconds. Cold, pale water colours against the fire's orange.
+- **Budget:** cheap, like WI-12. It must work on the Compatibility renderer.
+
+**Building damage art notes:** rubble (the pieces knocked off buildings) and the dust of a collapse are procedural, coloured from the bible's clay, reed, stone and burnt colours. If the art wants real rubble pieces, propose a slot here.
 
 ### Coming later (not ready yet)
 The quarry, the woodcutter's camp, animals, fog, further miracle effects, interface art (including miracle icons for the bar) and music. Each gets a work item with a slot and specs once its system exists in code.

@@ -39,6 +39,7 @@ func _ready() -> void:
 	collision.position.y = SLAB_TOP * 0.5
 	add_child(collision)
 	add_child(make_visual())
+	Structure.attach(self, Balance.TOUGHNESS.altar, false).wall_color = Structure.STONE
 	_ember = OmniLight3D.new()
 	_ember.light_color = GLOW
 	_ember.omni_range = 7.0

@@ -179,6 +179,35 @@ static func fireball_out() -> String:
 	return "The fireball gutters out. Your influence does not reach that far."
 
 
+## A building flattened by something the god threw (or dropped, or blew up).
+static func knocked_down(building_word: String) -> String:
+	match building_word:
+		"house":
+			return "A house has been knocked flat. Its family was not consulted."
+		"nursery":
+			return "The nursery has come down. The children are fine. Mostly. Some of them."
+		"barracks":
+			return "The barracks has been knocked flat. The soldiers stood well back, bravely."
+		"pest house":
+			return "The pest house has come down on the sick. It has saved them a lot of waiting."
+	return "The %s has been knocked flat." % building_word
+
+
+## A building hurt by something thrown, said once in a while.
+static func building_hit(building_word: String) -> String:
+	return "Something has gone through the %s. The draught is new." % building_word
+
+
+## The fire put out with water.
+static func fire_doused(building: String, villager_name: String) -> String:
+	return "The fire at the %s is out. %s threw the last bucket and is being insufferable about it." % [building, villager_name]
+
+
+## A building patched up after damage.
+static func mended(building: String) -> String:
+	return "The %s has been patched up with sticks and mud. It looks almost as it did." % building
+
+
 static func burned_down(building_name: String) -> String:
 	match building_name:
 		"House":

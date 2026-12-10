@@ -23,6 +23,7 @@ func _ready() -> void:
 	collision.position.y = SIZE.y * 0.5
 	add_child(collision)
 	add_child(make_visual())
+	Structure.attach(self, Balance.TOUGHNESS.barracks)
 
 
 func footprint_radius() -> float:
@@ -109,3 +110,9 @@ static func _material(color: Color) -> StandardMaterial3D:
 	m.albedo_color = color
 	m.roughness = 0.9
 	return m
+
+
+## Knocked flat: the structure has thrown the rubble about.
+func knock_down() -> void:
+	Settlement.tell_about(self, Quips.knocked_down(Settlement.building_word(self)))
+	queue_free()

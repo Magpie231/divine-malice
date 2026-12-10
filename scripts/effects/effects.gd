@@ -143,6 +143,65 @@ static func scorch(parent: Node, point: Vector3, size: Vector2, seconds := 90.0)
 	return mark
 
 
+## A cloud of red-earth dust where a building came down, [param size]
+## metres across. Frees itself.
+static func dust(parent: Node, point: Vector3, size: float) -> Node3D:
+	var puff := CPUParticles3D.new()
+	puff.one_shot = true
+	puff.explosiveness = 0.85
+	puff.amount = clampi(roundi(size * 4.0), 12, 40)
+	puff.lifetime = 3.5
+	puff.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	puff.emission_box_extents = Vector3(size * 0.45, 0.8, size * 0.45)
+	puff.direction = Vector3.UP
+	puff.spread = 70.0
+	puff.gravity = Vector3(0.0, 0.4, 0.0)
+	puff.damping_min = 1.5
+	puff.damping_max = 3.0
+	puff.initial_velocity_min = 2.0
+	puff.initial_velocity_max = 5.0
+	puff.scale_amount_min = 2.0
+	puff.scale_amount_max = 4.0
+	puff.color_ramp = _gradient([Color(0.55, 0.38, 0.26, 0.75), Color(0.50, 0.40, 0.32, 0.0)])
+	puff.mesh = _quad(2.5, false)
+	puff.position = point + Vector3(0.0, 1.0, 0.0)
+	puff.emitting = true
+	parent.add_child(puff)
+	puff.get_tree().create_timer(4.0).timeout.connect(puff.queue_free)
+	return puff
+
+
+## A bucket of water thrown on a fire: a splash of drops and a puff of
+## steam. Frees itself.
+static func splash(parent: Node, point: Vector3) -> Node3D:
+	var custom := Assets.instance_or_null(Assets.FX_SPLASH)
+	if custom:
+		parent.add_child(custom)
+		custom.global_position = point
+		custom.get_tree().create_timer(1.6).timeout.connect(custom.queue_free)
+		return custom
+	var drops := CPUParticles3D.new()
+	drops.one_shot = true
+	drops.explosiveness = 0.9
+	drops.amount = 18
+	drops.lifetime = 0.8
+	drops.direction = Vector3.UP
+	drops.spread = 55.0
+	drops.gravity = Vector3(0.0, -14.0, 0.0)
+	drops.initial_velocity_min = 3.0
+	drops.initial_velocity_max = 6.0
+	drops.scale_amount_min = 0.15
+	drops.scale_amount_max = 0.3
+	drops.color_ramp = _gradient([Color(0.75, 0.85, 0.95, 0.9), Color(0.75, 0.85, 0.95, 0.0)])
+	drops.mesh = _quad(0.8, false)
+	drops.emitting = true
+	parent.add_child(drops)
+	drops.global_position = point
+	steam(parent, point + Vector3(0.0, 0.5, 0.0))
+	drops.get_tree().create_timer(1.6).timeout.connect(drops.queue_free)
+	return drops
+
+
 ## A fiery blast at [param point], added to [param parent]. Frees itself.
 static func explosion(parent: Node, point: Vector3, radius: float) -> Node3D:
 	Sound.play(&"explosion", point, -4.0 if radius < 5.0 else 0.0)

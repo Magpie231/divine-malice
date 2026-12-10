@@ -30,6 +30,8 @@ func _ready() -> void:
 	add_child(collision)
 	var visual := Assets.instance_or_null(Assets.STOREHOUSE)
 	add_child(visual if visual else _build_placeholder())
+	# It is wrecked, never flattened, and fire takes the goods, not the walls.
+	Structure.attach(self, Balance.TOUGHNESS.storehouse, false).max_burn = 0.45
 	_intake = Area3D.new()
 	_intake.collision_layer = 0
 	_intake.collision_mask = Grabbable.COLLISION_LAYER
@@ -86,7 +88,7 @@ func flammability() -> float:
 
 
 func burn_duration() -> float:
-	return 20.0
+	return Balance.HOUSE_BURN_TIME * 0.5
 
 
 func fire_extent() -> Vector3:

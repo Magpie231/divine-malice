@@ -28,6 +28,9 @@ var released_by_hand := false
 
 ## Speed during the last physics tick, before any collision slowed it.
 var _last_speed := 0.0
+var _last_velocity := Vector3.ZERO
+## When this last hurt a building (msec), so one crash counts once.
+var _last_structure_hit := -100000
 ## Whether this throw's crash has frightened anyone yet.
 var _impact_reported := false
 ## Seconds since release; a dropped prop starts at rest but is still falling.
@@ -93,6 +96,7 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 		return
 	_last_speed = linear_velocity.length()
+	_last_velocity = linear_velocity
 	if (collision_mask & VILLAGER_LAYER) and _last_speed < 0.5 and _since_release > 0.5 and not self is Villager:
 		collision_mask = RESTING_MASK
 	# Crude water drag so thrown things splash down and sink slowly.
@@ -114,6 +118,12 @@ func _update_processing() -> void:
 
 
 func _on_body_entered(body: Node) -> void:
+	if body is StaticBody3D and _last_speed > Balance.CRUSH_SPEED and not is_held:
+		var structure := Structure.of(body)
+		var now := Time.get_ticks_msec()
+		if structure and now - _last_structure_hit > 300:
+			_last_structure_hit = now
+			structure.hit(global_position, _last_velocity, mass)
 	if body is Villager and _last_speed > Balance.CRUSH_SPEED:
 		(body as Villager).die("crushed")
 	if not _impact_reported and _last_speed > Balance.CRUSH_SPEED and not self is Villager:

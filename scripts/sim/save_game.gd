@@ -197,6 +197,9 @@ static func _capture_village(village: Settlement, id: Callable) -> Dictionary:
 			entry["good"] = (building as Temple).good
 		if building is PestHouse:
 			entry["whitewashed"] = (building as PestHouse).whitewashed
+		var structure := Structure.of(building)
+		if structure:
+			entry["structure"] = structure.capture()
 		out.buildings.append(entry)
 	for site: ConstructionSite in village.sites:
 		if not is_instance_valid(site) or site.is_queued_for_deletion():
@@ -216,6 +219,7 @@ static func _type_of(building: Node3D) -> String:
 	if building is Altar: return "altar"
 	if building is Temple: return "temple"
 	if building is Barracks: return "barracks"
+	if building is Well: return "well"
 	return ""
 
 
@@ -480,6 +484,8 @@ static func _make_building(village: Settlement, b: Dictionary) -> Node3D:
 			(building as Temple).good = b.good
 		"barracks":
 			building = Barracks.new()
+		"well":
+			building = Well.new()
 		_:
 			return null
 	building.transform = village.global_transform.affine_inverse() * (b.at as Transform3D)
@@ -492,6 +498,8 @@ static func _make_building(village: Settlement, b: Dictionary) -> Node3D:
 		(building as Storehouse)._scorched = b.scorched
 	if building is Altar:
 		(building as Altar).glut = b.glut
+	if b.has("structure") and Structure.of(building):
+		Structure.of(building).restore(b.structure)
 	return building
 
 

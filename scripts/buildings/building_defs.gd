@@ -3,7 +3,7 @@ class_name BuildingDefs
 ## work it takes. Construction sites, the build menu and the settlement's
 ## placement checks all read from here. Tuning numbers live in Balance.
 
-enum Kind { HOUSE, FIELD, TEMPLE, ALTAR, BARRACKS, NURSERY, PEST_HOUSE }
+enum Kind { HOUSE, FIELD, TEMPLE, ALTAR, BARRACKS, NURSERY, PEST_HOUSE, WELL }
 
 const DEFS := {
 	Kind.HOUSE: {
@@ -63,10 +63,18 @@ const DEFS := {
 		"work": Balance.PEST_HOUSE_BUILD_TIME,
 		"blocks": false,  # A yard to walk into; only the hut is solid.
 	},
+	Kind.WELL: {
+		"name": "Well",
+		"size": Well.SIZE,
+		"height": 2.6,
+		"cost": {"wood": Balance.WELL_WOOD, "stone": Balance.WELL_STONE},
+		"work": Balance.WELL_BUILD_TIME,
+		"blocks": true,
+	},
 }
 
 ## The order of the build menu.
-const MENU := [Kind.HOUSE, Kind.FIELD, Kind.TEMPLE, Kind.ALTAR, Kind.BARRACKS, Kind.NURSERY, Kind.PEST_HOUSE]
+const MENU := [Kind.HOUSE, Kind.FIELD, Kind.TEMPLE, Kind.ALTAR, Kind.BARRACKS, Kind.NURSERY, Kind.PEST_HOUSE, Kind.WELL]
 
 
 static func display_name(kind: Kind) -> String:
@@ -114,6 +122,8 @@ static func make_visual(kind: Kind, whitewashed := false) -> Node3D:
 			return Nursery.make_visual()
 		Kind.PEST_HOUSE:
 			return PestHouse.make_visual(whitewashed)
+		Kind.WELL:
+			return Well.make_visual()
 	return null
 
 
@@ -150,6 +160,8 @@ static func is_kind(building: Node, kind: Kind) -> bool:
 			return building is Nursery
 		Kind.PEST_HOUSE:
 			return building is PestHouse
+		Kind.WELL:
+			return building is Well
 	return false
 
 
@@ -173,4 +185,6 @@ static func create(kind: Kind, terrain: Terrain) -> Node3D:
 			return Nursery.new()
 		Kind.PEST_HOUSE:
 			return PestHouse.new()
+		Kind.WELL:
+			return Well.new()
 	return null

@@ -87,9 +87,16 @@ func ignite(node: Node3D) -> bool:
 	if node.flammability() <= 0.0:
 		return false
 	var effect := Effects.flames(node.fire_extent())
+	effect.set_meta(&"fx", true)
 	node.add_child(effect)
 	Sound.attach_loop(effect, &"fire_loop")
-	_burning[node] = {"time": node.burn_duration(), "effect": effect, "fought": 0.0, "fought_age": INF}
+	var duration: float = node.burn_duration()
+	# A building that burned before picks up where it left off.
+	var structure := Structure.of(node)
+	var left := 1.0
+	if structure:
+		left = clampf(1.0 - structure.burnt / maxf(structure.max_burn, 0.01), 0.1, 1.0)
+	_burning[node] = {"time": duration * left, "duration": duration, "effect": effect, "fought": 0.0, "fought_age": INF, "water": 0.0}
 	if node.has_method("on_ignite"):
 		node.on_ignite()
 	if node is StaticBody3D:
@@ -118,23 +125,64 @@ func extinguish(node: Node3D) -> void:
 	_burning.erase(node)
 	if is_instance_valid(entry.effect):
 		entry.effect.queue_free()
+	var structure := Structure.of(node)
+	if structure:
+		structure.set_burn(1.0 - entry.time / entry.duration, false)
 	if is_instance_valid(node) and node.has_method("on_extinguish"):
 		node.on_extinguish()
 
 
 ## Someone beating at the flames on [param node] for [param effort]
-## person-seconds. While it is fought it burns at half speed; enough effort
-## (more for bigger fires) puts it out. Returns whether that did it.
+## person-seconds. While it is fought it burns at half speed. Enough effort
+## (more for bigger fires) puts out a field or a building site, whose
+## flames are low; a building's walls and roof need water. Returns whether
+## that did it.
 func fight(node: Node3D, effort: float) -> bool:
 	if not _burning.has(node):
 		return false
 	var entry: Dictionary = _burning[node]
 	entry.fought += effort
 	entry.fought_age = 0.0
+	if needs_water(node):
+		return false
 	if entry.fought >= effort_to_put_out(node):
 		extinguish(node)
 		return true
 	return false
+
+
+## Whether beating can't put [param node] out and it needs water.
+func needs_water(node: Node3D) -> bool:
+	return Structure.of(node) != null
+
+
+## A bucket of water thrown on [param node]. Water slows a fire as beating
+## does, and enough of it, thrown faster than the flames dry it off, puts
+## it out. Returns whether that did it.
+func douse(node: Node3D, buckets := 1.0) -> bool:
+	if not _burning.has(node):
+		return false
+	var entry: Dictionary = _burning[node]
+	entry.water += buckets
+	entry.fought_age = 0.0
+	if entry.water >= water_to_put_out(node):
+		extinguish(node)
+		return true
+	return false
+
+
+## Buckets it takes, thrown quickly, to put out [param node].
+func water_to_put_out(node: Node3D) -> float:
+	var extent: Vector3 = node.fire_extent()
+	return Balance.BUCKETS_TO_PUT_OUT * clampf(extent.x * extent.z / 30.0, 1.0, 4.0)
+
+
+## How far along [param node]'s fire is, 0 (just caught) to 1 (burned up).
+func progress(node: Node3D) -> float:
+	if not _burning.has(node):
+		return 0.0
+	var entry: Dictionary = _burning[node]
+	return 1.0 - entry.time / entry.duration
 
 
 ## Person-seconds of beating it takes to put out [param node].
@@ -186,13 +234,20 @@ func step(dt: float) -> void:
 			continue
 		var fought := 0.5 if entry.fought_age < 1.0 else 1.0
 		entry.fought_age += dt
+		entry.water = maxf(0.0, entry.water - Balance.WATER_EVAPORATION * dt)
 		entry.time -= dt * (1.0 + wet * 3.0) * fought
+		var structure := Structure.of(node)
+		if structure and entry.time > 0.0:
+			structure.set_burn(1.0 - entry.time / entry.duration, true)
 		if wet > 0.3 and _rng.randf() < wet * Balance.RAIN_PUTS_OUT * dt:
 			doused.append(node)
 		elif entry.time <= 0.0:
 			_burning.erase(node)
 			if is_instance_valid(entry.effect):
 				entry.effect.queue_free()
+			var burned := Structure.of(node)
+			if burned:
+				burned.set_burn(1.0, false)
 			node.burn_out()
 		else:
 			to_spread.append(node)

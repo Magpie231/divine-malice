@@ -26,10 +26,25 @@ static func fireball_blast(parent: Node, point: Vector3, radius := Balance.FIREB
 		if d <= radius:
 			prop.sleeping = false
 			prop.apply_central_impulse(_push(prop.global_position, point, radius, Balance.FIREBALL_PUSH) * prop.mass * 0.5)
+	damage_buildings(tree, point, radius + 2.0, Balance.FIREBALL_STRUCTURE_DAMAGE)
 	if FireSystem.current:
 		FireSystem.current.ignite_area(point, radius)
 	Events.terrify(point, Balance.FEAR_OF_MIRACLE, Balance.MIRACLE_FEAR_RADIUS)
 	Effects.explosion(parent, point, radius)
+
+
+## Every building within [param radius] of [param point] takes a blast of
+## [param strength] (less towards the edge).
+static func damage_buildings(tree: SceneTree, point: Vector3, radius: float, strength: float) -> void:
+	for settlement in tree.get_nodes_in_group("settlements"):
+		var all: Array = (settlement as Settlement).buildings.duplicate()
+		all.append_array((settlement as Settlement).stores)
+		for building in all:
+			if not is_instance_valid(building) or building.is_queued_for_deletion():
+				continue
+			var structure := Structure.of(building)
+			if structure and structure.center().distance_to(point) < radius + structure.reach():
+				structure.blast(point, radius, strength)
 
 
 ## A fireball that came down in the sea: a hiss of steam and nothing else.
@@ -50,6 +65,7 @@ static func lightning_strike(parent: Node, point: Vector3, rng: RandomNumberGene
 			v.die("lightning")
 		elif d <= Balance.LIGHTNING_KILL_RADIUS * 2.5:
 			v.knock(_push(v.global_position, point, Balance.LIGHTNING_KILL_RADIUS * 2.5, 6.0))
+	damage_buildings(tree, point, Balance.LIGHTNING_IGNITE_RADIUS + 1.0, Balance.LIGHTNING_STRUCTURE_DAMAGE)
 	if FireSystem.current:
 		FireSystem.current.ignite_area(point, Balance.LIGHTNING_IGNITE_RADIUS)
 	Events.terrify(point, Balance.FEAR_OF_MIRACLE, Balance.MIRACLE_FEAR_RADIUS)

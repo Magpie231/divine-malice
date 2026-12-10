@@ -95,6 +95,7 @@ func simulate_life(delta: float) -> void:
 		_fire_timer = 1.0
 		fight_fires()
 		bury_the_dead()
+		repair_buildings()
 	_rally_quiet += delta
 	_tryst_quiet -= delta
 	_quarantine_quiet -= delta
@@ -856,6 +857,86 @@ func fight_fires() -> void:
 				want -= 1
 
 
+## Where to fetch water for the fire on [param target], for someone at
+## [param from]: the village's nearest well, or the nearest bit of shore,
+## whichever is closer to the fire, if either is within reach of it.
+## Vector3.INF if there is no water near enough.
+func water_for(target: Node3D, from: Vector3) -> Vector3:
+	var fire_at := target.global_position
+	var best := Vector3.INF
+	var best_d := Balance.WATER_REACH
+	for well in wells():
+		var d := _flat_distance(well.global_position, fire_at)
+		if d < best_d:
+			best_d = d
+			best = well.draw_point(from)
+	var shore := shore_near(target)
+	if shore != Vector3.INF and _flat_distance(shore, fire_at) < best_d:
+		best = shore
+	return best
+
+
+## The nearest dry spot at the water's edge within reach of
+## [param target], remembered on it. Vector3.INF if there is none.
+func shore_near(target: Node3D) -> Vector3:
+	if target.has_meta(&"shore_point"):
+		return target.get_meta(&"shore_point")
+	var found := Vector3.INF
+	if terrain:
+		var at := target.global_position
+		var best_d := INF
+		for k: int in 32:
+			var a := k * TAU / 32.0
+			var dir := Vector3(cos(a), 0.0, sin(a))
+			var last := at
+			var d := 2.0
+			while d <= Balance.WATER_REACH and d < best_d:
+				var p := at + dir * d
+				var h := terrain.height_at(p.x, p.z)
+				if h < Terrain.SEA_LEVEL - 0.15:
+					if d < best_d:
+						best_d = d
+						found = Vector3(last.x, terrain.height_at(last.x, last.z), last.z)
+					break
+				last = p
+				d += 2.0
+	target.set_meta(&"shore_point", found)
+	return found
+
+
+## Sends an idle follower to mend each damaged building that nobody is
+## mending yet, the nearest first, while there is wood to mend it with.
+func repair_buildings() -> void:
+	if stock.get("wood", 0) < Balance.REPAIR_WOOD:
+		return
+	var all: Array = buildings.duplicate()
+	all.append_array(stores)
+	for building in all:
+		if not is_instance_valid(building) or building.is_queued_for_deletion():
+			continue
+		var structure := Structure.of(building)
+		if structure == null or not structure.needs_repair():
+			continue
+		var taken := false
+		for villager in villagers:
+			if villager.repair_target == building and villager.is_repairing():
+				taken = true
+				break
+		if taken:
+			continue
+		var best: Villager = null
+		var best_d := Balance.REPAIR_RADIUS
+		for villager in villagers:
+			if villager.state != Villager.State.IDLE or villager.is_child or villager.broken or villager.missionary or villager.is_bedridden():
+				continue
+			var d := _flat_distance(villager.global_position, building.global_position)
+			if d < best_d:
+				best_d = d
+				best = villager
+		if best:
+			best.repair(building)
+
+
 ## Sends idle followers to bury the bodies lying in the village's
 ## influence, one digger each, the nearest first.
 func bury_the_dead() -> void:
@@ -896,6 +977,14 @@ static func building_word(node: Node) -> String:
 		return "storehouse"
 	if node is ConstructionSite:
 		return "building site"
+	if node is Barracks:
+		return "barracks"
+	if node is Temple:
+		return "temple"
+	if node is Altar:
+		return "altar"
+	if node is Well:
+		return "well"
 	return "building"
 
 
@@ -927,6 +1016,26 @@ func build_house(at: Vector3, quarter := 0) -> House:
 	house.global_transform = Transform3D(Basis(Vector3.UP, quarter * PI * 0.5), Vector3(at.x, ground, at.z))
 	_register(house, rect, true)
 	return house
+
+
+## A finished well at [param at] (for the starting villages, and tests).
+func build_well(at: Vector3) -> Well:
+	var rect := BuildingDefs.footprint_rect(at, BuildingDefs.size(BuildingDefs.Kind.WELL), 0)
+	var ground := _level_ground(at, rect)
+	var well := Well.new()
+	add_child(well)
+	well.global_position = Vector3(at.x, ground, at.z)
+	_register(well, rect, true)
+	return well
+
+
+## The village's wells.
+func wells() -> Array[Well]:
+	var list: Array[Well] = []
+	for building in buildings:
+		if building is Well and is_instance_valid(building) and not building.is_queued_for_deletion():
+			list.append(building)
+	return list
 
 
 ## A finished pest house at [param at] (for the good god, and tests).

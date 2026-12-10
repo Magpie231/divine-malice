@@ -504,17 +504,37 @@ func _build_carry_items() -> void:
 		sack.height = 0.6
 		sack.radial_segments = 8
 		sack.rings = 5
-		_carry_meshes = {"wood": log_mesh, "stone": stone, "food": sack}
+		_carry_meshes = {"wood": log_mesh, "stone": stone, "food": sack, "water": Well.bucket_mesh()}
 		_carry_materials = {
 			"wood": _flat(Color(0.50, 0.32, 0.16)),
 			"stone": _flat(Color(0.62, 0.60, 0.57)),
 			"food": _flat(Color(0.88, 0.80, 0.50)),
+			"water": _flat(Color(0.45, 0.30, 0.16)),
 		}
 	for kind: String in _carry_meshes:
+		var custom := Assets.instance_or_null(Assets.BUCKET) if kind == "water" else null
+		if custom:
+			custom.position.y = 1.95
+			custom.visible = false
+			_rig.add_child(custom)
+			_carry[kind] = custom
+			continue
 		var item := MeshInstance3D.new()
 		item.mesh = _carry_meshes[kind]
 		item.material_override = _carry_materials[kind]
 		item.position.y = 1.95
+		if kind == "water":
+			# Water slopping at the brim.
+			var surface := MeshInstance3D.new()
+			var disc := CylinderMesh.new()
+			disc.top_radius = 0.22
+			disc.bottom_radius = 0.22
+			disc.height = 0.02
+			disc.radial_segments = 8
+			surface.mesh = disc
+			surface.material_override = _flat(Color(0.55, 0.70, 0.80))
+			surface.position.y = 0.19
+			item.add_child(surface)
 		if kind == "wood":
 			item.rotation_degrees.z = 90.0
 		item.visible = false
