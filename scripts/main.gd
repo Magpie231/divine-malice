@@ -67,6 +67,7 @@ func _ready() -> void:
 	god_camera.snap(start, 35.0, 50.0, 75.0)
 	_start_systems(start)
 	(get_node("Herds") as Herds).populate(_clearings)
+	(get_node("Wildlife") as Wildlife).populate(_clearings)
 	Succession.current.arrivals = good_gods.size()
 
 
@@ -95,6 +96,11 @@ func _start_systems(home: Vector3) -> void:
 	herds.terrain = terrain
 	herds.props = props
 	add_child(herds)
+	var wildlife := Wildlife.new()
+	wildlife.name = "Wildlife"
+	wildlife.terrain = terrain
+	wildlife.props = props
+	add_child(wildlife)
 	var corruption := Corruption.new()
 	corruption.name = "Corruption"
 	corruption.terrain = terrain

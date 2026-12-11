@@ -26,6 +26,11 @@ const DEATHS := {
 		"%s has been pressed into the ground, quite flat, by a very large foot.",
 		"%s met the god in person, briefly, from below.",
 	],
+	"bear": [
+		"%s went for a walk alone in the hills. A bear went for a walk too.",
+		"%s has been eaten by a bear, mostly.",
+		"%s met a bear. The bear came off better.",
+	],
 	"mauled": [
 		"%s was caught by something sewn together out of their neighbours. It was not gentle.",
 		"%s has been torn apart by an Abomination, which then forgot what it was doing.",
@@ -482,6 +487,23 @@ static func abomination_born() -> String:
 		"Something has climbed off the slab at the morgue. It has two people's arms in it, and a goat's. It is looking for the door.",
 		"The morticians have finished their work. It stood up on its own. Nobody has asked it to sit back down.",
 		"An Abomination has been sewn together at the morgue. The stitches are holding, for now. Press U to send it to the good god's people.",
+	].pick_random()
+
+
+static func bear_set_down() -> String:
+	return [
+		"A bear has been set down among them, wide awake and very cross about it.",
+		"The god has brought a bear to visit. It is not here to be fed.",
+		"A bear has arrived from the sky. It is taking it out on whoever is nearest.",
+	].pick_random()
+
+
+static func bear_killed(by_rival: bool) -> String:
+	if by_rival:
+		return "They have speared a bear to death and are dancing round it. Someone will wear it by morning."
+	return [
+		"The soldiers have killed a bear. There will be a rug, and stories, both exaggerated.",
+		"A bear has been speared to death. It took some of them with it, in spirit.",
 	].pick_random()
 
 

@@ -181,6 +181,8 @@ static func capture(main: Node) -> Dictionary:
 		data["day_night"] = DayNight.current.capture()
 	if Herds.current:
 		data["animals"] = Herds.current.capture()
+	if Wildlife.current:
+		data["wildlife"] = Wildlife.current.capture()
 	var woodland := Woodland.current
 	if woodland:
 		data["woodland"] = {"max": woodland.max_trees, "seed": woodland._seed_timer, "grow": woodland._grow_timer, "rain": woodland._rain_seed_timer}
@@ -502,6 +504,11 @@ static func restore_late(data: Dictionary) -> void:
 			LandShaper.current.get_parent().add_child(Fissure.restore(entry, LandShaper.current.terrain))
 	if Herds.current and data.has("animals"):
 		Herds.current.restore(data.animals)
+	if Wildlife.current:
+		if data.has("wildlife"):
+			Wildlife.current.restore(data.wildlife)
+		else:
+			Wildlife.current.populate()  # A game saved before the island had wildlife.
 	if Succession.current:
 		if data.has("succession"):
 			Succession.current.restore(data.succession)

@@ -288,6 +288,80 @@ static func splash(parent: Node, point: Vector3) -> Node3D:
 	return drops
 
 
+## Something breaking the sea's surface (a dolphin leaping, a whale
+## falling back): a ring of white drops and spray, [param size] metres
+## across or so. Frees itself.
+static func sea_splash(parent: Node, point: Vector3, size := 1.0) -> Node3D:
+	var custom := Assets.instance_or_null(Assets.FX_SEA_SPLASH)
+	if custom:
+		custom.scale = Vector3.ONE * size
+		parent.add_child(custom)
+		custom.global_position = point
+		custom.get_tree().create_timer(2.0).timeout.connect(custom.queue_free)
+		return custom
+	var drops := CPUParticles3D.new()
+	drops.one_shot = true
+	drops.explosiveness = 0.85
+	drops.amount = int(clampf(10.0 * size, 8.0, 40.0))
+	drops.lifetime = 0.6 + 0.25 * size
+	drops.direction = Vector3.UP
+	drops.spread = 40.0
+	drops.gravity = Vector3(0.0, -12.0, 0.0)
+	drops.initial_velocity_min = 2.5 + size
+	drops.initial_velocity_max = 4.5 + size * 2.0
+	drops.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+	drops.emission_ring_axis = Vector3.UP
+	drops.emission_ring_radius = 0.4 * size
+	drops.emission_ring_inner_radius = 0.1 * size
+	drops.emission_ring_height = 0.0
+	drops.scale_amount_min = 0.25 * size
+	drops.scale_amount_max = 0.5 * size
+	drops.scale_amount_curve = _shrink_curve()
+	drops.color_ramp = _gradient([Color(0.95, 0.97, 1.0, 0.95), Color(0.85, 0.9, 0.95, 0.0)])
+	drops.mesh = _quad(0.9, false)
+	drops.emitting = true
+	parent.add_child(drops)
+	drops.global_position = point
+	drops.get_tree().create_timer(2.0).timeout.connect(drops.queue_free)
+	return drops
+
+
+## A whale's breath: a tall, pale column of mist blown up from the sea,
+## drifting and thinning. Frees itself.
+static func whale_spout(parent: Node, point: Vector3) -> Node3D:
+	var custom := Assets.instance_or_null(Assets.FX_WHALE_SPOUT)
+	if custom:
+		parent.add_child(custom)
+		custom.global_position = point
+		custom.get_tree().create_timer(3.0).timeout.connect(custom.queue_free)
+		return custom
+	var mist := CPUParticles3D.new()
+	mist.one_shot = true
+	mist.explosiveness = 0.6
+	mist.amount = 22
+	mist.lifetime = 1.8
+	mist.direction = Vector3.UP
+	mist.spread = 9.0
+	mist.gravity = Vector3(0.0, -2.5, 0.0)
+	mist.damping_min = 2.0
+	mist.damping_max = 3.0
+	mist.initial_velocity_min = 7.0
+	mist.initial_velocity_max = 10.0
+	mist.scale_amount_min = 0.8
+	mist.scale_amount_max = 1.6
+	var grow := Curve.new()
+	grow.add_point(Vector2(0.0, 0.4))
+	grow.add_point(Vector2(1.0, 1.6))
+	mist.scale_amount_curve = grow
+	mist.color_ramp = _gradient([Color(0.95, 0.97, 1.0, 0.75), Color(0.85, 0.9, 0.95, 0.0)])
+	mist.mesh = _quad(1.4, false)
+	mist.emitting = true
+	parent.add_child(mist)
+	mist.global_position = point
+	mist.get_tree().create_timer(3.0).timeout.connect(mist.queue_free)
+	return mist
+
+
 ## A fiery blast at [param point], added to [param parent]. Frees itself.
 static func explosion(parent: Node, point: Vector3, radius: float) -> Node3D:
 	Sound.play(&"explosion", point, -4.0 if radius < 5.0 else 0.0)

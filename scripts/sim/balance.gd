@@ -1456,3 +1456,60 @@ const PEN_KEEP := 3
 const PEN_BUTCHER_REACH := 70.0
 const SLAUGHTER_TIME := 4.0
 const GOAT_MEAT := 16
+
+# --- Wildlife (roadmap 51) ---------------------------------------------------
+
+## Caves in the hills, one bear to each, at least BEAR_CAVE_CLEAR metres
+## from a village's start and BEAR_CAVE_SPACING from each other.
+const BEAR_CAVES := 3
+const BEAR_CAVE_CLEAR := 90.0
+const BEAR_CAVE_SPACING := 70.0
+## An empty cave takes in a new bear after this many seconds.
+const BEAR_RETURN_TIME := 300.0
+## A bear sleeps off its last meal for BEAR_HUNT_INTERVAL seconds, then
+## hunts within BEAR_HUNT_RANGE of its cave: goats, or anyone with nobody
+## else within BEAR_ALONE_RADIUS (the unwary). It gives up on prey that runs
+## BEAR_GIVE_UP from its cave.
+const BEAR_HUNT_INTERVAL := 150.0
+const BEAR_HUNT_RANGE := 70.0
+const BEAR_ALONE_RADIUS := 8.0
+const BEAR_GIVE_UP := 100.0
+const BEAR_WALK_SPEED := 1.6
+const BEAR_SPEED := 4.6
+## It strikes every BEAR_STRIKE_TIME seconds within BEAR_REACH metres: a
+## goat dies; a person dies BEAR_KILL_CHANCE of the time, or is knocked
+## flying.
+const BEAR_STRIKE_TIME := 1.3
+const BEAR_REACH := 1.8
+const BEAR_KILL_CHANCE := 0.55
+const BEAR_KNOCK := 8.0
+## It eats its kill for BEAR_FEED_TIME seconds before going home.
+const BEAR_FEED_TIME := 20.0
+## Blows it can take (from soldiers, each with BEAR_SOLDIER_HIT a second
+## within reach, or a hard landing, which counts BEAR_LANDING_HITS).
+const BEAR_HITS := 6
+const BEAR_SOLDIER_HIT := 0.8
+const BEAR_LANDING_HITS := 2
+## People within BEAR_SCARE_RADIUS of a hunting bear run from it.
+const BEAR_SCARE_RADIUS := 14.0
+## Roused (set down by the god, flung by a miracle, or caught in a fright
+## of at least BEAR_ROUSE_FEAR): it hunts anyone within BEAR_RAGE_RANGE,
+## wary or not, for BEAR_RAGE_TIME seconds, roaring every BEAR_ROAR_TIME
+## (a fright of BEAR_ROAR_FEAR over BEAR_ROAR_RADIUS).
+const BEAR_ROUSE_FEAR := 0.25
+const BEAR_RAGE_TIME := 45.0
+const BEAR_RAGE_RANGE := 30.0
+const BEAR_ROAR_TIME := 6.0
+const BEAR_ROAR_FEAR := 0.3
+const BEAR_ROAR_RADIUS := 22.0
+const BEAR_DEAD_TIME := 120.0
+## Whales and dolphin pods in the sea, flocks of birds over the land.
+const WHALES := 2
+const DOLPHIN_PODS := 3
+const BIRD_FLOCKS := 4
+## Sea creatures flee from the hand within SEA_SHY_RADIUS of the pointer,
+## and from a storm cloud within SEA_STORM_MARGIN of its edge.
+const SEA_SHY_RADIUS := 14.0
+const SEA_STORM_MARGIN := 25.0
+## Birds on the ground take off when the hand comes within BIRD_SHY_RADIUS.
+const BIRD_SHY_RADIUS := 9.0

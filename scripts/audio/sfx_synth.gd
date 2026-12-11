@@ -15,7 +15,7 @@ const NAMES: Array[StringName] = [
 	&"place", &"built", &"collapse", &"birth", &"crumble", &"splash",
 	&"fireball", &"explosion", &"thunder", &"cast", &"no_belief",
 	&"sacrifice", &"raise", &"blessing", &"miasma", &"freeze", &"soul", &"summon", &"banish", &"quake", &"fissure", &"eruption", &"bomb", &"steam", &"ritual_flare", &"blood_moon", &"hope_breaks", &"curse_barren", &"curse_ill_luck", &"curse_madness", &"anoint", &"avatar_rise", &"avatar_stomp", &"avatar_roar", &"avatar_dissolve",
-	&"bleat", &"stampede", &"stitch", &"abomination_roar", &"gibbet_creak",
+	&"bleat", &"stampede", &"stitch", &"abomination_roar", &"gibbet_creak", &"bear_roar", &"whale_blow", &"wings",
 	&"strike", &"good_horn", &"war_drum", &"slap", &"bow",
 	&"click", &"message",
 	&"fire_loop", &"rain_loop", &"wind_loop", &"sea_loop", &"creak_loop",
@@ -332,6 +332,30 @@ static func make(sound: StringName) -> AudioStreamWAV:
 			_click(b, rng, 0.16, 0.45, 2200.0)
 			_creak(b, rng, 0.35, 0.5, 0.35)
 			_creak(b, rng, 1.0, 0.45, 0.22)
+		&"bear_roar":
+			# A bear rearing up: a deep, rough, rolling bellow with a growl
+			# under it.
+			b = _buf(1.8)
+			_voice(b, rng, 0.0, 1.6, [0.0, 90.0, 0.15, 125.0, 0.5, 110.0, 1.0, 70.0], AH, 0.55, 1.0)
+			_noise(b, rng, 0.0, 1.6, 0.22, 1.5, 700.0, 0.08)
+			_tone(b, 0.0, 1.5, 48.0, 38.0, 0.3, 1.4, "sine", 0.05)
+		&"whale_blow":
+			# A whale breathing out at the surface: a long, wet whoosh of
+			# spray and a low hollow breath under it.
+			b = _buf(1.6)
+			_band(b, rng, 0.0, 1.4, 0.45, 1.8, 500.0, 5000.0)
+			_noise(b, rng, 0.0, 1.2, 0.25, 2.0, 300.0, 0.03, true)
+			_tone(b, 0.0, 1.0, 70.0, 55.0, 0.15, 2.5, "sine", 0.06)
+		&"wings":
+			# A flock taking off: a burst of flapping that thins as it goes,
+			# and a few harsh calls.
+			b = _buf(1.5)
+			for k: int in 34:
+				var at := rng.randf() * 1.1 * rng.randf()
+				_band(b, rng, at, 0.07, 0.22 * (1.0 - at / 1.3), 40.0, 400.0, 2600.0)
+			for k: int in 3:
+				var at := 0.1 + k * 0.3 + rng.randf() * 0.1
+				_voice(b, rng, at, 0.18, [0.0, 820.0, 1.0, 640.0], AH, 0.12, 0.9)
 		&"abomination_roar":
 			# An Abomination bellowing: two voices that don't agree, a man's
 			# and a goat's, through a throat sewn up wrong.
