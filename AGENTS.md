@@ -270,7 +270,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-26 · Sound effects
-- **Status:** done (84 mastered 48 kHz mono cues, including the 37 miracle, creature and village-life additions); new rows open (`arena_cheer`, `prison_gate`, `smack`, `flick`, `point`, `monument_stage`, `immure`; still synthesised placeholders)
+- **Status:** done (84 mastered 48 kHz mono cues, including the 37 miracle, creature and village-life additions); new rows open (`arena_cheer`, `prison_gate`, `smack`, `flick`, `point`, `monument_stage`, `immure`, `spy_caught`, `poison`; still synthesised placeholders)
 - **Slots:** `assets/audio/sfx/<name>.ogg` (or `.wav`), one file per name below. Every slot already has a synthesised placeholder, so they can be replaced one at a time, in any order.
 - **Direction:** follow the bible's "Sound" section: small, dry, handmade sounds for the mortals; enormous and slightly ridiculous for the god; real screams when villagers burn or fall; saccharine for the good god; wooden tines for the interface.
 - **Format:** Ogg Vorbis (quality 5 or better) or 16-bit WAV, mono, 44.1 or 48 kHz. Peaks at −1 dBFS at most. Trim silence at the start so sounds land on cue. Loops (`_loop`) must loop seamlessly with no click at the seam. One-shots don't loop.
@@ -341,6 +341,8 @@ Each item below has a slot path: when the file appears at that path, the game us
 | `point` | about 1.2 s | The god singling something out: the sky leaning in, a low hum rising, and a soft, ominous knock at the end. Heard where it points; quiet, unsettling. **Open.** |
 | `monument_stage` | about 3 s | A stage of the monument finished: great blocks grinding into place, a deep stony boom, and a crowd's ragged cheer that dies uneasily as they look up at it. Heard over the village. **Open.** |
 | `immure` | about 1.8 s | A follower walled into the monument: a stone block scraped into place and set with a dull thud, a muffled cry cut off behind it, a trickle of grit. Grim and quiet, never gory. **Open.** |
+| `spy_caught` | about 1.6 s | A spy found out: one sharp voice crying "there!" (a woman's, an invented word) and an angry crowd's shout rising over it. Played once, where it happens; not a scream. **Open.** |
+| `poison` | about 1.4 s | Poison into a well: a slow drip or two, a hollow plop deep in a stone shaft, and a faint, sickly fizz. Quiet and furtive. **Open.** |
 | `prison_gate` | about 1.1 s | The prison's stockade gate: a heavy wooden creak as it swings, a slam, and a bar dropped across it. Played as someone is locked up, let out or broken out; quiet, grim and a little final. **Open.** |
 | `birth` | 0.6 s | A child arriving: a small pop and a bright tine. |
 | `fireball` | 0.7 s | A fireball igniting in the hand: a rising, roaring whoosh. |
@@ -1060,6 +1062,16 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Proposals welcome:** a one-shot effect for a stage finished (`assets/effects/monument_stage.tscn`: dust pouring off the new stone and red sparks from the handprint) or for someone walled in (`assets/effects/immure.tscn`). Say so here, with a slot, and they will be wired in.
 - **Fidelity:** the 2003–2004 target in the general specs: sculpted chisel marks and block seams baked to normal and AO maps, curves that read as curves at the closest zoom, dust gathered in the creases.
 - **Budget:** the large-building row of the bible's budgets per stage; one to a village, so up to about 25,000 triangles for the finished stage and a 2048² set.
+
+### WI-73 · Spies: the mark, the poisoned well and a spy's clips
+- **Status:** open
+- **Asked for by Magpie (2026-12-11):** spies and saboteurs (roadmap step 63; design, "Spending people", Spies; bible log and palette rows "Spy's mark" and "Poisoned well"). A devoted follower lives among a good village in its bleached cloth (the villager model's existing rival tint, WI-06), whispering, poisoning its well and starting fires until they are found out. Everything below has a procedural placeholder (`Effects.spy_mark`, `Effects.poison_well`). The sounds are the WI-26 rows `spy_caught` and `poison`; fires use the existing fire effect, and a hanged spy the existing gibbet (WI-58), which a good village now builds for the occasion.
+- **Slots** (each optional; each replaces its placeholder on its own): `assets/ui/spy_mark.png`, `assets/effects/poison_well.tscn`.
+- **The mark (`spy_mark.png`):** 128 × 128, white (or greyscale) on transparent, with a dark outline round the white, the glyph filling about three quarters of the square. The game tints it the god's red (`#F2334D`), pulses it slowly and floats it as a billboard about 1 m across, 2.6 m up over a spy's head, for the player alone. A crooked, half-shut eye looking sidelong under a heavy lid: sly rather than sinister, readable at 20 px. Same scratchy, hand-drawn family as the curse marks (WI-41); no real-world symbol (no all-seeing eye in a triangle) and nothing from another game's stealth icons.
+- **The poisoned well (`poison_well.tscn`):** a one-shot, about 2.5 seconds, origin at the well's water (0.9 m up in the shaft). A sickly yellow-green vapour (`#596B24`) curling up out of the well and thinning to black, a few bubbles breaking on the water, perhaps a dark drip from above. The game frees it after 2.6 seconds and doesn't scale it. Under about 40 particles. It must work on the Compatibility renderer.
+- **Villager clips (proposals, WI-06):** a `whisper` clip (leaning in close to someone, a hand cupped by the mouth, a glance over the shoulder; about 2 s, looping) for a spy among the good, and a `pour` clip (tipping a small gourd into something at waist height, looking round; about 1.2 s) for the poisoning. Say so here if you add them to `villager.glb` and they will be wired in; until then a spy works and idles like anyone in the village.
+- **Proposal welcome:** a small gourd of poison (`assets/models/props/poison_gourd.glb`, about 0.25 m, origin at its base) shown in a spy's hand while they poison the well. Say so here and it will be wired in.
+- **Fidelity:** the 2003–2004 target in the general specs.
 
 ### Coming later (not ready yet)
 Further miracle effects and the rest of the interface art (menus, panels, the end screen). Each gets a work item with a slot and specs once its system exists in code.

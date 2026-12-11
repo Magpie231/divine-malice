@@ -1794,3 +1794,40 @@ const MONUMENT_INFLUENCE_STAGE := 8.0
 const MONUMENT_STAGE_FEAR := 0.06
 const MONUMENT_STAGE_RADIUS := 60.0
 const MONUMENT_STAGE_AWE := 0.06
+
+# --- Spies (roadmap 63) ---------------------------------------------------
+## How devoted a follower must be to live among the good as a spy.
+const SPY_DEVOTION := 0.5
+## How often the spies are looked over (seconds).
+const SPY_CHECK := 5.0
+## Whispering: the hope a good villager within this many metres of a spy
+## loses each second.
+const SPY_WHISPER_RADIUS := 12.0
+const SPY_WHISPER_HOPE := 0.0025
+## A deed: tried with this chance at each check once the spy has rested
+## this long since the last; done within this many metres of them.
+const SPY_REST := 75.0
+const SPY_DEED_CHANCE := 0.12
+const SPY_DEED_REACH := 40.0
+## A poisoned well gives the plague to this many of the people nearest it.
+const SPY_POISON_VICTIMS := 3
+## Suspicion: it creeps up each second they live there, jumps with each
+## deed and each witness to it (up to a few), and more for an open gate.
+## At 1 they are found out.
+const SPY_SUSPICION_RATE := 0.0006
+const SPY_DEED_SUSPICION := 0.15
+const SPY_WITNESS_SUSPICION := 0.08
+const SPY_WITNESS_RADIUS := 10.0
+const SPY_WITNESSES_MAX := 4
+const SPY_GATE_SUSPICION := 0.3
+## The open gate: the defenders stay home this many seconds into a raid;
+## a raid is over once no soldier has been seen for this many.
+const SPY_GATE_TIME := 25.0
+const SPY_GATE_RESET := 60.0
+## Found out: a village at least this hopeful sends the spy home with
+## this much hope; one less hopeful hangs them.
+const SPY_MERCY_HOPE := 0.5
+const SPY_CHANGED_HOPE := 0.9
+## A spy whose own hope climbs this high stops reporting.
+const SPY_TURN_HOPE := 0.85
+

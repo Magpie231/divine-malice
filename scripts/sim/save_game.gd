@@ -313,6 +313,8 @@ static func _capture_people(village: Settlement, villages: Array, id: Callable) 
 		if v.state == Villager.State.IMPRISONED and v.pen is Prison:
 			var jail := v.pen as Prison
 			entry["jailed"] = {"in": id.call(jail), "time": jail.time_held(v), "own": jail.is_own(v)}
+		if v.spy_for:
+			entry["spy"] = {"for": villages.find(v.spy_for), "suspicion": v.suspicion}
 		if v.is_raiding():
 			entry["raid"] = {"point": v._raid_point, "against": villages.find(v._raid_target), "quota": v.raid_quota,
 				"limit": v.raid_time_limit, "age": v._raid_age, "kills": v._raid_kills}
@@ -446,6 +448,9 @@ static func restore(main: Node, data: Dictionary) -> void:
 			nodes[int(p.id)] = v
 			if p.has("raid"):
 				raids.append([v, p.raid])
+			if p.has("spy") and int(p.spy["for"]) >= 0 and int(p.spy["for"]) < villages.size():
+				v.spy_for = villages[int(p.spy["for"])]
+				v.suspicion = float(p.spy.suspicion)
 	for k: int in data.villages.size():
 		for p: Dictionary in data.villages[k].get("people", []):
 			_join_person(nodes[int(p.id)], p, nodes)

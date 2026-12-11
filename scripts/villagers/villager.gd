@@ -132,6 +132,10 @@ var zealot := false
 ## Seconds left of the sting of the god's slap (roadmap 61): they work
 ## harder until it fades.
 var smarting := 0.0
+## The village they spy for, while they live among a good village in its
+## cloth (roadmap 63, Spies), and how sure that village is getting (0 to 1).
+var spy_for: Settlement
+var suspicion := 0.0
 enum Deed { NONE, CUFF, BUTCHER, ARSON, KIDNAP }
 var deed := Deed.NONE
 var deed_target: Node3D
@@ -516,7 +520,7 @@ func add_fear(amount: float) -> void:
 func add_hope(amount: float) -> void:
 	if not is_alive() or undead:
 		return
-	if amount > 0.0 and serves_the_god():
+	if amount > 0.0 and (serves_the_god() or spy_for != null):
 		amount *= 1.0 - devotion * Balance.DEVOTION_HOPE_SHIELD  # The devout don't listen.
 	hope = clampf(hope + amount, 0.0, 1.0)
 
@@ -705,6 +709,8 @@ func describe() -> String:
 		text += ", in out of the rain" if indoors else ", running in out of the rain"
 	if missionary:
 		text += ", a missionary"
+	if spy_for:
+		text += ", your spy (%s)" % Quips.suspicion_word(suspicion)
 	if prophet:
 		text += ", a prophet"
 	if settlement and settlement.good:
@@ -1436,7 +1442,7 @@ func _rebuild_model() -> void:
 		_model.set_frenzy(true)
 	_model.set_carry(carrying)
 	_model.set_selected(selected)
-	_model.set_zeal(devotion, zealot)
+	_model.set_zeal(0.0 if spy_for else devotion, zealot and spy_for == null)  # A spy hides it.
 
 
 # --- The altar ----------------------------------------------------------
@@ -2685,7 +2691,7 @@ func tick(delta: float) -> void:
 	_model.work_animation = &"work"
 	_model.set_mood(fear, despair, broken)
 	_model.set_hope(1.0 if missionary else hope)
-	_model.set_zeal(devotion, zealot)
+	_model.set_zeal(0.0 if spy_for else devotion, zealot and spy_for == null)  # A spy hides it.
 	_model.leisure = &""
 	_model.sneaking = state == State.DEED and deed in [Deed.ARSON, Deed.KIDNAP]
 	if champion and champion_wounds > 0:

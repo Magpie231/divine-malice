@@ -111,6 +111,8 @@ const FX_RITUAL_FLARE := "res://assets/effects/ritual_flare.tscn"
 const FX_HOPE_GLOW := "res://assets/effects/hope_glow.tscn"
 const FX_HAND_POINTER := "res://assets/effects/hand_pointer.tscn"
 const FX_CURSE_MARK := "res://assets/effects/curse_mark.tscn"
+## A spy poisoning a well (roadmap 63, WI-73).
+const FX_POISON_WELL := "res://assets/effects/poison_well.tscn"
 const PROPHET_REGALIA := "res://assets/models/villagers/prophet_regalia.glb"
 const PROPHET_REGALIA_GOOD := "res://assets/models/villagers/prophet_regalia_good.glb"
 const FX_PREACH_AURA := "res://assets/effects/preach_aura.tscn"
@@ -123,6 +125,8 @@ const FX_AVATAR_DISSOLVE := "res://assets/effects/avatar_dissolve.tscn"
 ## Curse marks over the cursed: curse_barren.png, curse_ill_luck.png,
 ## curse_madness.png (Curse.NAMES).
 const CURSE_ICON_DIR := "res://assets/textures/fx/curse_"
+## The eye over the god's spies (roadmap 63, WI-73).
+const UI_SPY_MARK := "res://assets/ui/spy_mark.png"
 const CLOUD := "res://assets/models/weather/cloud.glb"
 ## Ground texture sets (WI-04): "%s_%s.png" % [layer, map], where map is
 ## albedo, normal or roughness. Used together, or not at all.

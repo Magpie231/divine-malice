@@ -15,7 +15,7 @@ const NAMES: Array[StringName] = [
 	&"place", &"built", &"collapse", &"birth", &"crumble", &"splash",
 	&"fireball", &"explosion", &"thunder", &"cast", &"no_belief",
 	&"sacrifice", &"raise", &"blessing", &"miasma", &"freeze", &"soul", &"summon", &"banish", &"quake", &"fissure", &"eruption", &"bomb", &"steam", &"ritual_flare", &"blood_moon", &"hope_breaks", &"curse_barren", &"curse_ill_luck", &"curse_madness", &"anoint", &"avatar_rise", &"avatar_stomp", &"avatar_roar", &"avatar_dissolve",
-	&"bleat", &"stampede", &"stitch", &"abomination_roar", &"gibbet_creak", &"bear_roar", &"whale_blow", &"wings", &"laugh", &"arena_cheer", &"prison_gate", &"smack", &"flick", &"point", &"monument_stage", &"immure",
+	&"bleat", &"stampede", &"stitch", &"abomination_roar", &"gibbet_creak", &"bear_roar", &"whale_blow", &"wings", &"laugh", &"arena_cheer", &"prison_gate", &"smack", &"flick", &"point", &"monument_stage", &"immure", &"spy_caught", &"poison",
 	&"strike", &"good_horn", &"war_drum", &"slap", &"bow",
 	&"click", &"message",
 	&"fire_loop", &"rain_loop", &"wind_loop", &"sea_loop", &"creak_loop",
@@ -511,6 +511,23 @@ static func make(sound: StringName) -> AudioStreamWAV:
 			_sweep(b, rng, 0.2, 0.55, 900.0, 300.0, 0.3)
 			_voice(b, rng, 0.45, 0.6, [0.0, 230.0, 0.5, 280.0, 1.0, 200.0], AH, 0.18, 0.6)
 			_tone(b, 1.05, 0.3, 120.0, 80.0, 0.6, 18.0, "sine", 0.001)
+		&"spy_caught":
+			# A spy found out: a woman's sharp "there!", and a crowd's angry
+			# shout rising over it.
+			b = _buf(1.6)
+			_voice(b, rng, 0.0, 0.3, [0.0, 420.0, 0.4, 560.0, 1.0, 380.0], EH, 0.4, 0.3)
+			_noise(b, rng, 0.25, 1.3, 0.15, 1.8, 1300.0, 0.3)
+			for k: int in 5:
+				var f := rng.randf_range(130.0, 260.0)
+				_voice(b, rng, 0.25 + rng.randf() * 0.25, rng.randf_range(0.6, 1.0), [0.0, f, 0.5, f * 1.2, 1.0, f * 0.85], AH if k % 2 == 0 else EH, 0.14, 0.6)
+		&"poison":
+			# Poison into a well: a slow drip, a plop deep in the shaft and
+			# a faint, sickly fizz.
+			b = _buf(1.4)
+			for at: float in [0.0, 0.28]:
+				_tone(b, at, 0.08, 1500.0, 2300.0, 0.25, 40.0, "sine", 0.001)
+			_tone(b, 0.55, 0.25, 260.0, 520.0, 0.45, 14.0, "sine", 0.001)
+			_band(b, rng, 0.6, 0.75, 0.1, 3.0, 2500.0, 7000.0, true)
 		&"war_drum":
 			b = _buf(0.95)
 			for at: float in [0.0, 0.25, 0.5]:

@@ -1255,6 +1255,8 @@ const THOUGHTS := {
 	"labour": ["Break the stone. Break the next stone.", "My hands. My poor hands.", "Is this for a wall? Is it for my wall?"],
 	"jailer": ["Nobody in, nobody out.", "Keys. Gate. Keys.", "I'm not cruel. I just like a quiet yard."],
 	"mason": ["Don't look down.", "Higher. Always higher.", "It has more fingers than I'd like.", "My grandchildren will finish it. Or be in it.", "It's watching the village. Good."],
+	"spy": ["Smile. Nod. Remember everything.", "Their bread is very good. Irrelevant.", "Bless you too. Ha.", "Their well is right there. Just there.", "Nobody here has ever been slapped. Strange people."],
+	"spy_nervous": ["Why is everyone looking at me?", "I was always from here. Always.", "Act natural. What's natural?", "They've started counting the buckets."],
 	"smarting": ["Working. Working very hard.", "That stung.", "I wasn't resting. I was thinking.", "Nobody saw that. Everybody saw that."],
 	"tormented": ["Please.", "I'll do anything.", "Why me? Why me?", "Make it stop.", "I'm sorry. For whatever it was."],
 	"watch_pit": ["Better them than me.", "I can't look. I'm looking.", "That's what happens.", "I'll work harder. I will."],
@@ -1417,3 +1419,75 @@ static func immured(villager_name: String) -> String:
 ## The island won by finishing the monument.
 static func monument_victory() -> String:
 	return "THE ISLAND IS YOURS\nYour monument stands over all of it, and nobody can look anywhere else. The good gods have taken the hint."
+
+
+# --- Spies (roadmap 63) -----------------------------------------------------
+
+static func spy_planted(villager_name: String, village_name: String) -> String:
+	return [
+		"%s has moved to %s. They've bleached their wrap and practised smiling." % [villager_name, village_name],
+		"%s is living in %s now, as one of them. They say hello to everyone. It's horrible." % [villager_name, village_name],
+		"%s has gone to %s to love their neighbours, in a manner of speaking." % [villager_name, village_name],
+	].pick_random()
+
+
+static func spy_refused(villager_name: String, village_name: String) -> String:
+	return "%s won't stay in %s. Not devoted enough to live among the good, and they know it." % [villager_name, village_name]
+
+
+static func spy_recalled(villager_name: String, village_name: String) -> String:
+	if village_name == "":
+		return "%s is home, and has stopped smiling." % villager_name
+	return "%s is home from %s, and has stopped smiling at last." % [villager_name, village_name]
+
+
+static func spy_turned(villager_name: String, village_name: String) -> String:
+	return [
+		"%s has stopped reporting from %s. The bread was too good." % [villager_name, village_name],
+		"%s has gone native in %s. They pray there now, and mean it. Disgusting." % [villager_name, village_name],
+	].pick_random()
+
+
+static func spy_poisoned(villager_name: String, village_name: String, sick: int) -> String:
+	if sick <= 0:
+		return "%s poisoned the well in %s. Nobody has drunk from it yet." % [villager_name, village_name]
+	return [
+		"%s has been at the well in %s. %d of them are coughing already." % [villager_name, village_name, sick],
+		"%s poisoned %s's well and drew the first bucket for them, smiling." % [villager_name, village_name],
+	].pick_random()
+
+
+static func spy_fire(villager_name: String, village_name: String, building_word: String) -> String:
+	return [
+		"A %s in %s has caught fire. %s was the first to cry out, and very convincingly." % [building_word, village_name, villager_name],
+		"%s left a lamp in the wrong place in %s. A %s is burning." % [villager_name, village_name, building_word],
+	].pick_random()
+
+
+static func spy_gate(villager_name: String, village_name: String) -> String:
+	return "%s left %s's gate open and told the watch it was nothing. Your soldiers are in." % [villager_name, village_name]
+
+
+static func spy_sent_home(villager_name: String, village_name: String) -> String:
+	return [
+		"%s was found out in %s. They forgave them and sent them home. They've come back changed: they keep hugging people." % [villager_name, village_name],
+		"%s caught %s at it, and forgave them. Worse, they explained why. %s is home, and hopeful." % [village_name, villager_name, villager_name],
+	].pick_random()
+
+
+static func spy_hanged(villager_name: String, village_name: String, new_gibbet: bool) -> String:
+	if new_gibbet:
+		return "%s found %s out and put up a gibbet for the occasion. They hanged %s, and felt terrible about it, and did it anyway." % [village_name, villager_name, villager_name]
+	return "%s found %s out and hanged them. The good god's mercy has limits after all." % [village_name, villager_name]
+
+
+## How sure a spy's village is getting, in words.
+static func suspicion_word(suspicion: float) -> String:
+	if suspicion < 0.3:
+		return "trusted"
+	if suspicion < 0.6:
+		return "talked about"
+	if suspicion < 0.85:
+		return "watched"
+	return "nearly found out"
+

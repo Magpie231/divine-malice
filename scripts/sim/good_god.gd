@@ -296,7 +296,7 @@ func train_defender() -> Villager:
 		return null
 	var chosen: Villager = null
 	for villager in settlement.villagers:
-		if villager.is_child or villager.undead or villager.is_held or villager.broken or villager.is_preacher() or villager.female or villager.is_elder():
+		if villager.is_child or villager.undead or villager.is_held or villager.broken or villager.is_preacher() or villager.female or villager.is_elder() or villager.spy_for:
 			continue
 		if villager.job in [Jobs.Job.WORSHIPPER, Jobs.Job.SOLDIER] or not villager.is_on_foot() or villager.fear > 0.5:
 			continue
@@ -435,6 +435,8 @@ func call_to_arms() -> int:
 	var intruders := settlement.armed_intruders()
 	if intruders.is_empty():
 		return 0
+	if Spies.current and Spies.current.hold_gate(settlement):
+		return 0  # The god's spy left the gate open: nobody turns out yet.
 	var sent := settlement.call_to_arms(intruders)
 	if sent > 0 and _alarm_quiet > 30.0:
 		Settlement.tell(settlement, Quips.good_call_to_arms(settlement.village_name))
@@ -843,7 +845,7 @@ func send_missionary() -> Villager:
 		return null
 	var chosen: Villager = null
 	for villager in settlement.villagers:
-		if villager.is_child or villager.undead or villager.is_held or villager.broken or villager.prophet:
+		if villager.is_child or villager.undead or villager.is_held or villager.broken or villager.prophet or villager.spy_for:
 			continue
 		if villager.job in [Jobs.Job.WORSHIPPER, Jobs.Job.SOLDIER] or villager.is_offered() or villager.fear > 0.5:
 			continue

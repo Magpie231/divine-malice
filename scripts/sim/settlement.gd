@@ -214,6 +214,8 @@ func sighted_from_watch(v: Villager) -> bool:
 ## A watchman who sees [param intruders] coming before they reach the
 ## village's land cries out (each tower now and then at most).
 func _watch_alarm(intruders: Array[Villager]) -> void:
+	if Spies.current and Spies.current.gate_open(self):
+		return  # The watch was told it was nothing.
 	for v in intruders:
 		if in_influence(v.global_position):
 			continue

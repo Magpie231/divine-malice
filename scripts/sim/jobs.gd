@@ -235,6 +235,8 @@ static func assign_from_drop(villager: Villager, point: Vector3, on_water := fal
 	if pen:
 		villager.send_to(pen)  # Into the pit or the ring, captive or not.
 		return villager.job
+	if Spies.on_drop(villager, point):
+		return villager.job  # Sent to live among them, or called home.
 	_kidnap(villager, point)
 	var monument := monument_at(villager.get_tree(), point, villager.settlement)
 	if monument and not villager.is_child and monument.immure(villager):

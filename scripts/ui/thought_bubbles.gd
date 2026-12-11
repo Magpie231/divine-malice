@@ -221,6 +221,8 @@ static func _key_of(v: Villager) -> String:
 		return "prophet"
 	if v.missionary:
 		return "missionary"
+	if v.spy_for:
+		return "spy_nervous" if v.suspicion > 0.6 else "spy"
 	if v.state == Villager.State.DEED:
 		match v.deed:
 			Villager.Deed.CUFF:

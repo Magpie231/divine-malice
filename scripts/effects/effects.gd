@@ -1461,6 +1461,17 @@ static func curse_icon(kind: int) -> Texture2D:
 				var t := k / 260.0
 				var angle := t * TAU * 3.2
 				pen.call(c + Vector2(cos(angle), sin(angle)) * (44.0 * (1.0 - t) + 3.0), 4.5 - t * 1.5)
+	_ink(image, strokes)
+	var texture := ImageTexture.create_from_image(image)
+	_curse_icons[kind] = texture
+	return texture
+
+
+## Inks [param strokes] ([point, radius] pairs) onto [param image] twice:
+## a dark outline, so the mark reads on any ground, then the white stroke
+## the game tints.
+static func _ink(image: Image, strokes: Array) -> void:
+	var size := image.get_width()
 	for pass_k: int in 2:
 		var ink := Color(0.04, 0.02, 0.05) if pass_k == 0 else Color(1, 1, 1)
 		var grow := 3.5 if pass_k == 0 else 0.0
@@ -1469,7 +1480,7 @@ static func curse_icon(kind: int) -> Texture2D:
 			var r: float = stroke[1] + grow
 			for y: int in range(int(p.y - r) - 1, int(p.y + r) + 2):
 				for x: int in range(int(p.x - r) - 1, int(p.x + r) + 2):
-					if x < 0 or y < 0 or x >= size or y >= size:
+					if x < 0 or y < 0 or x >= size or y >= image.get_height():
 						continue
 					var a := clampf(r + 0.5 - Vector2(x, y).distance_to(p), 0.0, 1.0)
 					var old := image.get_pixel(x, y)
@@ -1478,9 +1489,74 @@ static func curse_icon(kind: int) -> Texture2D:
 							image.set_pixel(x, y, Color(old.lerp(ink, a), maxf(old.a, a)))
 					elif a > old.a:
 						image.set_pixel(x, y, Color(ink, a * 0.85))
-	var texture := ImageTexture.create_from_image(image)
-	_curse_icons[kind] = texture
-	return texture
+
+
+static var _spy_mark: Texture2D
+
+
+## The eye over the god's spies (roadmap 63): the artist's (white on
+## clear, tinted the god's red by the game) or one drawn here, a crooked
+## half-shut eye.
+static func spy_mark() -> Texture2D:
+	if _spy_mark:
+		return _spy_mark
+	var painted := Assets.texture_or_null(Assets.UI_SPY_MARK)
+	if painted:
+		_spy_mark = painted
+		return painted
+	var image := Image.create(128, 128, false, Image.FORMAT_RGBA8)
+	image.fill(Color(1, 1, 1, 0))
+	var c := Vector2(64, 66)
+	var strokes: Array = []
+	for k: int in 90:
+		var t := k / 89.0
+		var x := lerpf(-46.0, 46.0, t)
+		var lid := 26.0 * (1.0 - pow(absf(x) / 46.0, 2.0))
+		strokes.append([c + Vector2(x, -lid * 0.55 + 3.0), 5.0])  # The lid, heavy and low.
+		strokes.append([c + Vector2(x, lid * 0.8), 4.0])  # The lower lid.
+	for k: int in 40:
+		var t := TAU * k / 40.0
+		strokes.append([c + Vector2(cos(t), sin(t)) * 9.0 + Vector2(14.0, 5.0), 4.0])  # The pupil, looking sidelong.
+	strokes.append([c + Vector2(14.0, 5.0), 6.0])
+	_ink(image, strokes)
+	_spy_mark = ImageTexture.create_from_image(image)
+	return _spy_mark
+
+
+## A spy's poison going into a well at [param point] (the water's
+## surface): a sickly bubbling and a curl of green-black vapour, with its
+## sound. Frees itself.
+static func poison_well(parent: Node, point: Vector3) -> Node3D:
+	Sound.play(&"poison", point)
+	var root := Node3D.new()
+	root.set_meta(&"fx", true)
+	parent.add_child(root)
+	root.global_position = point
+	var custom := Assets.instance_or_null(Assets.FX_POISON_WELL)
+	if custom:
+		root.add_child(custom)
+	else:
+		var vapour := CPUParticles3D.new()
+		vapour.one_shot = true
+		vapour.explosiveness = 0.3
+		vapour.amount = 24
+		vapour.lifetime = 2.2
+		vapour.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+		vapour.emission_sphere_radius = 0.6
+		vapour.direction = Vector3.UP
+		vapour.spread = 25.0
+		vapour.gravity = Vector3(0.0, 0.3, 0.0)
+		vapour.initial_velocity_min = 0.3
+		vapour.initial_velocity_max = 0.9
+		vapour.scale_amount_curve = _shrink_curve()
+		vapour.color_ramp = _gradient([Color(0.35, 0.45, 0.15, 0.0), Color(0.35, 0.42, 0.14, 0.7), Color(0.08, 0.1, 0.05, 0.0)])
+		vapour.mesh = _quad(0.7, false)
+		vapour.emitting = true
+		root.add_child(vapour)
+	var timer := root.create_tween()
+	timer.tween_interval(2.6)
+	timer.tween_callback(root.queue_free)
+	return root
 
 
 ## A prophet raised up at [param point]: a pillar of the god's colour (red,
