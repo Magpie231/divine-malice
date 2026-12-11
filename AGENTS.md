@@ -894,5 +894,14 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Proposals welcome:** shells and driftwood for the beaches, fallen leaves under the trees, or a third clutter kind (mushrooms in the woods, bones round bear caves) would each need only a slot and a line in the design. Say so here.
 - **Everything must work on the Compatibility renderer.**
 
+### WI-63 · Thought bubbles
+- **Status:** open
+- **Asked for by Magpie (2026-12-11):** cartoon thought bubbles over villagers' heads saying what they mean to do or how they feel, drawn in the bible's style (design, "Village life", Thought bubbles; roadmap step 54; bible log and palette row "Thought bubbles"). The game draws a placeholder cloud in code (`ThoughtBubbles._draw_cloud`) and writes the words over it.
+- **Slots:** `assets/ui/thought_bubble.png`, `assets/ui/thought_puff.png`.
+- **The bubble (`thought_bubble.png`):** a lumpy, hand-drawn thought cloud of warm paper (`#F2EBD9`) with a scratchy dark ink rim (`#291F24`), on a transparent background, 512 × 256. The game stretches it round the words (from about 90 × 50 px to 250 × 110 px on screen, plus 10 px all round), so keep the lumps small and even round the edge and the middle plain paper, with the rim about 6 px wide at full size: it must still look hand-drawn when squashed or stretched. A faint paper grain is welcome; no text, no tail. Same scratchy family as the sigil (WI-39) and the curse marks (WI-41); nothing from a comic's or another game's speech bubbles.
+- **The puff (`thought_puff.png`):** one small round puff of the same paper and rim, 64 × 64, transparent outside it. The game draws three of them, smallest at the head (about 6 px across) growing to about 18 px, trailing up to the bubble.
+- **Proposal (optional):** if the bubble should use a hand-lettered font, propose `assets/ui/fonts/thought.ttf` (an open-licence font, listed in a credits file) here and it will be wired in; it must read at 15 px.
+- **Everything must work on the Compatibility renderer.**
+
 ### Coming later (not ready yet)
 Further miracle effects and the rest of the interface art (menus, panels, the end screen). Each gets a work item with a slot and specs once its system exists in code.

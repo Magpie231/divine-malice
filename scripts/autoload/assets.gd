@@ -20,6 +20,10 @@ const PEBBLES := "res://assets/models/props/pebbles.glb"
 ## foam pattern.
 const WATER_RIPPLES := "res://assets/textures/water/water_normal.png"
 const WATER_FOAM := "res://assets/textures/water/foam.png"
+## Thought bubbles (WI-63): the bubble, stretched round the words, and one
+## puff of its trail.
+const THOUGHT_BUBBLE := "res://assets/ui/thought_bubble.png"
+const THOUGHT_TAIL := "res://assets/ui/thought_puff.png"
 const TREE_PINE := "res://assets/models/props/tree_pine.glb"
 const TREE_BROADLEAF := "res://assets/models/props/tree_broadleaf.glb"
 const BOULDER := "res://assets/models/props/boulder_%d.glb"

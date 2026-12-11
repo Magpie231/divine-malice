@@ -115,6 +115,13 @@ func _start_systems(home: Vector3) -> void:
 	var souls := Souls.new()
 	souls.name = "Souls"
 	add_child(souls)
+	var thoughts_layer := CanvasLayer.new()
+	thoughts_layer.name = "Thoughts"
+	thoughts_layer.layer = 0
+	add_child(thoughts_layer)
+	var thoughts := ThoughtBubbles.new()
+	thoughts.name = "ThoughtBubbles"
+	thoughts_layer.add_child(thoughts)
 	var sky := DayNight.new()
 	sky.name = "DayNight"
 	sky.sun = sun

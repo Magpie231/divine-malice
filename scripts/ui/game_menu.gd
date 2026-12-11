@@ -236,6 +236,11 @@ func _show_options() -> void:
 	full.button_pressed = bool(Settings.get_value("fullscreen"))
 	full.toggled.connect(func(on: bool) -> void: Settings.set_value("fullscreen", on))
 	_box.add_child(full)
+	var thoughts := CheckButton.new()
+	thoughts.text = "Thought bubbles"
+	thoughts.button_pressed = bool(Settings.get_value("thoughts"))
+	thoughts.toggled.connect(func(on: bool) -> void: Settings.set_value("thoughts", on))
+	_box.add_child(thoughts)
 	_note("The controls are listed in the help (H).", 13)
 	_button("Back", _show_main)
 

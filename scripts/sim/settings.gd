@@ -3,12 +3,13 @@ extends RefCounted
 ## The player's options, kept between games in user://settings.cfg: the
 ## volume of everything, of the sound effects and of the music, whether
 ## the sound is muted, whether the game fills the screen, and how thick
-## the grass grows (0 none to 1 full, for slower machines).
+## the grass grows (0 none to 1 full, for slower machines), and whether
+## villagers show their thoughts.
 
 const PATH := "user://settings.cfg"
 const BUSES := {"master": &"Master", "sfx": &"SFX", "music": &"Music"}
 
-static var values := {"master": 0.8, "sfx": 1.0, "music": 0.7, "muted": false, "fullscreen": false, "grass": 1.0}
+static var values := {"master": 0.8, "sfx": 1.0, "music": 0.7, "muted": false, "fullscreen": false, "grass": 1.0, "thoughts": true}
 static var _loaded := false
 
 
@@ -54,6 +55,8 @@ static func apply() -> void:
 	if loop:
 		for grass in loop.get_nodes_in_group("grass"):
 			grass.call("set_density", clampf(float(values.grass), 0.0, 1.0))
+		if ThoughtBubbles.current:
+			ThoughtBubbles.current.enabled = bool(values.thoughts)
 	if DisplayServer.get_name() != "headless":
 		var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if values.fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
 		if DisplayServer.window_get_mode() != mode:
