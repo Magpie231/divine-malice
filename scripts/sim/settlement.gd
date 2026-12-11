@@ -1189,6 +1189,8 @@ static func building_word(node: Node) -> String:
 		return "woodcutter's camp"
 	if node is Quarry:
 		return "quarry"
+	if node is GoatPen:
+		return "goat pen"
 	return "building"
 
 

@@ -60,6 +60,7 @@ func _ready() -> void:
 	_populate()
 	god_camera.snap(start, 35.0, 50.0, 75.0)
 	_start_systems(start)
+	(get_node("Herds") as Herds).populate(_clearings)
 
 
 ## The woodland, the game's rules and the menu, for a new game or a loaded one.
@@ -69,6 +70,11 @@ func _start_systems(home: Vector3) -> void:
 	woodland.terrain = terrain
 	woodland.props = props
 	add_child(woodland)
+	var herds := Herds.new()
+	herds.name = "Herds"
+	herds.terrain = terrain
+	herds.props = props
+	add_child(herds)
 	var corruption := Corruption.new()
 	corruption.name = "Corruption"
 	corruption.terrain = terrain

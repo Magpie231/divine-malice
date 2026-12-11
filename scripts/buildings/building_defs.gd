@@ -3,7 +3,7 @@ class_name BuildingDefs
 ## work it takes. Construction sites, the build menu and the settlement's
 ## placement checks all read from here. Tuning numbers live in Balance.
 
-enum Kind { HOUSE, FIELD, TEMPLE, ALTAR, BARRACKS, NURSERY, PEST_HOUSE, WELL, IDOL, CAMP, QUARRY }
+enum Kind { HOUSE, FIELD, TEMPLE, ALTAR, BARRACKS, NURSERY, PEST_HOUSE, WELL, IDOL, CAMP, QUARRY, PEN }
 
 const DEFS := {
 	Kind.HOUSE: {
@@ -95,12 +95,20 @@ const DEFS := {
 		"work": Balance.QUARRY_BUILD_TIME,
 		"blocks": false,  # Quarriers work inside it, at the foot of the face.
 	},
+	Kind.PEN: {
+		"name": "Goat pen",
+		"size": Vector2(GoatPen.SIZE.x, GoatPen.SIZE.z),
+		"height": GoatPen.SIZE.y,
+		"cost": {"wood": Balance.PEN_WOOD},
+		"work": Balance.PEN_BUILD_TIME,
+		"blocks": false,  # A yard to walk through.
+	},
 }
 
 ## The order of the build menu.
-const MENU := [Kind.HOUSE, Kind.FIELD, Kind.TEMPLE, Kind.ALTAR, Kind.BARRACKS, Kind.NURSERY, Kind.PEST_HOUSE, Kind.WELL, Kind.IDOL, Kind.CAMP, Kind.QUARRY]
+const MENU := [Kind.HOUSE, Kind.FIELD, Kind.TEMPLE, Kind.ALTAR, Kind.BARRACKS, Kind.NURSERY, Kind.PEST_HOUSE, Kind.WELL, Kind.IDOL, Kind.CAMP, Kind.QUARRY, Kind.PEN]
 ## The key shown beside each menu entry (actions build_choice_1 and on).
-const MENU_KEYS := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "`"]
+const MENU_KEYS := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "`", "["]
 
 
 static func display_name(kind: Kind) -> String:
@@ -156,6 +164,8 @@ static func make_visual(kind: Kind, whitewashed := false) -> Node3D:
 			return LumberCamp.make_visual()
 		Kind.QUARRY:
 			return Quarry.make_visual()
+		Kind.PEN:
+			return GoatPen.make_visual()
 	return null
 
 
@@ -200,6 +210,8 @@ static func is_kind(building: Node, kind: Kind) -> bool:
 			return building is LumberCamp
 		Kind.QUARRY:
 			return building is Quarry
+		Kind.PEN:
+			return building is GoatPen
 	return false
 
 
@@ -231,4 +243,6 @@ static func create(kind: Kind, terrain: Terrain) -> Node3D:
 			return LumberCamp.new()
 		Kind.QUARRY:
 			return Quarry.new()
+		Kind.PEN:
+			return GoatPen.new()
 	return null

@@ -45,6 +45,24 @@ func can_be_worked() -> bool:
 	return fallow_time <= 0.0
 
 
+## Whether [param point] is on the field (in x and z).
+func contains(point: Vector3) -> bool:
+	var local := to_local(point)
+	return absf(local.x) <= size.x * 0.5 and absf(local.z) <= size.y * 0.5
+
+
+## A stampede has gone through it: the crops are flattened and it lies
+## fallow a while. Returns whether there was anything to flatten.
+func trample() -> bool:
+	if fallow_time > 0.0:
+		return false
+	fallow_time = Balance.FIELD_TRAMPLE_TIME
+	if _crops:
+		_crops.visible = false
+	_tint_soil()
+	return true
+
+
 ## How much a harvest from this field yields, compared with normal.
 func yield_factor() -> float:
 	var blight := 1.0 - (Corruption.current.at(global_position) * Balance.CORRUPT_FIELD_CUT if Corruption.current else 0.0)

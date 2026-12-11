@@ -126,6 +126,8 @@ func _on_body_entered(body: Node) -> void:
 			structure.hit(global_position, _last_velocity, mass)
 	if body is Villager and _last_speed > Balance.CRUSH_SPEED:
 		(body as Villager).die("crushed")
+	elif body is Goat and _last_speed > Balance.CRUSH_SPEED and not self is Goat:
+		(body as Goat).die("crushed")
 	if not _impact_reported and _last_speed > Balance.CRUSH_SPEED and not self is Villager:
 		# Thrown things crashing down are frightening to be near.
 		_impact_reported = true

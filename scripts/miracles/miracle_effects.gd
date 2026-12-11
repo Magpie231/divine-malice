@@ -26,6 +26,7 @@ static func fireball_blast(parent: Node, point: Vector3, radius := Balance.FIREB
 		if d <= radius:
 			prop.sleeping = false
 			prop.apply_central_impulse(_push(prop.global_position, point, radius, Balance.FIREBALL_PUSH) * prop.mass * 0.5)
+	Goat.blast(tree, point, kill_radius, radius, Balance.FIREBALL_PUSH, "burned")
 	damage_buildings(tree, point, radius + 2.0, Balance.FIREBALL_STRUCTURE_DAMAGE)
 	if FireSystem.current:
 		FireSystem.current.ignite_area(point, radius)
@@ -65,6 +66,7 @@ static func lightning_strike(parent: Node, point: Vector3, rng: RandomNumberGene
 			v.die("lightning")
 		elif d <= Balance.LIGHTNING_KILL_RADIUS * 2.5:
 			v.knock(_push(v.global_position, point, Balance.LIGHTNING_KILL_RADIUS * 2.5, 6.0))
+	Goat.blast(tree, point, Balance.LIGHTNING_KILL_RADIUS, Balance.LIGHTNING_KILL_RADIUS * 2.5, 6.0, "lightning")
 	damage_buildings(tree, point, Balance.LIGHTNING_IGNITE_RADIUS + 1.0, Balance.LIGHTNING_STRUCTURE_DAMAGE)
 	if FireSystem.current:
 		FireSystem.current.ignite_area(point, Balance.LIGHTNING_IGNITE_RADIUS)

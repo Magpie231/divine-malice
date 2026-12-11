@@ -178,6 +178,24 @@ func receive(villager: Villager, settlement: Settlement, crude: bool) -> float:
 	return value
 
 
+## A goat set down on the slab: offered at once, for a little belief.
+## Returns the belief it gave.
+func receive_goat(goat: Goat) -> float:
+	var village := Settlement.owner_of(self)
+	var value := Balance.GOAT_BELIEF * (1.0 - glut)
+	glut = minf(glut + Balance.ALTAR_GLUT_PER_SACRIFICE * 0.5, Balance.ALTAR_GLUT_MAX)
+	if village:
+		village.add_belief(value)
+	Settlement.tell_about(self, Quips.goat_sacrificed(roundi(value)))
+	Effects.sacrifice(get_parent(), slab_point(), 0.6)
+	Sound.play(&"sacrifice", slab_point(), -4.0)
+	goat.global_position = slab_point()
+	goat.die("sacrificed")
+	if Corruption.current and village and village == Settlement.player:
+		Corruption.current.feed(global_position)
+	return value
+
+
 ## Whether the ring here has chanted long enough to be at full power.
 func is_charged() -> bool:
 	return charge >= 1.0

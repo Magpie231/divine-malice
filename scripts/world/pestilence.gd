@@ -127,6 +127,13 @@ func _advance_miasmas(dt: float, people: Array) -> void:
 			var d := Vector2(v.global_position.x - at.x, v.global_position.z - at.z).length()
 			if d <= radius and _rng.randf() < Balance.MIASMA_INFECT_RATE * dt * (1.0 - 0.5 * d / radius):
 				infect(v)
+		for beast in get_tree().get_nodes_in_group("goats"):
+			var goat := beast as Goat
+			if goat == null or not goat.can_catch():
+				continue
+			var d := Vector2(goat.global_position.x - at.x, goat.global_position.z - at.z).length()
+			if d <= radius and _rng.randf() < Balance.MIASMA_INFECT_RATE * dt * (1.0 - 0.5 * d / radius):
+				goat.infect()
 
 
 func _advance_illness(v: Villager, dt: float) -> void:
@@ -170,8 +177,30 @@ func _spread(people: Array, dt: float) -> void:
 	for corpse in _corpses:
 		if is_instance_valid(corpse):
 			sources.append({"at": (corpse as Node3D).global_position, "strength": 1.0, "seen": true})
+	# Goats carry it too, to each other and to people.
+	var goats := get_tree().get_nodes_in_group("goats")
+	for node in goats:
+		var goat := node as Goat
+		if goat == null or not goat.is_alive():
+			continue
+		if goat.health == Villager.Health.SICK:
+			sources.append({"at": goat.global_position, "strength": 1.0, "seen": true})
+		elif goat.health == Villager.Health.INCUBATING:
+			sources.append({"at": goat.global_position, "strength": INCUBATING_SHARE, "seen": false})
 	if sources.is_empty():
 		return
+	for node in goats:
+		var goat := node as Goat
+		if goat == null or not goat.can_catch():
+			continue
+		var exposure := 0.0
+		for s in sources:
+			var at: Vector3 = s.at
+			var d := Vector2(goat.global_position.x - at.x, goat.global_position.z - at.z).length()
+			if d > 0.01 and d <= Balance.PLAGUE_SPREAD_RADIUS:
+				exposure += s.strength * (1.0 - 0.5 * d / Balance.PLAGUE_SPREAD_RADIUS)
+		if exposure > 0.0 and _rng.randf() < 1.0 - exp(-exposure * Balance.PLAGUE_SPREAD_RATE * dt):
+			goat.infect()
 	# Inside a pest house's fence, the sick (and the dead) only reach others
 	# inside the same fence.
 	var quarantine := not get_tree().get_nodes_in_group("pest_houses").is_empty()

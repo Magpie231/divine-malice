@@ -441,9 +441,29 @@ static func built(building_name: String) -> String:
 			return "The nursery is finished. The families have been told to get on with it."
 		"Woodcutter's camp":
 			return "The woodcutter's camp is finished. The trees nearby have noticed."
+		"Goat pen":
+			return "The goat pen is finished. It is empty. Goats will have to be persuaded, by hand."
 		"Idol":
 			return "An idol of you is finished. The likeness is unflattering, which is to say accurate. The grass around it has started to worry."
 	return "%s finished." % building_name
+
+
+static func field_trampled() -> String:
+	return [
+		"A herd of goats has gone through a field. The crops are now a sort of carpet.",
+		"Stampeding goats have flattened a field. They did not stop to eat any of it, which is somehow worse.",
+	].pick_random()
+
+
+static func goat_eaten(food: int) -> String:
+	return "The goat pen is full, so a kid has been eaten. It was delicious, apparently. +%d food." % food
+
+
+static func goat_sacrificed(belief: int) -> String:
+	return [
+		"A goat on the altar. You accept it, as one accepts a gift of socks. +%d belief." % belief,
+		"A goat has been offered up. It is not a person, and you notice. +%d belief." % belief,
+	].pick_random()
 
 
 ## A finished quarry, by how good the stone round it is (0.3 to 1).

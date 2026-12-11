@@ -27,6 +27,8 @@ const WELL := "res://assets/models/buildings/well.glb"
 const IDOL := "res://assets/models/buildings/idol.glb"
 const LUMBER_CAMP := "res://assets/models/buildings/lumber_camp.glb"
 const QUARRY := "res://assets/models/buildings/quarry.glb"
+const GOAT_PEN := "res://assets/models/buildings/goat_pen.glb"
+const GOAT := "res://assets/models/animals/goat.glb"
 const BUCKET := "res://assets/models/props/bucket.glb"
 ## Effect scenes (.tscn): see AGENTS.md for how each is scaled.
 const FX_FIRE := "res://assets/effects/fire.tscn"

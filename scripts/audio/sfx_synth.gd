@@ -15,6 +15,7 @@ const NAMES: Array[StringName] = [
 	&"place", &"built", &"collapse", &"birth", &"crumble", &"splash",
 	&"fireball", &"explosion", &"thunder", &"cast", &"no_belief",
 	&"sacrifice", &"raise", &"blessing", &"miasma", &"freeze", &"soul", &"summon", &"banish", &"quake", &"fissure", &"eruption", &"bomb", &"steam", &"ritual_flare", &"blood_moon", &"hope_breaks", &"curse_barren", &"curse_ill_luck", &"curse_madness", &"anoint", &"avatar_rise", &"avatar_stomp", &"avatar_roar", &"avatar_dissolve",
+	&"bleat", &"stampede",
 	&"strike", &"good_horn", &"war_drum",
 	&"click", &"message",
 	&"fire_loop", &"rain_loop", &"wind_loop", &"sea_loop", &"creak_loop",
@@ -299,6 +300,21 @@ static func make(sound: StringName) -> AudioStreamWAV:
 			_rumble(b, rng, 0.05, 1.5, 0.4)
 			for k: int in 5:
 				_click(b, rng, 0.08 + k * 0.07 + rng.randf() * 0.05, 0.3, 2500.0)
+		&"bleat":
+			# A goat: a nasal, wobbling "meh-eh-eh".
+			b = _buf(0.65)
+			_voice(b, rng, 0.0, 0.6, [0.0, 360.0, 0.2, 420.0, 0.35, 380.0, 0.5, 430.0, 0.7, 390.0, 1.0, 330.0], EH, 0.55, 0.5)
+			_tone(b, 0.0, 0.6, 360.0, 330.0, 0.08, 3.0, "tri", 0.02, 0.35)
+		&"stampede":
+			# Hooves: a thudding rush that swells and runs off, with a bleat in it.
+			b = _buf(3.0)
+			_rumble(b, rng, 0.0, 3.0, 0.35)
+			for k: int in 46:
+				var at := k * 0.062 + rng.randf() * 0.03
+				var loud := sin(clampf(at / 2.9, 0.0, 1.0) * PI)
+				_tone(b, at, 0.08, 140.0 + rng.randf() * 60.0, 70.0, 0.35 * loud, 30.0, "sine", 0.001)
+				_click(b, rng, at, 0.12 * loud, 1500.0)
+			_voice(b, rng, 0.6, 0.5, [0.0, 380.0, 0.5, 440.0, 1.0, 340.0], EH, 0.25, 0.5)
 		&"avatar_roar":
 			# The god bellowing: vast, inhuman, a little ridiculous.
 			b = _buf(2.8)

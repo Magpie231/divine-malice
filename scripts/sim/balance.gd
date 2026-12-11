@@ -1234,3 +1234,54 @@ const QUARRY_WORKERS := 4
 const QUARRY_REACH := 18.0
 const QUARRY_POOR := 0.3
 const QUARRY_BOULDER_BONUS := 0.08
+
+## --- Animals ---
+## Wild goats: GOAT_HERDS herds of GOAT_HERD_MIN to GOAT_HERD_MAX at the
+## start. Every GOAT_BIRTH_INTERVAL seconds one herd of two or more,
+## smaller than HERD_LIMIT, has a kid, while the island holds fewer than
+## WILD_GOAT_MAX wild goats. Kids are GOAT_KID_SCALE the size and grow up
+## in GOAT_GROW_TIME.
+const GOAT_HERDS := 5
+const GOAT_HERD_MIN := 4
+const GOAT_HERD_MAX := 6
+const HERD_LIMIT := 8
+const WILD_GOAT_MAX := 40
+const GOAT_BIRTH_INTERVAL := 150.0
+const GOAT_GROW_TIME := 180.0
+const GOAT_KID_SCALE := 0.6
+## A herd's goats graze within HERD_SPREAD of its grazing ground, which
+## wanders HERD_DRIFT metres a second, keeping HERD_KEEP_AWAY beyond every
+## village's influence.
+const HERD_SPREAD := 7.0
+const HERD_DRIFT := 0.25
+const HERD_KEEP_AWAY := 20.0
+const GOAT_WALK_SPEED := 1.1
+const GOAT_RUN_SPEED := 5.0
+## Frights reach goats GOAT_FRIGHT_REACH times as far as people. They run
+## for GOAT_FLEE_TIME; a fright of GOAT_STAMPEDE_FEAR or more sends a wild
+## herd stampeding at GOAT_STAMPEDE_SPEED for GOAT_STAMPEDE_TIME. A
+## stampede knocks anyone in its way flying at GOAT_TRAMPLE_KNOCK m/s
+## (adding GOAT_TRAMPLE_FEAR) and leaves a field fallow for
+## FIELD_TRAMPLE_TIME.
+const GOAT_FRIGHT_REACH := 1.5
+const GOAT_FLEE_TIME := 4.0
+const GOAT_STAMPEDE_FEAR := 0.25
+const GOAT_STAMPEDE_SPEED := 7.5
+const GOAT_STAMPEDE_TIME := 9.0
+const GOAT_TRAMPLE_REACH := 1.1
+const GOAT_TRAMPLE_KNOCK := 6.0
+const GOAT_TRAMPLE_FEAR := 0.15
+const FIELD_TRAMPLE_TIME := 40.0
+## On the altar: GOAT_BELIEF belief, glutting it half as much as a person.
+const GOAT_BELIEF := 6.0
+## The plague kills this share of the goats that fall sick.
+const GOAT_PLAGUE_DEATH := 0.7
+## A dead goat lies this long before it is gone.
+const GOAT_DEAD_TIME := 60.0
+## The goat pen: cost, room, and a kid every PEN_BREED_TIME with two or
+## more goats in it; a full pen's kid is eaten for GOAT_FOOD food.
+const PEN_WOOD := 40
+const PEN_BUILD_TIME := 12.0
+const PEN_CAPACITY := 8
+const PEN_BREED_TIME := 100.0
+const GOAT_FOOD := 12

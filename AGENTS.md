@@ -256,7 +256,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-26 · Sound effects
-- **Status:** done (47 mastered Ogg Vorbis cues, including seven seamless loops); twenty-three new rows open (`soul`, `summon`, `banish`, `quake`, `fissure`, `eruption`, `bomb`, `steam`, `ritual_flare`, `blood_moon`, `hope_breaks`, `curse_barren`, `curse_ill_luck`, `curse_madness`, `anoint`, `avatar_rise`, `avatar_stomp`, `avatar_roar`, `avatar_dissolve`, `chant_loop`, `drum_loop`, `sermon_loop`, `homily_loop`, still synthesised placeholders)
+- **Status:** done (47 mastered Ogg Vorbis cues, including seven seamless loops); twenty-five new rows open (`soul`, `summon`, `banish`, `quake`, `fissure`, `eruption`, `bomb`, `steam`, `ritual_flare`, `blood_moon`, `hope_breaks`, `curse_barren`, `curse_ill_luck`, `curse_madness`, `anoint`, `avatar_rise`, `avatar_stomp`, `avatar_roar`, `avatar_dissolve`, `chant_loop`, `drum_loop`, `sermon_loop`, `homily_loop`, `bleat`, `stampede`, still synthesised placeholders)
 - **Slots:** `assets/audio/sfx/<name>.ogg` (or `.wav`), one file per name below. Every slot already has a synthesised placeholder, so they can be replaced one at a time, in any order.
 - **Direction:** follow the bible's "Sound" section: small, dry, handmade sounds for the mortals; enormous and slightly ridiculous for the god; real screams when villagers burn or fall; saccharine for the good god; wooden tines for the interface.
 - **Format:** Ogg Vorbis (quality 5 or better) or 16-bit WAV, mono, 44.1 or 48 kHz. Peaks at −1 dBFS at most. Trim silence at the start so sounds land on cue. Loops (`_loop`) must loop seamlessly with no click at the seam. One-shots don't loop.
@@ -310,6 +310,8 @@ Each item below has a slot path: when the file appears at that path, the game us
 | `avatar_stomp` | about 1.5 s | The Avatar's foot coming down: a vast, deep thump, stones cracking and a short rumble. Played every couple of seconds while it hunts, so it must not tire; keep the low end. **Open.** |
 | `avatar_roar` | about 2.5 s | The Avatar bellowing: vast, inhuman, a little ridiculous (the bible's god). Heard over the whole island. **Open.** |
 | `avatar_dissolve` | about 4 s | The Avatar coming apart: a crumbling hiss, grit falling, and a long, relieved sigh of many souls let go. **Open.** |
+| `bleat` | about 0.6 s | A goat: a nasal, wobbling "meh-eh-eh". Played when one is grabbed, killed or sick, so it must not tire; the game varies its pitch. **Open.** |
+| `stampede` | about 3 s | A herd of goats stampeding: a thudding rush of hooves that swells and runs off, with a panicked bleat or two in it. **Open.** |
 | `birth` | 0.6 s | A child arriving: a small pop and a bright tine. |
 | `fireball` | 0.7 s | A fireball igniting in the hand: a rising, roaring whoosh. |
 | `explosion` | 2.0 s | A fireball bursting: a heavy boom with a long tail. |
@@ -684,5 +686,22 @@ Each item below has a slot path: when the file appears at that path, the game us
   - **Proposal welcome:** the game could show the quarry getting deeper as it is worked. If you model it in stages (`stage_0`, `stage_1`, `stage_2` sibling nodes, shallow to deep), say so here and the game will swap them as stone is taken.
 - **Budget:** see the bible (small building row).
 
+### WI-47 · Goats and the goat pen
+- **Status:** open
+- **Asked for by Magpie (2026-12-11):** animals to eat, frighten, sacrifice, stampede and spread plague through, the design left to Claude (design, "Animals"; bible log). Goats run wild in herds and live in the village's pens. Both have procedural placeholders in code (`Goat._build_visual`, `GoatPen.make_visual`). Sounds are WI-26 rows `bleat` and `stampede`.
+- **Slots:** `assets/models/animals/goat.glb`, `assets/models/buildings/goat_pen.glb`.
+- **The goat (`goat.glb`):**
+  - What: a lean, rangy island goat, more wild than farmyard: a long face, a beard, swept-back horns, a short upturned tail, a rough coat. It must read as a goat from the high camera at 40 to 60 m, where it is a few pixels long, so the silhouette (horns, beard, tail up) matters more than detail.
+  - Size: about 0.8 m to the top of the back, 1.1 m nose to tail, origin at the feet, facing −Z. The collision is a 0.45 × 0.8 × 1.1 m box. Kids use the same model scaled to 60%.
+  - Coats: the game picks one of four per goat (bible: dark brown, grey, black and cream). Either paint the albedo near white and keep the coat a separate material named `coat` the game can tint, or say here which coats the model carries and they will be used as variants (`variant_0` to `variant_3` sibling nodes). A sick goat is tinted towards the sickness colour, so keep `coat` a standard material.
+  - **Animations** in an `AnimationPlayer`, played by these names: `idle` (standing, looking about; looping), `graze` (head down, tearing at the grass; looping), `walk` (made for about 1.1 m/s; looping), `run` (a bounding gallop for 5 to 7.5 m/s; looping), `held` (kicking and wriggling in the god's hand; looping), `dead` (lying on its side; may end on a held pose).
+  - **Budget:** under about 800 triangles. Dozens can be on screen.
+- **The pen (`goat_pen.glb`):**
+  - What: a fenced yard of bark posts and rails, a gate gap on the +Z side, a hollowed-log trough and a heap of cut fodder, maybe a scrap of reed shade in one corner. Trodden red earth inside. Rough and practical.
+  - Footprint 10 × 8 m (long side along X), origin at ground level in the centre, facing −Z. The fence stands on the footprint's edge; goats wander up to 1 m inside it, so keep the yard clear. Nobody needs to walk through the gate; it's for the look.
+  - It doesn't burn and isn't damaged yet; standard PBR materials anyway.
+  - Budget: see the bible (small building row).
+- **Proposal welcome:** another beast or two on the same rules (a bush pig in the woods, a flightless bird on the shore) would only need a model like the goat's and a line in the design. Say so here.
+
 ### Coming later (not ready yet)
-Animals, further miracle effects and the rest of the interface art (menus, panels, the end screen). Each gets a work item with a slot and specs once its system exists in code.
+Further miracle effects and the rest of the interface art (menus, panels, the end screen). Each gets a work item with a slot and specs once its system exists in code.

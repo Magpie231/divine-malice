@@ -166,6 +166,8 @@ static func capture(main: Node) -> Dictionary:
 	data["fissures"] = fissures
 	if DayNight.current:
 		data["day_night"] = DayNight.current.capture()
+	if Herds.current:
+		data["animals"] = Herds.current.capture()
 	var woodland := Woodland.current
 	if woodland:
 		data["woodland"] = {"max": woodland.max_trees, "seed": woodland._seed_timer, "grow": woodland._grow_timer}
@@ -236,6 +238,7 @@ static func _type_of(building: Node3D) -> String:
 	if building is Idol: return "idol"
 	if building is LumberCamp: return "camp"
 	if building is Quarry: return "quarry"
+	if building is GoatPen: return "pen"
 	return ""
 
 
@@ -459,6 +462,8 @@ static func restore_late(data: Dictionary) -> void:
 	if LandShaper.current:
 		for entry: Dictionary in data.get("fissures", []):
 			LandShaper.current.get_parent().add_child(Fissure.restore(entry, LandShaper.current.terrain))
+	if Herds.current and data.has("animals"):
+		Herds.current.restore(data.animals)
 	var woodland := Woodland.current
 	if woodland and data.has("woodland"):
 		woodland.max_trees = data.woodland.max
@@ -534,11 +539,13 @@ static func _make_building(village: Settlement, b: Dictionary) -> Node3D:
 			building = LumberCamp.new()
 		"quarry":
 			building = Quarry.new()
+		"pen":
+			building = GoatPen.new()
 		_:
 			return null
 	building.transform = village.global_transform.affine_inverse() * (b.at as Transform3D)
 	village.add_child(building)
-	var solid := not (building is Field or building is PestHouse or building is Quarry)
+	var solid := not (building is Field or building is PestHouse or building is Quarry or building is GoatPen)
 	village._register(building, b.rect, solid)
 	if building is House:
 		(building as House).birth_timer = b.birth_timer
