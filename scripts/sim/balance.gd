@@ -813,3 +813,13 @@ const NIGHT_SHARE := 0.25
 const DAY_START_HOUR := 8.0
 const SLEEP_STAGGER := 0.6
 const NIGHT_BIRTHS := 2.0
+## Dragging the sky costs SKY_BELIEF_PER_HOUR belief for each hour it is
+## moved, and gives everyone awake SKY_FEAR_PER_HOUR fear per hour (handed
+## out in lumps of SKY_FEAR_LUMP, so they flinch). The island gets used to
+## it: every SKY_JADED_HOURS hours moved lately divide the fright further,
+## and that wears off at SKY_JADED_FADE hours a second.
+const SKY_BELIEF_PER_HOUR := 2.0
+const SKY_FEAR_PER_HOUR := 0.05
+const SKY_FEAR_LUMP := 0.06
+const SKY_JADED_HOURS := 6.0
+const SKY_JADED_FADE := 0.05

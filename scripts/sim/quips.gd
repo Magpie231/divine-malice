@@ -527,10 +527,14 @@ static func daybreak() -> String:
 ## The god dragged the sky [param hours] hours (negative: backwards).
 static func sky_moved(hours: float) -> String:
 	if hours < 0.0:
-		return "The sun went back the way it came. Nobody is mentioning it."
+		return "The sun went back the way it came. Everyone is looking very hard at the ground."
 	if hours >= 6.0:
-		return "The day is over early. Nobody had finished anything."
-	return "The sun has jumped ahead. Everyone checks the shadows, then gets on with it."
+		return "You dragged the day away. Your people are on their faces, and across the island the singing has stopped."
+	return "The sun has lurched across the sky. Somewhere, someone is weeping and praying at the same time."
+
+
+static func sky_too_heavy() -> String:
+	return "The sky slips out of your grip. You haven't the belief to move it further."
 
 
 static func cold_snap() -> String:

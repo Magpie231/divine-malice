@@ -241,6 +241,21 @@ func terrify(point: Vector3, amount: float, radius: float, signed := false) -> v
 		awe = minf(awe + felt / maxf(adult_count() + child_count(), 1.0) * Balance.AWE_PER_FEAR * (1.0 - hidden), 1.0)
 
 
+## The god has dragged the sun (or moon) across the sky: everyone awake and
+## out of doors sees it, wherever they are, and takes up to [param amount]
+## fear. A good village knows whose hand that was, and is awed.
+func see_the_sky_move(amount: float) -> void:
+	var felt := 0.0
+	for villager in villagers:
+		if not villager.is_alive() or villager.undead or villager.indoors or villager.is_asleep():
+			continue
+		var before := villager.fear
+		villager.add_fear(amount)
+		felt += villager.fear - before
+	if good and felt > 0.0 and player != null and is_instance_valid(player) and player != self:
+		awe = minf(awe + felt / maxf(adult_count() + child_count(), 1.0) * Balance.AWE_PER_FEAR, 1.0)
+
+
 ## Whether a terror at [param point] is put down to the player's god:
 ## only where the player's influence reaches. Out there, it's just a
 ## bad day.

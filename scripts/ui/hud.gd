@@ -19,7 +19,7 @@ Set a follower down on an altar to sacrifice them for belief
 Grab a good villager where your influence reaches, set them down in it: they are yours
 Soldiers (from the barracks): right-click inside a rival village to raid it
 Grab a cloud with the left mouse to drag it somewhere else
-Grab the sky (tilt the view up until you see it) and drag to move the sun or moon, and the hour
+Grab the sky (tilt the view up until you see it) and drag to move the sun or moon, and the hour (belief; terrifying)
 Middle mouse: rotate and tilt · Wheel: zoom
 WASD / arrows: pan · Q / E: rotate · Home: return home
 P: pause · = and -: game speed · M: mute · H: hide this help
