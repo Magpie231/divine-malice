@@ -55,6 +55,8 @@ The living reference for what this game *is*: its vision, tone, look and convent
 
 ## Fidelity and budgets
 
+**Architectural joints.** Model every visible roof junction as a ridge, hip, valley, or a stepped junction with a finished edge. Where surfaces meet, trim them to a common boundary. Seat posts and ribs under a supported surface. Leave clear openings around vents and finials, and keep removable roofs separate from the furnishings underneath. Inspect the roofline at the player’s highest and lowest viewing angles.
+
 **Status: Agreed** (Magpie, 2026-12-09): the remaster approach.
 
 **The bar, in one line (Magpie, restated 2026-12-12): Divine Malice must look like a *good* PC game of 2003–2004** — one of the polished, high-end releases of those years at its highest settings, never an average, budget, indie or mobile one, and never a modern low-poly or minimal look. Every asset and every screen is judged against that. Magpie judged the art delivered so far as worse than the procedural placeholders it replaced, so the bar is stated here without hedging: art that doesn't plainly beat both the old version and the placeholder, at the closest zoom and from the game's camera, by day and by night, is not finished. The check that proves it is in AGENTS.md ("The check before delivering").
