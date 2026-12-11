@@ -144,12 +144,14 @@ Each item below has a slot path: when the file appears at that path, the game us
 
 ### WI-07 · Storehouse
 - **Status:** done (red-earth granary with three curved reed roofs)
+- **Close-up review (2026-12-12, Claude; Magpie spotted it):** the door is one flat, featureless leaf of near-black oiled palm filling the doorway, so it reads as a black rectangle, at night most of all. The game now draws that material as weathered palm. Asked for: a planked door with battens, a pull and a gap of shadow round it, set back in a frame, or an open doorway with a hanging reed mat and sacks visible inside.
 - **Slot:** `assets/models/buildings/storehouse.glb`
 - **What:** the village store, where goods are delivered. Footprint 7 × 6 m, about 5.5 m to the ridge, with the door on the +Z side. Origin at ground level in the centre.
 - **Budget:** see the bible (small building row).
 
 ### WI-08 · Field
 - **Status:** done (terrain-conforming millet and soil with a separate Crops node)
+- **Close-up review (2026-12-12, Claude):** at the closest zoom the growing `Crops` are flat arrow-shaped cards textured with the weave sheet, which read as a checker. The game now drops the weave textures on the crop materials and mutes the rains' green tint. Asked for: rebuild `Crops` as bunched millet stems and leaf blades (crossed alpha-cut cards on a painted leaf atlas, like the grass tuft of WI-51), mid-green-gold so the season tints still work, under the field's budget.
 - **Slot:** `assets/models/buildings/field.glb`
 - **What:** a crop plot of 14 × 10 m, origin at the centre. Ground-hugging: the code drapes the placeholder over uneven terrain, so keep the art low and let the soil be a texture. Put the crops in a child node named `Crops`: the game hides it while a burnt field lies fallow.
 - **Budget:** see the bible (field row).
@@ -461,6 +463,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 
 ### WI-33 · Hut redesign
 - **Status:** done (three approved roof variants, lamplight and wind-driven hearth smoke)
+- **Close-up review (2026-12-12, Claude):** the curved roof leaves each gable end open above the side wall, so you look straight down onto the dark interior floor, and by day it showed as a black triangle under the eaves. The game now draws the "Unlit floor and hearth" material and the glow cards in a dim shaded brown by day. Asked for: close each gable with a clay or woven-reed infill up to the roof's underside, with a small smoke vent if wanted (glow card behind it), so the gap reads as wall rather than a hole.
 - **Approved concepts:** Magpie approved A, B and C on 2026-12-11. [Day, night and reference views](docs/art/house_v2/README.md).
 - **Asked for by Magpie (2026-12-11):** the huts need a full redesign: new design, model, textures, shaders and effects. At night they must show life inside, with lamplight visible through windows and holes and smoke rising from chimneys (here, smoke holes or chimneys in the village's style). This replaces the WI-09 house.
 - **Slots:**
@@ -825,6 +828,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 
 ### WI-56 · Fidelity upgrade of the finished art
 - **Status:** in progress (approved day and night frames. Rebuilt hands, villagers, three huts, both tree crowns, all six terrain sets, temple, shrine, village buildings and props. Updated miracle and weather flipbooks)
+- **Close-up review (2026-12-12, Claude):** the hand, villager and champion rebuilds were exported broken (WI-76) and are back on stand-ins. Every other WI-56 model was checked from two sides at close range and renders whole.
 - **Gameplay camera review (2026-12-11, Claude):** merged into `main` and checked from the game's camera at 18, 52 and 84 m. Huts, temple, buildings, trees, terrain (with its AO maps), villagers and the hand read well and hold the approved frames' palette. One regression: the grass (WI-51, reopened above). The camera-review CI workflow on `art/wi56-camera-review` was not merged; screenshots are taken locally with `tools/screenshot.gd`.
 - **Asked for by Magpie (2026-12-11):** aim the art at the best PC games of 2003 and 2004, "so much improved over what we have right now" (bible, "Fidelity and budgets"; the general specs above). The finished items were made for the earlier, faceted target, so each is rebuilt to the new one at its existing slot. Slots, origins, sizes, node names, hooks and clip names stay exactly as their items specify, so the game picks up each replacement with no code change.
 - **Order of work** (concept frames first, then what the player looks at most; replace each file when it is ready, and note it here):
@@ -1104,6 +1108,14 @@ Each item below has a slot path: when the file appears at that path, the game us
   - RGBA, transparent outside the cloth and rollers.
 - **Title badges (proposal, for WI-70):** six small glyphs for the titles, `assets/ui/titles/<key>.png` with keys `thrown`, `plague`, `last`, `pit`, `champion`, `prophet`, 64 × 64 white on transparent with a dark outline, in the curse marks' family (WI-41): a figure tumbling through three arcs; a cracked bowl with a sprout through it; a house with one lit doorway; a hand reaching out of a black hole; a spear crossed over a ring; a staff with an eye. The interface pass (roadmap 66) will show them beside a titled villager's name in the inspector and in the chronicle.
 - **Fidelity:** the 2003–2004 target in the general specs.
+
+### WI-76 · Rebuild the hand, villager and champion meshes (broken export)
+- **Status:** open (urgent: the game is running on stand-ins)
+- **Found in the QA pass (2026-12-12, Claude; Magpie saw it first at the closest zoom):** the WI-56 rebuilds of `god_hand.glb`, `villager.glb` and `champion.glb` were exported broken. Their skin meshes are not closed surfaces: each triangle, or small group of triangles, is a separate, shrunken plate with gaps between them (about half of all edges are open, where the older models have under 5%). The baked atlases (`god_hand_albedo.jpg`, `villager_villager_pigment.png`, `champion_villager_pigment.png` and their relief, roughness and occlusion maps) hold one small oval per plate on black, so a third of every triangle samples the black. In the game the hand looks like purple scales with grass showing through, and the villagers look black with orange or green blotches.
+- **What the game uses until this is done:**
+  - `god_hand.glb`: the earlier hand (commit 3d9ee3f), with its `curl` clip and `god_hand_hand_*` / `god_hand_claw_*` textures.
+  - `villager.glb` and `champion.glb`: the current files, with every clip, rig, tool and mesh kept, but the `Island villager` body swapped for the earlier closed body (commit 73e22a5) and its `skin` and `cloth` materials. Its rig and bind pose are identical.
+- **What's asked:** re-export the three bodies as closed, welded meshes (no split or shrunken faces), with a properly unwrapped 1024² (2048² for the hand) atlas whose islands fill their triangles, baked again. Keep every node, material, bone and clip name. Check each export before committing: render it close at the nearest zoom (`tools/screenshot.gd`, or open the `.glb` in Godot or Blender with backface culling on). No background should show through, and no black should show in the albedo between islands.
 
 ### Coming later (not ready yet)
 Further miracle effects. Each gets a work item with a slot and specs once its system exists in code.

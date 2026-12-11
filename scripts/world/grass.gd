@@ -401,7 +401,8 @@ func _build_clutter(node: MultiMeshInstance3D, key: Vector2i, rects: Array[Rect2
 			var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(size, size * rng.randf_range(0.7, 1.1), size))
 			pebbles.append(Transform3D(basis, Vector3(x, y - 0.02, z)))
 			var g := rng.randf_range(0.36, 0.52)
-			pebble_colours.append(Color(g * 1.04, g, g * 0.94))
+			# The bible's greys are sRGB: instance colours are linear, and raw they read near white.
+			pebble_colours.append(Color(g * 1.04, g, g * 0.94).srgb_to_linear())
 	var shrubs: Array[Transform3D] = []
 	var shrub_colours: Array[Color] = []
 	steps = ceili(PATCH / SHRUB_SPACING)

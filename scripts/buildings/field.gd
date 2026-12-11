@@ -30,7 +30,7 @@ var _season := -1
 ## its own: green in the rains, gold at harvest, straw in the dry, cut to
 ## stubble in the hungry months (a tint over the crops' own colour, and
 ## their height).
-const CROP_TINTS := [Color(0.6, 1.05, 0.55), Color(1.0, 1.0, 1.0), Color(1.0, 0.92, 0.75), Color(0.78, 0.7, 0.58)]
+const CROP_TINTS := [Color(0.72, 0.9, 0.52), Color(1.0, 1.0, 1.0), Color(1.0, 0.92, 0.75), Color(0.78, 0.7, 0.58)]
 const CROP_HEIGHTS := [0.85, 1.0, 0.9, 0.3]
 ## The crops' own materials (made the field's own) and their colours.
 var _crop_materials: Dictionary[StandardMaterial3D, Color] = {}
@@ -137,8 +137,7 @@ func fire_extent() -> Vector3:
 ## The crops are gone; the field lies black and fallow until they regrow.
 func burn_out() -> void:
 	fallow_time = Balance.FIELD_REGROW_TIME
-	if _crops:
-		_crops.visible = false
+	_show_crops()  # Hides the ripe heads and the stubble as well as the crops.
 	_tint_soil()
 	Settlement.tell_about(self, Quips.burned_down("Field"))
 
@@ -185,6 +184,10 @@ func _build_placeholder() -> void:
 					var crop := instance.mesh.surface_get_material(surface) as StandardMaterial3D
 					if crop:
 						var own := crop.duplicate() as StandardMaterial3D
+						# The weave texture read as a checker on the flat leaf cards.
+						own.albedo_texture = null
+						own.normal_enabled = false
+						own.roughness_texture = null
 						instance.set_surface_override_material(surface, own)
 						_crop_materials[own] = own.albedo_color
 				continue
@@ -260,10 +263,11 @@ func redrape() -> void:
 			node.free()
 	_visuals.clear()
 	_soil_materials.clear()
+	_crop_materials.clear()
 	_crops = null
-	_build_placeholder()
-	if _crops:
-		_crops.visible = fallow_time <= 0.0
+	_ripe = null
+	_stubble = null
+	_build_placeholder()  # Shows the crops the season and any fallow call for.
 	_tint_soil()
 
 

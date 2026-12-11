@@ -34,6 +34,11 @@ const LAMP_ENERGY := 1.6
 const LAMP_RANGE := 7.5
 ## How brightly the windows glow at full lamp.
 const WINDOW_GLOW := 1.1
+## The unlit inside seen through the vents and eave gaps by day, and the doorway.
+const INTERIOR_SHADE := Color(0.2, 0.13, 0.08)
+const INTERIOR_DOOR := Color(0.07, 0.045, 0.03)
+const UNLIT_FLOOR := "Unlit floor and hearth"
+static var _floor_material: BaseMaterial3D
 
 
 func _ready() -> void:
@@ -52,8 +57,40 @@ func _ready() -> void:
 	add_child(_visual)
 	for glow in _visual.find_children("window_glow*", "MeshInstance3D", true, false):
 		glow.set_meta(&"fx", true)  # Keep the damage shader off the windows before the first night.
+		_shade_unlit_glow(glow as MeshInstance3D)
+	_shade_open_gables(_visual)
 	(func() -> void: pick_variant(_visual, global_position)).call_deferred()
 	Structure.attach(self, Balance.TOUGHNESS.house)
+
+
+## By day the glow cards in the eave gaps and vents showed as flat black
+## shapes (a black triangle under each gable). Lift them to the dim brown of
+## a shaded interior, keeping the doorway darkest; night adds the lamp's glow.
+func _shade_unlit_glow(glow: MeshInstance3D) -> void:
+	var source := glow.get_active_material(0) as BaseMaterial3D
+	if source == null:
+		return
+	var mat := source.duplicate() as BaseMaterial3D
+	var floor_color := INTERIOR_DOOR if String(glow.name).contains("door") else INTERIOR_SHADE
+	mat.albedo_color = Color(maxf(mat.albedo_color.r, floor_color.r), maxf(mat.albedo_color.g, floor_color.g), maxf(mat.albedo_color.b, floor_color.b))
+	glow.material_override = mat
+
+
+## The hut's gable ends are open above the walls, so the floor inside shows
+## under the eaves. Its near-black "unlit" floor read as a black triangle by
+## day; it gets the dim brown of a shaded earth floor instead (WI-33 note).
+func _shade_open_gables(look: Node) -> void:
+	for node in look.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		if mi.mesh == null or String(mi.name).begins_with("window_glow"):
+			continue
+		for surface: int in mi.mesh.get_surface_count():
+			var material := mi.mesh.surface_get_material(surface) as BaseMaterial3D
+			if material and material.resource_name == UNLIT_FLOOR:
+				if _floor_material == null:
+					_floor_material = material.duplicate() as BaseMaterial3D
+					_floor_material.albedo_color = INTERIOR_SHADE
+				mi.set_surface_override_material(surface, _floor_material)
 
 
 ## The house rocks on its posts while a couple is inside making a child.

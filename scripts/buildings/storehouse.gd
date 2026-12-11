@@ -8,6 +8,9 @@ const COLLISION_LAYER := 8
 const SIZE := Vector3(7.0, 4.0, 6.0)
 const INTAKE_RADIUS := 8.0
 const INTAKE_INTERVAL := 0.25
+const DOOR_WOOD := "Oiled dark palm"
+const DOOR_COLOR := Color(0.42, 0.27, 0.16)
+static var _door_material: BaseMaterial3D
 
 var settlement: Settlement
 
@@ -29,6 +32,8 @@ func _ready() -> void:
 	collision.position.y = SIZE.y * 0.5
 	add_child(collision)
 	var visual := Assets.instance_or_null(Assets.STOREHOUSE)
+	if visual:
+		_lighten_door(visual)
 	add_child(visual if visual else _build_placeholder())
 	# It is wrecked, never flattened, and fire takes the goods, not the walls.
 	Structure.attach(self, Balance.TOUGHNESS.storehouse, false).max_burn = 0.45
@@ -42,6 +47,23 @@ func _ready() -> void:
 	area_shape.position.y = 2.0
 	_intake.add_child(area_shape)
 	add_child(_intake)
+
+
+## The artist's door is a flat leaf of oiled dark palm that read as a black
+## rectangle in the doorway, at night most of all (WI-07 note). Weathered,
+## sun-bleached palm keeps it a door.
+func _lighten_door(visual: Node) -> void:
+	for node in visual.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		for surface: int in mi.mesh.get_surface_count():
+			var material := mi.mesh.surface_get_material(surface) as BaseMaterial3D
+			if material and material.resource_name == DOOR_WOOD:
+				if _door_material == null:
+					_door_material = material.duplicate() as BaseMaterial3D
+					_door_material.albedo_color = DOOR_COLOR
+				mi.set_surface_override_material(surface, _door_material)
 
 
 func footprint_radius() -> float:
