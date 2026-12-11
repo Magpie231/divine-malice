@@ -2762,7 +2762,7 @@ func take_rations() -> int:
 ## Off to drop their load (at the store, or a camp or quarry that takes it),
 ## or empty-handed to the store for food.
 func _go_to_store() -> void:
-	_drop_at = settlement.drop_for(global_position, carrying) if settlement else null
+	_drop_at = settlement.drop_for(global_position, carrying, job) if settlement else null
 	if _drop_at == null:
 		state = State.IDLE
 		return

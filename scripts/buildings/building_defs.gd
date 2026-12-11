@@ -3,7 +3,7 @@ class_name BuildingDefs
 ## work it takes. Construction sites, the build menu and the settlement's
 ## placement checks all read from here. Tuning numbers live in Balance.
 
-enum Kind { HOUSE, FIELD, TEMPLE, ALTAR, BARRACKS, NURSERY, PEST_HOUSE, WELL, IDOL, CAMP, QUARRY, PEN, RANGE, BRAZIER, GRANARY, MORGUE, WATCHTOWER, GIBBET }
+enum Kind { HOUSE, FIELD, TEMPLE, ALTAR, BARRACKS, NURSERY, PEST_HOUSE, WELL, IDOL, CAMP, QUARRY, PEN, RANGE, BRAZIER, GRANARY, MORGUE, WATCHTOWER, GIBBET, FISHING_HUT }
 
 const DEFS := {
 	Kind.HOUSE: {
@@ -151,12 +151,20 @@ const DEFS := {
 		"work": Balance.GIBBET_BUILD_TIME,
 		"blocks": true,
 	},
+	Kind.FISHING_HUT: {
+		"name": "Fishing hut",
+		"size": Vector2(FishingHut.SIZE.x, FishingHut.SIZE.z),
+		"height": FishingHut.SIZE.y,
+		"cost": {"wood": Balance.FISHING_HUT_WOOD, "stone": Balance.FISHING_HUT_STONE},
+		"work": Balance.FISHING_HUT_BUILD_TIME,
+		"blocks": true,
+	},
 }
 
 ## The order of the build menu.
-const MENU := [Kind.HOUSE, Kind.FIELD, Kind.TEMPLE, Kind.ALTAR, Kind.BARRACKS, Kind.NURSERY, Kind.PEST_HOUSE, Kind.WELL, Kind.IDOL, Kind.CAMP, Kind.QUARRY, Kind.PEN, Kind.RANGE, Kind.BRAZIER, Kind.GRANARY, Kind.MORGUE, Kind.WATCHTOWER, Kind.GIBBET]
+const MENU := [Kind.HOUSE, Kind.FIELD, Kind.TEMPLE, Kind.ALTAR, Kind.BARRACKS, Kind.NURSERY, Kind.PEST_HOUSE, Kind.WELL, Kind.IDOL, Kind.CAMP, Kind.QUARRY, Kind.PEN, Kind.RANGE, Kind.BRAZIER, Kind.GRANARY, Kind.MORGUE, Kind.WATCHTOWER, Kind.GIBBET, Kind.FISHING_HUT]
 ## The key shown beside each menu entry (actions build_choice_1 and on).
-const MENU_KEYS := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "`", "[", "]", "\\", ";", "'", "/", "G"]
+const MENU_KEYS := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "`", "[", "]", "\\", ";", "'", "/", "G", "F"]
 
 
 static func display_name(kind: Kind) -> String:
@@ -226,6 +234,8 @@ static func make_visual(kind: Kind, whitewashed := false) -> Node3D:
 			return Watchtower.make_visual()
 		Kind.GIBBET:
 			return Gibbet.make_visual()
+		Kind.FISHING_HUT:
+			return FishingHut.make_visual()
 	return null
 
 
@@ -284,6 +294,8 @@ static func is_kind(building: Node, kind: Kind) -> bool:
 			return building is Watchtower
 		Kind.GIBBET:
 			return building is Gibbet
+		Kind.FISHING_HUT:
+			return building is FishingHut
 	return false
 
 
@@ -329,4 +341,6 @@ static func create(kind: Kind, terrain: Terrain) -> Node3D:
 			return Watchtower.new()
 		Kind.GIBBET:
 			return Gibbet.new()
+		Kind.FISHING_HUT:
+			return FishingHut.new()
 	return null

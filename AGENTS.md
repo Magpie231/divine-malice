@@ -833,5 +833,14 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Fidelity:** the 2003–2004 target in the general specs.
 - **Budget:** see the bible (small building row).
 
+### WI-59 · Fishing hut
+- **Status:** open
+- **Asked for by Magpie (2026-12-11):** a fishing hut where fishers drop their catch (design, "Economy and city-building", Work buildings; roadmap step 49; bible log). It has a procedural placeholder (`FishingHut.make_visual`).
+- **Slot:** `assets/models/buildings/fishing_hut.glb`
+- **What:** a small clay-and-reed hut raised on short bark stilts above the sand, a pointed reed roof, a plank platform round the door; at one end a drying rack hung with rows of silver fish; behind, a net hung out between two poles; in front, a dugout canoe drawn up with a paddle in it, a basket of the day's catch, a cobalt water jar. Practical and weathered by salt. From the high camera it must read as a fisher's place by the shore: the canoe, the racks and the net carry it.
+- **Spec:** footprint 5 × 4 m (long side along X), origin at ground level in the centre, facing −Z, about 3.6 m to the roof's tip. The solid part (the hut on its stilts) is a 3.6 × 3.6 × 3 m box centred 0.5 m towards −X and 0.3 m towards −Z; the rack (+X end) and the canoe (+Z side) are walked past. Fishers drop their catch about 0.8 m outside the footprint on whichever side they come from, so keep the edges clear. Keep the roof under a node named `roof` (WI-45). It stands on sand by the sea, so the stilts should look right on uneven ground. It burns and breaks: standard PBR materials only.
+- **Fidelity:** the 2003–2004 target in the general specs.
+- **Budget:** see the bible (small building row).
+
 ### Coming later (not ready yet)
 Further miracle effects and the rest of the interface art (menus, panels, the end screen). Each gets a work item with a slot and specs once its system exists in code.

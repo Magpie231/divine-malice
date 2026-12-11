@@ -1049,9 +1049,10 @@ func store_for(point: Vector3) -> Storehouse:
 
 ## Where someone at [param point] carrying [param resource] drops it off:
 ## the nearest store, or the nearest of the village's work buildings that
-## takes it (a woodcutter's camp for wood, a quarry for stone). With no
+## takes it (a woodcutter's camp for wood, a quarry for stone, a fishing
+## hut for a fisher's catch, [param job] saying whose load it is). With no
 ## resource, only a store will do. Null if there is nowhere.
-func drop_for(point: Vector3, resource: String) -> Node3D:
+func drop_for(point: Vector3, resource: String, job := -1) -> Node3D:
 	var best: Node3D = store_for(point)
 	var best_d := _flat_distance(best.global_position, point) if best else INF
 	if resource == "":
@@ -1061,6 +1062,8 @@ func drop_for(point: Vector3, resource: String) -> Node3D:
 			continue
 		if not building.accepts(resource):
 			continue
+		if building.has_method("takes_from") and not building.takes_from(job):
+			continue  # A fishing hut takes only the fishers' catch.
 		var d := _flat_distance(building.global_position, point)
 		if d < best_d:
 			best_d = d
@@ -1234,6 +1237,8 @@ static func building_word(node: Node) -> String:
 		return "watchtower"
 	if node is Gibbet:
 		return "gibbet"
+	if node is FishingHut:
+		return "fishing hut"
 	if node is Temple:
 		return "temple"
 	if node is Altar:
@@ -1401,6 +1406,8 @@ func can_place(kind: BuildingDefs.Kind, at: Vector3, quarter := 0) -> String:
 		return "Your followers cannot build on water."
 	if high - low > Balance.BUILD_MAX_RISE:
 		return "Too steep to build on."
+	if kind == BuildingDefs.Kind.FISHING_HUT and terrain.nearest_shore(at, Balance.FISHING_HUT_SHORE) == Vector3.INF:
+		return "A fishing hut must stand by the water."
 	if not stores.is_empty() and not in_influence(at):
 		return "Outside your influence."
 	var spaced := rect.grow(BUILDING_GAP)

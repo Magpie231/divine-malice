@@ -291,6 +291,8 @@ static func knocked_down(building_word: String) -> String:
 			return "The nursery has come down. The children are fine. Mostly. Some of them."
 		"barracks":
 			return "The barracks has been knocked flat. The soldiers stood well back, bravely."
+		"fishing hut":
+			return "The fishing hut has been knocked flat. The fish don't mind."
 		"gibbet":
 			return "The gibbet has been knocked over. Its tenant came down with it, no better off."
 		"watchtower":
@@ -351,6 +353,8 @@ static func burned_down(building_name: String) -> String:
 			return "The woodcutter's camp has burned down. It was a pile of firewood with a roof, so nobody is surprised."
 		"Watchtower":
 			return "The watchtower has burned down. The watchman had an excellent view of it, briefly."
+		"Fishing hut":
+			return "The fishing hut has burned down. The fish on the racks are now smoked, all at once."
 		"Gibbet":
 			return "The gibbet has burned down. Its tenant has been let go, after a fashion."
 	return "%s has burned down." % building_name

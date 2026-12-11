@@ -145,6 +145,8 @@ static func job_for(target: Node, point: Vector3, on_water: bool, terrain: Terra
 		return Job.QUARRIER
 	if target is LumberCamp:
 		return Job.WOODCUTTER  # Round the camp: it has no axe slots of its own.
+	if target is FishingHut:
+		return Job.FISHER  # Along the shore round the hut.
 	if target is Field:
 		return Job.FARMER
 	if target is ConstructionSite:
@@ -269,7 +271,7 @@ static func nearest_gibbet(tree: SceneTree, point: Vector3) -> Gibbet:
 static func nearest_site(tree: SceneTree, point: Vector3, radius: float, settlement: Settlement = null) -> Node3D:
 	var best: Node3D = null
 	var best_d := radius
-	for group: String in ["trees", "boulders", "fields", "sites", "temples", "altars", "barracks", "storehouses", "camps", "quarries", "ranges", "braziers", "morgues", "watchtowers", "gibbets"]:
+	for group: String in ["trees", "boulders", "fields", "sites", "temples", "altars", "barracks", "storehouses", "camps", "quarries", "ranges", "braziers", "morgues", "watchtowers", "gibbets", "fishing_huts"]:
 		for node in tree.get_nodes_in_group(group):
 			var site := node as Node3D
 			if site.get("is_held") == true:

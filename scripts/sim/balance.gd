@@ -665,6 +665,12 @@ const TORCH_NEWS_GAP := 25.0
 const ARMED_NEWS_GAP := 20.0
 ## The granary (Magpie's call): fields of its village within GRANARY_REACH
 ## metres of one yield GRANARY_YIELD times as much (several don't stack).
+## The fishing hut (roadmap step 49): a drop for fishers' catch, which
+## must stand within FISHING_HUT_SHORE metres of the water's edge.
+const FISHING_HUT_WOOD := 40
+const FISHING_HUT_STONE := 0
+const FISHING_HUT_BUILD_TIME := 10.0
+const FISHING_HUT_SHORE := 14.0
 ## The gibbet (roadmap step 48): a villager set down on it is hanged. While
 ## the body hangs (until it rots, CORPSE_LIFETIME), the village's people
 ## within GIBBET_RADIUS stay at least GIBBET_FEAR afraid, and good villagers
@@ -853,7 +859,7 @@ const LIGHTNING_STRUCTURE_DAMAGE := 0.15
 const MAX_DEBRIS := 220
 const DEBRIS_LIFETIME := 30.0
 ## Toughness of each building, relative to a house.
-const TOUGHNESS := {"house": 1.0, "nursery": 1.1, "pest_house": 0.8, "barracks": 1.6, "storehouse": 2.0, "altar": 3.0, "temple": 4.0, "well": 1.5, "idol": 2.0, "camp": 0.9, "quarry": 3.0, "range": 1.0, "brazier": 2.0, "granary": 1.2, "morgue": 1.4, "watchtower": 0.9, "gibbet": 1.0}
+const TOUGHNESS := {"house": 1.0, "nursery": 1.1, "pest_house": 0.8, "barracks": 1.6, "storehouse": 2.0, "altar": 3.0, "temple": 4.0, "well": 1.5, "idol": 2.0, "camp": 0.9, "quarry": 3.0, "range": 1.0, "brazier": 2.0, "granary": 1.2, "morgue": 1.4, "watchtower": 0.9, "gibbet": 1.0, "fishing_hut": 0.8}
 ## Mending: integrity restored per second of a builder's work, and the wood
 ## each tenth of a building's integrity costs.
 const REPAIR_RATE := 0.04
