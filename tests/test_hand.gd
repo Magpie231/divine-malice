@@ -104,6 +104,42 @@ func test_the_pointer_sparkles_under_the_hand() -> void:
 	check(fx.get_node_or_null("Ring") != null and fx.get_node_or_null("Sparks") != null, "a ring and sparks")
 
 
+func test_holding_gathers_more_of_the_same_kind() -> void:
+	var ground := _flat_ground()
+	add(ground)
+	var boulders: Array[Boulder] = []
+	for k: int in 4:
+		var b := Boulder.new()
+		b.position = Vector3(k * 2.0 - 1.0, 1.5, 0.0) if k < 3 else Vector3(30, 1.5, 0)
+		add(b)
+		boulders.append(b)
+	var tree_prop := TreeProp.new()
+	tree_prop.position = Vector3(0, 0, 2.0)
+	add(tree_prop)
+	var hand := GodHand.new()
+	add(hand)
+	await physics_frames(2)
+	hand.pointer = Vector3(0, 0, 0)
+	hand.grab(boulders[0])
+	check(hand.gather(0.2) == 0 and hand.gathered.is_empty(), "a quick grab takes one")
+	for k: int in 10:
+		hand.gather(0.1)
+	check(hand.gather_radius > GodHand.GATHER_START, "held, the reach grows (%.1f m)" % hand.gather_radius)
+	check(hand.gathered.has(boulders[1]) and hand.gathered.has(boulders[2]), "and sweeps up the rocks near the pointer")
+	check(not hand.gathered.has(boulders[3]), "but not one far off")
+	check(not tree_prop.is_held, "nor a tree: only the same kind")
+	for k: int in 60:
+		hand.gather(0.1)
+	check(hand.gather_radius <= GodHand.GATHER_MAX, "the reach has a limit")
+	hand.global_position = Vector3(0, 12, 0)
+	await physics_frames(2)
+	check(boulders[1].global_position.y > 2.0, "the gathered hang with the hand")
+	hand.release()
+	check(hand.gathered.is_empty() and hand.gather_radius == 0.0, "letting go empties the hand")
+	for b in boulders:
+		check(not b.is_held, "and lets everything go")
+
+
 func _flat_ground() -> StaticBody3D:
 	var body := StaticBody3D.new()
 	var shape := BoxShape3D.new()

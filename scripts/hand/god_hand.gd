@@ -14,6 +14,20 @@ const GRAB_MASK := 2 | 4  # props and villagers
 const THROW_WINDOW := 0.1
 ## Clouds are grabbed by their middle: this share of their radius.
 const CLOUD_GRAB_CORE := 0.6
+## Holding the button gathers more of the same kind (Magpie's call): after
+## this many seconds a reach opens round the pointer...
+const GATHER_DELAY := 0.35
+## ...this wide (metres)...
+const GATHER_START := 1.5
+## ...growing this fast (metres a second)...
+const GATHER_RATE := 3.0
+## ...to at most this wide...
+const GATHER_MAX := 10.0
+## ...and the hand holds at most this many things at once.
+const GATHER_LIMIT := 12
+## The reach only grows while the hand is nearly still (metres a second at
+## scale 1), so a throw doesn't sweep things up on its way.
+const GATHER_STILL := 2.5
 
 @export var god_camera: GodCamera
 @export var hover_height := 3.0
@@ -27,6 +41,12 @@ const CLOUD_GRAB_CORE := 0.6
 
 var mode := Mode.HOVER
 var held: Grabbable = null
+## Things of the same kind as [member held] gathered up with it by holding
+## the button (they hang round it in a cluster and go where it goes).
+var gathered: Array[Grabbable] = []
+## How far round the pointer the hand is gathering now (0 when it isn't).
+var gather_radius := 0.0
+var _hold_time := 0.0
 var hover_target: Grabbable = null
 ## Point on the ground or sea under the cursor.
 var pointer := Vector3.ZERO
@@ -89,24 +109,87 @@ func grab(target: Grabbable) -> void:
 		release()  # Never lose track of something already in the hand.
 	held = target
 	held.grab()
+	gathered.clear()
+	gather_radius = 0.0
+	_hold_time = 0.0
 	Sound.play(&"grab", held.global_position)
 	mode = Mode.HOLDING
 
 
+## While the button stays down over the land, the hand's reach grows round
+## the pointer and sweeps up everything of the same kind as what it holds
+## (villagers with villagers, rocks with rocks, trees with trees, goats with
+## goats), up to GATHER_LIMIT things. Returns how many it picked up now.
+func gather(delta: float) -> int:
+	if mode != Mode.HOLDING or held == null or not is_instance_valid(held) or held is Cloud:
+		return 0
+	if estimate_velocity(_history).length() > GATHER_STILL * hand_scale:
+		return 0  # Moving (or about to throw): the reach holds where it is.
+	_hold_time += delta
+	if _hold_time < GATHER_DELAY or pointer_in_sky:
+		return 0
+	gather_radius = minf(GATHER_START + GATHER_RATE * (_hold_time - GATHER_DELAY), GATHER_MAX)
+	var kind: Script = held.get_script()
+	var picked := 0
+	for node in get_tree().get_nodes_in_group("grabbable"):
+		if 1 + gathered.size() >= GATHER_LIMIT:
+			break
+		var g := node as Grabbable
+		if g == null or g == held or g.get_script() != kind or gathered.has(g) or not g.can_grab():
+			continue
+		if Vector2(g.global_position.x - pointer.x, g.global_position.z - pointer.z).length() > gather_radius:
+			continue
+		g.grab()
+		gathered.append(g)
+		picked += 1
+	if picked > 0:
+		Sound.play(&"grab", pointer, -6.0)
+	return picked
+
+
+## Where the [param k]th gathered thing hangs, relative to the hold point:
+## a loose spiral round it, a little lower the further out.
+func gather_offset(k: int) -> Vector3:
+	var r := 1.1 * sqrt(k + 1.0)
+	var a := k * 2.39996  # The golden angle, so none overlap.
+	return Vector3(cos(a) * r, -0.15 * r, sin(a) * r)
+
+
 func release() -> void:
+	var velocity := throw_velocity(estimate_velocity(_history))
 	if held and is_instance_valid(held):
-		var velocity := throw_velocity(estimate_velocity(_history))
 		if velocity != Vector3.ZERO:
 			Sound.play(&"throw", held.global_position, linear_to_db(clampf(velocity.length() / 25.0, 0.3, 1.0)))
 			held.release(velocity)
 		else:
 			Sound.play(&"drop", pointer)
-			var villager := held as Villager
-			if villager and villager.is_alive():
-				Jobs.assign_from_drop(villager, pointer, pointer_on_water)
-			held.drop_at(pointer)
+			_set_down(held, pointer)
+	# The gathered go the same way: flung in a spray, or set down round the
+	# pointer in the same loose spiral they hung in.
+	for k: int in gathered.size():
+		var g := gathered[k]
+		if not is_instance_valid(g) or not g.is_held:
+			continue
+		if velocity != Vector3.ZERO:
+			var spread := Vector3(randf_range(-1.0, 1.0), randf_range(0.0, 0.6), randf_range(-1.0, 1.0)) * velocity.length() * 0.08
+			g.release(velocity * randf_range(0.88, 1.08) + spread)
+		else:
+			var o := gather_offset(k)
+			_set_down(g, pointer + Vector3(o.x, 0.0, o.z))
+	gathered.clear()
+	gather_radius = 0.0
+	_hold_time = 0.0
 	held = null
 	mode = Mode.HOVER
+
+
+## Sets [param thing] down gently at [param point]; a villager takes the
+## job of whatever they land by.
+func _set_down(thing: Grabbable, point: Vector3) -> void:
+	var villager := thing as Villager
+	if villager and villager.is_alive():
+		Jobs.assign_from_drop(villager, point, pointer_on_water)
+	thing.drop_at(point)
 
 
 func _process(delta: float) -> void:
@@ -145,6 +228,8 @@ func _process(delta: float) -> void:
 	rotation = Vector3(0.0, deg_to_rad(god_camera.yaw), 0.0)
 	scale = Vector3.ONE * hand_scale
 	_model.set_curl(curl)
+	if mode == Mode.HOLDING:
+		gather(delta)
 	_shadow.visible = not (pointer_in_sky or mode == Mode.HOLDING_SKY)
 	_update_shadow()
 	_update_pointer(delta)
@@ -162,6 +247,12 @@ func _physics_process(delta: float) -> void:
 		else:
 			held = null
 			mode = Mode.HOVER
+	for k: int in range(gathered.size() - 1, -1, -1):
+		var g := gathered[k]
+		if not is_instance_valid(g) or g.is_queued_for_deletion() or not g.is_held:
+			gathered.remove_at(k)
+	for k: int in gathered.size():
+		gathered[k].follow(hp + gather_offset(k) * clampf(hand_scale, 0.6, 2.5))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -275,7 +366,10 @@ func _update_pointer(delta: float) -> void:
 		return
 	var goal := 1.0 if hover_target != null or mode == Mode.HOLDING else 0.0
 	_pointer_active = move_toward(_pointer_active, goal, delta * 5.0)
-	_pointer_fx.global_transform = Transform3D(_shadow.global_transform.basis.orthonormalized().scaled(Vector3.ONE * hand_scale * 0.85), pointer + pointer_normal * 0.12)
+	# The ring (about 1.1 m across at scale 1) opens out to show the reach
+	# while the hand gathers.
+	var ring_scale := maxf(hand_scale * 0.85, gather_radius / 1.1)
+	_pointer_fx.global_transform = Transform3D(_shadow.global_transform.basis.orthonormalized().scaled(Vector3.ONE * ring_scale), pointer + pointer_normal * 0.12)
 	var ring := _pointer_fx.get_node_or_null("Ring") as MeshInstance3D
 	if ring and ring.material_override is ShaderMaterial:
 		(ring.material_override as ShaderMaterial).set_shader_parameter(&"active", _pointer_active)
