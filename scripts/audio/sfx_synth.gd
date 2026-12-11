@@ -15,7 +15,7 @@ const NAMES: Array[StringName] = [
 	&"place", &"built", &"collapse", &"birth", &"crumble", &"splash",
 	&"fireball", &"explosion", &"thunder", &"cast", &"no_belief",
 	&"sacrifice", &"raise", &"blessing", &"miasma", &"freeze", &"soul", &"summon", &"banish", &"quake", &"fissure", &"eruption", &"bomb", &"steam", &"ritual_flare", &"blood_moon", &"hope_breaks", &"curse_barren", &"curse_ill_luck", &"curse_madness", &"anoint", &"avatar_rise", &"avatar_stomp", &"avatar_roar", &"avatar_dissolve",
-	&"bleat", &"stampede", &"stitch", &"abomination_roar", &"gibbet_creak", &"bear_roar", &"whale_blow", &"wings", &"laugh",
+	&"bleat", &"stampede", &"stitch", &"abomination_roar", &"gibbet_creak", &"bear_roar", &"whale_blow", &"wings", &"laugh", &"arena_cheer",
 	&"strike", &"good_horn", &"war_drum", &"slap", &"bow",
 	&"click", &"message",
 	&"fire_loop", &"rain_loop", &"wind_loop", &"sea_loop", &"creak_loop",
@@ -365,6 +365,16 @@ static func make(sound: StringName) -> AudioStreamWAV:
 				var at := rng.randf() * 0.25
 				for n: int in 4:
 					_voice(b, rng, at + n * 0.17, 0.11, [0.0, f * 1.1, 1.0, f], AH, 0.14, 0.3)
+			return _stream(b, false)
+		&"arena_cheer":
+			# A crowd round the arena roaring at a blow: a swell of many
+			# voices shouting "hey!" out of step, over a rush of noise.
+			b = _buf(1.8)
+			_noise(b, rng, 0.0, 1.6, 0.18, 2.0, 1400.0, 0.15)
+			for k: int in 7:
+				var f := rng.randf_range(140.0, 330.0)
+				var at := rng.randf() * 0.3
+				_voice(b, rng, at, rng.randf_range(0.5, 1.0), [0.0, f, 0.3, f * 1.25, 1.0, f * 0.9], AH if k % 2 == 0 else EH, 0.16, 0.5)
 			return _stream(b, false)
 		&"abomination_roar":
 			# An Abomination bellowing: two voices that don't agree, a man's

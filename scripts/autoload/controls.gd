@@ -52,6 +52,8 @@ const DEFAULT_KEYS := {
 	"build_choice_18": [KEY_G],
 	"build_choice_19": [KEY_F],
 	"build_choice_20": [KEY_Y],
+	"build_choice_21": [KEY_T],
+	"build_choice_22": [KEY_X],
 	"miracle_1": [KEY_1],
 	"miracle_2": [KEY_2],
 	"miracle_3": [KEY_3],

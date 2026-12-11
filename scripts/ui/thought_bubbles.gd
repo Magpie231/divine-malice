@@ -198,6 +198,10 @@ static func _key_of(v: Villager) -> String:
 		return "held"
 	if v.burning:
 		return "burning"
+	if v.state == Villager.State.TORMENTED:
+		return "tormented"
+	if v.state == Villager.State.FIGHTING:
+		return "fighting" if v.in_bout else "waiting_ring"
 	if v.undead:
 		return "undead"
 	if v.health == Villager.Health.SICK:
@@ -222,6 +226,8 @@ static func _key_of(v: Villager) -> String:
 				return "deed_arson"
 			Villager.Deed.KIDNAP:
 				return "deed_kidnap"
+	if v.champion:
+		return "champion"
 	if v.zealot:
 		return "zealot"
 	if v.is_devout() and not good and v.fear > 0.3:
@@ -238,6 +244,8 @@ static func _key_of(v: Villager) -> String:
 		Villager.Leisure.PERFORM:
 			return "perform"
 		Villager.Leisure.WATCH:
+			if v.gathering and v.gathering.kind == VillageLife.Gathering.Kind.SPECTACLE:
+				return "watch_bout" if v.gathering.source is Arena else "watch_pit"
 			return "watch"
 		Villager.Leisure.PLAY:
 			return "play"

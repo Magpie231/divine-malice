@@ -23,6 +23,9 @@ const SKIN := Color(0.22, 0.13, 0.09)
 const CLOTH := Color(0.58, 0.48, 0.32)
 ## The devout's tunic darkens towards dried blood; a zealot's smoulders.
 const ZEALOT_TUNIC := Color(0.30, 0.06, 0.08)
+## A champion of the arena: a dark, blood-black wrap, a bigger frame.
+const CHAMPION_TUNIC := Color(0.12, 0.05, 0.05)
+const CHAMPION_SCALE := 1.18
 const DEAD_TINT := Color(0.45, 0.47, 0.42)
 ## The plague's sallow cast, and the grey-green of the risen dead.
 const SICK_TINT := Color(0.42, 0.40, 0.18)
@@ -60,6 +63,10 @@ var sleeping := false
 var _rig: Node3D
 ## The job-coloured wrap and headband.
 var _body_material := StandardMaterial3D.new()
+## A champion of the arena (set before it enters the tree): his own model
+## (Assets.CHAMPION), or the villager made bigger and dressed for it.
+var champion := false
+var _own_model := false
 var _zeal := 0.0
 var _zealot := false
 var _cloth_material := StandardMaterial3D.new()
@@ -117,7 +124,9 @@ static var _carry_materials: Dictionary = {}
 
 func _ready() -> void:
 	_phase = randf() * TAU
-	_custom = Assets.instance_or_null(Assets.VILLAGER)
+	var own := Assets.instance_or_null(Assets.CHAMPION) if champion else null
+	_own_model = own != null
+	_custom = own if own else Assets.instance_or_null(Assets.VILLAGER)
 	if _custom:
 		add_child(_custom)
 		_rig = _custom
@@ -136,6 +145,8 @@ func _ready() -> void:
 			paint.visible = _zealot
 	else:
 		_build_placeholder()
+	if champion and own == null:
+		_dress_champion()
 	_build_carry_items()
 	_build_ring()
 
@@ -334,6 +345,11 @@ func _apply_tunic() -> void:
 	if _zealot:
 		_body_material.emission = Color(0.95, 0.2, 0.3)
 		_body_material.emission_energy_multiplier = 0.35
+	if champion:
+		_body_material.albedo_color = CHAMPION_TUNIC
+		_body_material.emission_enabled = true
+		_body_material.emission = Color(0.95, 0.2, 0.3)
+		_body_material.emission_energy_multiplier = 0.2
 	if _bleached:
 		_body_material.albedo_color = _body_material.albedo_color.lerp(BLEACHED, 0.6)
 	if _undead:
@@ -469,6 +485,104 @@ func _make_wrap() -> Node3D:
 	wrap.transform = crown
 	_rig.add_child(wrap)
 	return wrap
+
+
+## The champion's look when there is no model of his own: the villager
+## grown a size, the cloth gone blood-black, a crown of goat horns and red
+## quills on his head and a dark pelt over his shoulders.
+func _dress_champion() -> void:
+	_rig.scale = Vector3.ONE * CHAMPION_SCALE
+	_cloth_material.albedo_color = CLOTH.darkened(0.55)
+	var horn := StandardMaterial3D.new()
+	horn.albedo_color = Color(0.86, 0.80, 0.66)
+	horn.roughness = 0.6
+	var quill := StandardMaterial3D.new()
+	quill.albedo_color = Color(0.95, 0.20, 0.30)
+	quill.emission_enabled = true
+	quill.emission = Color(0.95, 0.2, 0.3)
+	quill.emission_energy_multiplier = 0.4
+	var pelt := StandardMaterial3D.new()
+	pelt.albedo_color = Color(0.24, 0.16, 0.10)
+	pelt.roughness = 1.0
+	var crown := Node3D.new()
+	crown.name = "champion_crown"
+	for side: float in [-1.0, 1.0]:
+		var h := MeshInstance3D.new()
+		h.mesh = _cylinder(0.012, 0.06, 0.42)
+		h.material_override = horn
+		h.position = Vector3(0.12 * side, 0.14, 0.02)
+		h.rotation = Vector3(0.35, 0.0, -0.75 * side)
+		crown.add_child(h)
+	for k: int in 5:
+		var q := MeshInstance3D.new()
+		q.mesh = _cylinder(0.008, 0.02, 0.36)
+		q.material_override = quill
+		q.position = Vector3((k - 2) * 0.05, 0.2, 0.08)
+		q.rotation = Vector3(0.45, 0.0, (k - 2) * 0.15)
+		crown.add_child(q)
+	_attach_to_bone(crown, "Head", Transform3D(Basis.IDENTITY, Vector3(0.0, 1.8, 0.0)))
+	var mantle := Node3D.new()
+	mantle.name = "champion_pelt"
+	# A beast's hide: a rounded cap over the shoulders, the rest hanging
+	# down his back in a ragged tongue, two forepaws over his chest.
+	var cap := MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.26
+	sphere.height = 0.52
+	sphere.radial_segments = 12
+	sphere.rings = 6
+	cap.mesh = sphere
+	cap.material_override = pelt
+	cap.scale = Vector3(1.05, 0.38, 0.78)
+	mantle.add_child(cap)
+	var back := MeshInstance3D.new()
+	var tongue := PrismMesh.new()
+	tongue.size = Vector3(0.46, 0.62, 0.05)
+	tongue.left_to_right = 0.5
+	back.mesh = tongue
+	back.material_override = pelt
+	back.position = Vector3(0.0, -0.3, 0.17)
+	back.rotation = Vector3(PI - 0.12, 0.0, 0.0)  # Point down, hanging off the shoulders.
+	mantle.add_child(back)
+	for side: float in [-1.0, 1.0]:
+		var paw := MeshInstance3D.new()
+		paw.mesh = _cylinder(0.035, 0.05, 0.26)
+		paw.material_override = pelt
+		paw.position = Vector3(0.09 * side, -0.12, -0.16)
+		paw.rotation = Vector3(0.25, 0.0, 0.3 * side)
+		mantle.add_child(paw)
+		var claws := MeshInstance3D.new()
+		claws.mesh = _cylinder(0.005, 0.03, 0.06)
+		claws.material_override = horn
+		claws.position = Vector3(0.12 * side, -0.26, -0.19)
+		mantle.add_child(claws)
+	_attach_to_bone(mantle, "Spine", Transform3D(Basis.IDENTITY, Vector3(0.0, 1.45, 0.04)))
+
+
+## Hangs [param node] on the custom rig's [param bone], placed so that it
+## sits at [param at_rest] (model space) in the rest pose; on the
+## placeholder, straight on the rig at [param at_rest].
+func _attach_to_bone(node: Node3D, bone: String, at_rest: Transform3D) -> void:
+	var skeleton: Skeleton3D = null
+	if _custom:
+		for found in _custom.find_children("*", "Skeleton3D", true, false):
+			skeleton = found as Skeleton3D
+	var index := skeleton.find_bone(bone) if skeleton else -1
+	if index >= 0:
+		var attach := BoneAttachment3D.new()
+		attach.bone_name = bone
+		skeleton.add_child(attach)
+		var skeleton_in_model := _custom.global_transform.affine_inverse() * skeleton.global_transform
+		node.transform = skeleton.get_bone_global_rest(index).affine_inverse() * skeleton_in_model.affine_inverse() * at_rest
+		attach.add_child(node)
+		return
+	node.transform = at_rest
+	_rig.add_child(node)
+
+
+## Whether this model is dressed as a champion (for tests).
+func is_champion_look() -> bool:
+	return champion and (_own_model or _rig.scale.x > 1.01)
 
 
 ## A good god's follower: bleached cloth. Off again once converted.

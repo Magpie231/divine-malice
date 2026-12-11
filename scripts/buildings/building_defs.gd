@@ -3,7 +3,7 @@ class_name BuildingDefs
 ## work it takes. Construction sites, the build menu and the settlement's
 ## placement checks all read from here. Tuning numbers live in Balance.
 
-enum Kind { HOUSE, FIELD, TEMPLE, ALTAR, BARRACKS, NURSERY, PEST_HOUSE, WELL, IDOL, CAMP, QUARRY, PEN, RANGE, BRAZIER, GRANARY, MORGUE, WATCHTOWER, GIBBET, FISHING_HUT, SHIPYARD, LANDING }
+enum Kind { HOUSE, FIELD, TEMPLE, ALTAR, BARRACKS, NURSERY, PEST_HOUSE, WELL, IDOL, CAMP, QUARRY, PEN, RANGE, BRAZIER, GRANARY, MORGUE, WATCHTOWER, GIBBET, FISHING_HUT, SHIPYARD, LANDING, PIT, ARENA }
 
 const DEFS := {
 	Kind.HOUSE: {
@@ -167,6 +167,23 @@ const DEFS := {
 		"work": Balance.SHIPYARD_BUILD_TIME,
 		"blocks": true,
 	},
+	Kind.PIT: {
+		"name": "Torture pit",
+		"size": Vector2(TorturePit.SIZE.x, TorturePit.SIZE.z),
+		"height": TorturePit.SIZE.y,
+		"cost": {"wood": Balance.PIT_WOOD, "stone": Balance.PIT_STONE},
+		"work": Balance.PIT_BUILD_TIME,
+		"blocks": true,
+	},
+	Kind.ARENA: {
+		"name": "Arena",
+		"size": Vector2(Arena.SIZE.x, Arena.SIZE.z),
+		"height": Arena.SIZE.y,
+		"cost": {"wood": Balance.ARENA_WOOD, "stone": Balance.ARENA_STONE},
+		"work": Balance.ARENA_BUILD_TIME,
+		"blocks": false,
+		"level": true,  # Walked into, but the ring wants a flat floor.
+	},
 	# Not in the menu: a boat's landing plants it (Fleet.make_landing).
 	Kind.LANDING: {
 		"name": "Landing camp",
@@ -179,9 +196,9 @@ const DEFS := {
 }
 
 ## The order of the build menu.
-const MENU := [Kind.HOUSE, Kind.FIELD, Kind.TEMPLE, Kind.ALTAR, Kind.BARRACKS, Kind.NURSERY, Kind.PEST_HOUSE, Kind.WELL, Kind.IDOL, Kind.CAMP, Kind.QUARRY, Kind.PEN, Kind.RANGE, Kind.BRAZIER, Kind.GRANARY, Kind.MORGUE, Kind.WATCHTOWER, Kind.GIBBET, Kind.FISHING_HUT, Kind.SHIPYARD]
+const MENU := [Kind.HOUSE, Kind.FIELD, Kind.TEMPLE, Kind.ALTAR, Kind.BARRACKS, Kind.NURSERY, Kind.PEST_HOUSE, Kind.WELL, Kind.IDOL, Kind.CAMP, Kind.QUARRY, Kind.PEN, Kind.RANGE, Kind.BRAZIER, Kind.GRANARY, Kind.MORGUE, Kind.WATCHTOWER, Kind.GIBBET, Kind.FISHING_HUT, Kind.SHIPYARD, Kind.PIT, Kind.ARENA]
 ## The key shown beside each menu entry (actions build_choice_1 and on).
-const MENU_KEYS := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "`", "[", "]", "\\", ";", "'", "/", "G", "F", "Y"]
+const MENU_KEYS := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "`", "[", "]", "\\", ";", "'", "/", "G", "F", "Y", "T", "X"]
 
 
 static func display_name(kind: Kind) -> String:
@@ -207,6 +224,12 @@ static func work(kind: Kind) -> float:
 ## Whether the finished building is solid to walkers.
 static func blocks(kind: Kind) -> bool:
 	return DEFS[kind].blocks
+
+
+## Whether the ground is levelled under it: under anything solid, and
+## under an open building that needs a flat floor (the arena's ring).
+static func levels(kind: Kind) -> bool:
+	return DEFS[kind].get("level", DEFS[kind].blocks)
 
 
 ## Whether a settlement can only have one.
@@ -257,6 +280,10 @@ static func make_visual(kind: Kind, whitewashed := false) -> Node3D:
 			return Shipyard.make_visual()
 		Kind.LANDING:
 			return LandingCamp.make_visual(whitewashed)
+		Kind.PIT:
+			return TorturePit.make_visual()
+		Kind.ARENA:
+			return Arena.make_visual()
 	return null
 
 
@@ -321,6 +348,10 @@ static func is_kind(building: Node, kind: Kind) -> bool:
 			return building is Shipyard
 		Kind.LANDING:
 			return building is LandingCamp
+		Kind.PIT:
+			return building is TorturePit
+		Kind.ARENA:
+			return building is Arena
 	return false
 
 
@@ -372,4 +403,8 @@ static func create(kind: Kind, terrain: Terrain) -> Node3D:
 			return Shipyard.new()
 		Kind.LANDING:
 			return LandingCamp.new()
+		Kind.PIT:
+			return TorturePit.new()
+		Kind.ARENA:
+			return Arena.new()
 	return null

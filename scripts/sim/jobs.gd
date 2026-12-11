@@ -173,6 +173,8 @@ static var _turned_away_at := -100000
 static func can_take(villager: Villager, job: Job) -> bool:
 	if villager.prophet and job != Job.NONE:
 		return false
+	if villager.champion and job != Job.SOLDIER:
+		return false  # A champion fights; that is all he does now.
 	return not (job == Job.SOLDIER and villager.female and not villager.undead)
 
 
@@ -211,9 +213,14 @@ static func give_order(villager: Villager, target: Node, point: Vector3, on_wate
 ## for work around the new spot. Dropped by an altar, they are laid on it.
 static func assign_from_drop(villager: Villager, point: Vector3, on_water := false) -> Job:
 	villager.hang_from(null)
+	villager.send_to(null)
 	var gibbet := nearest_gibbet(villager.get_tree(), point)
 	if gibbet and not villager.is_child and not villager.undead:
 		villager.hang_from(gibbet)  # Before any kidnapping: a captive stays a captive.
+		return villager.job
+	var pen := nearest_pen(villager, point)
+	if pen:
+		villager.send_to(pen)  # Into the pit or the ring, captive or not.
 		return villager.job
 	_kidnap(villager, point)
 	if villager.job == Job.SOLDIER and Settlement.hostile_at(villager.get_tree(), point):
@@ -263,6 +270,25 @@ static func nearest_gibbet(tree: SceneTree, point: Vector3) -> Gibbet:
 		if d < best_d:
 			best_d = d
 			best = g
+	return best
+
+
+## The player's torture pit or arena near [param point] that will take
+## [param villager] (DROP_SNAP_RADIUS from its edge), or null.
+static func nearest_pen(villager: Villager, point: Vector3) -> Node3D:
+	var best: Node3D = null
+	var best_d := DROP_SNAP_RADIUS
+	for group: String in ["pits", "arenas"]:
+		for node in villager.get_tree().get_nodes_in_group(group):
+			var pen := node as Node3D
+			if pen == null or pen.is_queued_for_deletion() or Settlement.owner_of(pen) != Settlement.player:
+				continue
+			if not pen.call("can_take", villager):
+				continue
+			var d := _flat_distance(pen.global_position, point) - float(pen.call("footprint_radius"))
+			if d < best_d:
+				best_d = d
+				best = pen
 	return best
 
 

@@ -910,6 +910,65 @@ static func hanged(victim_name: String, captive: bool) -> String:
 	].pick_random()
 
 
+## [param victim_name] is put in the torture pit; [param captive] if from a
+## good village.
+static func pit_thrown(victim_name: String, captive: bool) -> String:
+	if captive:
+		return [
+			"%s, a guest from the good village, is in the pit. Their god is welcome to come and get them." % victim_name,
+			"%s from the good village has been put in the pit. The village has gathered to see how long their hope lasts." % victim_name,
+		].pick_random()
+	return [
+		"%s has been put in the pit. Nobody asks what for; everyone comes to watch." % victim_name,
+		"%s is in the pit. Work has stopped, briefly, for the screaming." % victim_name,
+		"The pit has %s in it. The village is very well behaved today." % victim_name,
+	].pick_random()
+
+
+## The one in the pit has died of it.
+static func pit_died(victim_name: String) -> String:
+	return [
+		"%s has stopped screaming. The crowd goes back to work, thoughtful." % victim_name,
+		"%s has died in the pit. Everyone agrees it was very instructive." % victim_name,
+	].pick_random()
+
+
+## A captive's hope gave out in the pit: they are yours now.
+static func pit_turned(victim_name: String, village_name: String) -> String:
+	return [
+		"%s has stopped asking for the god of %s. They have climbed out of the pit yours, and very quiet." % [victim_name, village_name],
+		"%s of %s has seen the light, which is red. They will make an excellent follower." % [victim_name, village_name],
+	].pick_random()
+
+
+## A man waits alone in the arena for someone to fight.
+static func arena_waiting(fighter_name: String) -> String:
+	return [
+		"%s stands in the arena, waiting for someone to kill. Or to be killed by; he hasn't been told which." % fighter_name,
+		"%s has been put in the arena. He is looking round for the other one." % fighter_name,
+	].pick_random()
+
+
+## Two men set against each other in the arena.
+static func arena_bout(a: String, b: String) -> String:
+	return [
+		"%s and %s are fighting in the arena. Only one of them is walking out; the crowd has opinions." % [a, b],
+		"The arena roars: %s against %s. They were friends this morning." % [a, b],
+	].pick_random()
+
+
+## [param winner] killed [param loser] in the arena and is a champion now;
+## [param captive] if he came from a good village.
+static func champion_crowned(winner: String, loser: String, captive: bool) -> String:
+	if captive:
+		return "%s, taken from the good village, has killed %s in the arena. He is your champion now. His old god would not recognise him." % [winner, loser]
+	return [
+		"%s has killed %s in the arena and walked out a champion. He will never carry a log again." % [winner, loser],
+		"%s is the village's champion, which %s would have liked to be. The crowd is hoarse." % [winner, loser],
+		"%s won. %s didn't. The god is pleased, and so, mostly, is %s." % [winner, loser, winner],
+	].pick_random()
+
+
 ## A watchman sees soldiers or raiders coming, before they arrive.
 static func watch_alarm() -> String:
 	return [
@@ -1130,6 +1189,12 @@ static func avatar_gone(killed: int) -> String:
 ## sometimes smug; the joke is in the gap between them and the god. A %s
 ## is a building's name, or for "mourning" the one they lost.
 const THOUGHTS := {
+	"tormented": ["Please.", "I'll do anything.", "Why me? Why me?", "Make it stop.", "I'm sorry. For whatever it was."],
+	"watch_pit": ["Better them than me.", "I can't look. I'm looking.", "That's what happens.", "I'll work harder. I will."],
+	"fighting": ["Him or me.", "Don't fall. Don't fall.", "I'm sorry, brother.", "It's watching. It's watching me."],
+	"waiting_ring": ["Who's it going to be?", "I didn't volunteer.", "I'm not afraid. I'm not afraid."],
+	"watch_bout": ["Hit him!", "My money's on the big one.", "Get up! Get up!", "Ooh."],
+	"champion": ["I am the god's own spear.", "Who's next?", "I don't carry wood any more.", "They step aside for me now."],
 	"zealot": ["It sees everything. Good.", "The others don't pray hard enough.", "I would do anything for it. Anything.", "Someone should be punished. Who's nearest?"],
 	"devout": ["It is terrible. It is wonderful.", "I saw what it did. I'll pray harder.", "Fear is a kind of love, isn't it?"],
 	"deed_cuff": ["That child needs fear in it.", "Spare the hand, spoil the child."],

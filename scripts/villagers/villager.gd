@@ -15,7 +15,7 @@ signal died(villager: Villager, cause: String)
 ## A corpse got up again (Raise the Dead).
 signal risen(villager: Villager)
 
-enum State { IDLE, TO_WORK, WORKING, TO_STORE, MOVING, FETCHING, DELIVERING, PLACING, HELD, AIRBORNE, OFFERED, RAIDING, FIREFIGHTING, BURYING, TRYST, DEAD, REPAIRING, MOURNING, RIOTING, VOLUNTEERING, SLEEPING, CEREMONY, SHELTERING, SLAUGHTERING, HAULING, DEED }
+enum State { IDLE, TO_WORK, WORKING, TO_STORE, MOVING, FETCHING, DELIVERING, PLACING, HELD, AIRBORNE, OFFERED, RAIDING, FIREFIGHTING, BURYING, TRYST, DEAD, REPAIRING, MOURNING, RIOTING, VOLUNTEERING, SLEEPING, CEREMONY, SHELTERING, SLAUGHTERING, HAULING, DEED, TORMENTED, FIGHTING }
 
 ## What an idle villager is doing for themselves (VillageLife): nothing,
 ## off exploring, performing a show, watching one, or (children) playing.
@@ -133,6 +133,18 @@ enum Deed { NONE, CUFF, BUTCHER, ARSON, KIDNAP }
 var deed := Deed.NONE
 var deed_target: Node3D
 var _deed_time := 0.0
+## The torture pit or the arena holding them (TORMENTED, FIGHTING), if any.
+var pen: Node3D
+## A champion of the arena (roadmap 58): three times a soldier, and nothing
+## else ever again. Blows he has shrugged off, not yet healed.
+var champion := false
+var champion_wounds := 0
+var _champion_heal := 0.0
+## Blows taken in the arena's current bout, and whether it is running.
+var bout_wounds := 0
+var in_bout := false
+## The pit or arena the next gentle drop puts them in.
+var _send_to: Node3D
 ## The boat carrying them over the sea, if any (Fleet).
 var aboard: Boat
 ## Where they're waiting on the shore for a boat, or INF.
@@ -481,6 +493,8 @@ func poke() -> void:
 func add_fear(amount: float) -> void:
 	if not is_alive() or undead:
 		return
+	if champion and amount > 0.0:
+		amount *= Balance.CHAMPION_NERVE  # It takes a lot to frighten him now.
 	var before := fear
 	fear = clampf(fear + amount, 0.0, 1.0)
 	if fear > before:
@@ -553,8 +567,8 @@ func set_job(new_job: Jobs.Job, center: Vector3, site: Node3D = null) -> void:
 	var old_arms := arms
 	job = new_job
 	work_center = center
-	if new_job != Jobs.Job.SOLDIER:
-		arms = Jobs.Arms.SPEAR
+	if new_job != Jobs.Job.SOLDIER or champion:
+		arms = Jobs.Arms.SPEAR  # A champion fights with what he won with.
 		recruit = false
 	elif site and Jobs.arms_at(site) >= 0:
 		arms = Jobs.arms_at(site) as Jobs.Arms
@@ -611,6 +625,8 @@ func set_selected(on: bool) -> void:
 ## What they do, by name: their job, or for a soldier what they fight
 ## with ("Archer").
 func trade_name() -> String:
+	if champion:
+		return "Champion"
 	return Jobs.ARMS_NAMES[arms] if job == Jobs.Job.SOLDIER else Jobs.job_name(job)
 
 
@@ -666,6 +682,12 @@ func describe() -> String:
 		text += ", sick"
 	if state == State.OFFERED:
 		text += ", on the altar"
+	elif state == State.TORMENTED:
+		text += ", in the pit"
+	elif state == State.FIGHTING:
+		text += ", fighting in the arena" if in_bout else ", waiting in the arena"
+	elif champion and champion_wounds > 0:
+		text += ", wounded"
 	elif state == State.SLEEPING:
 		text += ", asleep" if indoors or _sleeping_rough else ", off to bed"
 	elif state == State.SHELTERING:
@@ -780,6 +802,11 @@ func haunt(delta: float) -> void:
 ## A blow at a shade: it holds together for its first few. Returns true if
 ## the blow is spent on it.
 func shrug_off_blow() -> bool:
+	if champion and champion_wounds < Balance.CHAMPION_TOUGHNESS - 1:
+		champion_wounds += 1
+		_champion_heal = Balance.CHAMPION_HEAL
+		_model.flinch()
+		return true  # It takes more than one to bring a champion down.
 	if not spectral or spectre_hits <= 1:
 		return false
 	spectre_hits -= 1
@@ -1018,7 +1045,7 @@ func in_downpour() -> bool:
 ## god is watching), as do the sick, the broken and the undead, and anyone
 ## carrying a load finishes the trip first.
 func can_shelter() -> bool:
-	if not is_alive() or undead or is_held or burning or broken or is_preacher() or spectral:
+	if not is_alive() or undead or is_held or burning or broken or is_preacher() or spectral or confined():
 		return false
 	if job in [Jobs.Job.SOLDIER, Jobs.Job.WORSHIPPER, Jobs.Job.CELEBRANT]:
 		return false
@@ -1156,6 +1183,8 @@ func grab() -> void:
 	_pending_raid = Vector3.INF
 	_wandering = false
 	_leave_altar()
+	pen = null  # Lifted out of the pit or the ring.
+	in_bout = false
 	var already_held := is_held
 	Sound.stop(_fall_voice)
 	if is_alive() and not already_held:
@@ -1203,6 +1232,8 @@ func drop_at(point: Vector3) -> void:
 		_place_to = _altar.to_global(Vector3(0.0, Altar.SLAB_TOP + 0.15, -0.95))
 	elif _gibbet_valid():
 		_place_to = _gibbet.feet_point()  # Up into the cage.
+	elif _send_valid():
+		_place_to = _send_to.drop_point(self)  # Down into the pit or the ring.
 	else:
 		_place_to = Vector3(point.x, terrain.height_at(point.x, point.z), point.z)
 	_timer = PLACE_TIME
@@ -1227,6 +1258,118 @@ func _gibbet_valid() -> bool:
 ## Hanging dead from a gibbet: upright, limp.
 func hang() -> void:
 	_model.set_hanging()
+
+
+# --- The torture pit and the arena ---------------------------------------
+
+## The next gentle drop puts this villager in [param where] (a TorturePit
+## or an Arena), or with null, doesn't.
+func send_to(where: Node3D) -> void:
+	_send_to = where
+
+
+func _send_valid() -> bool:
+	return _send_to != null and is_instance_valid(_send_to) and not _send_to.is_queued_for_deletion() and _send_to.call("can_take", self)
+
+
+## Held in the pit or the arena.
+func confined() -> bool:
+	return state == State.TORMENTED or state == State.FIGHTING
+
+
+## Shut in [param where] in [param kind] (TORMENTED or FIGHTING), standing
+## at [param at]. Whatever they were doing stops.
+func confine(where: Node3D, kind: State, at: Vector3) -> void:
+	if leisure != Leisure.NONE:
+		end_leisure()
+	if state == State.DEED:
+		end_deed()
+	_release_site()
+	fire_target = null
+	grave_target = null
+	_wandering = false
+	_path_dest = Vector3.INF
+	pen = where
+	state = kind
+	global_position = at
+
+
+## Let out of the pit or the ring, standing at [param at], and back to
+## whatever their job is.
+func let_out_at(at: Vector3) -> void:
+	pen = null
+	in_bout = false
+	bout_wounds = 0
+	if not is_alive() or not confined():
+		return
+	global_position = at
+	state = State.IDLE
+	_timer = _rng.randf_range(1.0, 3.0)
+	_next_task()
+
+
+func _tick_confined(_delta: float) -> void:
+	if pen == null or not is_instance_valid(pen) or pen.is_queued_for_deletion():
+		let_out_at(global_position)
+		return
+	if state == State.FIGHTING:
+		_model.walking = in_bout
+		_model.working = false
+
+
+## In a crowd at the pit or the arena, on their feet and looking on (not
+## still walking there).
+func is_watching() -> bool:
+	return leisure == Leisure.WATCH and _leisure_phase == 1
+
+
+## Turns to face [param point].
+func look_at_point(point: Vector3) -> void:
+	_face(point)
+
+
+## A swing in the arena at [param foe], landing if [param lands]: a wound
+## the crowd roars at.
+func arena_swing(foe: Villager, lands: bool) -> void:
+	_face(foe.global_position)
+	if _model:
+		_model.strike()
+	Sound.play(&"strike", global_position, -3.0)
+	if lands:
+		foe.bout_wounds += 1
+		foe._model.flinch()
+
+
+## Walks out of the arena a champion: a soldier three times over, in his
+## own look, his fear gone, and no other work for him ever again.
+func make_champion() -> void:
+	if not is_alive():
+		return
+	champion = true
+	champion_wounds = 0
+	bout_wounds = 0
+	fear = 0.0
+	despair = 0.0
+	broken = false
+	if job != Jobs.Job.SOLDIER:
+		var center := settlement.storehouse.global_position if settlement and settlement.storehouse else global_position
+		set_job(Jobs.Job.SOLDIER, center)
+	arms = Jobs.Arms.SPEAR
+	recruit = false
+	_rebuild_model()
+
+
+## Swaps the look for a fresh one (a champion's own model).
+func _rebuild_model() -> void:
+	if _model:
+		_model.queue_free()
+	_model = VillagerModel.new()
+	_model.champion = champion
+	add_child(_model)
+	_show_job()
+	refresh_look()
+	if health == Health.SICK:
+		_model.set_sick(true)
 
 
 # --- The altar ----------------------------------------------------------
@@ -2031,7 +2174,7 @@ func _tick_raid(delta: float) -> void:
 	if _satisfied():
 		_end_raid()
 		return
-	var speed := Balance.WALK_SPEED * Balance.SOLDIER_SPEED * (Balance.BLOODLUST_SPEED if is_frenzied() else 1.0)
+	var speed := Balance.WALK_SPEED * Balance.SOLDIER_SPEED * (Balance.BLOODLUST_SPEED if is_frenzied() else 1.0) * (Balance.CHAMPION_PACE if champion else 1.0)
 	if arms == Jobs.Arms.TORCH and not _defending and _tick_torch(delta, speed):
 		return
 	_scan_timer -= delta
@@ -2063,7 +2206,7 @@ func _tick_raid(delta: float) -> void:
 	_strike_timer -= delta
 	if _strike_timer > 0.0:
 		return
-	_strike_timer = Balance.STRIKE_TIME
+	_strike_timer = Balance.STRIKE_TIME / (Balance.CHAMPION_SPEED if champion else 1.0)
 	_strike(_foe)
 
 
@@ -2279,6 +2422,8 @@ func _strike(foe: Villager) -> void:
 	Sound.play(&"strike", global_position)
 	foe.add_fear(0.3)
 	var kill_chance := Balance.STRIKE_KILL_CHANCE * (Balance.BLOODLUST_KILL if is_frenzied() else 1.0)
+	if champion:
+		kill_chance = minf(Balance.CHAMPION_KILL * (Balance.BLOODLUST_KILL if is_frenzied() else 1.0), 0.95)
 	if arms == Jobs.Arms.BOW:
 		kill_chance *= Balance.ARCHER_MELEE
 	elif arms == Jobs.Arms.TORCH:
@@ -2466,6 +2611,11 @@ func tick(delta: float) -> void:
 	_model.set_hope(1.0 if missionary else hope)
 	_model.set_zeal(devotion, zealot)
 	_model.leisure = &""
+	if champion and champion_wounds > 0:
+		_champion_heal -= delta
+		if _champion_heal <= 0.0:
+			champion_wounds -= 1
+			_champion_heal = Balance.CHAMPION_HEAL
 	if aboard != null:
 		if is_instance_valid(aboard) and aboard.passengers.has(self):
 			global_position = aboard.seat_of(self)
@@ -2591,6 +2741,8 @@ func tick(delta: float) -> void:
 			_tick_raid(delta)
 		State.DEED:
 			_tick_deed(delta)
+		State.TORMENTED, State.FIGHTING:
+			_tick_confined(delta)
 		State.TRYST:
 			_tick_tryst(delta)
 		State.SLEEPING:
@@ -2946,6 +3098,10 @@ func _tick_leisure(delta: float) -> void:
 				if _walk(delta, Balance.WALK_SPEED):
 					_leisure_phase = 1
 				return
+			if gathering and gathering.kind == VillageLife.Gathering.Kind.SPECTACLE:
+				_face(gathering.spot)
+				_model.leisure = &"cheer" if _cheer > 0.0 else &""  # On their feet to see.
+				return
 			if gathering:
 				_face(gathering.spot)
 				if gathering.performer and is_instance_valid(gathering.performer) and gathering.performer.is_performing():
@@ -2995,6 +3151,11 @@ func _tick_placing(delta: float) -> void:
 			var gibbet := _gibbet
 			_gibbet = null
 			if not gibbet.hang(self):
+				_stand_up()
+		elif _send_valid():
+			var into := _send_to
+			_send_to = null
+			if not into.accept(self):
 				_stand_up()
 		else:
 			var reprieved := _altar != null  # Meant for an altar that has gone.

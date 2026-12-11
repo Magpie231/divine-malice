@@ -1275,6 +1275,10 @@ static func building_word(node: Node) -> String:
 		return "shipyard"
 	if node is LandingCamp:
 		return "landing camp"
+	if node is TorturePit:
+		return "torture pit"
+	if node is Arena:
+		return "arena"
 	if node is Temple:
 		return "temple"
 	if node is Altar:
@@ -1326,7 +1330,7 @@ func build_house(at: Vector3, quarter := 0) -> House:
 ## tests, and anything else that skips the building site).
 func build_now(kind: BuildingDefs.Kind, at: Vector3, quarter := 0) -> Node3D:
 	var rect := BuildingDefs.footprint_rect(at, BuildingDefs.size(kind), quarter)
-	var ground := _level_ground(at, rect) if BuildingDefs.blocks(kind) else _average_height(rect)
+	var ground := _level_ground(at, rect) if BuildingDefs.levels(kind) else _average_height(rect)
 	var building := BuildingDefs.create(kind, terrain)
 	add_child(building)
 	building.global_transform = Transform3D(Basis(Vector3.UP, quarter * PI * 0.5), Vector3(at.x, ground, at.z))
@@ -1478,7 +1482,7 @@ func place_site(kind: BuildingDefs.Kind, at: Vector3, quarter := 0) -> Construct
 		var p := (node as Node3D).global_position
 		if rect.grow(0.5).has_point(Vector2(p.x, p.z)):
 			node.queue_free()  # Only saplings get this far: trampled.
-	var ground := _level_ground(at, rect) if BuildingDefs.blocks(kind) else _average_height(rect)
+	var ground := _level_ground(at, rect) if BuildingDefs.levels(kind) else _average_height(rect)
 	var site := ConstructionSite.new()
 	site.kind = kind
 	site.quarter = quarter
@@ -1822,8 +1826,8 @@ func _on_villager_died(villager: Villager, cause: String) -> void:
 		var taker := owner_of(altar)
 		altar.receive(villager, taker if taker else self, cause != "sacrificed")
 	else:
-		if cause != "hanged":
-			say(Quips.death(villager.villager_name, cause))  # The gibbet tells of its own.
+		if cause not in ["hanged", "tormented", "arena"]:
+			say(Quips.death(villager.villager_name, cause))  # The gibbet, the pit and the arena tell of their own.
 		_mourn(villager, cause)
 	if villager.job in INHERITED_TRADES and not villager.undead:
 		_vacancies.append({"job": villager.job, "center": villager.work_center, "home": villager.home, "dead": villager.villager_name})

@@ -11,7 +11,8 @@ extends Node
 ## A show or a game: who is in it, where, and for how long.
 class Gathering:
 	extends RefCounted
-	enum Kind { DRUM, STORY, PLAY }
+	## SPECTACLE: a crowd round the torture pit or the arena, which runs it.
+	enum Kind { DRUM, STORY, PLAY, SPECTACLE }
 	var kind := Kind.DRUM
 	var village: Settlement
 	var spot := Vector3.ZERO
@@ -21,15 +22,24 @@ class Gathering:
 	var time_left := 0.0
 	var sound: AudioStreamPlayer3D
 	var laugh_in := 8.0
+	## How far out the audience's first ring stands.
+	var ring := 3.4
+	## A spectacle's pit or arena, how far it draws a crowd from, and how
+	## big a crowd.
+	var source: Node3D
+	var reach := 0.0
+	var most := 0
 
 	func is_show() -> bool:
-		return kind != Kind.PLAY
+		return kind == Kind.DRUM or kind == Kind.STORY
 
-	## Where member [param index] of the audience stands: a ring round the
-	## performer, two deep.
+	## Where member [param index] of the audience stands: rings round the
+	## performer (or the spectacle), as many deep as it takes.
 	func slot(index: int) -> Vector3:
-		var a := index * TAU / 7.0 + 0.4
-		var r := 3.4 + floorf(index / 7.0) * 1.4
+		var per := maxi(7, int(TAU * ring / 1.5))
+		var row := floori(float(index) / per)
+		var a := (index % per) * TAU / per + 0.4 + row * 0.25
+		var r := ring + row * 1.4
 		return spot + Vector3(cos(a) * r, 0.0, sin(a) * r)
 
 	func living() -> Array[Villager]:
@@ -98,6 +108,9 @@ func step(dt: float) -> void:
 func look_over(village: Settlement) -> void:
 	if not village.good:
 		_self_work(village)
+	for g in gatherings:
+		if g.village == village and g.kind == Gathering.Kind.SPECTACLE:
+			_join_spectacle(g)
 	_join_shows(village)
 	_start_show(village)
 	_start_play(village)
@@ -244,6 +257,37 @@ func _join_shows(village: Settlement) -> void:
 			v.begin_leisure(Villager.Leisure.WATCH, g, g.slot(g.members.size() - 2))
 
 
+## A crowd for [param source] (the torture pit, the arena): the idle grown-
+## ups of [param village] within [param reach] metres come and stand round
+## it, [param ring] metres out, at most [param most] of them, and more join
+## as they come free, until the spectacle ends it with end().
+func spectacle(village: Settlement, source: Node3D, ring: float, reach: float, most: int) -> Gathering:
+	var g := Gathering.new()
+	g.kind = Gathering.Kind.SPECTACLE
+	g.village = village
+	g.source = source
+	g.spot = source.global_position
+	g.ring = ring
+	g.reach = reach
+	g.most = most
+	g.time_left = INF
+	gatherings.append(g)
+	_join_spectacle(g)
+	return g
+
+
+func _join_spectacle(g: Gathering) -> void:
+	var free := _free_adults(g.village)
+	free.sort_custom(func(a: Villager, b: Villager) -> bool: return a.global_position.distance_to(g.spot) < b.global_position.distance_to(g.spot))
+	for v in free:
+		if g.living().size() >= g.most:
+			return
+		if v.global_position.distance_to(g.spot) > g.reach:
+			return
+		g.members.append(v)
+		v.begin_leisure(Villager.Leisure.WATCH, g, g.slot(g.members.size() - 1))
+
+
 ## Open ground near the village's store, on land, not inside anything.
 func _gathering_spot(village: Settlement) -> Vector3:
 	var store := village.storehouse
@@ -350,6 +394,10 @@ func explorer_back(v: Villager) -> void:
 # --- Running gatherings -------------------------------------------------
 
 func _tick_gathering(g: Gathering, dt: float) -> void:
+	if g.kind == Gathering.Kind.SPECTACLE:
+		if g.source == null or not is_instance_valid(g.source) or g.source.is_queued_for_deletion():
+			end(g)
+		return  # The pit or the arena ends it.
 	g.time_left -= dt
 	if g.is_show():
 		if g.performer == null or not is_instance_valid(g.performer) or not g.performer.is_alive() or g.performer.gathering != g:
@@ -388,5 +436,7 @@ func _on_terror(point: Vector3, amount: float, radius: float, _signed: bool) -> 
 	if amount < Balance.SHOW_BREAK_FEAR:
 		return
 	for g in gatherings.duplicate():
+		if g.kind == Gathering.Kind.SPECTACLE:
+			continue  # They came to be frightened.
 		if Vector2(g.spot.x - point.x, g.spot.z - point.z).length() < radius + 6.0:
 			end(g)

@@ -270,6 +270,8 @@ static func _type_of(building: Node3D) -> String:
 	if building is FishingHut: return "fishing_hut"
 	if building is Shipyard: return "shipyard"
 	if building is LandingCamp: return "landing"
+	if building is TorturePit: return "pit"
+	if building is Arena: return "arena"
 	return ""
 
 
@@ -285,14 +287,15 @@ static func _capture_people(village: Settlement, villages: Array, id: Callable) 
 		if not is_instance_valid(v) or v.is_queued_for_deletion() or seen.has(v):
 			continue
 		seen[v] = true
-		var p := Fleet.ashore_point(v)
+		# Someone in the pit or the ring is saved standing on its edge.
+		var p: Vector3 = v.pen.call("release_point", v) if v.confined() and is_instance_valid(v.pen) else Fleet.ashore_point(v)
 		var entry := {
 			"id": id.call(v), "name": v.villager_name, "female": v.female, "child": v.is_child, "age": v.age, "lifespan": v.lifespan, "bereaved": v.bereaved.duplicate(),
 			"at": p, "yaw": v.rotation.y, "alive": v.is_alive(), "cause": v.cause_of_death, "dead_for": v.dead_for,
 			"job": v.job, "arms": v.arms, "recruit": v.recruit, "center": v.work_center, "target": id.call(v.work_target),
 			"home": id.call(v.home) if v.has_home() else -1, "sickbed": id.call(v.sickbed),
 			"hunger": v.hunger, "rations": v.rations, "fear": v.fear, "despair": v.despair, "hope": v.hope, "broken": v.broken,
-			"awe": v.awe, "devotion": v.devotion, "zealot": v.zealot,
+			"awe": v.awe, "devotion": v.devotion, "zealot": v.zealot, "champion": v.champion, "champion_wounds": v.champion_wounds,
 			"prophet": (2 if Prophet.of(v).good else 1) if Prophet.of(v) else 0,
 			"health": v.health, "health_time": v.health_time, "undead": v.undead, "undead_time": v.undead_time, "spectral": v.spectral, "spectre_hits": v.spectre_hits,
 			"carrying": v.carrying, "carry_amount": v.carry_amount, "fear_before_hand": v.fear_before_hand,
@@ -621,11 +624,15 @@ static func _make_building(village: Settlement, b: Dictionary) -> Node3D:
 			building = Shipyard.new()
 		"landing":
 			building = LandingCamp.new()
+		"pit":
+			building = TorturePit.new()
+		"arena":
+			building = Arena.new()
 		_:
 			return null
 	building.transform = village.global_transform.affine_inverse() * (b.at as Transform3D)
 	village.add_child(building)
-	var solid := not (building is Field or building is PestHouse or building is Quarry or building is GoatPen or building is LandingCamp)
+	var solid := not (building is Field or building is PestHouse or building is Quarry or building is GoatPen or building is LandingCamp or building is Arena)
 	village._register(building, b.rect, solid)
 	if building is House:
 		(building as House).birth_timer = b.birth_timer
@@ -729,6 +736,9 @@ static func _join_person(v: Villager, p: Dictionary, nodes: Dictionary) -> void:
 		v.work_center = p.center
 	if p.broken:
 		v.set_broken(true)
+	if bool(p.get("champion", false)):
+		v.make_champion()
+		v.champion_wounds = int(p.get("champion_wounds", 0))
 	if int(p.get("prophet", 0)) > 0:
 		Prophet.anoint(v, int(p.prophet) == 2, true)
 	if p.airborne:

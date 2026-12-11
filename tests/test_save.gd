@@ -43,6 +43,11 @@ func _summary(data: Dictionary) -> Dictionary:
 				undead += 1
 			var trade := "%d/%d" % [p.job, p.get("arms", 0)]
 			jobs[trade] = jobs.get(trade, 0) + 1
+		var champions: Array = []
+		for p: Dictionary in village.people:
+			if p.alive and p.get("champion", false):
+				champions.append("%s %d" % [p.name, p.get("champion_wounds", 0)])
+		out["champions %d" % k] = champions
 		var prophets: Array = []
 		for p: Dictionary in village.people:
 			if p.get("prophet", 0) > 0:
@@ -85,6 +90,13 @@ func test_round_trip_rebuilds_the_same_world() -> void:
 	var prophet_script: GDScript = load("res://scripts/sim/prophet.gd")
 	check(prophet_script.anoint(home.villagers[6], false) != null, "a prophet is anointed")
 	check(prophet_script.anoint(main.rival.villagers[0], true) != null, "and the good god's")
+	var store := home.storehouse.global_position
+	home.build_now(BuildingDefs.Kind.PIT, store + Vector3(30, 0, -12))
+	home.build_now(BuildingDefs.Kind.ARENA, store + Vector3(30, 0, 14))
+	var champ: Villager = home.spawn_villager(store + Vector3(8, 0, 8), Jobs.Job.NONE, "Champ", false, 0)
+	champ.make_champion()
+	champ.champion_wounds = 1
+	check(champ.champion and champ.job == Jobs.Job.SOLDIER, "a champion walks out of the arena")
 	await physics_frames(5)
 
 	var before: Dictionary = SaveGameScript.capture(main)

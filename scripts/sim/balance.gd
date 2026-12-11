@@ -759,6 +759,69 @@ const GIBBET_RADIUS := 25.0
 const GIBBET_FEAR := 0.3
 const GIBBET_HANG_FEAR := 0.4
 const GIBBET_AWE := 0.004
+
+## The torture pit (roadmap step 57, Magpie's call). Someone set down in it
+## suffers there for PIT_TIME seconds and dies of it, screaming every
+## PIT_SCREAM_MIN to PIT_SCREAM_MAX seconds. While they suffer, the
+## village's people within PIT_RADIUS stay at least PIT_FEAR afraid, and
+## those who serve the god grow PIT_AWE awe a second (the tormentors grow
+## crueller); every onlooker in the crowd round it wrings PIT_BELIEF belief
+## a second out of the sight; good villagers there within the god's
+## influence are awed (PIT_RIVAL_AWE a second). A captive from a good
+## village loses PIT_HOPE_LOSS hope a second; once it is gone and they have
+## been in at least PIT_TURN_TIME seconds, they are turned: let out alive,
+## yours, broken in. The crowd gathers from PIT_CROWD_REACH metres, at most
+## PIT_CROWD of them.
+const PIT_WOOD := 25
+const PIT_STONE := 25
+const PIT_BUILD_TIME := 10.0
+const PIT_TIME := 150.0
+const PIT_SCREAM_MIN := 3.5
+const PIT_SCREAM_MAX := 7.0
+const PIT_RADIUS := 30.0
+const PIT_FEAR := 0.35
+const PIT_AWE := 0.004
+const PIT_BELIEF := 0.06
+const PIT_RIVAL_AWE := 0.005
+const PIT_HOPE_LOSS := 0.012
+const PIT_TURN_TIME := 45.0
+const PIT_CROWD_REACH := 60.0
+const PIT_CROWD := 12
+
+## The gladiators' arena (roadmap step 58, Magpie's call). Two men set down
+## in the ring fight until one is dead: every ARENA_SWING_MIN to
+## ARENA_SWING_MAX seconds each swings, landing with ARENA_HIT (a soldier
+## ARENA_SOLDIER_HIT); ARENA_WOUNDS blows kill. The crowd (from
+## ARENA_CROWD_REACH metres, at most ARENA_CROWD of them) gives ARENA_BELIEF
+## belief a second each while the bout lasts, ARENA_KILL_BELIEF each at the
+## kill, and grows ARENA_AWE awe a second. The one who walks out is a
+## champion.
+const ARENA_WOOD := 60
+const ARENA_STONE := 30
+const ARENA_BUILD_TIME := 16.0
+const ARENA_SWING_MIN := 1.0
+const ARENA_SWING_MAX := 1.8
+const ARENA_HIT := 0.4
+const ARENA_SOLDIER_HIT := 0.55
+const ARENA_WOUNDS := 3
+const ARENA_CROWD_REACH := 70.0
+const ARENA_CROWD := 16
+const ARENA_BELIEF := 0.08
+const ARENA_KILL_BELIEF := 2.0
+const ARENA_AWE := 0.005
+
+## A champion is three times the soldier: he strikes CHAMPION_SPEED times
+## as often, kills with CHAMPION_KILL a blow (a soldier STRIKE_KILL_CHANCE:
+## three times the kills a second), and takes CHAMPION_TOUGHNESS killing
+## blows to bring down, one healing every CHAMPION_HEAL seconds. He walks
+## CHAMPION_PACE times a soldier's speed, fears nothing much
+## (CHAMPION_NERVE of any fright) and does no other work.
+const CHAMPION_SPEED := 2.0
+const CHAMPION_KILL := 0.75
+const CHAMPION_TOUGHNESS := 3
+const CHAMPION_HEAL := 45.0
+const CHAMPION_PACE := 1.15
+const CHAMPION_NERVE := 0.3
 ## The watchtower (roadmap step 47): one archer posted on top shoots enemy
 ## soldiers and raiders within WATCHTOWER_RANGE (further than from the
 ## ground), sees them coming within WATCHTOWER_SIGHT so the village's
@@ -948,7 +1011,7 @@ const LIGHTNING_STRUCTURE_DAMAGE := 0.15
 const MAX_DEBRIS := 220
 const DEBRIS_LIFETIME := 30.0
 ## Toughness of each building, relative to a house.
-const TOUGHNESS := {"house": 1.0, "nursery": 1.1, "pest_house": 0.8, "barracks": 1.6, "storehouse": 2.0, "altar": 3.0, "temple": 4.0, "well": 1.5, "idol": 2.0, "camp": 0.9, "quarry": 3.0, "range": 1.0, "brazier": 2.0, "granary": 1.2, "morgue": 1.4, "watchtower": 0.9, "gibbet": 1.0, "fishing_hut": 0.8, "shipyard": 1.0, "landing": 0.6}
+const TOUGHNESS := {"house": 1.0, "nursery": 1.1, "pest_house": 0.8, "barracks": 1.6, "storehouse": 2.0, "altar": 3.0, "temple": 4.0, "well": 1.5, "idol": 2.0, "camp": 0.9, "quarry": 3.0, "range": 1.0, "brazier": 2.0, "granary": 1.2, "morgue": 1.4, "watchtower": 0.9, "gibbet": 1.0, "fishing_hut": 0.8, "shipyard": 1.0, "landing": 0.6, "pit": 2.5, "arena": 1.4}
 ## Mending: integrity restored per second of a builder's work, and the wood
 ## each tenth of a building's integrity costs.
 const REPAIR_RATE := 0.04
