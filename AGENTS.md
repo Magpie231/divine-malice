@@ -665,5 +665,24 @@ Each item below has a slot path: when the file appears at that path, the game us
   - **Fallen-roof debris (proposal):** a model of the roof's wreckage, charred reed and broken ribs in a heap about the building's size, at `assets/models/props/roof_wreck.glb` (origin on the floor in the centre, built for the hut's 6 × 5 m; the game would scale it to other footprints). The game would leave it inside the walls until the building is mended. Say so here and it will be wired in; until then the game throws out procedural reed pieces.
 - **Keep to standard PBR materials** so the damage shader works on the walls.
 
+### WI-46 · Woodcutter's camp and quarry
+- **Status:** open
+- **Asked for by Magpie (2026-12-11):** work buildings that make gathering a choice about where to build (design, "Economy and city-building", Work buildings; bible log). Both have procedural placeholders in code (`LumberCamp.make_visual`, `Quarry.make_visual`).
+- **Slots:** `assets/models/buildings/lumber_camp.glb`, `assets/models/buildings/quarry.glb`.
+- **Woodcutter's camp (`lumber_camp.glb`):**
+  - What: an open lean-to of bark posts under a sloping reed roof, a long pile of logs with cut ends showing, a chopping block with an axe in it, a heap of chips and bark, maybe a sawhorse or a drying rack of poles. Busy, rough and practical, by the forest. The village's materials: bark posts, undyed fibre lashings, reed, a cobalt water jar.
+  - Footprint 6 × 5 m (long side along X), about 3 m tall, open side (the front) on +Z, origin at ground level in the centre, facing −Z.
+  - The collision is a 6 × 3 × 5 m box. Woodcutters drop their loads on whichever side they come from, about 0.8 m outside the footprint, so keep the edges clear of anything that should not be stood in.
+  - Keep the lean-to's roof a separate mesh or node named `roof` (like the hut, WI-33): it can fall in (WI-45).
+  - It burns and breaks like the hut: standard PBR materials only.
+  - From the high camera it must read as a woodcutter's place, not a home or a store: the log pile is what should show.
+- **Quarry (`quarry.glb`):**
+  - What: a rock face cut back into the ground in rough steps and ledges along the back (−Z), with loose spoil at its foot, stacked cut blocks at the front, a wooden sledge for dragging them and a three-legged pole hoist with a rope. Grey island rock, scarred with tool marks, red earth trodden round it.
+  - Footprint 8 × 8 m, origin at ground level in the centre, facing −Z, the face up to about 3.2 m tall.
+  - The face's solid part is a 7.2 × 3.2 × 2 m box along the back edge (centre 3 m behind the origin). The rest of the yard is walked through. Quarriers stand about 0.8 m in front of the face, spread across its width, and drop their stone by the blocks at the front (+Z edge), so keep both clear.
+  - It doesn't burn but can be smashed: standard PBR materials only.
+  - **Proposal welcome:** the game could show the quarry getting deeper as it is worked. If you model it in stages (`stage_0`, `stage_1`, `stage_2` sibling nodes, shallow to deep), say so here and the game will swap them as stone is taken.
+- **Budget:** see the bible (small building row).
+
 ### Coming later (not ready yet)
-The quarry, the woodcutter's camp, animals, further miracle effects and the rest of the interface art (menus, panels, the end screen). Each gets a work item with a slot and specs once its system exists in code.
+Animals, further miracle effects and the rest of the interface art (menus, panels, the end screen). Each gets a work item with a slot and specs once its system exists in code.

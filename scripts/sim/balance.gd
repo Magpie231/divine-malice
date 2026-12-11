@@ -713,7 +713,7 @@ const LIGHTNING_STRUCTURE_DAMAGE := 0.15
 const MAX_DEBRIS := 220
 const DEBRIS_LIFETIME := 30.0
 ## Toughness of each building, relative to a house.
-const TOUGHNESS := {"house": 1.0, "nursery": 1.1, "pest_house": 0.8, "barracks": 1.6, "storehouse": 2.0, "altar": 3.0, "temple": 4.0, "well": 1.5, "idol": 2.0}
+const TOUGHNESS := {"house": 1.0, "nursery": 1.1, "pest_house": 0.8, "barracks": 1.6, "storehouse": 2.0, "altar": 3.0, "temple": 4.0, "well": 1.5, "idol": 2.0, "camp": 0.9, "quarry": 3.0}
 ## Mending: integrity restored per second of a builder's work, and the wood
 ## each tenth of a building's integrity costs.
 const REPAIR_RATE := 0.04
@@ -1208,3 +1208,29 @@ const GOOD_PROPHET_CALM := 0.01
 ## influence reaches, crushes its village's hope (PROPHET_MARTYR_HOPE each).
 const PROPHET_LOSS_FEAR := 0.2
 const PROPHET_MARTYR_HOPE := 0.25
+
+## --- Work buildings ---
+## The woodcutter's camp: a drop for wood by the forest. Each load
+## delivered there has the woodcutters push a sapling into the ground
+## between CAMP_REPLANT_MIN and CAMP_REPLANT_RADIUS metres away, until
+## CAMP_TREES trees (saplings too) stand within that radius.
+const CAMP_WOOD := 30
+const CAMP_STONE := 10
+const CAMP_BUILD_TIME := 12.0
+const CAMP_REPLANT_MIN := 7.0
+const CAMP_REPLANT_RADIUS := 26.0
+const CAMP_TREES := 22
+const CAMP_REPLANT_TRIES := 8
+## The quarry: a stone face quarriers can work for ever (up to
+## QUARRY_WORKERS at once) and a drop for stone. Each load is
+## GATHER_LOAD times the ground's richness: QUARRY_POOR on soft grass,
+## rising to 1 with the share of rock (cliffs, high ground, old lava)
+## within QUARRY_REACH metres, plus QUARRY_BOULDER_BONUS for each
+## boulder lying in that reach.
+const QUARRY_WOOD := 50
+const QUARRY_STONE := 0
+const QUARRY_BUILD_TIME := 20.0
+const QUARRY_WORKERS := 4
+const QUARRY_REACH := 18.0
+const QUARRY_POOR := 0.3
+const QUARRY_BOULDER_BONUS := 0.08

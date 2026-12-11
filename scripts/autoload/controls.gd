@@ -38,6 +38,8 @@ const DEFAULT_KEYS := {
 	"build_choice_7": [KEY_7],
 	"build_choice_8": [KEY_8],
 	"build_choice_9": [KEY_9],
+	"build_choice_10": [KEY_0],
+	"build_choice_11": [KEY_QUOTELEFT],
 	"miracle_1": [KEY_1],
 	"miracle_2": [KEY_2],
 	"miracle_3": [KEY_3],

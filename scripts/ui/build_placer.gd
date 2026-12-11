@@ -52,7 +52,7 @@ func _ready() -> void:
 	for k: int in BuildingDefs.MENU.size():
 		var choice: BuildingDefs.Kind = BuildingDefs.MENU[k]
 		var button := Button.new()
-		button.text = "%d   %s   (%s)" % [k + 1, BuildingDefs.display_name(choice), BuildingDefs.cost_text(choice)]
+		button.text = "%s   %s   (%s)" % [BuildingDefs.MENU_KEYS[k], BuildingDefs.display_name(choice), BuildingDefs.cost_text(choice)]
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.focus_mode = Control.FOCUS_NONE
 		button.pressed.connect(start_placing.bind(choice))
@@ -137,6 +137,16 @@ func preview(point: Vector3) -> String:
 	return _ghost_reason
 
 
+## Something worth knowing about a good spot: how rich the stone is under
+## a quarry.
+func note() -> String:
+	if kind != BuildingDefs.Kind.QUARRY or _ghost_at == Vector3.INF:
+		return ""
+	var r := Quarry.richness_at(get_tree(), settlement.terrain, _ghost_at)
+	var word := "good" if r >= 0.8 else ("fair" if r >= 0.5 else "poor")
+	return "Stone here: %s (%d%%)" % [word, roundi(r * 100.0)]
+
+
 ## Plans the building where the ghost is. Returns the new site, or null.
 func place() -> ConstructionSite:
 	if _ghost_at == Vector3.INF:
@@ -161,8 +171,8 @@ func _process(_delta: float) -> void:
 		_ghost_at = Vector3.INF
 		return
 	var reason := preview(hit.position)
-	_reason.text = reason
-	_reason.visible = reason != ""
+	_reason.text = reason if reason != "" else note()
+	_reason.visible = _reason.text != ""
 	_reason.position = mouse + Vector2(24, 20)
 
 

@@ -234,6 +234,8 @@ static func _type_of(building: Node3D) -> String:
 	if building is Barracks: return "barracks"
 	if building is Well: return "well"
 	if building is Idol: return "idol"
+	if building is LumberCamp: return "camp"
+	if building is Quarry: return "quarry"
 	return ""
 
 
@@ -528,11 +530,15 @@ static func _make_building(village: Settlement, b: Dictionary) -> Node3D:
 			building = Well.new()
 		"idol":
 			building = Idol.new()
+		"camp":
+			building = LumberCamp.new()
+		"quarry":
+			building = Quarry.new()
 		_:
 			return null
 	building.transform = village.global_transform.affine_inverse() * (b.at as Transform3D)
 	village.add_child(building)
-	var solid := not (building is Field or building is PestHouse)
+	var solid := not (building is Field or building is PestHouse or building is Quarry)
 	village._register(building, b.rect, solid)
 	if building is House:
 		(building as House).birth_timer = b.birth_timer

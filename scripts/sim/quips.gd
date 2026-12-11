@@ -288,6 +288,10 @@ static func knocked_down(building_word: String) -> String:
 			return "The barracks has been knocked flat. The soldiers stood well back, bravely."
 		"pest house":
 			return "The pest house has come down on the sick. It has saved them a lot of waiting."
+		"woodcutter's camp":
+			return "The woodcutter's camp has been knocked flat. The logs have gone back to the forest, roughly."
+		"quarry":
+			return "The quarry has been smashed. It was mostly broken rock to begin with, so it's hard to tell."
 		"idol":
 			return "An idol of you has been knocked over. It landed face down, which is how it would have wanted it."
 	return "The %s has been knocked flat." % building_word
@@ -334,6 +338,8 @@ static func burned_down(building_name: String) -> String:
 			return "The storehouse caught fire. Some of the stock is now smoke."
 		"Nursery":
 			return "The nursery has burned down. The children are now everyone's problem."
+		"Woodcutter's camp":
+			return "The woodcutter's camp has burned down. It was a pile of firewood with a roof, so nobody is surprised."
 	return "%s has burned down." % building_name
 
 
@@ -433,9 +439,20 @@ static func built(building_name: String) -> String:
 			return "A new field is ready. The soil has no idea what's coming."
 		"Nursery":
 			return "The nursery is finished. The families have been told to get on with it."
+		"Woodcutter's camp":
+			return "The woodcutter's camp is finished. The trees nearby have noticed."
 		"Idol":
 			return "An idol of you is finished. The likeness is unflattering, which is to say accurate. The grass around it has started to worry."
 	return "%s finished." % building_name
+
+
+## A finished quarry, by how good the stone round it is (0.3 to 1).
+static func quarry_built(richness: float) -> String:
+	if richness >= 0.8:
+		return "The quarry is finished, in good hard rock. The quarriers are thrilled, in their way."
+	if richness >= 0.5:
+		return "The quarry is finished. The stone is fair. Some of it is even stone."
+	return "The quarry is finished, in soft ground. It will yield mostly dirt and complaints. Rockier ground would do better."
 
 
 static func site_placed(building_name: String, builders: int) -> String:

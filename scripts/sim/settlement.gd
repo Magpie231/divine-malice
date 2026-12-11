@@ -1002,6 +1002,27 @@ func store_for(point: Vector3) -> Storehouse:
 	return best
 
 
+## Where someone at [param point] carrying [param resource] drops it off:
+## the nearest store, or the nearest of the village's work buildings that
+## takes it (a woodcutter's camp for wood, a quarry for stone). With no
+## resource, only a store will do. Null if there is nowhere.
+func drop_for(point: Vector3, resource: String) -> Node3D:
+	var best: Node3D = store_for(point)
+	var best_d := _flat_distance(best.global_position, point) if best else INF
+	if resource == "":
+		return best
+	for building in buildings:
+		if not is_instance_valid(building) or building.is_queued_for_deletion() or not building.has_method("accepts"):
+			continue
+		if not building.accepts(resource):
+			continue
+		var d := _flat_distance(building.global_position, point)
+		if d < best_d:
+			best_d = d
+			best = building
+	return best
+
+
 ## Sends followers to beat out the fires in the village's own buildings:
 ## up to a few for each, the nearest first. Worshippers keep praying.
 func fight_fires() -> void:
@@ -1164,6 +1185,10 @@ static func building_word(node: Node) -> String:
 		return "well"
 	if node is Idol:
 		return "idol"
+	if node is LumberCamp:
+		return "woodcutter's camp"
+	if node is Quarry:
+		return "quarry"
 	return "building"
 
 
@@ -1195,6 +1220,18 @@ func build_house(at: Vector3, quarter := 0) -> House:
 	house.global_transform = Transform3D(Basis(Vector3.UP, quarter * PI * 0.5), Vector3(at.x, ground, at.z))
 	_register(house, rect, true)
 	return house
+
+
+## A finished building of [param kind] at [param at], straight away (for
+## tests, and anything else that skips the building site).
+func build_now(kind: BuildingDefs.Kind, at: Vector3, quarter := 0) -> Node3D:
+	var rect := BuildingDefs.footprint_rect(at, BuildingDefs.size(kind), quarter)
+	var ground := _level_ground(at, rect) if BuildingDefs.blocks(kind) else _average_height(rect)
+	var building := BuildingDefs.create(kind, terrain)
+	add_child(building)
+	building.global_transform = Transform3D(Basis(Vector3.UP, quarter * PI * 0.5), Vector3(at.x, ground, at.z))
+	_register(building, rect, BuildingDefs.blocks(kind))
+	return building
 
 
 ## A finished well at [param at] (for the starting villages, and tests).
@@ -1395,7 +1432,7 @@ func _on_site_completed(site: ConstructionSite, building: Node3D) -> void:
 	add_child(building)
 	building.global_transform = site.global_transform
 	_register(building, site.footprint_rect(), BuildingDefs.blocks(site.kind))
-	say(Quips.built(site.display_name()))
+	say(Quips.quarry_built((building as Quarry).richness()) if building is Quarry else Quips.built(site.display_name()))
 	Sound.play(&"built", building.global_position)
 	building_finished.emit(building)
 

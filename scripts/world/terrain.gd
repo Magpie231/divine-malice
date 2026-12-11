@@ -480,6 +480,15 @@ func basalt_at(x: float, z: float) -> float:
 	return basalt[j * verts_per_side + i]
 
 
+## How much bare rock is at the ground here, 0 (soil) to 1 (rock): cliffs
+## and steep slopes, the high tops, and cooled lava. Matches where the
+## ground is drawn as rock.
+func stone_at(x: float, z: float) -> float:
+	var steep := 1.0 - smoothstep(0.66, 0.8, normal_at(x, z).y)
+	var high := smoothstep(24.0, 50.0, height_at(x, z))
+	return clampf(maxf(maxf(steep, high), basalt_at(x, z)), 0.0, 1.0)
+
+
 ## Lays cooled lava over the ground within [param radius] of
 ## [param center], up to [param amount] at the centre, less at the edge.
 func add_basalt(center: Vector3, radius: float, amount := 1.0) -> void:

@@ -3,7 +3,7 @@ class_name BuildingDefs
 ## work it takes. Construction sites, the build menu and the settlement's
 ## placement checks all read from here. Tuning numbers live in Balance.
 
-enum Kind { HOUSE, FIELD, TEMPLE, ALTAR, BARRACKS, NURSERY, PEST_HOUSE, WELL, IDOL }
+enum Kind { HOUSE, FIELD, TEMPLE, ALTAR, BARRACKS, NURSERY, PEST_HOUSE, WELL, IDOL, CAMP, QUARRY }
 
 const DEFS := {
 	Kind.HOUSE: {
@@ -79,10 +79,28 @@ const DEFS := {
 		"work": Balance.IDOL_BUILD_TIME,
 		"blocks": true,
 	},
+	Kind.CAMP: {
+		"name": "Woodcutter's camp",
+		"size": Vector2(LumberCamp.SIZE.x, LumberCamp.SIZE.z),
+		"height": LumberCamp.SIZE.y,
+		"cost": {"wood": Balance.CAMP_WOOD, "stone": Balance.CAMP_STONE},
+		"work": Balance.CAMP_BUILD_TIME,
+		"blocks": true,
+	},
+	Kind.QUARRY: {
+		"name": "Quarry",
+		"size": Vector2(Quarry.SIZE.x, Quarry.SIZE.z),
+		"height": Quarry.SIZE.y,
+		"cost": {"wood": Balance.QUARRY_WOOD},
+		"work": Balance.QUARRY_BUILD_TIME,
+		"blocks": false,  # Quarriers work inside it, at the foot of the face.
+	},
 }
 
 ## The order of the build menu.
-const MENU := [Kind.HOUSE, Kind.FIELD, Kind.TEMPLE, Kind.ALTAR, Kind.BARRACKS, Kind.NURSERY, Kind.PEST_HOUSE, Kind.WELL, Kind.IDOL]
+const MENU := [Kind.HOUSE, Kind.FIELD, Kind.TEMPLE, Kind.ALTAR, Kind.BARRACKS, Kind.NURSERY, Kind.PEST_HOUSE, Kind.WELL, Kind.IDOL, Kind.CAMP, Kind.QUARRY]
+## The key shown beside each menu entry (actions build_choice_1 and on).
+const MENU_KEYS := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "`"]
 
 
 static func display_name(kind: Kind) -> String:
@@ -134,6 +152,10 @@ static func make_visual(kind: Kind, whitewashed := false) -> Node3D:
 			return Well.make_visual()
 		Kind.IDOL:
 			return Idol.make_visual()
+		Kind.CAMP:
+			return LumberCamp.make_visual()
+		Kind.QUARRY:
+			return Quarry.make_visual()
 	return null
 
 
@@ -174,6 +196,10 @@ static func is_kind(building: Node, kind: Kind) -> bool:
 			return building is Well
 		Kind.IDOL:
 			return building is Idol
+		Kind.CAMP:
+			return building is LumberCamp
+		Kind.QUARRY:
+			return building is Quarry
 	return false
 
 
@@ -201,4 +227,8 @@ static func create(kind: Kind, terrain: Terrain) -> Node3D:
 			return Well.new()
 		Kind.IDOL:
 			return Idol.new()
+		Kind.CAMP:
+			return LumberCamp.new()
+		Kind.QUARRY:
+			return Quarry.new()
 	return null

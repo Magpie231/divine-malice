@@ -46,6 +46,10 @@ Hope is the good god's lever against despair, and the thing the evil god has to 
 - **Buildings cost a lot:** a house is 60 wood and 40 stone, a field 30 wood, about two minutes of two gatherers' work; the village starts with 90 wood and 60 stone. Wood and stone are what hold a village back, not the space to build.
 - **Buildings:** houses (wood and stone), storehouse, fields, woodcutter's camp, quarry, temple, altar, barracks, nursery, pest house, well, idol.
 - **Construction:** place a blueprint, then builders deliver materials and build it. The hand can drop materials straight onto the site.
+- **Work buildings: where the goods are dropped.** A woodcutter or quarrier walks every load to the nearest place that takes it, so where these go decides how far the village walks.
+  - **Woodcutter's camp** (30 wood, 10 stone, 6 × 5 m): an open lean-to with a log pile. It takes wood (only wood) from the woodcutters round it, so a camp at the forest's edge saves the long walk home. Each load delivered there has them push a sapling into the ground 7 to 26 m away, of the kind growing round it, until 22 trees (saplings too) stand within 26 m: the woods round a camp keep coming back, and the woods round nothing don't. Ordering or dropping a follower on a camp makes them a woodcutter working round it. It is all wood, so it burns well.
+  - **Quarry** (50 wood, 8 × 8 m): a stepped rock face with cut blocks and a pole hoist. Up to four quarriers work its face, and it never runs out, unlike a boulder; but each load is 6 stone times its **richness**, which depends on the ground within 18 m: 30% on soft grass, rising with the share of rock round it (cliffs and steep slopes, the high tops, and cooled lava), plus 8% for each boulder lying in reach. So a quarry at the foot of a cliff or on an old lava field pays three times what one in a meadow does. The placement ghost says how good the stone is before it is built ("Stone here: fair (54%)"), and the feed grumbles when it is finished on poor ground. It also takes in stone from quarriers working boulders nearby. Ordering or dropping a follower on it makes them a quarrier working it. It doesn't burn; it can be smashed.
+  - The stock is one pool for the village, wherever it was dropped, and builders fetch materials from whichever store, camp or quarry is nearest that holds them. Food is only ever at a store: someone who drops their loads at a camp or quarry tops up their meals only when they go to the store for them.
 
 ### Population
 - **Meals:** every villager eats a meal (3 food) every 90 seconds from the food they carry, wherever they are: at work, walking, praying or raiding (Magpie's call). Everyone carries up to three meals, collected at the store: anyone passing it (delivering a load, or a builder fetching materials) tops up, and anyone who runs out walks there for more once their next meal is half due, leaving their work. The sick lying at home, a missionary at work, the offered and anyone indoors go without until they can. With the store empty they go hungry, and after three missed meals they starve. A village whose stores have all gone eats straight from what it still has. Newcomers arrive with a meal or three. Selecting a villager shows "out of food" when their pockets are empty.
@@ -331,7 +335,7 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - With soldiers selected, right-click inside a rival village to raid it (anyone else selected just walks there).
 
 **Building**
-- B opens the build menu. Pick a building with its button or number key.
+- B opens the build menu. Pick a building with its button or key: 1 to 9, then 0 for the woodcutter's camp and ` for the quarry.
 - A ghost follows the pointer: green where it can go, red with the reason where it can't. Left-click plans it, R rotates it, Shift plans several, right-click or Esc stops.
 - A planned building is a construction site. Idle villagers are drafted as builders (up to two builders at a time). Builders fetch the materials from the store, carry them to the site and then build. The hand can drop uprooted trees and boulders on a site to deliver them directly. Right-click a site with followers selected to make them builders.
 
@@ -409,7 +413,7 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - [x] **38. Review and tidy-up.** A review pass over prophets, the Avatar, the miracle bar and the latest art; the save test that sometimes fails on fire timing; the known gaps brought up to date; the recordings' loudness measured against the mix.
 - [x] **39. Roofs that fall in.** A hut's roof burns and caves in first, leaving the walls standing (the redesigned hut has a separate roof, WI-33).
 - [x] **40. Shelter.** Villagers go inside their huts in heavy rain, so rain costs labour.
-- [ ] **41. Quarry and woodcutter's camp.** Work buildings that make gathering a choice about where to build.
+- [x] **41. Quarry and woodcutter's camp.** Work buildings that make gathering a choice about where to build: a camp takes wood at the forest's edge and replants round it; a quarry works stone for ever, richer the rockier the ground.
 - [ ] **42. Animals.** Wild and herded animals to eat, frighten, sacrifice, stampede with miracles and spread plague through (design pass first).
 - [ ] **43. A longer game.** More than one good god, or islands one after another, so the game doesn't end with Olumbeni.
 
@@ -428,4 +432,5 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - A player with belief to spare can still hold off the night (and its lost labour) or bring it on early (for its extra children), at 2 belief an hour and a frightened village.
 - Corruption is provisional (step 22): its sources, reach and effects are a first guess at the bible's open question, and haven't been tuned against a long game.
 - Wood no longer runs out: trees grow back, and in a 25-minute test the forest held at its starting size while two woodcutters worked.
+- The good god doesn't build woodcutter's camps or quarries yet: Olumbeni still walks everything home. The quarry's face doesn't dig into the land as it is worked; the land stays as it was.
 - Paths use a 2 m grid, so walkers keep a little more clearance from walls than they need. Walkers lean away from anyone within 1.5 m and keep to the right when they meet someone head-on, except in the last 2 m to where they are going, so crowds still bunch at a store door. People standing still don't make way.

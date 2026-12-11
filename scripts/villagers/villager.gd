@@ -116,6 +116,9 @@ var _path_index := 0
 var _path_dest := Vector3.INF
 var _path_version := -1
 var _fetch_kind := ""
+## Where they are taking a load, or fetching materials from: a store, a
+## woodcutter's camp or a quarry.
+var _drop_at: Node3D
 var _fetch_amount := 0
 var _timer := 0.0
 var _search_cooldown := 0.0
@@ -2017,17 +2020,10 @@ func tick(delta: float) -> void:
 			if _timer <= 0.0:
 				_finish_work()
 		State.TO_STORE:
-			if settlement == null or settlement.store_for(global_position) == null:
-				state = State.IDLE
+			if settlement == null or not _drop_valid():
+				_go_to_store()  # Gone: somewhere else, or nowhere (idle).
 			elif _walk(delta, Balance.CARRY_SPEED if carrying != "" else Balance.WALK_SPEED):
-				if carrying != "":
-					Sound.play(&"deliver", global_position)
-				settlement.add_resource(carrying, carry_amount)
-				carrying = ""
-				carry_amount = 0
-				_model.set_carry("")
-				take_rations()
-				_next_task()
+				_drop_off()
 		State.FIREFIGHTING:
 			_tick_firefighting(delta)
 		State.BURYING:
@@ -2049,7 +2045,7 @@ func tick(delta: float) -> void:
 				state = State.IDLE
 				_timer = _rng.randf_range(2.0, 5.0)
 		State.FETCHING:
-			if not _site_valid() or settlement == null or settlement.store_for(global_position) == null:
+			if not _site_valid() or settlement == null or not _drop_valid():
 				_next_task()
 			elif _walk(delta, Balance.WALK_SPEED):
 				_pick_up_materials()
@@ -2183,7 +2179,8 @@ func _plan_building() -> void:
 		_dest = Jobs.work_position(site, global_position, _rng)
 		state = State.TO_WORK
 		return
-	if settlement == null or settlement.store_for(global_position) == null:
+	_drop_at = settlement.drop_for(global_position, need) if settlement else null
+	if _drop_at == null:
 		state = State.IDLE
 		_search_cooldown = Balance.WORK_RETRY_DELAY
 		return
@@ -2193,12 +2190,13 @@ func _plan_building() -> void:
 	_fetch_kind = need
 	_fetch_amount = mini(Balance.CARRY_CAPACITY, site.unclaimed(need))
 	site.reserve(self, _fetch_kind, _fetch_amount)
-	_dest = settlement.store_for(global_position).deposit_point(global_position)
+	_dest = _drop_at.deposit_point(global_position)
 	state = State.FETCHING
 
 
 func _pick_up_materials() -> void:
-	take_rations()  # Lunch, while they're here.
+	if _drop_at is Storehouse:
+		take_rations()  # Lunch, while they're here.
 	var site := work_target as ConstructionSite
 	var got := settlement.take_resource(_fetch_kind, _fetch_amount)
 	if got <= 0:
@@ -2285,13 +2283,37 @@ func take_rations() -> int:
 	return meals
 
 
+## Off to drop their load (at the store, or a camp or quarry that takes it),
+## or empty-handed to the store for food.
 func _go_to_store() -> void:
-	var store := settlement.store_for(global_position) if settlement else null
-	if store == null:
+	_drop_at = settlement.drop_for(global_position, carrying) if settlement else null
+	if _drop_at == null:
 		state = State.IDLE
 		return
-	_dest = store.deposit_point(global_position)
+	_dest = _drop_at.deposit_point(global_position)
 	state = State.TO_STORE
+
+
+func _drop_valid() -> bool:
+	return _drop_at != null and is_instance_valid(_drop_at) and not _drop_at.is_queued_for_deletion()
+
+
+## At the drop: the load goes into the village's stock. Only a store has
+## food to top up their pockets with; at a woodcutter's camp, they plant a
+## sapling for the tree they took.
+func _drop_off() -> void:
+	if carrying != "":
+		Sound.play(&"deliver", global_position)
+	settlement.add_resource(carrying, carry_amount)
+	var brought := carrying
+	carrying = ""
+	carry_amount = 0
+	_model.set_carry("")
+	if _drop_at is LumberCamp and brought == "wood":
+		(_drop_at as LumberCamp).replant()
+	if _drop_at is Storehouse:
+		take_rations()
+	_next_task()
 
 
 func _tick_idle(delta: float) -> void:

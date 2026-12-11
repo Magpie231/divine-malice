@@ -20,7 +20,7 @@ const NAMES := {
 ## Groups whose members can be worked, by job.
 const SITE_GROUPS := {
 	Job.WOODCUTTER: "trees",
-	Job.QUARRIER: "boulders",
+	Job.QUARRIER: ["boulders", "quarries"],
 	Job.FARMER: "fields",
 	Job.BUILDER: "sites",
 	Job.WORSHIPPER: "temples",
@@ -85,7 +85,11 @@ static func find_site(tree: SceneTree, job: Job, center: Vector3, radius: float,
 		return null
 	var best: Node3D = null
 	var best_score := INF
-	for node in tree.get_nodes_in_group(SITE_GROUPS[job]):
+	var groups: Array = SITE_GROUPS[job] if SITE_GROUPS[job] is Array else [SITE_GROUPS[job]]
+	var sites: Array[Node] = []
+	for group: String in groups:
+		sites.append_array(tree.get_nodes_in_group(group))
+	for node in sites:
 		var site := node as Node3D
 		var d := _flat_distance(site.global_position, center)
 		if d > radius or not can_work(site, worker):
@@ -110,8 +114,10 @@ static func work_position(site: Node3D, from: Vector3, rng: RandomNumberGenerato
 static func job_for(target: Node, point: Vector3, on_water: bool, terrain: Terrain) -> Job:
 	if target is TreeProp:
 		return Job.WOODCUTTER
-	if target is Boulder:
+	if target is Boulder or target is Quarry:
 		return Job.QUARRIER
+	if target is LumberCamp:
+		return Job.WOODCUTTER  # Round the camp: it has no axe slots of its own.
 	if target is Field:
 		return Job.FARMER
 	if target is ConstructionSite:
@@ -213,7 +219,7 @@ static func _kidnap(villager: Villager, point: Vector3) -> void:
 static func nearest_site(tree: SceneTree, point: Vector3, radius: float, settlement: Settlement = null) -> Node3D:
 	var best: Node3D = null
 	var best_d := radius
-	for group: String in ["trees", "boulders", "fields", "sites", "temples", "altars", "barracks", "storehouses"]:
+	for group: String in ["trees", "boulders", "fields", "sites", "temples", "altars", "barracks", "storehouses", "camps", "quarries"]:
 		for node in tree.get_nodes_in_group(group):
 			var site := node as Node3D
 			if site.get("is_held") == true:
