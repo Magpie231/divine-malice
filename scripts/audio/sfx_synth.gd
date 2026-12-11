@@ -16,7 +16,7 @@ const NAMES: Array[StringName] = [
 	&"fireball", &"explosion", &"thunder", &"cast", &"no_belief",
 	&"sacrifice", &"raise", &"blessing", &"miasma", &"freeze", &"soul", &"summon", &"banish", &"quake", &"fissure", &"eruption", &"bomb", &"steam", &"ritual_flare", &"blood_moon", &"hope_breaks", &"curse_barren", &"curse_ill_luck", &"curse_madness", &"anoint", &"avatar_rise", &"avatar_stomp", &"avatar_roar", &"avatar_dissolve",
 	&"bleat", &"stampede",
-	&"strike", &"good_horn", &"war_drum", &"slap",
+	&"strike", &"good_horn", &"war_drum", &"slap", &"bow",
 	&"click", &"message",
 	&"fire_loop", &"rain_loop", &"wind_loop", &"sea_loop", &"creak_loop",
 	&"night_loop", &"sky_loop", &"chant_loop", &"drum_loop", &"sermon_loop", &"homily_loop",
@@ -381,6 +381,12 @@ static func make(sound: StringName) -> AudioStreamWAV:
 			_tone(b, 0.0, 0.38, 392.0, 392.0, 0.28, 3.0, "tri", 0.05, 5.0)
 			_tone(b, 0.4, 0.55, 523.25, 523.25, 0.3, 2.5, "tri", 0.05, 5.0)
 			_bell(b, 0.4, 2093.0, 0.08)
+		&"bow":
+			# A bowstring let go: a dry twang and the hiss of the arrow.
+			b = _buf(0.45)
+			_tone(b, 0.0, 0.25, 210.0, 190.0, 0.45, 18.0, "tri")
+			_click(b, rng, 0.0, 0.5, 3000.0)
+			_sweep(b, rng, 0.02, 0.3, 2400.0, 900.0, 0.18)
 		&"slap":
 			# The evil hand swatting the good one: a vast, fleshy smack, a
 			# yelp of a chime knocked out of it.

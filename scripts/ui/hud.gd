@@ -227,7 +227,7 @@ func _selection_text() -> String:
 		return selection[0].describe()
 	var counts := {}
 	for villager in selection:
-		var job_name := Jobs.job_name(villager.job)
+		var job_name: String = villager.trade_name()
 		counts[job_name] = counts.get(job_name, 0) + 1
 	var parts: Array[String] = []
 	for job_name: String in counts:

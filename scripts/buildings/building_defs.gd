@@ -3,7 +3,7 @@ class_name BuildingDefs
 ## work it takes. Construction sites, the build menu and the settlement's
 ## placement checks all read from here. Tuning numbers live in Balance.
 
-enum Kind { HOUSE, FIELD, TEMPLE, ALTAR, BARRACKS, NURSERY, PEST_HOUSE, WELL, IDOL, CAMP, QUARRY, PEN }
+enum Kind { HOUSE, FIELD, TEMPLE, ALTAR, BARRACKS, NURSERY, PEST_HOUSE, WELL, IDOL, CAMP, QUARRY, PEN, RANGE }
 
 const DEFS := {
 	Kind.HOUSE: {
@@ -103,12 +103,20 @@ const DEFS := {
 		"work": Balance.PEN_BUILD_TIME,
 		"blocks": false,  # A yard to walk through.
 	},
+	Kind.RANGE: {
+		"name": "Archery range",
+		"size": Vector2(ArcheryRange.SIZE.x, ArcheryRange.SIZE.z),
+		"height": ArcheryRange.SIZE.y,
+		"cost": {"wood": Balance.RANGE_WOOD, "stone": Balance.RANGE_STONE},
+		"work": Balance.RANGE_BUILD_TIME,
+		"blocks": true,
+	},
 }
 
 ## The order of the build menu.
-const MENU := [Kind.HOUSE, Kind.FIELD, Kind.TEMPLE, Kind.ALTAR, Kind.BARRACKS, Kind.NURSERY, Kind.PEST_HOUSE, Kind.WELL, Kind.IDOL, Kind.CAMP, Kind.QUARRY, Kind.PEN]
+const MENU := [Kind.HOUSE, Kind.FIELD, Kind.TEMPLE, Kind.ALTAR, Kind.BARRACKS, Kind.NURSERY, Kind.PEST_HOUSE, Kind.WELL, Kind.IDOL, Kind.CAMP, Kind.QUARRY, Kind.PEN, Kind.RANGE]
 ## The key shown beside each menu entry (actions build_choice_1 and on).
-const MENU_KEYS := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "`", "["]
+const MENU_KEYS := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "`", "[", "]"]
 
 
 static func display_name(kind: Kind) -> String:
@@ -166,6 +174,8 @@ static func make_visual(kind: Kind, whitewashed := false) -> Node3D:
 			return Quarry.make_visual()
 		Kind.PEN:
 			return GoatPen.make_visual()
+		Kind.RANGE:
+			return ArcheryRange.make_visual()
 	return null
 
 
@@ -212,6 +222,8 @@ static func is_kind(building: Node, kind: Kind) -> bool:
 			return building is Quarry
 		Kind.PEN:
 			return building is GoatPen
+		Kind.RANGE:
+			return building is ArcheryRange
 	return false
 
 
@@ -245,4 +257,6 @@ static func create(kind: Kind, terrain: Terrain) -> Node3D:
 			return Quarry.new()
 		Kind.PEN:
 			return GoatPen.new()
+		Kind.RANGE:
+			return ArcheryRange.new()
 	return null

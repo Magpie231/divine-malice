@@ -30,6 +30,7 @@ const LUMBER_CAMP := "res://assets/models/buildings/lumber_camp.glb"
 const QUARRY := "res://assets/models/buildings/quarry.glb"
 const GOAT_PEN := "res://assets/models/buildings/goat_pen.glb"
 const GOAT := "res://assets/models/animals/goat.glb"
+const ARCHERY_RANGE := "res://assets/models/buildings/archery_range.glb"
 const BUCKET := "res://assets/models/props/bucket.glb"
 ## Effect scenes (.tscn): see AGENTS.md for how each is scaled.
 const FX_FIRE := "res://assets/effects/fire.tscn"

@@ -34,6 +34,12 @@ func can_be_worked() -> bool:
 	return true
 
 
+## Only spearmen drill here: archers go to the archery range.
+func takes(worker: Node) -> bool:
+	var arms = worker.get("arms")
+	return arms == null or arms == Jobs.Arms.SPEAR
+
+
 ## Soldiers drill in two ranks in the yard in front of the door.
 func work_position(_from: Vector3, rng: RandomNumberGenerator) -> Vector3:
 	var rank := rng.randi_range(0, 1)

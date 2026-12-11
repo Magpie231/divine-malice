@@ -66,6 +66,12 @@ var _woman := false
 var _wrap: Node3D
 var _wrap_material := StandardMaterial3D.new()
 var _spear: MeshInstance3D
+## What a soldier carries instead of the spear: a bow or a torch, the
+## model's own `bow` or `torch` mesh if it has one, or one made here.
+var _weapon := Jobs.Arms.SPEAR
+var _bow: Node3D
+var _torch: Node3D
+var _armed := false
 var _elder := false
 ## An elder's walking staff.
 var _staff: MeshInstance3D
@@ -110,6 +116,12 @@ func _ready() -> void:
 	_build_ring()
 
 
+## Which arms a soldier carries (Jobs.Arms); shown with the job.
+func set_arms(arms: Jobs.Arms) -> void:
+	_weapon = arms
+	_show_spear(_armed)
+
+
 func set_job(job: Jobs.Job) -> void:
 	_job = job
 	_job_color = JOB_COLORS.get(job, JOB_COLORS[Jobs.Job.NONE])
@@ -117,8 +129,25 @@ func set_job(job: Jobs.Job) -> void:
 	_show_spear(job == Jobs.Job.SOLDIER)
 
 
-## Soldiers carry a tall spear upright at their side.
+## Soldiers carry their arms at their side: a tall spear upright, a bow,
+## or a burning torch.
 func _show_spear(on: bool) -> void:
+	_armed = on
+	if on and _weapon == Jobs.Arms.BOW and _bow == null:
+		_bow = _custom.find_child("bow", true, false) as Node3D if _custom else null
+		if _bow == null:
+			_bow = _make_bow()
+			_rig.add_child(_bow)
+	if on and _weapon == Jobs.Arms.TORCH and _torch == null:
+		_torch = _custom.find_child("torch", true, false) as Node3D if _custom else null
+		if _torch == null:
+			_torch = _make_torch()
+			_rig.add_child(_torch)
+	if _bow:
+		_bow.visible = on and _weapon == Jobs.Arms.BOW
+	if _torch:
+		_torch.visible = on and _weapon == Jobs.Arms.TORCH
+	on = on and _weapon == Jobs.Arms.SPEAR
 	if _custom:
 		if _spear:
 			_spear.visible = on
@@ -144,6 +173,80 @@ func _show_spear(on: bool) -> void:
 		_rig.add_child(_spear)
 	if _spear:
 		_spear.visible = on
+
+
+## A placeholder bow held upright at the side: a tall arc of dark wood with
+## a pale string.
+func _make_bow() -> Node3D:
+	var bow := Node3D.new()
+	bow.name = "bow"
+	bow.position = Vector3(0.42, 1.15, -0.05)
+	var wood := _flat(Color(0.26, 0.17, 0.10))
+	var arc := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.72
+	torus.outer_radius = 0.78
+	torus.rings = 12
+	arc.mesh = torus
+	arc.material_override = wood
+	# Half a ring, standing in the Y-Z plane, bulging forward.
+	arc.rotation_degrees = Vector3(0.0, 0.0, 90.0)
+	arc.scale = Vector3(1.0, 0.45, 1.0)
+	arc.position.z = 0.25
+	bow.add_child(arc)
+	var string := MeshInstance3D.new()
+	var line := CylinderMesh.new()
+	line.top_radius = 0.008
+	line.bottom_radius = 0.008
+	line.height = 1.5
+	string.mesh = line
+	string.material_override = _flat(Color(0.85, 0.80, 0.68))
+	string.position.z = -0.08
+	bow.add_child(string)
+	# A quiver on the back.
+	var quiver := MeshInstance3D.new()
+	var tube := CylinderMesh.new()
+	tube.top_radius = 0.09
+	tube.bottom_radius = 0.07
+	tube.height = 0.6
+	quiver.mesh = tube
+	quiver.material_override = _flat(Color(0.45, 0.30, 0.18))
+	quiver.position = Vector3(-0.55, 0.35, 0.25)
+	quiver.rotation_degrees.z = -20.0
+	bow.add_child(quiver)
+	return bow
+
+
+## A placeholder torch: a stick with a flame on top.
+func _make_torch() -> Node3D:
+	var torch := Node3D.new()
+	torch.name = "torch"
+	torch.position = Vector3(0.4, 1.0, -0.15)
+	var stick := MeshInstance3D.new()
+	var shaft := CylinderMesh.new()
+	shaft.top_radius = 0.05
+	shaft.bottom_radius = 0.035
+	shaft.height = 0.9
+	stick.mesh = shaft
+	stick.material_override = _flat(Color(0.22, 0.15, 0.10))
+	torch.add_child(stick)
+	var flame := MeshInstance3D.new()
+	var cone := CylinderMesh.new()
+	cone.top_radius = 0.0
+	cone.bottom_radius = 0.14
+	cone.height = 0.4
+	flame.mesh = cone
+	var fire := StandardMaterial3D.new()
+	fire.albedo_color = Color(1.0, 0.55, 0.15)
+	fire.emission_enabled = true
+	fire.emission = Color(1.0, 0.5, 0.1)
+	fire.emission_energy_multiplier = 2.5
+	fire.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	flame.material_override = fire
+	flame.position.y = 0.6
+	flame.name = "flame"
+	torch.add_child(flame)
+	return torch
 
 
 func _bind_work_tool(clip: StringName, node_name: String) -> void:

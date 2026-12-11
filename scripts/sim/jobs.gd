@@ -4,6 +4,16 @@ class_name Jobs
 ## a job.
 
 enum Job { NONE, WOODCUTTER, QUARRIER, FARMER, FISHER, BUILDER, WORSHIPPER, CELEBRANT, SOLDIER }
+## What a soldier fights with, which says how they fight: a spear up close
+## (the barracks), a bow from a distance (the archery range), or a torch for
+## setting buildings alight (the brazier).
+enum Arms { SPEAR, BOW, TORCH }
+
+const ARMS_NAMES := {
+	Arms.SPEAR: "Soldier",
+	Arms.BOW: "Archer",
+	Arms.TORCH: "Torchbearer",
+}
 
 const NAMES := {
 	Job.NONE: "Idle",
@@ -25,7 +35,7 @@ const SITE_GROUPS := {
 	Job.BUILDER: "sites",
 	Job.WORSHIPPER: "temples",
 	Job.CELEBRANT: "altars",
-	Job.SOLDIER: "barracks",
+	Job.SOLDIER: ["barracks", "ranges"],
 }
 
 ## How close to a work site a dropped villager must land to take that job.
@@ -34,6 +44,16 @@ const DROP_SNAP_RADIUS := 5.0
 
 static func job_name(job: Job) -> String:
 	return NAMES[job]
+
+
+## What a soldier takes up at [param site]: a spear at the barracks, a bow
+## at the archery range; -1 where no arms are handed out.
+static func arms_at(site: Node) -> int:
+	if site is Barracks:
+		return Arms.SPEAR
+	if site is ArcheryRange:
+		return Arms.BOW
+	return -1
 
 
 static func resource_of(job: Job) -> String:
@@ -68,6 +88,8 @@ static func can_work(site: Node, worker: Node) -> bool:
 		return false  # Another village's building.
 	if site.has_method("can_be_worked") and not site.can_be_worked():
 		return false
+	if site.has_method("takes") and not site.takes(worker):
+		return false  # A soldier drills where their own arms are taught.
 	var slots: WorkSlots = site.get("work_slots")
 	return slots != null and slots.is_free_for(worker)
 
@@ -126,7 +148,7 @@ static func job_for(target: Node, point: Vector3, on_water: bool, terrain: Terra
 		return Job.WORSHIPPER
 	if target is Altar:
 		return Job.CELEBRANT
-	if target is Barracks:
+	if target is Barracks or target is ArcheryRange:
 		return Job.SOLDIER
 	if target == null and (on_water or (terrain and terrain.is_shore(point))):
 		return Job.FISHER
@@ -219,7 +241,7 @@ static func _kidnap(villager: Villager, point: Vector3) -> void:
 static func nearest_site(tree: SceneTree, point: Vector3, radius: float, settlement: Settlement = null) -> Node3D:
 	var best: Node3D = null
 	var best_d := radius
-	for group: String in ["trees", "boulders", "fields", "sites", "temples", "altars", "barracks", "storehouses", "camps", "quarries"]:
+	for group: String in ["trees", "boulders", "fields", "sites", "temples", "altars", "barracks", "storehouses", "camps", "quarries", "ranges"]:
 		for node in tree.get_nodes_in_group(group):
 			var site := node as Node3D
 			if site.get("is_held") == true:

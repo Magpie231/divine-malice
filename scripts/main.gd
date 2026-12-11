@@ -262,6 +262,7 @@ func _found_rival(start: Vector3, index := 0) -> Settlement:
 	god.name = "GoodGod" if index == 0 else "GoodGod%d" % (index + 1)
 	god.settlement = village
 	god._raid_timer = Balance.GOOD_RAID_FIRST / (1.0 + index)
+	god.archer_share = Balance.SUCCESSOR_ARCHERS[mini(index, Balance.SUCCESSOR_ARCHERS.size() - 1)]
 	add_child(god)
 	# Later gods come armed: men who aren't praying take up spears at once.
 	var armed := 0
@@ -271,6 +272,7 @@ func _found_rival(start: Vector3, index := 0) -> Settlement:
 		if villager.female or villager.is_child or villager.is_elder() or villager.job == Jobs.Job.WORSHIPPER:
 			continue
 		villager.set_job(Jobs.Job.SOLDIER, god.guard_post(armed))
+		villager.arm_with(god.next_arms())
 		armed += 1
 	good_gods.append(god)
 	if index == 0:

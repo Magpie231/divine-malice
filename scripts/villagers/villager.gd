@@ -36,6 +36,8 @@ var missionary := false
 var prophet := false
 var terrain: Terrain
 var job := Jobs.Job.NONE
+## A soldier's arms (Jobs.Arms): a spear, a bow or a torch.
+var arms := Jobs.Arms.SPEAR
 var state := State.IDLE
 ## Where this villager was told to work; they look for work around it.
 var work_center := Vector3.ZERO
@@ -489,7 +491,12 @@ func set_job(new_job: Jobs.Job, center: Vector3, site: Node3D = null) -> void:
 	_release_site()
 	job = new_job
 	work_center = center
+	if new_job != Jobs.Job.SOLDIER:
+		arms = Jobs.Arms.SPEAR
+	elif site and Jobs.arms_at(site) >= 0:
+		arms = Jobs.arms_at(site) as Jobs.Arms
 	if _model:
+		_model.set_arms(arms)
 		_model.set_job(job)
 	if site and Jobs.can_work(site, self):
 		_claim(site)
@@ -529,10 +536,25 @@ func set_selected(on: bool) -> void:
 		_model.set_selected(selected)
 
 
+## What they do, by name: their job, or for a soldier what they fight
+## with ("Archer").
+func trade_name() -> String:
+	return Jobs.ARMS_NAMES[arms] if job == Jobs.Job.SOLDIER else Jobs.job_name(job)
+
+
+## Takes up [param new_arms] as a soldier where they stand (the good god
+## handing out bows).
+func arm_with(new_arms: Jobs.Arms) -> void:
+	arms = new_arms
+	if _model:
+		_model.set_arms(arms)
+		_model.set_job(job)
+
+
 func describe() -> String:
 	if not is_alive():
 		return "%s (dead)" % villager_name
-	var role := "child" if is_child else Jobs.job_name(job).to_lower()
+	var role := "child" if is_child else trade_name().to_lower()
 	var text := "%s, %s" % [villager_name, role]
 	if spectral:
 		text = "%s (a shade, %d min left), %s" % [villager_name, ceili(undead_time / 60.0), role]
@@ -1745,6 +1767,9 @@ func _tick_raid(delta: float) -> void:
 		return
 	_raid_quiet = 0.0
 	var gap := _flat(global_position, _foe.global_position)
+	if arms == Jobs.Arms.BOW and gap > Balance.STRIKE_REACH and gap <= Balance.ARCHER_RANGE:
+		_shoot_at(_foe, delta)
+		return
 	if gap > Balance.STRIKE_REACH:
 		if gap < 4.0:
 			_lunge(_foe.global_position, speed * delta)  # The path may stop short by a wall.
@@ -1788,8 +1813,50 @@ func _lunge(point: Vector3, step: float) -> void:
 	_model.walking = true
 
 
+## An archer at the range looses at the butts now and then.
+func _practise(range_site: ArcheryRange, delta: float) -> void:
+	var butt := range_site.butt_point(get_instance_id())
+	_face(butt)
+	_strike_timer -= delta
+	if _strike_timer > 0.0:
+		return
+	_strike_timer = Balance.ARCHER_DRAW_TIME * _rng.randf_range(1.5, 3.0)
+	_loose(null, butt + Vector3(_rng.randf_range(-0.4, 0.4), _rng.randf_range(-0.3, 0.3), 0.0))
+
+
+## An archer in range: stands, draws for ARCHER_DRAW_TIME and looses an
+## arrow at [param foe]; the arrow lands the blow when it arrives.
+func _shoot_at(foe: Villager, delta: float) -> void:
+	_face(foe.global_position)
+	_model.working = true
+	_strike_timer -= delta * (Balance.BLOODLUST_SPEED if is_frenzied() else 1.0)
+	if _strike_timer > 0.0:
+		return
+	_strike_timer = Balance.ARCHER_DRAW_TIME
+	_loose(foe, Vector3.ZERO)
+
+
+## Looses an arrow at [param foe], or (with none) at the point [param at].
+func _loose(foe: Villager, at: Vector3) -> Arrow:
+	if _model:
+		_model.strike()
+	Sound.play(&"bow", global_position)
+	var hand := global_position + Vector3.UP * 1.5 + global_basis.z * -0.4
+	return Arrow.loose(get_parent(), self, hand, foe, at)
+
+
+## An arrow of theirs has reached [param foe]: a fright, and sometimes a
+## death, unless their god turns it aside.
+func land_arrow(foe: Villager) -> void:
+	if foe == null or not is_instance_valid(foe) or not foe.is_alive() or foe.is_held or foe.indoors:
+		return  # Too late: it falls in the dirt.
+	Sound.play(&"strike", foe.global_position, -6.0)
+	foe.add_fear(0.25)
+	_wound(foe, Balance.ARCHER_KILL_CHANCE * (Balance.BLOODLUST_KILL if is_frenzied() else 1.0))
+
+
 ## One blow at [param foe]: a fright, and often a death, unless their god
-## turns it aside.
+## turns it aside. An archer caught up close only has a knife.
 func _strike(foe: Villager) -> void:
 	if not foe.is_alive():
 		_foe = null
@@ -1799,6 +1866,13 @@ func _strike(foe: Villager) -> void:
 	Sound.play(&"strike", global_position)
 	foe.add_fear(0.3)
 	var kill_chance := Balance.STRIKE_KILL_CHANCE * (Balance.BLOODLUST_KILL if is_frenzied() else 1.0)
+	if arms == Jobs.Arms.BOW:
+		kill_chance *= Balance.ARCHER_MELEE
+	_wound(foe, kill_chance)
+
+
+## A blow or an arrow that may kill [param foe], with [param kill_chance].
+func _wound(foe: Villager, kill_chance: float) -> void:
 	if _rng.randf() >= kill_chance:
 		return
 	if foe.shrug_off_blow():
@@ -2009,6 +2083,9 @@ func tick(delta: float) -> void:
 				_tick_building(delta)
 				return
 			if job == Jobs.Job.SOLDIER:
+				if work_target is ArcheryRange:
+					_practise(work_target as ArcheryRange, delta)
+					return
 				_face(work_target.global_position + work_target.global_basis.z * 20.0)
 				return  # Drilling.
 			if job == Jobs.Job.WORSHIPPER or job == Jobs.Job.CELEBRANT:

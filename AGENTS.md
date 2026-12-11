@@ -256,7 +256,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-26 · Sound effects
-- **Status:** done (47 mastered Ogg Vorbis cues, including seven seamless loops); twenty-six new rows open (`soul`, `summon`, `banish`, `quake`, `fissure`, `eruption`, `bomb`, `steam`, `ritual_flare`, `blood_moon`, `hope_breaks`, `curse_barren`, `curse_ill_luck`, `curse_madness`, `anoint`, `avatar_rise`, `avatar_stomp`, `avatar_roar`, `avatar_dissolve`, `chant_loop`, `drum_loop`, `sermon_loop`, `homily_loop`, `bleat`, `stampede`, `slap`, still synthesised placeholders)
+- **Status:** done (47 mastered Ogg Vorbis cues, including seven seamless loops); twenty-seven new rows open (`soul`, `summon`, `banish`, `quake`, `fissure`, `eruption`, `bomb`, `steam`, `ritual_flare`, `blood_moon`, `hope_breaks`, `curse_barren`, `curse_ill_luck`, `curse_madness`, `anoint`, `avatar_rise`, `avatar_stomp`, `avatar_roar`, `avatar_dissolve`, `chant_loop`, `drum_loop`, `sermon_loop`, `homily_loop`, `bleat`, `stampede`, `slap`, `bow`, still synthesised placeholders)
 - **Slots:** `assets/audio/sfx/<name>.ogg` (or `.wav`), one file per name below. Every slot already has a synthesised placeholder, so they can be replaced one at a time, in any order.
 - **Direction:** follow the bible's "Sound" section: small, dry, handmade sounds for the mortals; enormous and slightly ridiculous for the god; real screams when villagers burn or fall; saccharine for the good god; wooden tines for the interface.
 - **Format:** Ogg Vorbis (quality 5 or better) or 16-bit WAV, mono, 44.1 or 48 kHz. Peaks at −1 dBFS at most. Trim silence at the start so sounds land on cue. Loops (`_loop`) must loop seamlessly with no click at the seam. One-shots don't loop.
@@ -313,6 +313,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 | `bleat` | about 0.6 s | A goat: a nasal, wobbling "meh-eh-eh". Played when one is grabbed, killed or sick, so it must not tire; the game varies its pitch. **Open.** |
 | `stampede` | about 3 s | A herd of goats stampeding: a thudding rush of hooves that swells and runs off, with a panicked bleat or two in it. **Open.** |
 | `slap` | about 0.7 s | The evil hand slapping the good god's hand out of the sky: a vast, fleshy smack, and a bright chime knocked out of it. Comic, a little petty. Heard where it happens. **Open.** |
+| `bow` | about 0.4 s | An arrow loosed: the twang of a bowstring and a short hiss of the shaft. Played for every arrow, practice included, so it must not tire; quiet. **Open.** |
 | `birth` | 0.6 s | A child arriving: a small pop and a bright tine. |
 | `fireball` | 0.7 s | A fireball igniting in the hand: a rising, roaring whoosh. |
 | `explosion` | 2.0 s | A fireball bursting: a heavy boom with a long tail. |
@@ -715,6 +716,18 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **How the game uses it:** it hovers about 5.5 m over the place where its god works a miracle, comes down from 45 m in 0.7 s and rises back in 0.8 s, and is hidden the rest of the time. When the player slaps it, the game spins it as it flies up. Up to three good gods' hands can be in the sky (one per good village).
 - **Materials:** standard PBR; a faint emission on the gold is welcome.
 - **Budget:** see the bible (god hand row).
+
+### WI-49 · Archers and the archery range
+- **Status:** open
+- **Asked for by Magpie (2026-12-11):** more soldier types and more buildings (design, "Spending people", Archers; bible log). Archers train at an archery range, practise on its butts and shoot arrows at raiders and rivals. Everything has a procedural placeholder (`ArcheryRange.make_visual`, `VillagerModel._make_bow`, `Arrow._make_visual`). The sound is the WI-26 row `bow`.
+- **Slot:** `assets/models/buildings/archery_range.glb`
+- **The range (`archery_range.glb`):**
+  - What: a strip of trodden red earth with three straw butts along the back (−Z), each a fat drum of bound straw with painted rings (ochre and the god's red), a white clay shooting line along the front (+Z), and a small reed shade on bark posts at one end (+X) with a rack of bows and a jar of arrows. Martial and a little ridiculous, like the barracks (WI-22).
+  - Footprint 10 × 7 m (long side along X), origin at ground level in the centre, facing −Z. The butts stand at x = −2.8, 0, +2.8 m, z = −2.7 m, their centres 1.1 m up. Archers stand in a row 1.6 m in front of the +Z edge, so keep that clear.
+  - The collision is the footprint, 2.6 m tall. Keep the shade's roof a separate mesh or node named `roof` (it can fall in, WI-45). It burns and breaks: standard PBR materials only.
+  - Budget: see the bible (small building row).
+- **Villager (WI-06), two new meshes:** a `bow` mesh rigged to the left hand (a plain self bow about 1.3 m long, dark wood with a fibre string) shown on archers, and a `torch` mesh rigged to the right hand (a bound reed torch about 0.8 m long, its head blackened) for the coming torchbearers (design step 46). The game hides both by default and shows one in place of the spear. A `shoot` clip (drawing over about 2 s and loosing at the end, looping) is welcome; say so here and it will replace `strike` for archers.
+- **The arrow (proposal):** the placeholder is a dark shaft with a pale flight, drawn about 1.3 m long so it reads from the high camera. If you want to model it, propose `assets/models/villagers/arrow.glb` here (origin at its middle, pointing along −Z) and it will be wired in.
 
 ### Coming later (not ready yet)
 Further miracle effects and the rest of the interface art (menus, panels, the end screen). Each gets a work item with a slot and specs once its system exists in code.

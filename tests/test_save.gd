@@ -41,7 +41,8 @@ func _summary(data: Dictionary) -> Dictionary:
 				sick += 1
 			if p.undead:
 				undead += 1
-			jobs[p.job] = jobs.get(p.job, 0) + 1
+			var trade := "%d/%d" % [p.job, p.get("arms", 0)]
+			jobs[trade] = jobs.get(trade, 0) + 1
 		var prophets: Array = []
 		for p: Dictionary in village.people:
 			if p.get("prophet", 0) > 0:
@@ -69,6 +70,13 @@ func test_round_trip_rebuilds_the_same_world() -> void:
 	var curse_script: GDScript = load("res://scripts/miracles/curse.gd")
 	curse_script.lay(0, home.houses()[1], 200.0)
 	curse_script.lay(1, home.villagers[5], 100.0)
+	var archery: Node3D = home.build_now(BuildingDefs.Kind.RANGE, home.storehouse.global_position + Vector3(-30, 0, -10))
+	var archers := 0
+	for v in home.villagers:
+		if archers == 0 and v.is_alive() and not v.female and not v.is_child and home.villagers.find(v) not in [2, 3, 4, 5, 6]:
+			if Jobs.give_order(v, archery, archery.global_position) == Jobs.Job.SOLDIER:
+				archers += 1
+	check(archers == 1, "an archer is trained")
 	var prophet_script: GDScript = load("res://scripts/sim/prophet.gd")
 	check(prophet_script.anoint(home.villagers[6], false) != null, "a prophet is anointed")
 	check(prophet_script.anoint(main.rival.villagers[0], true) != null, "and the good god's")

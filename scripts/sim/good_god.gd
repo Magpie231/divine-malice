@@ -44,6 +44,9 @@ var _mission_age := 0.0
 ## The missionary's own job, to go back to afterwards.
 var _home_job := Jobs.Job.NONE
 var _home_center := Vector3.ZERO
+## The share of its defenders it hands bows rather than spears (later good
+## gods field archers: Balance.SUCCESSOR_ARCHERS).
+var archer_share := 0.0
 ## The god's own hand, which comes down to show where it works.
 var hand: GoodHand
 
@@ -237,6 +240,17 @@ func defenders() -> Array[Villager]:
 	return list
 
 
+## What the next defender is handed: a bow while fewer than
+## [member archer_share] of the defenders have one, otherwise a spear.
+func next_arms() -> Jobs.Arms:
+	var all := defenders()
+	var bows := 0
+	for v in all:
+		if v.arms == Jobs.Arms.BOW:
+			bows += 1
+	return Jobs.Arms.BOW if bows < roundi(archer_share * all.size()) else Jobs.Arms.SPEAR
+
+
 ## How many defenders the village wants: a share of its adults.
 func army_target() -> int:
 	var most := Balance.GOOD_ARMY_MAX + Balance.THREAT_ARMY * floori(threat_level())
@@ -290,6 +304,7 @@ func train_defender() -> Villager:
 	var trade := chosen.job
 	var trade_center := chosen.work_center
 	chosen.set_job(Jobs.Job.SOLDIER, guard_post(defenders().size()))
+	chosen.arm_with(next_arms())
 	if trade in [Jobs.Job.FARMER, Jobs.Job.FISHER]:
 		_hand_over(trade, trade_center)
 	Settlement.tell(settlement, Quips.good_recruit(chosen.villager_name))

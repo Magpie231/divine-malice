@@ -246,6 +246,7 @@ static func _type_of(building: Node3D) -> String:
 	if building is LumberCamp: return "camp"
 	if building is Quarry: return "quarry"
 	if building is GoatPen: return "pen"
+	if building is ArcheryRange: return "range"
 	return ""
 
 
@@ -265,7 +266,7 @@ static func _capture_people(village: Settlement, villages: Array, id: Callable) 
 		var entry := {
 			"id": id.call(v), "name": v.villager_name, "female": v.female, "child": v.is_child, "age": v.age, "lifespan": v.lifespan, "bereaved": v.bereaved.duplicate(),
 			"at": p, "yaw": v.rotation.y, "alive": v.is_alive(), "cause": v.cause_of_death, "dead_for": v.dead_for,
-			"job": v.job, "center": v.work_center, "target": id.call(v.work_target),
+			"job": v.job, "arms": v.arms, "center": v.work_center, "target": id.call(v.work_target),
 			"home": id.call(v.home) if v.has_home() else -1, "sickbed": id.call(v.sickbed),
 			"hunger": v.hunger, "rations": v.rations, "fear": v.fear, "despair": v.despair, "hope": v.hope, "broken": v.broken,
 			"prophet": (2 if Prophet.of(v).good else 1) if Prophet.of(v) else 0,
@@ -330,6 +331,7 @@ static func _capture_good_god(god: GoodGod, _id: Callable) -> Dictionary:
 		"heal": god._heal_timer, "rain": god._rain_timer, "mission": god._mission_timer, "train": god._train_timer,
 		"raid": god._raid_timer, "raids_sent": god.raids_sent, "threat": god._announced_threat, "plan": god._plan_timer,
 		"prophet": god._prophet_timer, "prophet_cooldown": god._prophet_cooldown, "had_prophet": god._had_prophet,
+		"archers": god.archer_share,
 	}
 
 
@@ -448,6 +450,7 @@ static func restore(main: Node, data: Dictionary) -> void:
 		god._prophet_timer = g.get("prophet", Balance.GOOD_PROPHET_CHECK)
 		god._prophet_cooldown = g.get("prophet_cooldown", 0.0)
 		god._had_prophet = g.get("had_prophet", false)
+		god.archer_share = g.get("archers", 0.0)
 	_restore_fire(data.get("fire", []), nodes)
 	_restore_curses(data.get("curses", []), nodes)
 	_restore_plague(data.get("plague", {}), nodes)
@@ -568,6 +571,8 @@ static func _make_building(village: Settlement, b: Dictionary) -> Node3D:
 			building = Quarry.new()
 		"pen":
 			building = GoatPen.new()
+		"range":
+			building = ArcheryRange.new()
 		_:
 			return null
 	building.transform = village.global_transform.affine_inverse() * (b.at as Transform3D)
@@ -656,7 +661,9 @@ static func _join_person(v: Villager, p: Dictionary, nodes: Dictionary) -> void:
 	var target: Node3D = nodes.get(int(p.target)) as Node3D
 	var job: Jobs.Job = p.job
 	if job != Jobs.Job.NONE:
+		v.arms = int(p.get("arms", Jobs.Arms.SPEAR)) as Jobs.Arms
 		v.set_job(job, p.center, target)
+		v.arm_with(int(p.get("arms", Jobs.Arms.SPEAR)) as Jobs.Arms)
 	else:
 		v.work_center = p.center
 	if p.broken:

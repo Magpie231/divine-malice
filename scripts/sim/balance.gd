@@ -492,6 +492,9 @@ const SUCCESSOR_DEFENDERS := 2
 const SUCCESSOR_BELIEF := 60.0
 const SUCCESSOR_FOOD := 40
 const SUCCESSOR_DEVOTION := 0.08
+## The share of each good god's defenders that carry bows, by arrival:
+## Olumbeni none, Ademora a third, Kesuwe half.
+const SUCCESSOR_ARCHERS := [0.0, 0.34, 0.5]
 ## The most belief a good god hoards: enough for about twenty shields.
 const GOOD_BELIEF_MAX := 200.0
 ## A good village's devotion to start with, and how much each praying
@@ -630,6 +633,20 @@ const SOLDIER_SPEED := 1.7
 const STRIKE_REACH := 1.6
 const STRIKE_TIME := 1.0
 const STRIKE_KILL_CHANCE := 0.5
+## Archers (the archery range, RANGE_ARCHERS at a time): they stop and shoot
+## at anyone within ARCHER_RANGE, an arrow every ARCHER_DRAW_TIME seconds,
+## flying at ARROW_SPEED and killing with ARCHER_KILL_CHANCE when it lands.
+## Caught within a spear's reach they have only a knife: their blows kill
+## ARCHER_MELEE as often as a spear's.
+const RANGE_WOOD := 90
+const RANGE_STONE := 30
+const RANGE_BUILD_TIME := 24.0
+const RANGE_ARCHERS := 6
+const ARCHER_RANGE := 16.0
+const ARCHER_DRAW_TIME := 2.2
+const ARROW_SPEED := 24.0
+const ARCHER_KILL_CHANCE := 0.3
+const ARCHER_MELEE := 0.3
 ## How far from the point they were sent to raiders look for victims,
 ## and how far they will chase from where they stand.
 const RAID_RADIUS := 35.0
@@ -741,7 +758,7 @@ const LIGHTNING_STRUCTURE_DAMAGE := 0.15
 const MAX_DEBRIS := 220
 const DEBRIS_LIFETIME := 30.0
 ## Toughness of each building, relative to a house.
-const TOUGHNESS := {"house": 1.0, "nursery": 1.1, "pest_house": 0.8, "barracks": 1.6, "storehouse": 2.0, "altar": 3.0, "temple": 4.0, "well": 1.5, "idol": 2.0, "camp": 0.9, "quarry": 3.0}
+const TOUGHNESS := {"house": 1.0, "nursery": 1.1, "pest_house": 0.8, "barracks": 1.6, "storehouse": 2.0, "altar": 3.0, "temple": 4.0, "well": 1.5, "idol": 2.0, "camp": 0.9, "quarry": 3.0, "range": 1.0}
 ## Mending: integrity restored per second of a builder's work, and the wood
 ## each tenth of a building's integrity costs.
 const REPAIR_RATE := 0.04
