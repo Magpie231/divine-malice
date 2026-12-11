@@ -6,6 +6,8 @@ extends Node3D
 ## time of day with it (see DayNight).
 ## Double-clicking the ground flies the camera there. A villager set down
 ## gently takes the job of whatever they land next to.
+## Gestures (roadmap 61, see Gestures): Z slaps whoever is under the hand,
+## F flicks them (or a goat or a rock) across the ground, and G points.
 
 enum Mode { HOVER, HOLDING, DRAGGING_LAND, HOLDING_SKY }
 
@@ -64,6 +66,23 @@ var _shadow: MeshInstance3D
 ## The sparkling mark on the ground where the hand points (Effects.hand_pointer).
 var _pointer_fx: Node3D
 var _pointer_active := 0.0
+## The gesture under way (or -1), how long it has run, where it is aimed,
+## at whom, along which way, and whether its blow has landed yet.
+var gesture := -1
+var _gesture_time := 0.0
+var _gesture_at := Vector3.ZERO
+var _gesture_target: Grabbable = null
+var _gesture_along := Vector3.FORWARD
+var _gesture_struck := false
+var _gesture_cooldown := 0.0
+
+## Each gesture's length, and when in it the blow lands (seconds).
+const GESTURE_TIMES := {
+	Gestures.Kind.SLAP: [0.5, 0.22],
+	Gestures.Kind.FLICK: [0.55, 0.3],
+	Gestures.Kind.POINT: [1.0, 0.4],
+}
+const GESTURE_NAMES := {Gestures.Kind.SLAP: "slap", Gestures.Kind.FLICK: "flick", Gestures.Kind.POINT: "point"}
 
 
 func _ready() -> void:
@@ -193,6 +212,7 @@ func _set_down(thing: Grabbable, point: Vector3) -> void:
 
 
 func _process(delta: float) -> void:
+	_gesture_cooldown = maxf(_gesture_cooldown - delta, 0.0)
 	if god_camera == null:
 		return
 	var mouse := get_viewport().get_mouse_position()
@@ -220,6 +240,8 @@ func _process(delta: float) -> void:
 		Mode.HOLDING_SKY:
 			curl = 0.9
 	var goal := pointer + Vector3.UP * lift * hand_scale
+	if gesture >= 0:
+		goal = _gesture_goal(delta)
 	if pointer_in_sky or mode == Mode.HOLDING_SKY:
 		# Reaching up into the sky: out along the view, beyond the land.
 		var cam := god_camera.camera
@@ -255,8 +277,88 @@ func _physics_process(delta: float) -> void:
 		gathered[k].follow(hp + gather_offset(k) * clampf(hand_scale, 0.6, 2.5))
 
 
+## Starts gesture [param kind] at the pointer, if the hand is free and
+## rested. Returns whether it began.
+func begin_gesture(kind: int) -> bool:
+	if mode != Mode.HOVER or gesture >= 0 or _gesture_cooldown > 0.0 or pointer_in_sky:
+		return false
+	gesture = kind
+	_gesture_time = 0.0
+	_gesture_struck = false
+	_gesture_at = pointer
+	_gesture_target = null
+	var reach := Balance.GESTURE_REACH * hand_scale
+	match kind:
+		Gestures.Kind.SLAP:
+			_gesture_target = hover_target as Villager
+			if _gesture_target == null:
+				_gesture_target = Gestures.villager_near(get_tree(), pointer, reach)
+		Gestures.Kind.FLICK:
+			_gesture_target = hover_target if hover_target and not (hover_target is Cloud) else Gestures.villager_near(get_tree(), pointer, reach)
+	if _gesture_target:
+		_gesture_at = _gesture_target.global_position
+	# The blow goes the way the hand is moving, or else away from the camera.
+	var moving := estimate_velocity(_history)
+	moving.y = 0.0
+	if moving.length() > 3.0 * hand_scale:
+		_gesture_along = moving.normalized()
+	elif god_camera and god_camera.camera:
+		_gesture_along = -god_camera.camera.global_basis.z
+	_model.play_gesture(GESTURE_NAMES[kind], GESTURE_TIMES[kind][0])
+	return true
+
+
+## Where the hand goes during a gesture: up to wind up, down to strike.
+func _gesture_goal(delta: float) -> Vector3:
+	_gesture_time += delta
+	var times: Array = GESTURE_TIMES[gesture]
+	var t := _gesture_time / float(times[0])
+	if _gesture_target and is_instance_valid(_gesture_target) and not _gesture_struck:
+		_gesture_at = _gesture_target.global_position
+	var lift := hover_height
+	match gesture:
+		Gestures.Kind.SLAP:
+			# Raised, then brought down flat on them, then back.
+			lift = lerpf(hover_height * 1.6, 0.5, smoothstep(0.25, 0.44, t)) if t < 0.5 else lerpf(0.5, hover_height, smoothstep(0.5, 1.0, t))
+		Gestures.Kind.FLICK:
+			lift = lerpf(hover_height, 0.7, smoothstep(0.0, 0.4, t)) if t < 0.6 else lerpf(0.7, hover_height, smoothstep(0.6, 1.0, t))
+		Gestures.Kind.POINT:
+			lift = hover_height * lerpf(1.0, 1.5, sin(clampf(t, 0.0, 1.0) * PI))
+	if not _gesture_struck and _gesture_time >= float(times[1]):
+		_gesture_struck = true
+		_strike_gesture()
+	if _gesture_time >= float(times[0]):
+		gesture = -1
+		_gesture_cooldown = Balance.GESTURE_COOLDOWN
+	# The flat of the hand lands a little behind its fingertips' line.
+	return _gesture_at - _gesture_along * 0.6 * hand_scale + Vector3.UP * lift * hand_scale
+
+
+func _strike_gesture() -> void:
+	var target := _gesture_target if is_instance_valid(_gesture_target) else null
+	match gesture:
+		Gestures.Kind.SLAP:
+			if target is Villager:
+				Gestures.slap(target, _gesture_along)
+			else:
+				Sound.play(&"smack", _gesture_at, -8.0)  # Slapping the dirt.
+		Gestures.Kind.FLICK:
+			if target:
+				Gestures.flick(target, _gesture_along)
+			else:
+				Sound.play(&"flick", _gesture_at, -8.0)
+		Gestures.Kind.POINT:
+			Gestures.point(get_tree(), _gesture_at, Settlement.player)
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("hand_primary"):
+	for action: String in ["gesture_slap", "gesture_flick", "gesture_point"]:
+		if event.is_action_pressed(action):
+			var kind: int = {"gesture_slap": Gestures.Kind.SLAP, "gesture_flick": Gestures.Kind.FLICK, "gesture_point": Gestures.Kind.POINT}[action]
+			if begin_gesture(kind):
+				get_viewport().set_input_as_handled()
+			return
+	if event.is_action_pressed("hand_primary") and gesture < 0:
 		var button := event as InputEventMouseButton
 		if button and button.double_click and mode == Mode.HOVER:
 			god_camera.fly_to(pointer)

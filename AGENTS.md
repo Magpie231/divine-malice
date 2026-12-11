@@ -94,12 +94,17 @@ Each item below has a slot path: when the file appears at that path, the game us
 - Commit the source `.glb` and textures. If you can't run Godot, don't worry about `.import` files; they are generated the next time the project is opened.
 
 ### WI-01 · The god hand
-- **Status:** done (rigged left hand with a one-second curl clip)
+- **Status:** done (rigged left hand with a one-second curl clip); gesture clips open (`slap`, `flick`, `point`, roadmap 61)
 - **Slot:** `assets/models/hand/god_hand.glb`
 - **What:** the player's left hand, the game's cursor and main character. Gaunt and clawed, with menace and some comedy.
 - **Orientation:** a left hand, palm down, fingers pointing along −Z, thumb on +X, forearm rising back and up towards +Z. Origin at the centre of the palm.
 - **Size:** palm about 1.7 m wide. The whole hand is about 4.5 m from wrist to fingertip. The game scales it with zoom.
-- **Rig and animation:** include an `AnimationPlayer` with an animation named `curl`. At 0 s the hand is flat and relaxed; at 1 s it is a closed grabbing fist. The game scrubs through it rather than playing it. Later animations (pinch, point, slap) will be added here.
+- **Rig and animation:** include an `AnimationPlayer` with an animation named `curl`. At 0 s the hand is flat and relaxed; at 1 s it is a closed grabbing fist. The game scrubs through it rather than playing it.
+- **Gesture clips (roadmap 61, open):** three more clips in the same `AnimationPlayer`, played once (the game stretches each to its own length and moves the whole hand itself: up, down to the target and back), each starting and ending on the relaxed `curl` 0 s pose so it blends back:
+  - `slap` (0.5 s in the game): the hand cocked back at the wrist, fingers up, then brought down flat and hard, the palm landing at about 0.22 s with a little follow-through and the fingers splaying on impact, then relaxing.
+  - `flick` (0.55 s): the index finger hooked behind the thumb, the tension held, then snapped out straight at about 0.3 s, the other fingers loosely curled.
+  - `point` (1 s): the index finger extended and the others and the thumb curled in, the wrist tipping the fingertip down towards the ground at about 0.4 s, held, then easing back. Accusing and a little theatrical.
+  - Fidelity: the 2003–2004 target; anticipation and follow-through, the knuckles and tendons moving. Without them the game poses the placeholder's fingers in code and scrubs `curl` on the artist's model.
 - **Budget:** see the bible (god hand row).
 
 ### WI-02 · Trees
@@ -265,7 +270,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-26 · Sound effects
-- **Status:** done (84 mastered 48 kHz mono cues, including the 37 miracle, creature and village-life additions); new rows open (`arena_cheer`, `prison_gate`; still synthesised placeholders)
+- **Status:** done (84 mastered 48 kHz mono cues, including the 37 miracle, creature and village-life additions); new rows open (`arena_cheer`, `prison_gate`, `smack`, `flick`, `point`; still synthesised placeholders)
 - **Slots:** `assets/audio/sfx/<name>.ogg` (or `.wav`), one file per name below. Every slot already has a synthesised placeholder, so they can be replaced one at a time, in any order.
 - **Direction:** follow the bible's "Sound" section: small, dry, handmade sounds for the mortals; enormous and slightly ridiculous for the god; real screams when villagers burn or fall; saccharine for the good god; wooden tines for the interface.
 - **Format:** Ogg Vorbis (quality 5 or better) or 16-bit WAV, mono, 44.1 or 48 kHz. Peaks at −1 dBFS at most. Trim silence at the start so sounds land on cue. Loops (`_loop`) must loop seamlessly with no click at the seam. One-shots don't loop.
@@ -331,6 +336,9 @@ Each item below has a slot path: when the file appears at that path, the game us
 | `wings` | about 1.5 s | A flock of birds taking off in fright: a burst of many wings flapping that thins as they rise, with two or three harsh calls. |
 | `laugh` | about 1.2 s | A small crowd laughing at a story: three or four voices, men and women, "ha-ha-ha" out of step with each other. Warm, a little silly, quiet; it plays at a show every ten seconds or so, so it must not tire. |
 | `arena_cheer` | about 1.8 s | The crowd round the arena roaring at a blow landed: a dozen voices, men and women, a ragged "hey!" or "ha!" out of step over a rush of shouting, swelling and falling away. Played at every hit and louder at the kill, so it must not tire; bloodthirsty fairground, not a stadium. **Open.** |
+| `smack` | about 0.5 s | The god slapping a follower: a big, flat, fleshy crack and a small thud of them going over. Smaller and drier than `slap` (the swat of the good hand); comic, never painful-sounding. Played often, so it must not tire. **Open.** |
+| `flick` | about 0.45 s | A vast fingernail flicked: a sharp snap and a short whoosh as someone goes tumbling. Quick and contemptuous. **Open.** |
+| `point` | about 1.2 s | The god singling something out: the sky leaning in, a low hum rising, and a soft, ominous knock at the end. Heard where it points; quiet, unsettling. **Open.** |
 | `prison_gate` | about 1.1 s | The prison's stockade gate: a heavy wooden creak as it swings, a slam, and a bar dropped across it. Played as someone is locked up, let out or broken out; quiet, grim and a little final. **Open.** |
 | `birth` | 0.6 s | A child arriving: a small pop and a bright tine. |
 | `fireball` | 0.7 s | A fireball igniting in the hand: a rising, roaring whoosh. |

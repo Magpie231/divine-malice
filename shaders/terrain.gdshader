@@ -113,8 +113,11 @@ void fragment() {
 		vec2 centre = c.xy - sun_slope * (cloud_altitude - y);
 		// The variation pattern ragged the edge so it isn't a perfect disc.
 		float d = length(world_pos.xz - centre) + (v - 0.5) * c.z * 0.5;
-		lit *= 1.0 - c.w * smoothstep(c.z, c.z * 0.35, d);
+		lit *= 1.0 - c.w * smoothstep(c.z * 1.1, c.z * 0.2, d);
 	}
+	// Overlapping clouds deepen the shade only so far: the shadow takes the
+	// sun, not the sky's light, so it never goes to a black pit.
+	lit = max(lit, 0.6);
 	// Frost settles on the flat and the open first, patchy with the variation.
 	// Fine grain from the near texture keeps it rime, not a blanket of snow.
 	float grain = texture(variation, world_pos.xz * 0.11).r;

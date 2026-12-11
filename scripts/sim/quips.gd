@@ -1309,3 +1309,69 @@ static func thought(key: String, fill := "", rng: RandomNumberGenerator = null) 
 	var lines: Array = THOUGHTS.get(key, THOUGHTS.idle)
 	var line: String = lines[rng.randi() % lines.size()] if rng else lines.pick_random()
 	return line % fill if line.contains("%s") else line
+
+
+# --- The god's gestures (roadmap 61) ---------------------------------------
+
+## [param villager_name] slapped by the hand; [param put_to_work] if they
+## were idle and went off to a job.
+static func slapped(villager_name: String, put_to_work: bool) -> String:
+	if put_to_work:
+		return [
+			"%s was standing about. %s has found something to do." % [villager_name, villager_name],
+			"%s has been slapped back to work. Everyone else is suddenly very busy too." % villager_name,
+		].pick_random()
+	return [
+		"You slap %s. %s works harder. Nobody asks why." % [villager_name, villager_name],
+		"%s gets a slap from the sky, and the rest of the village gets the message." % villager_name,
+		"%s has been encouraged." % villager_name,
+	].pick_random()
+
+
+## One of a good village's people slapped by the hand.
+static func slapped_rival(villager_name: String, village_name: String) -> String:
+	return [
+		"You slap %s of %s. Their god did nothing. Do write and tell them." % [villager_name, village_name],
+		"%s of %s has been slapped by a god, just not theirs." % [villager_name, village_name],
+	].pick_random()
+
+
+## [param who] flicked across the ground by the hand.
+static func flicked(who: String) -> String:
+	return [
+		"You flick %s across the field. They land, eventually." % who,
+		"%s has been flicked. It is less dignified than being thrown and nearly as quick." % who,
+		"%s goes tumbling. You didn't even need the whole hand." % who,
+	].pick_random()
+
+
+## The god pointed at a good village; [param count] soldiers set off.
+static func pointed_raid(count: int, village_name: String) -> String:
+	if count == 1:
+		return "You point at %s. A soldier follows your finger, and so will they." % village_name
+	return "You point at %s. %d soldiers follow your finger there." % [village_name, count]
+
+
+## The god pointed at a good village's building or person, and a zealot
+## went to see to it.
+static func pointed_deed(villager_name: String, what: String) -> String:
+	return [
+		"You point at a %s. %s understands exactly what you mean." % [what, villager_name],
+		"%s sees where you're pointing and goes off quietly to deal with the %s." % [villager_name, what],
+	].pick_random()
+
+
+## The god pointed at one of its own: [param villager_name] is terrified.
+static func pointed_at(villager_name: String) -> String:
+	return [
+		"You point at %s. %s would like to know what they did." % [villager_name, villager_name],
+		"The sky points at %s. Their neighbours step away from them." % villager_name,
+	].pick_random()
+
+
+## The god pointed somewhere and there was nobody to send.
+static func pointed_nobody() -> String:
+	return [
+		"You point. Nobody comes. Zealots and soldiers have places to be, apparently.",
+		"Your finger hangs over the island. There is nobody to send there.",
+	].pick_random()

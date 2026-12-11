@@ -17,7 +17,7 @@ const FADE_TIME := 8.0
 const CLOUD_SHADER := preload("res://shaders/cloud.gdshader")
 ## How much each kind darkens the ground under it (the terrain draws the
 ## shadow; see Terrain.set_cloud_shadows).
-const SHADOW_DARKNESS := [0.3, 0.42, 0.58]
+const SHADOW_DARKNESS := [0.24, 0.32, 0.4]
 
 @export var kind := Kind.PLAIN
 @export var radius := 14.0

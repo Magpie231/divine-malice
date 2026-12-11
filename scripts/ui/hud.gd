@@ -12,6 +12,8 @@ Right mouse: select a follower · drag a box to select many (Shift adds)
   . or the Idle button (top left): the next follower with nothing to do · Shift: all of them
   , or the To arms button: send an idle man to the barracks, where he is handed a spear
   U, or the Abominations button: send what the morgue has sewn to the nearest good village
+Z: slap whoever is under the hand (your own work harder) · F: flick them across the field
+G: point (a zealot or soldiers go where you point; your own are singled out)
 B: build menu (then 1, 2 … to choose, R to rotate, left click to plan it)
 C: ceremonies (then 1, 2 … to hold one): the Feast of Fear, the Blood Night,
   Anoint a Prophet (your most frightened follower preaches fear at home and among rivals)

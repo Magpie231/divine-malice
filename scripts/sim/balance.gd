@@ -1722,3 +1722,42 @@ const EXPLORE_MIN := 20.0
 const EXPLORE_MAX := 60.0
 const EXPLORE_FIND := 0.25
 const EXPLORE_FOOD := 3
+
+
+# --- The god's gestures (roadmap 61) --------------------------------------
+
+## The shortest gap between two gestures of the hand (seconds).
+const GESTURE_COOLDOWN := 0.6
+## A slap: how far the hand reaches round the pointer for someone to hit (m).
+const GESTURE_REACH := 3.0
+## The slapped work this much faster...
+const SLAP_WORK_BOOST := 1.5
+## ...for this long (seconds).
+const SLAP_SMART_TIME := 45.0
+## Fear the slap puts in the slapped, and in everyone who sees it...
+const SLAP_FEAR := 0.12
+const SLAP_WITNESS_FEAR := 0.05
+## ...within this far (m).
+const SLAP_WITNESS_RADIUS := 14.0
+## Hope a good villager loses to a slap.
+const SLAP_HOPE := 0.06
+## How hard a slap knocks them over (m/s along the ground, and up).
+const SLAP_KNOCK := 2.5
+const SLAP_KNOCK_LIFT := 2.0
+## An idle follower slapped looks for work this far round them (m).
+const SLAP_WORK_SEARCH := 40.0
+## A flick: speed along the ground and up (m/s). Gentle enough to land
+## alive (under LETHAL_IMPACT_SPEED), about 11 m away.
+const FLICK_SPEED := 10.0
+const FLICK_LIFT := 5.5
+## Fear a flick puts in the flicked, and in the onlookers.
+const FLICK_FEAR := 0.08
+const FLICK_WITNESS_FEAR := 0.02
+## A point: soldiers sent to raid where it points (the nearest of them)...
+const POINT_SOLDIERS := 3
+## ...and how far round the point it looks for something to point at (m).
+const POINT_REACH := 5.0
+## Fear of being singled out by the god's finger, and of seeing it.
+const POINT_FEAR := 0.2
+const POINT_WITNESS_FEAR := 0.03
+const POINT_WITNESS_RADIUS := 10.0

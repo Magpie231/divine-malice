@@ -505,7 +505,8 @@ func worship_multiplier(villager: Villager) -> float:
 ## How much faster [param villager] works and walks than a calm villager.
 func work_multiplier(villager: Villager) -> float:
 	var luck := Balance.CURSE_ILL_LUCK_WORK if Curse.of(villager, Curse.Kind.ILL_LUCK) else 1.0
-	return (1.0 + villager.fear * Balance.FEAR_WORK_BONUS) * luck
+	var sting := Balance.SLAP_WORK_BOOST if villager.smarting > 0.0 else 1.0
+	return (1.0 + villager.fear * Balance.FEAR_WORK_BONUS) * luck * sting
 
 
 func temple() -> Temple:

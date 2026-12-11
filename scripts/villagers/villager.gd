@@ -129,6 +129,9 @@ var _path_dest := Vector3.INF
 var awe := 0.0
 var devotion := 0.0
 var zealot := false
+## Seconds left of the sting of the god's slap (roadmap 61): they work
+## harder until it fades.
+var smarting := 0.0
 enum Deed { NONE, CUFF, BUTCHER, ARSON, KIDNAP }
 var deed := Deed.NONE
 var deed_target: Node3D
@@ -2591,6 +2594,7 @@ static func _flat(a: Vector3, b: Vector3) -> float:
 func _physics_process(delta: float) -> void:
 	if not is_held:
 		_since_handled += delta
+	smarting = maxf(smarting - delta, 0.0)
 	if state == State.DEAD:
 		# The burial grace runs only while the body lies still and untouched.
 		dead_for = 0.0 if is_held or linear_velocity.length() > 0.5 else dead_for + delta

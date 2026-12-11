@@ -51,15 +51,19 @@ func step(dt: float) -> void:
 			send(v)
 
 
-## Whether [param v] is a zealot free to go out.
-func ready_for_deed(v: Villager) -> bool:
+## Whether [param v] is a zealot free to go out, rested or not (the god's
+## pointing finger doesn't wait for them to rest).
+static func can_go(v: Villager) -> bool:
 	if not v.zealot or not v.is_alive() or v.is_child or v.undead or v.broken or v.burning or v.is_held:
 		return false
 	if v.state not in [Villager.State.IDLE, Villager.State.TO_WORK, Villager.State.WORKING]:
 		return false
-	if v.is_preacher() or v.missionary or v.aboard != null or v.is_armed_soldier():
-		return false
-	return _clock - float(_rested.get(v, -INF)) >= Balance.ZEALOT_REST
+	return not (v.is_preacher() or v.missionary or v.aboard != null or v.is_armed_soldier())
+
+
+## Whether [param v] is a zealot free to go out, and rested since the last.
+func ready_for_deed(v: Villager) -> bool:
+	return can_go(v) and _clock - float(_rested.get(v, -INF)) >= Balance.ZEALOT_REST
 
 
 ## Picks a deed for [param v] and sends them. Returns whether one was found.
