@@ -991,5 +991,30 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Fidelity:** the 2003–2004 target in the general specs: lashed stakes with frayed fibre and split bark baked to normal and AO maps, trodden earth that reads as trodden.
 - **Everything must work on the Compatibility renderer.**
 
+### WI-70 · Interface: portraits, animated icons and a hand-made frame
+- **Status:** open
+- **Asked for by Magpie (2026-12-11):** a major UI pass: an interface that scales with the resolution, portraits of the structures in the build menu, and cooler miracle icons with subtle animations (roadmap step 66; design, "Controls"; bible log). Each slot below has a placeholder in code, so the art can arrive a piece at a time, in any order.
+- **Order of work:** the miracle icons first (the player looks at the bar all game), then the build portraits, then the interface frame, then the curse and ceremony icons.
+- **Resolution:** the interface is laid out for **1600 × 900** and scaled to the window, from 1280 × 720 up to 3840 × 2160, with a UI scale option of 75% to 150% on top. So paint everything at **2×** the size it is shown at 1600 × 900 (the sizes below are already 2×), and keep strokes and outlines thick enough to survive being shown at half that.
+- **Miracle icons, animated (`assets/ui/miracles/<name>.png` and `<name>_anim.png`):**
+  - The still icons stay at WI-44's slots and names (one per miracle, now 256 × 256, the glyph filling about 80% of the square), redrawn to be bolder and richer: painted rather than flat, with a little depth (a lit edge, a shadowed underside), still in each miracle's own colour, still in the scratchy family of the sigil (WI-39) and the curse marks (WI-41), and still with a dark outline so they read on the near-black badge at about 38 px.
+  - Each may also have an animated version: `<name>_anim.png`, a flipbook sheet of **4 × 4 frames** of 256 × 256 (1024 × 1024 in all), played left to right, top to bottom, looping seamlessly at **8 frames a second** (two seconds a loop). The motion must be **subtle**: the fireball's flames licking, the bolt flickering, the rain falling a step, the miasma drifting, the hand twitching out of the grave, the souls circling, the Avatar's eyes glowing up and down. Nothing that moves the glyph's outline far, flashes or draws the eye from the island: it should read as alive, not busy. Frame 1 must match the still icon.
+  - What the game does: it plays the sheet while the miracle can be paid for, holds the still icon (dimmed) when it can't, brightens and plays it a little faster while the miracle is in hand, and adds its own short flourish (a ring and a flash in the miracle's colour) when it is cast. Without a sheet it animates the still icon in code (a slow pulse of its glow and a drift of motes).
+- **Build portraits (`assets/ui/buildings/<name>.png`):**
+  - One per building in the build menu: `house`, `field`, `temple`, `altar`, `barracks`, `nursery`, `pest_house`, `well`, `idol`, `woodcutters_camp`, `quarry`, `goat_pen`, `archery_range`, `brazier`, `granary`, `morgue`, `watchtower`, `gibbet`, `fishing_hut`, `shipyard`, `torture_pit`, `arena`, `prison`, and the monument (roadmap step 62) once its item exists.
+  - 512 × 384 PNG, opaque: a painted picture of the finished building from the game's own three-quarter camera (about 50° down, from the front-left), lit by a warm afternoon sun, on a patch of its own ground (red earth, grass, sand by the sea for the fishing hut and shipyard) that fades to the panel's dark at the edges, with one or two villagers at work for scale where it helps. It must match the building's model (WI-07 onwards), so paint it from the model.
+  - The game shows it about 128 × 96 px at 1600 × 900 beside the building's name, cost and a line on what it does, and as a small thumbnail (64 × 48 px) on the menu's buttons, so the building must fill most of the frame and read at the small size.
+  - Until a portrait exists the game renders one from the building's model in the same view.
+- **The interface frame (`assets/ui/frame/`):** a painted set for every panel and button, in one family:
+  - `panel.png` (256 × 256, nine-sliced with 48 px borders): dark, smoke-stained wood or barkcloth stretched on a frame, the edge bound in fibre with a thin line of the god's red (`#F2334D`) inside it; the middle plain and dark enough for pale text.
+  - `button.png`, `button_hover.png`, `button_pressed.png`, `button_disabled.png` (128 × 64, nine-sliced with 20 px borders): a slab of dark wood or bone with a lashed edge; hover warms the edge towards the red, pressed sinks it, disabled greys it.
+  - `badge.png` (128 × 128): the round rim the miracle and curse icons sit in, a ring of dark stone or bone with crooked notches; the game tints its inner glow with each miracle's colour.
+  - `tooltip.png` (128 × 64, nine-sliced with 16 px borders): a scrap of pale barkcloth (`#F2EBD9`, the thought bubble's paper) with a scratchy ink edge.
+  - `divider.png` (512 × 16): a crooked painted rule for between sections.
+  - Keep them flat-lit (the game adds no lighting), with the light kept out of the painting, and nothing glossy, chrome or sci-fi.
+- **Font (proposal):** a display font for headings and the feed (`assets/ui/fonts/display.ttf`), an open-licence font with a hand-cut, slightly crooked look that reads at 16 px, listed in a credits file. Propose one here; the body text stays plain for legibility.
+- **Curse and ceremony icons (`assets/ui/curses/<name>.png`, `assets/ui/ceremonies/<name>.png`):** the proposal under WI-44, now wanted. Curses: `barrenness`, `ill_luck`, `madness` (one family with their marks, WI-41). Ceremonies: one per entry in the ceremony menu (Feast of Fear, Blood Night, Anoint a Prophet; named in snake case). Same spec as the miracle icons, sheets optional.
+- **Everything must work on the Compatibility renderer.**
+
 ### Coming later (not ready yet)
 Further miracle effects and the rest of the interface art (menus, panels, the end screen). Each gets a work item with a slot and specs once its system exists in code.
