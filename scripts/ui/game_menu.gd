@@ -5,11 +5,9 @@ extends CanvasLayer
 ## hand, a building being placed); F10 always does. K opens it at the
 ## chronicle (roadmap 65), the scroll of the god's worst deeds. F9 saves to the quick
 ## slot and F12 loads it. The game also saves itself every few minutes.
-## Placeholder look, like the rest of the interface.
+## Drawn in the interface's one look (UiTheme, roadmap 66).
 
-const TEXT_COLOR := Color(0.96, 0.92, 0.86)
-const PANEL_COLOR := Color(0.07, 0.06, 0.08, 0.92)
-const ACCENT := Color(0.95, 0.2, 0.3)
+const TEXT_COLOR := UiTheme.TEXT
 ## The chronicle's barkcloth and ink (bible palette row "Chronicle").
 const BARKCLOTH := Color("#D9C7A3")
 const INK := Color("#291F24")
@@ -38,22 +36,16 @@ func _ready() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(center)
 	_panel = PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = PANEL_COLOR
-	style.border_color = ACCENT
-	style.set_border_width_all(2)
-	style.set_content_margin_all(22)
-	_panel.add_theme_stylebox_override("panel", style)
+	_panel.theme = UiTheme.theme()
 	_panel.custom_minimum_size = Vector2(420, 0)
 	center.add_child(_panel)
 	var outer := VBoxContainer.new()
 	outer.add_theme_constant_override("separation", 12)
 	_panel.add_child(outer)
-	_title = Label.new()
+	_title = UiTheme.heading("", 28)
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_title.add_theme_font_size_override("font_size", 26)
-	_title.add_theme_color_override("font_color", TEXT_COLOR)
 	outer.add_child(_title)
+	outer.add_child(UiTheme.divider())
 	_box = VBoxContainer.new()
 	_box.add_theme_constant_override("separation", 6)
 	outer.add_child(_box)
@@ -240,6 +232,7 @@ func _show_options() -> void:
 	_slider("Sound effects", "sfx")
 	_slider("Music", "music")
 	_slider("Grass", "grass")
+	_slider("Interface size", "ui_scale", Settings.UI_SCALE_MIN, Settings.UI_SCALE_MAX, true)
 	var mute := CheckButton.new()
 	mute.text = "Mute everything (M)"
 	mute.button_pressed = bool(Settings.get_value("muted"))
@@ -259,7 +252,10 @@ func _show_options() -> void:
 	_button("Back", _show_main)
 
 
-func _slider(text: String, key: String) -> void:
+## A slider for the option [param key]. With [param on_release] the
+## option is applied only when the drag ends (the interface size, which
+## would otherwise resize the menu under the mouse).
+func _slider(text: String, key: String, low := 0.0, high := 1.0, on_release := false) -> void:
 	var row := HBoxContainer.new()
 	var l := Label.new()
 	l.text = text
@@ -267,12 +263,22 @@ func _slider(text: String, key: String) -> void:
 	l.add_theme_color_override("font_color", TEXT_COLOR)
 	row.add_child(l)
 	var s := HSlider.new()
-	s.min_value = 0.0
-	s.max_value = 1.0
+	s.min_value = low
+	s.max_value = high
 	s.step = 0.05
 	s.value = float(Settings.get_value(key))
 	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	s.value_changed.connect(func(v: float) -> void: Settings.set_value(key, v))
+	if on_release:
+		var dragging := [false]
+		s.drag_started.connect(func() -> void: dragging[0] = true)
+		s.drag_ended.connect(func(_changed: bool) -> void:
+			dragging[0] = false
+			Settings.set_value(key, s.value))
+		s.value_changed.connect(func(v: float) -> void:
+			if not dragging[0]:
+				Settings.set_value(key, v))
+	else:
+		s.value_changed.connect(func(v: float) -> void: Settings.set_value(key, v))
 	row.add_child(s)
 	_box.add_child(row)
 
@@ -294,7 +300,7 @@ func _show_chronicle() -> void:
 	scroll.add_theme_font_size_override("bold_font_size", 17)
 	scroll.add_theme_color_override("default_color", INK)
 	scroll.add_theme_stylebox_override("normal", scroll_style())
-	scroll.text = chronicle_text(Chronicle.current)
+	fill_chronicle(scroll, Chronicle.current)
 	_box.add_child(scroll)
 	_button("Back", _show_main).grab_focus.call_deferred()
 	_note("K opens the chronicle at any time.", 13)
@@ -311,6 +317,31 @@ static func chronicle_text(chronicle: Chronicle) -> String:
 	for e in chronicle.newest_first():
 		out += _entry_line(e)
 	return out
+
+
+## Writes the chronicle into [param scroll] as [method chronicle_text]
+## does, with each title's badge (UiIcons, WI-75) before the lines that
+## tell of one.
+static func fill_chronicle(scroll: RichTextLabel, chronicle: Chronicle) -> void:
+	scroll.clear()
+	if chronicle == null or chronicle.entries.is_empty():
+		scroll.append_text(chronicle_text(chronicle))
+		return
+	scroll.append_text("[b]The worst of it[/b]\n")
+	for e in chronicle.worst(5):
+		_append_entry(scroll, e)
+	scroll.append_text("\n[b]Everything, the latest first[/b]\n")
+	for e in chronicle.newest_first():
+		_append_entry(scroll, e)
+
+
+static func _append_entry(scroll: RichTextLabel, e: Dictionary) -> void:
+	var key := str(e.get("key", ""))
+	var badge: Texture2D = UiIcons.title(key.trim_prefix("title_")) if key.begins_with("title_") else null
+	if badge:
+		scroll.add_image(badge, 18, 18, UiIcons.tint("title/" + key.trim_prefix("title_"), Color(0.55, 0.12, 0.18)))
+		scroll.add_text(" ")
+	scroll.append_text(_entry_line(e))
 
 
 static func _entry_line(e: Dictionary) -> String:

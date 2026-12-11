@@ -14,6 +14,16 @@ static func file_name(kind: MiracleDefs.Kind) -> String:
 	return MiracleDefs.display_name(kind).to_snake_case().replace(" ", "_") + ".png"
 
 
+## The animated version of [param kind]'s icon (WI-70): a 4 × 4 flipbook
+## sheet at <name>_anim.png, or null.
+static func sheet(kind: MiracleDefs.Kind) -> Texture2D:
+	var id := "sheet/%d" % kind
+	if not _icons.has(id):
+		var path := DIR + file_name(kind).get_basename() + "_anim.png"
+		_icons[id] = load(path) if ResourceLoader.exists(path) else null
+	return _icons[id]
+
+
 static func icon(kind: MiracleDefs.Kind) -> Texture2D:
 	if _icons.has(kind):
 		return _icons[kind]

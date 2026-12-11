@@ -43,6 +43,11 @@ var good_gods: Array[GoodGod] = []
 var _clearings: Array[Vector3] = []
 
 
+func _enter_tree() -> void:
+	# Before the interface's controls are made, so they all wear the look.
+	UiTheme.install()
+
+
 func _ready() -> void:
 	sun.rotation_degrees = Vector3(-48.0, -35.0, 0.0)
 	var fleet := Fleet.new()

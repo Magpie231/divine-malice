@@ -3,7 +3,7 @@ extends Node
 ## The curse menu (V): lists the curses the god can lay (see Curse), with
 ## their price and what they do. 1, 2, 3 takes one up in the hand, to be
 ## laid with a left click like a miracle; V, Esc or a right click puts the
-## menu away.
+## menu away. Each line has the curse's icon (UiIcons, WI-70).
 
 const TEXT_COLOR := Color(0.92, 0.88, 0.84)
 const DIM_COLOR := Color(0.55, 0.52, 0.50)
@@ -23,6 +23,7 @@ var _buttons: Array[Button] = []
 
 func _ready() -> void:
 	var layer := CanvasLayer.new()
+	layer.layer = 5  # Over the HUD.
 	add_child(layer)
 	_menu = PanelContainer.new()
 	_menu.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
@@ -33,16 +34,21 @@ func _ready() -> void:
 	layer.add_child(_menu)
 	var box := VBoxContainer.new()
 	_menu.add_child(box)
-	var title := Label.new()
-	title.text = "Curses"
-	title.add_theme_font_size_override("font_size", 18)
-	box.add_child(title)
+	box.add_child(UiTheme.heading("Curses", 20))
 	for k: int in MiracleDefs.CURSES.size():
 		var kind: MiracleDefs.Kind = MiracleDefs.CURSES[k]
 		var button := Button.new()
 		button.text = "%d   %s   (%d belief): %s" % [k + 1, MiracleDefs.display_name(kind), roundi(MiracleDefs.cost(kind)), SUMMARIES[kind]]
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.focus_mode = Control.FOCUS_NONE
+		button.icon = UiIcons.curse(k)
+		button.expand_icon = true
+		button.custom_minimum_size = Vector2(0, 48)
+		button.add_theme_constant_override("icon_max_width", 36)
+		var tint := UiIcons.tint("curse/%d" % k, MiracleDefs.color(kind).lightened(0.25))
+		for state: String in ["icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_focus_color"]:
+			button.add_theme_color_override(state, tint)
+		button.add_theme_color_override("icon_disabled_color", Color(tint, 0.4))
 		button.pressed.connect(choose.bind(kind))
 		box.add_child(button)
 		_buttons.append(button)
@@ -76,6 +82,7 @@ func _refresh() -> void:
 	for k: int in _buttons.size():
 		var affordable := belief >= MiracleDefs.cost(MiracleDefs.CURSES[k])
 		_buttons[k].add_theme_color_override("font_color", TEXT_COLOR if affordable else DIM_COLOR)
+		_buttons[k].self_modulate = Color.WHITE if affordable else Color(1, 1, 1, 0.75)
 
 
 func _unhandled_input(event: InputEvent) -> void:

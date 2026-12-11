@@ -1007,7 +1007,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-70 · Interface: portraits, animated icons and a hand-made frame
-- **Status:** open
+- **Status:** open (the game side is done, roadmap 66: every slot below is wired in and has a placeholder, so each file is picked up as it lands)
 - **Asked for by Magpie (2026-12-11):** a major UI pass: an interface that scales with the resolution, portraits of the structures in the build menu, and cooler miracle icons with subtle animations (roadmap step 66; design, "Controls"; bible log). Each slot below has a placeholder in code, so the art can arrive a piece at a time, in any order.
 - **Order of work:** the miracle icons first (the player looks at the bar all game), then the build portraits, then the interface frame, then the curse and ceremony icons.
 - **Resolution:** the interface is laid out for **1600 × 900** and scaled to the window, from 1280 × 720 up to 3840 × 2160, with a UI scale option of 75% to 150% on top. So paint everything at **2×** the size it is shown at 1600 × 900 (the sizes below are already 2×), and keep strokes and outlines thick enough to survive being shown at half that.
@@ -1029,6 +1029,10 @@ Each item below has a slot path: when the file appears at that path, the game us
   - Keep them flat-lit (the game adds no lighting), with the light kept out of the painting, and nothing glossy, chrome or sci-fi.
 - **Font (proposal):** a display font for headings and the feed (`assets/ui/fonts/display.ttf`), an open-licence font with a hand-cut, slightly crooked look that reads at 16 px, listed in a credits file. Propose one here; the body text stays plain for legibility.
 - **Curse and ceremony icons (`assets/ui/curses/<name>.png`, `assets/ui/ceremonies/<name>.png`):** the proposal under WI-44, now wanted. Curses: `barrenness`, `ill_luck`, `madness` (one family with their marks, WI-41). Ceremonies: one per entry in the ceremony menu (Feast of Fear, Blood Night, Anoint a Prophet; named in snake case). Same spec as the miracle icons, sheets optional.
+- **How the game uses them (roadmap 66):**
+  - The frame: `panel.png` and the button states are drawn as nine-slices at **half** their painted size (`UiTheme.NineBox`), so a 48 px painted border shows as 24 px. `tooltip.png` and `divider.png` likewise. `badge.png` is not drawn yet: the bar draws its own rim, and the image will replace it once it exists (say so here when it is in).
+  - Portraits: shown at 128 × 96 in the build menu's detail pane and 64 × 48 on each button. The placeholder renders lack the island's sky and grass, so a painted portrait will look richer than its neighbours until all have arrived.
+  - Season marks (WI-74) and title badges (WI-75) are white glyphs the game tints (the seasons in their own colours, the titles in a pale gold, or dried red on the chronicle's barkcloth); full-colour art is drawn untinted. The same holds for the curse and ceremony icons.
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-71 · The island's look: bushes, high cloud, rain, wind and heat
@@ -1102,4 +1106,4 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Fidelity:** the 2003–2004 target in the general specs.
 
 ### Coming later (not ready yet)
-Further miracle effects and the rest of the interface art (menus, panels, the end screen). Each gets a work item with a slot and specs once its system exists in code.
+Further miracle effects. Each gets a work item with a slot and specs once its system exists in code.

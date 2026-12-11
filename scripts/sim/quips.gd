@@ -1679,3 +1679,57 @@ static func chronicle_spy_home(villager_name: String, village: String) -> String
 
 static func chronicle_empty() -> String:
 	return "Nothing worth writing down has happened yet. Give it time."
+
+
+## One line on what a building does, for the build menu (roadmap 66).
+static func building_summary(kind: int) -> String:
+	match kind:
+		BuildingDefs.Kind.HOUSE:
+			return "Beds for four. Couples make more of your people in it, noisily."
+		BuildingDefs.Kind.FIELD:
+			return "Grows food, if someone tends it and nobody burns it."
+		BuildingDefs.Kind.TEMPLE:
+			return "Your house. Worshippers kneel before it and make belief."
+		BuildingDefs.Kind.ALTAR:
+			return "Lay a follower on it for belief. Celebrants ring it for the great miracles."
+		BuildingDefs.Kind.BARRACKS:
+			return "Grown men go in idle and come out holding spears."
+		BuildingDefs.Kind.NURSERY:
+			return "Keeps the children out of the way, so their parents can make more."
+		BuildingDefs.Kind.PEST_HOUSE:
+			return "Shuts the plague-sick away until they get better or don't."
+		BuildingDefs.Kind.WELL:
+			return "Water for the firefighters' buckets."
+		BuildingDefs.Kind.IDOL:
+			return "Your likeness, roughly. The land round it rots in your name."
+		BuildingDefs.Kind.CAMP:
+			return "Woodcutters drop their logs here rather than walk them home."
+		BuildingDefs.Kind.QUARRY:
+			return "Stone out of the ground; richer on rocky hills."
+		BuildingDefs.Kind.PEN:
+			return "Goats to breed, eat, sacrifice and throw."
+		BuildingDefs.Kind.RANGE:
+			return "Trains archers, who kill from further away."
+		BuildingDefs.Kind.BRAZIER:
+			return "Trains torchbearers: arsonists, in your service."
+		BuildingDefs.Kind.GRANARY:
+			return "Fields near it yield more."
+		BuildingDefs.Kind.MORGUE:
+			return "Morticians sew the dead (and a goat) into Abominations."
+		BuildingDefs.Kind.WATCHTOWER:
+			return "An archer watches from it and beats the drum when raiders come."
+		BuildingDefs.Kind.GIBBET:
+			return "Hang someone from it. The village will remember."
+		BuildingDefs.Kind.FISHING_HUT:
+			return "Fishers bring the sea's food in here."
+		BuildingDefs.Kind.SHIPYARD:
+			return "Builds boats to carry your people to other islands."
+		BuildingDefs.Kind.PIT:
+			return "Somebody suffers in it, loudly. The village watches and works harder."
+		BuildingDefs.Kind.ARENA:
+			return "Two men go in. One walks out a champion."
+		BuildingDefs.Kind.PRISON:
+			return "Holds captives as hostages, and your own as a warning."
+		BuildingDefs.Kind.MONUMENT:
+			return "Your likeness in stone, raised stage by stage and paid for in lives."
+	return ""
