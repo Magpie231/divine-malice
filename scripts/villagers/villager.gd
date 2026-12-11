@@ -1368,7 +1368,7 @@ func let_out_at(at: Vector3) -> void:
 	pen = null
 	in_bout = false
 	bout_wounds = 0
-	if not is_alive() or not confined():
+	if not is_alive() or not confined() or not is_inside_tree():
 		return
 	global_position = at
 	state = State.IDLE
