@@ -1,25 +1,37 @@
 extends Node
-## Music. The game asks for a mood (calm, unease or war; MusicDirector
-## decides which) or a sting (victory, defeat); each piece is the recording
-## in its slot (assets/audio/music/<name>.ogg or .wav, see WI-27 in
-## AGENTS.md) or, until one exists, a placeholder from MusicSynth. Moods
-## crossfade on the Music bus. Calm is sparse: one phrase, then a long
-## silence, then another. Unease and war loop for as long as they last.
+## Music. The game asks for a mood (MusicDirector decides which: calm,
+## night, rival, unease, plague, dread, war, or menu) or a sting (victory,
+## defeat); each piece is the recording in its slot
+## (assets/audio/music/<name>.ogg or .wav, see WI-27 in AGENTS.md) or,
+## until one exists, a placeholder from MusicSynth. Moods crossfade on the
+## Music bus. The quiet moods (calm, night, rival) are sparse: one phrase,
+## then a long silence, then another. The rest loop for as long as they
+## last.
 
 const SLOT := "res://assets/audio/music/%s.%s"
 ## Which piece plays for each mood.
-const MOODS := {&"calm": &"calm", &"unease": &"unease_loop", &"war": &"war_loop"}
+const MOODS := {
+	&"calm": &"calm", &"night": &"night", &"rival": &"rival",
+	&"unease": &"unease_loop", &"plague": &"plague_loop", &"dread": &"dread_loop", &"war": &"war_loop",
+	&"menu": &"menu_loop",
+}
+## Moods played as a phrase now and then, with silence between.
+const SPARSE: Array[StringName] = [&"calm", &"night", &"rival"]
 ## Per piece: volume (dB). The placeholders differ in loudness; so may the
 ## recordings.
-const MIX := {&"calm": -4.0, &"unease_loop": -9.0, &"war_loop": -9.0, &"victory": -5.0, &"defeat": -6.0}
-## Seconds a mood takes to fade in (war arrives faster) and out.
+const MIX := {
+	&"calm": -4.0, &"night": -1.0, &"rival": -7.0, &"unease_loop": -9.0, &"plague_loop": -5.0,
+	&"dread_loop": -6.0, &"war_loop": -9.0, &"menu_loop": -5.0, &"victory": -5.0, &"defeat": -6.0,
+}
+## Seconds a mood takes to fade in (war and dread arrive faster) and out.
 const FADE_IN := 3.0
 const FADE_IN_WAR := 1.2
 const FADE_OUT := 3.5
-## The silence between calm phrases, in seconds.
+## The silence between phrases of a sparse mood, in seconds.
 const CALM_REST_MIN := 25.0
 const CALM_REST_MAX := 55.0
-## Silence before the first calm phrase, and after a tenser mood gives way.
+## Silence before the first phrase of a sparse mood, and after a tenser
+## mood gives way.
 const CALM_FIRST_REST := 6.0
 
 ## The mood asked for (&"" for none).
@@ -56,7 +68,7 @@ func _exit_tree() -> void:
 		_make.wait_to_finish()
 
 
-## Asks for [param new_mood] (calm, unease or war; &"" for silence). The
+## Asks for [param new_mood] (one of MOODS; &"" for silence). The
 ## piece playing fades out and the new one fades in. Asking again for the
 ## same mood changes nothing.
 func set_mood(new_mood: StringName) -> void:
@@ -65,12 +77,12 @@ func set_mood(new_mood: StringName) -> void:
 	var was := mood
 	mood = new_mood
 	_fade_out_all()
-	if new_mood == &"calm":
-		# Calm comes back after a breath, not on top of the last mood's tail.
+	if new_mood in SPARSE:
+		# A quiet mood comes in after a breath, not on top of the last one's tail.
 		calm_wait = CALM_FIRST_REST if was == &"" else FADE_OUT + CALM_FIRST_REST
 		_prepare(MOODS[new_mood])
 	elif MOODS.has(new_mood):
-		_start(MOODS[new_mood], FADE_IN_WAR if new_mood == &"war" else FADE_IN)
+		_start(MOODS[new_mood], FADE_IN_WAR if new_mood in [&"war", &"dread"] else FADE_IN)
 
 
 ## Plays [param piece] (victory or defeat) once, over silence. The mood is
@@ -103,12 +115,13 @@ func _process(delta: float) -> void:
 			_fades.erase(p)
 			if f[4]:
 				p.stop()
-	if mood == &"calm":
+	if mood in SPARSE:
 		var p := _players[_active]
+		var piece: StringName = MOODS[mood]
 		if not p.playing or _fading_out(p):
 			calm_wait -= delta
-			if calm_wait <= 0.0 and _ready_to_play(&"calm"):
-				_start(&"calm", 0.5)
+			if calm_wait <= 0.0 and _ready_to_play(piece):
+				_start(piece, 0.5)
 				calm_wait = _rng.randf_range(CALM_REST_MIN, CALM_REST_MAX)
 
 

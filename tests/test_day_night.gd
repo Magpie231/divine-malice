@@ -224,3 +224,46 @@ func test_a_house_model_shows_one_variant_where_it_stands() -> void:
 				shown.append(k)
 		check(count == 1, "exactly one look shows")
 	check(shown.size() == 2 and shown[0] == shown[1], "the same spot always gets the same look")
+
+
+func _drag(sky: DayNight, hours: float) -> void:
+	sky.begin_drag(sky.sun_direction())
+	var steps := ceili(absf(hours))
+	var start := sky.hour()
+	for k: int in steps:
+		sky.drag_to(sky.sky_direction(DayNight.hour_angle(start + hours * (k + 1) / steps)), 0.1)
+	sky.end_drag()
+
+
+func test_moving_the_sky_costs_belief_and_terrifies_and_awes() -> void:
+	var w := _world()
+	var settlement: Settlement = w.settlement
+	Settlement.player = settlement
+	settlement.belief = 10.0
+	var awake := _person(settlement, Vector3(0, 5, 0), "Ayo", 1)
+	var rival := Settlement.new()
+	rival.terrain = w.terrain
+	rival.good = true
+	rival.set_physics_process(false)
+	add(rival)
+	var saint := rival.spawn_villager(Vector3(40, 5, 40), Jobs.Job.NONE, "Saint")
+	saint.set_physics_process(false)
+	var sky := _sky(12.0)
+	_drag(sky, 3.0)
+	check_near(settlement.belief, 10.0 - 3.0 * Balance.SKY_BELIEF_PER_HOUR, 0.01, "each hour of sky costs belief")
+	check_near(sky.hour(), 15.0, 0.05, "the sky moved three hours")
+	var first := awake.fear
+	check(first > 0.1, "the god's own people are terrified (%.2f)" % first)
+	check(rival.awe > 0.0, "the good village is awed")
+	check(saint.fear > 0.0, "and frightened")
+	_drag(sky, 3.0)
+	check_near(sky.hour(), 17.0, 0.05, "the sky slips once the belief runs out")
+	check(settlement.belief < Balance.SKY_BELIEF_PER_HOUR, "belief spent")
+	check(awake.fear - first < first, "the second time frightens them less")
+	sky.jaded = 0.0
+	settlement.belief = 100.0
+	awake.fear = 0.0
+	awake.indoors = true
+	_drag(sky, 2.0)
+	check(awake.fear == 0.0, "those indoors don't see it")
+	awake.indoors = false

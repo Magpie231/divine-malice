@@ -10,13 +10,18 @@ class_name MusicSynth
 const RATE := SfxSynth.RATE
 ## Every piece the game asks for. Names ending in _loop loop seamlessly;
 ## the others play once.
-const NAMES: Array[StringName] = [&"calm", &"unease_loop", &"war_loop", &"victory", &"defeat"]
+const NAMES: Array[StringName] = [
+	&"calm", &"night", &"rival", &"unease_loop", &"plague_loop", &"dread_loop", &"war_loop",
+	&"menu_loop", &"victory", &"defeat",
+]
 
 ## The island's scale: five steps, a little wide of anything familiar.
 const SCALE: Array[float] = [1.0, 1.13, 1.27, 1.5, 1.69]
 ## Unease bends it: a narrow second and a tritone.
 const SCALE_UNEASE: Array[float] = [1.0, 1.06, 1.27, 1.41, 1.5]
 const ROOT := 196.0
+## The good god's village sings in something sweeter and plainer.
+const SCALE_SWEET: Array[float] = [1.0, 1.125, 1.25, 1.5, 1.667]
 
 
 ## A new stream for [param piece], or null if there is no such piece.
@@ -30,6 +35,16 @@ static func make(piece: StringName) -> AudioStreamWAV:
 			return SfxSynth._stream(_unease(rng), true)
 		&"war_loop":
 			return SfxSynth._stream(_war(rng), true)
+		&"night":
+			return SfxSynth._stream(_night(rng), false)
+		&"rival":
+			return SfxSynth._stream(_rival(rng), false)
+		&"plague_loop":
+			return SfxSynth._stream(_plague(rng), true)
+		&"dread_loop":
+			return SfxSynth._stream(_dread(rng), true)
+		&"menu_loop":
+			return SfxSynth._stream(_menu(rng), true)
 		&"victory":
 			return SfxSynth._stream(_victory(rng), false)
 		&"defeat":
@@ -107,6 +122,123 @@ static func _war(rng: RandomNumberGenerator) -> PackedFloat32Array:
 			_wood(b, rng, t0 + k * beat + 0.25 * beat, _note(SCALE, riff[k] + shift, -1), 0.28)
 		if bar % 2 == 1:
 			_tine(b, t0 + 3.0 * beat, _note(SCALE, 3 + rng.randi_range(0, 1), 0), 0.22)
+	return _wrap(b, length)
+
+
+## Night: low tines, very few of them, over a hush of rattles like
+## insects, and a drum so far off it might be a heartbeat. Hushed, with
+## something watching. About 25 s.
+static func _night(rng: RandomNumberGenerator) -> PackedFloat32Array:
+	var beat := 60.0 / 52.0
+	var bars := 5
+	var b := SfxSynth._buf(bars * 4 * beat + 3.5)
+	for bar: int in bars:
+		var t0 := bar * 4 * beat
+		_low_drum(b, rng, t0, 0.18)
+		_rattle(b, rng, t0 + 1.0 * beat, 2.2, 0.035)
+		if bar == 2:
+			_tine(b, t0 + 2.0 * beat, _note(SCALE_UNEASE, 3, -1), 0.2)  # The one wrong note.
+			continue
+		var n := rng.randi_range(0, 4)
+		_tine(b, t0 + beat * 0.5, _note(SCALE, n, -1), 0.26)
+		_tine(b, t0 + beat * 2.5, _note(SCALE, n + rng.randi_range(-2, 2), -1), 0.2)
+		if bar % 2 == 1:
+			_wood(b, rng, t0 + 3.5 * beat, _note(SCALE, 0, -2), 0.12)
+	_tine(b, bars * 4 * beat, _note(SCALE, 0, -1), 0.22)
+	return b
+
+
+## The good god's village: bright little bells in a sweeter scale, a call
+## and its answer, and a tidy drum. Pleased with itself. About 18 s.
+static func _rival(rng: RandomNumberGenerator) -> PackedFloat32Array:
+	var beat := 60.0 / 96.0
+	var bars := 7
+	var b := SfxSynth._buf(bars * 4 * beat + 3.0)
+	var call: Array[int] = [0, 2, 4, 2]
+	for bar: int in bars:
+		var t0 := bar * 4 * beat
+		_log_drum(b, rng, t0, 0.18)
+		_log_drum(b, rng, t0 + 2.0 * beat, 0.12)
+		if bar % 4 == 3:
+			continue
+		var answer := bar % 2 == 1
+		for k: int in 4:
+			var step := call[k] + (1 if answer and k == 3 else 0)
+			SfxSynth._bell(b, t0 + k * beat * 0.75, _note(SCALE_SWEET, step, 1), 0.2)
+	SfxSynth._bell(b, bars * 4 * beat, _note(SCALE_SWEET, 0, 1), 0.22)
+	SfxSynth._bell(b, bars * 4 * beat + 0.02, _note(SCALE_SWEET, 4, 1), 0.14)
+	return b
+
+
+## Plague: a limping drum (three, then two), tines that wobble out of tune
+## with each other, dry little rattles like coughing, and wood falling.
+## 22 s, looping.
+static func _plague(rng: RandomNumberGenerator) -> PackedFloat32Array:
+	var beat := 60.0 / 70.0
+	var bars := 6
+	var length := bars * 5 * beat
+	var b := SfxSynth._buf(length + 2.5)
+	for bar: int in bars:
+		var t0 := bar * 5 * beat
+		for hit: float in [0.0, 1.0, 2.0]:
+			_low_drum(b, rng, t0 + hit * beat, 0.4 if hit == 0.0 else 0.25)
+		_log_drum(b, rng, t0 + 3.0 * beat, 0.18)
+		_log_drum(b, rng, t0 + 4.0 * beat, 0.14)
+		for at: float in [1.5, 1.72]:
+			_rattle(b, rng, t0 + at * beat, 0.12, 0.12)  # A cough.
+		var n := rng.randi_range(0, 3)
+		var f := _note(SCALE_UNEASE, n, 0)
+		SfxSynth._tone(b, t0 + 2.5 * beat, 1.6, f, f * 0.97, 0.12, 1.5, "sine", 0.01, 5.0)
+		SfxSynth._tone(b, t0 + 2.5 * beat, 1.6, f * 1.03, f, 0.1, 1.5, "sine", 0.01, 3.5)
+		if bar % 2 == 1:
+			for k: int in 3:
+				_wood(b, rng, t0 + (3.5 + k * 0.4) * beat, _note(SCALE_UNEASE, 3 - k, -1), 0.14)
+	return _wrap(b, length)
+
+
+## Dread: the god at its most terrible, adored and feared at once. A deep
+## spinning drone like a bullroarer, huge slow drums, rattles that swell
+## like a crowd's indrawn breath, and high tines clustered too close.
+## 20 s, looping.
+static func _dread(rng: RandomNumberGenerator) -> PackedFloat32Array:
+	var beat := 60.0 / 48.0
+	var bars := 4
+	var length := bars * 4 * beat
+	var b := SfxSynth._buf(length + 3.0)
+	# The drone: two slow swells a loop, wavering.
+	for k: int in 2:
+		var at := k * length * 0.5
+		SfxSynth._tone(b, at, length * 0.5 + 1.0, 49.0, 46.0, 0.22, 0.4, "tri", 2.5, 4.5)
+		SfxSynth._tone(b, at, length * 0.5 + 1.0, 98.5, 92.0, 0.08, 0.4, "sine", 3.0, 6.0)
+	for bar: int in bars:
+		var t0 := bar * 4 * beat
+		_low_drum(b, rng, t0, 0.75)
+		_low_drum(b, rng, t0 + 0.25 * beat, 0.4)
+		_low_drum(b, rng, t0 + 2.5 * beat, 0.5)
+		_rattle(b, rng, t0 + 1.0 * beat, 2.5, 0.09)
+		var n := rng.randi_range(1, 3)
+		for k: int in 3:
+			_tine(b, t0 + (1.5 + k * 0.12) * beat, _note(SCALE_UNEASE, n + k, 1), 0.12)
+	return _wrap(b, length)
+
+
+## The menu: the island at rest while the god thinks. A slow log-drum
+## pulse and a four-note figure on the tines, quiet enough to talk over.
+## 16 s, looping.
+static func _menu(rng: RandomNumberGenerator) -> PackedFloat32Array:
+	var beat := 60.0 / 60.0
+	var bars := 4
+	var length := bars * 4 * beat
+	var b := SfxSynth._buf(length + 2.5)
+	var figure: Array[int] = [0, 3, 2, 4]
+	for bar: int in bars:
+		var t0 := bar * 4 * beat
+		_log_drum(b, rng, t0, 0.2)
+		_log_drum(b, rng, t0 + 2.0 * beat, 0.12)
+		for k: int in 4:
+			var step := figure[k] + (1 if bar == 2 and k == 3 else 0) - (1 if bar == 3 and k == 1 else 0)
+			_tine(b, t0 + k * beat, _note(SCALE, step, 0), 0.2)
+		_wood(b, rng, t0 + 3.5 * beat, _note(SCALE, figure[bar], -1), 0.12)
 	return _wrap(b, length)
 
 

@@ -266,6 +266,7 @@ func _consume_ring(kind: MiracleDefs.Kind) -> void:
 		Effects.sacrifice(_world(), v.global_position + Vector3.UP, 0.6)
 		v.die("ritual")
 	Events.say(Quips.ritual(need, MiracleDefs.display_name(kind)))
+	Events.feel_dread(Balance.MUSIC_DREAD_GREAT)
 
 
 ## Summons a wind blowing from [param from] towards [param to]: the longer

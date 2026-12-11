@@ -327,10 +327,17 @@ Each item below has a slot path: when the file appears at that path, the game us
 **Note on the Hellfire great miracle:** its burning stones reuse the fireball model (WI-13) at 0.8 scale, with the fire effect (WI-12) trailing behind them, and each stone bursts with the explosion effect at 4.5 m. No separate asset is needed unless the reuse looks wrong.
 
 ### WI-27 · Music
-- **Status:** done (five original tracks and stings, with two seamless mood loops)
+- **Status:** in progress (five original pieces mastered, five more queued)
 - **Slots:** `assets/audio/music/<name>.ogg` (or `.wav`), one file per name below. Every slot already has a synthesised placeholder (`scripts/audio/music_synth.gd`), so they can be replaced one at a time, in any order.
 - **Direction:** follow the bible's "Sound" section on music: sparse and percussive, built on the island's own invented instruments (tuned wood, log and skin drums, tines, rattles), African-inspired but never borrowed from a real tradition's songs, and never a recognisable theme from another game. The god is malevolent and a little ridiculous; the music can smirk, but it should never sound heroic.
-- **How the game uses it:** the music follows the mood of the island (design, "Sound"). **Calm** is played sparsely: one phrase, then 25 to 55 seconds of silence, then another phrase. **Unease** and **war** loop for as long as the mood lasts, and the game crossfades between moods over about three seconds (war arrives in about one). The stings play once over silence when the game is won or lost. Everything plays on the Music bus, whose volume is in the options.
+- **How the game uses it:**
+  - The music follows the mood of the island (design, "Sound").
+  - The quiet moods (**calm**, **night** and **rival**) are played sparsely: one phrase, then 25 to 55 seconds of silence, then another phrase.
+  - **Unease**, **plague**, **dread**, **war** and the **menu** loop for as long as they last.
+  - The game crossfades between moods over about three seconds; war and dread arrive in about one.
+  - The stings play once over silence when the game is won or lost.
+  - Everything plays on the Music bus, whose volume is in the options.
+- **Direction approved on 2026-12-11:** the island's people are both in awe of their god and terrified of it.
 - **Format:** Ogg Vorbis (quality 5 or better) or 16-bit WAV, stereo welcome, 44.1 or 48 kHz. Peaks at −1 dBFS at most. Trim silence at the start. Loops (`_loop`) must loop seamlessly, including anything still ringing across the seam. Pieces that aren't loops may end on a ringing note but should fade out completely.
 - **Levels:** make pieces roughly equally loud; the game mixes them (`Music.MIX`). The calm phrase sits under the sound effects, so keep it gentle.
 - **Licences:** original work, or CC0 or another licence that allows a commercial game; list sources and licences in `assets/audio/CREDITS.md`.
@@ -339,7 +346,12 @@ Each item below has a slot path: when the file appears at that path, the game us
 |---|---|---|
 | `calm` | 25 to 45 s, one-shot | Everyday life in the god's village: a few tine or wood phrases over a soft drum, with space in it. Unhurried, faintly ominous, never sweet. Heard many times, so nothing that wears thin. |
 | `unease_loop` | 20 to 40 s, seamless loop | Something is wrong: fire, plague, a riot, a frightened village. A slow low-drum heartbeat, a shivering rattle, tines that rub against each other. |
+| `night` | 20 to 35 s, one-shot | After dark: very few low tines over a hush (rattles like insects), a drum so far off it might be a heartbeat, one wrong note. Hushed, with something watching. |
+| `rival` | 15 to 25 s, one-shot | Heard while the camera looks over the good god's village: bright little bells in a sweeter scale, a call and its answer, a tidy drum. Smug and saccharine (the bible's good god), pleased with itself. Make it a little irritating. |
+| `plague_loop` | 20 to 30 s, seamless loop | The village is sick: a limping drum (three, then two), tines wobbling out of tune with each other, dry rattles like coughs, wood falling down the scale. Queasy rather than sad. |
+| `dread_loop` | 15 to 30 s, seamless loop | The god at its most terrible: a great miracle, the sky dragged round. A deep spinning drone like a bullroarer, huge slow drums, rattles that swell like a crowd's indrawn breath, high tines clustered too close. Worship and terror at once: vast and awful, never heroic. |
 | `war_loop` | 10 to 30 s, seamless loop | Fighting: raiders, your soldiers on a raid, a Bloodlust frenzy. Driving drums, a short riff on tuned wood, rattles. Urgent rather than epic. |
+| `menu_loop` | 15 to 30 s, seamless loop | The game menu (save, load, options): the island at rest while the god thinks. A slow log-drum pulse and a short figure on the tines, quiet enough to read over. |
 | `victory` | 3 to 6 s, one-shot | The island is yours: a climbing run and one fat drum hit. Pleased with itself, not noble. |
 | `defeat` | 3 to 6 s, one-shot | Your village has nobody left: wood stumbling down the scale and a slack drum. Deflated, a little comic. |
 
@@ -385,7 +397,8 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** under 1,500 triangles. A player may build a dozen.
 
 ### WI-33 · Hut redesign
-- **Status:** open
+- **Status:** in progress (Magpie approved A, B and C)
+- **Approved concepts:** Magpie approved A, B and C on 2026-12-11. [Day, night and reference views](docs/art/house_v2/README.md).
 - **Asked for by Magpie (2026-12-11):** the huts need a full redesign: new design, model, textures, shaders and effects. At night they must show life inside, with lamplight visible through windows and holes and smoke rising from chimneys (here, smoke holes or chimneys in the village's style). This replaces the WI-09 house.
 - **Slots:**
   - Model: `assets/models/buildings/house.glb`, replacing the current one. Its textures sit beside it, named `house_<material>_<map>.png` (map: `albedo`, `normal`, `roughness`, plus `emission` where useful).

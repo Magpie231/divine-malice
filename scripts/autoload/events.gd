@@ -8,6 +8,9 @@ signal message(text: String)
 ## terror (the plague) is known everywhere for the evil god's work, so it
 ## awes a rival village even beyond the god's influence.
 signal terror(point: Vector3, amount: float, radius: float, signed: bool)
+## The god is doing something vast and terrible (a great miracle, the sky
+## turning): the music turns to dread for at least [param seconds].
+signal dread(seconds: float)
 
 
 func say(text: String) -> void:
@@ -16,3 +19,7 @@ func say(text: String) -> void:
 
 func terrify(point: Vector3, amount: float, radius: float, signed := false) -> void:
 	terror.emit(point, amount, radius, signed)
+
+
+func feel_dread(seconds: float) -> void:
+	dread.emit(seconds)

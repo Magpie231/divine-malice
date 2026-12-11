@@ -9,7 +9,10 @@ extends Node
 ## The god can grab the sky with the hand and drag it: the sun (or the
 ## moon) follows the hand round its arc, and the time of day with it.
 ## Nothing else hurries along: crops don't grow faster, nobody ages. The
-## sun simply goes where the god puts it.
+## sun simply goes where the god puts it. It costs a little belief for
+## every hour moved, and everyone awake on the island sees the sun lurch:
+## the god's own people are terrified, and a good village is awed. People
+## get used to it if it keeps happening.
 ##
 ## Weather dims and tints the light on top of this (see Weather._update_light).
 
@@ -56,6 +59,13 @@ var _east := Vector3.RIGHT
 var _drag_angle := 0.0
 var _drag_hours := 0.0
 var _drag_speed := 0.0
+## Hours of sky-moving the island has seen lately: the more, the less it
+## frightens anyone.
+var jaded := 0.0
+## Fright from the turning sky not yet handed out (it goes in lumps, so
+## people flinch).
+var _fright := 0.0
+var _broke := false
 var _was_night := false
 var _nights := 0
 var _lamp_timer := 0.0
@@ -139,6 +149,7 @@ func _process(delta: float) -> void:
 		_lamp_timer = LAMP_CHECK
 		light_lamps()
 	_drag_speed = move_toward(_drag_speed, 0.0, delta * 3.0)
+	jaded = maxf(jaded - Balance.SKY_JADED_FADE * delta, 0.0)
 	Sound.set_ambient(&"night_loop", darkness() * 0.8)
 	Sound.set_ambient(&"sky_loop", clampf(_drag_speed, 0.0, 1.0) if dragging else 0.0)
 
@@ -326,6 +337,7 @@ func begin_drag(ray: Vector3) -> void:
 	dragging = true
 	_drag_angle = _arc_angle(ray)
 	_drag_hours = 0.0
+	_broke = false
 	Sound.play(&"grab")
 
 
@@ -338,12 +350,26 @@ func drag_to(ray: Vector3, delta: float) -> void:
 	var turn := wrapf(angle - _drag_angle, -PI, PI)
 	_drag_angle = angle
 	var days := clampf(turn / TAU, -MAX_DRAG_STEP, MAX_DRAG_STEP)
-	if days == 0.0:
+	days = maxf(clock + days, 0.0) - clock
+	if days == 0.0 or _broke:
 		return
-	clock = maxf(clock + days, 0.0)
+	var hours := absf(days * 24.0)
+	var payer := Settlement.player
+	if payer and is_instance_valid(payer) and not payer.spend_belief(hours * Balance.SKY_BELIEF_PER_HOUR):
+		# Not enough belief left: the sky slips out of the hand's grip.
+		_broke = true
+		Sound.play(&"no_belief")
+		Events.say(Quips.sky_too_heavy())
+		return
+	clock += days
 	_drag_hours += days * 24.0
+	Events.feel_dread(Balance.MUSIC_DREAD_SKY)
+	_fright += hours * Balance.SKY_FEAR_PER_HOUR / (1.0 + jaded / Balance.SKY_JADED_HOURS)
+	jaded += hours
+	if _fright >= Balance.SKY_FEAR_LUMP:
+		_frighten()
 	if delta > 0.0:
-		_drag_speed = maxf(_drag_speed, absf(days * 24.0) / delta / 6.0)
+		_drag_speed = maxf(_drag_speed, hours / delta / 6.0)
 
 
 ## The hand lets go of the sky.
@@ -351,20 +377,32 @@ func end_drag() -> void:
 	if not dragging:
 		return
 	dragging = false
+	_frighten()
 	if absf(_drag_hours) >= DRAG_REMARK_HOURS:
 		Events.say(Quips.sky_moved(_drag_hours))
 	_was_night = not is_night()
 	_check_nightfall()
 
 
+## Everyone awake who can see the sky takes the fright owed so far.
+func _frighten() -> void:
+	if _fright <= 0.0 or not is_inside_tree():
+		_fright = 0.0
+		return
+	for node in get_tree().get_nodes_in_group("settlements"):
+		(node as Settlement).see_the_sky_move(_fright)
+	_fright = 0.0
+
+
 # --- Saving -------------------------------------------------------------------
 
 func capture() -> Dictionary:
-	return {"clock": clock, "nights": _nights}
+	return {"clock": clock, "nights": _nights, "jaded": jaded}
 
 
 func restore(data: Dictionary) -> void:
 	clock = float(data.get("clock", clock))
 	_nights = int(data.get("nights", 0))
+	jaded = float(data.get("jaded", 0.0))
 	_was_night = is_night()
 	_apply()
