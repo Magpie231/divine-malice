@@ -15,7 +15,7 @@ const NAMES: Array[StringName] = [
 	&"place", &"built", &"collapse", &"birth", &"crumble", &"splash",
 	&"fireball", &"explosion", &"thunder", &"cast", &"no_belief",
 	&"sacrifice", &"raise", &"blessing", &"miasma", &"freeze", &"soul", &"summon", &"banish", &"quake", &"fissure", &"eruption", &"bomb", &"steam", &"ritual_flare", &"blood_moon", &"hope_breaks", &"curse_barren", &"curse_ill_luck", &"curse_madness", &"anoint", &"avatar_rise", &"avatar_stomp", &"avatar_roar", &"avatar_dissolve",
-	&"bleat", &"stampede", &"stitch", &"abomination_roar",
+	&"bleat", &"stampede", &"stitch", &"abomination_roar", &"gibbet_creak",
 	&"strike", &"good_horn", &"war_drum", &"slap", &"bow",
 	&"click", &"message",
 	&"fire_loop", &"rain_loop", &"wind_loop", &"sea_loop", &"creak_loop",
@@ -323,6 +323,15 @@ static func make(sound: StringName) -> AudioStreamWAV:
 			_noise(b, rng, 0.02, 0.06, 0.25, 30.0, 1800.0)
 			_sweep(b, rng, 0.1, 0.32, 1300.0, 2600.0, 0.14)
 			_noise(b, rng, 0.12, 0.2, 0.1, 10.0, 600.0, 0.0, true)
+		&"gibbet_creak":
+			# Someone hanged: the drop, a rope snapping taut, and the slow
+			# creak of the arm taking the weight.
+			b = _buf(1.6)
+			_noise(b, rng, 0.0, 0.18, 0.3, 14.0, 900.0, 0.01)
+			_tone(b, 0.16, 0.12, 180.0, 90.0, 0.4, 30.0, "sine", 0.001)
+			_click(b, rng, 0.16, 0.45, 2200.0)
+			_creak(b, rng, 0.35, 0.5, 0.35)
+			_creak(b, rng, 1.0, 0.45, 0.22)
 		&"abomination_roar":
 			# An Abomination bellowing: two voices that don't agree, a man's
 			# and a goat's, through a throat sewn up wrong.

@@ -265,7 +265,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-26 · Sound effects
-- **Status:** done (47 mastered Ogg Vorbis cues, including seven seamless loops); twenty-nine new rows open (`soul`, `summon`, `banish`, `quake`, `fissure`, `eruption`, `bomb`, `steam`, `ritual_flare`, `blood_moon`, `hope_breaks`, `curse_barren`, `curse_ill_luck`, `curse_madness`, `anoint`, `avatar_rise`, `avatar_stomp`, `avatar_roar`, `avatar_dissolve`, `chant_loop`, `drum_loop`, `sermon_loop`, `homily_loop`, `bleat`, `stampede`, `slap`, `bow`, `stitch`, `abomination_roar`, still synthesised placeholders)
+- **Status:** done (47 mastered Ogg Vorbis cues, including seven seamless loops); thirty new rows open (`soul`, `summon`, `banish`, `quake`, `fissure`, `eruption`, `bomb`, `steam`, `ritual_flare`, `blood_moon`, `hope_breaks`, `curse_barren`, `curse_ill_luck`, `curse_madness`, `anoint`, `avatar_rise`, `avatar_stomp`, `avatar_roar`, `avatar_dissolve`, `chant_loop`, `drum_loop`, `sermon_loop`, `homily_loop`, `bleat`, `stampede`, `slap`, `bow`, `stitch`, `abomination_roar`, `gibbet_creak`, still synthesised placeholders)
 - **Slots:** `assets/audio/sfx/<name>.ogg` (or `.wav`), one file per name below. Every slot already has a synthesised placeholder, so they can be replaced one at a time, in any order.
 - **Direction:** follow the bible's "Sound" section: small, dry, handmade sounds for the mortals; enormous and slightly ridiculous for the god; real screams when villagers burn or fall; saccharine for the good god; wooden tines for the interface.
 - **Format:** Ogg Vorbis (quality 5 or better) or 16-bit WAV, mono, 44.1 or 48 kHz. Peaks at −1 dBFS at most. Trim silence at the start so sounds land on cue. Loops (`_loop`) must loop seamlessly with no click at the seam. One-shots don't loop.
@@ -325,6 +325,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 | `bow` | about 0.4 s | An arrow loosed: the twang of a bowstring and a short hiss of the shaft. Played for every arrow, practice included, so it must not tire; quiet. **Open.** |
 | `stitch` | about 0.5 s | A mortician at the morgue's slab: a bone needle punched through hide and the thread drawn wetly after it. Played over and over while they sew, so it must not tire; quiet, a little queasy, never gory. **Open.** |
 | `abomination_roar` | about 2 s | An Abomination bellowing: two voices that don't agree (a man's and a goat's) forced through one throat sewn up wrong. Grim and a little pathetic rather than monstrous. Same voice rule as `scream`. **Open.** |
+| `gibbet_creak` | about 1.6 s | Someone hanged on the gibbet: a short drop, a rope snapping taut, and the arm creaking slowly under the weight. Grim and quiet, never gory; no voice. **Open.** |
 | `birth` | 0.6 s | A child arriving: a small pop and a bright tine. |
 | `fireball` | 0.7 s | A fireball igniting in the hand: a rising, roaring whoosh. |
 | `explosion` | 2.0 s | A fireball bursting: a heavy boom with a long tail. |
@@ -820,6 +821,16 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **What:** a tall lookout of four leaning bark posts lashed with fibre and braced with crossed poles, a plank platform with a waist-high rail about 6 m up, a pointed reed roof over it, a ladder up the front, and a pennant in the god's red (`#F2334D`) on a pole above the roof. A stone footing round the post feet; perhaps a drum or a horn hanging from the rail, a water jar on the platform. The village's bark, fibre and reed, a little rickety and patched, the tallest thing in a young village. From the high camera it must read as a lookout, not a house or a granary: the height, the open platform and the pennant carry it.
 - **Spec:** footprint 4 × 4 m, origin at ground level in the centre, facing −Z, about 9 m to the top of the roof. The collision is a 2.6 × 9 × 2.6 m box in the middle. The watchman stands on the platform at **(0, 6, 0)** from the origin, so keep the platform's floor at 6 m and its middle clear, with the rail low enough (about 1 m) that a villager standing there shows from above and from the side. The foot of the ladder is at (0, 0, 2.2), where he arrives. Keep the roof (and the pennant pole, if it should fall with it) under a node named `roof` (WI-45). It burns, breaks and can be knocked over: standard PBR materials only.
 - **Fidelity:** the 2003–2004 target in the general specs: sculpted bark and lashings baked to normal and AO maps, round posts that read as round, frayed reed at the eaves.
+- **Budget:** see the bible (small building row).
+
+### WI-58 · Gibbet
+- **Status:** open
+- **Asked for by Magpie (2026-12-11):** a gibbet to hang followers or captives from (design, "Spending people", The gibbet; roadmap step 48; bible log). It has a procedural placeholder (`Gibbet.make_visual`). The sound is the WI-26 row `gibbet_creak`.
+- **Slot:** `assets/models/buildings/gibbet.glb`
+- **What:** a tall, blackened post of bark wood on a footing of rough stones, an arm braced out from its top along +X, a fibre rope from the arm's end, and an open cage of iron bands and wooden slats hanging from it, big enough for a standing villager. A scrap of the god's red (`#F2334D`) tied round the post; perhaps crows' droppings on the arm, a worn patch of earth beneath. Grim and simple; it should read from the high camera as a gallows-tree, not a well or a lamp post, by the arm and the cage.
+- **Spec:** footprint 3 × 3 m, origin at ground level in the centre, facing −Z, about 4.4 m to the top of the post. The post stands at (−0.3, 0, 0); the arm reaches out to x = 1.4 m. The rope meets the arm at **(1.25, 4.0, 0)**, and the hanged villager's feet are at **(1.25, 1.35, 0)**, so the cage must hold a 1.8 m villager standing there (inside about 0.85 m across, from about 1.2 to 3.4 m up). The collision is a 0.6 × 4.4 × 0.6 m box round the post. Keep the cage under a node named `cage`. A villager model hangs inside it, so leave the cage open enough to see them from above. It burns and can be knocked over: standard PBR materials only.
+- **Villager (proposal, WI-06):** a `hanged` clip for `villager.glb` (limp, head dropped forward, arms loose, feet a little apart, one pose held; about 1 s) would replace the frozen `held` frame the game uses now; say so here if you add it.
+- **Fidelity:** the 2003–2004 target in the general specs.
 - **Budget:** see the bible (small building row).
 
 ### Coming later (not ready yet)

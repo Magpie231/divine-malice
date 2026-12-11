@@ -665,6 +665,19 @@ const TORCH_NEWS_GAP := 25.0
 const ARMED_NEWS_GAP := 20.0
 ## The granary (Magpie's call): fields of its village within GRANARY_REACH
 ## metres of one yield GRANARY_YIELD times as much (several don't stack).
+## The gibbet (roadmap step 48): a villager set down on it is hanged. While
+## the body hangs (until it rots, CORPSE_LIFETIME), the village's people
+## within GIBBET_RADIUS stay at least GIBBET_FEAR afraid, and good villagers
+## there within the god's influence feel GIBBET_AWE of awe a second (scaled
+## by how much of their village is watching). The hanging itself frightens
+## like a death, GIBBET_HANG_FEAR.
+const GIBBET_WOOD := 30
+const GIBBET_STONE := 10
+const GIBBET_BUILD_TIME := 8.0
+const GIBBET_RADIUS := 25.0
+const GIBBET_FEAR := 0.3
+const GIBBET_HANG_FEAR := 0.4
+const GIBBET_AWE := 0.004
 ## The watchtower (roadmap step 47): one archer posted on top shoots enemy
 ## soldiers and raiders within WATCHTOWER_RANGE (further than from the
 ## ground), sees them coming within WATCHTOWER_SIGHT so the village's
@@ -840,7 +853,7 @@ const LIGHTNING_STRUCTURE_DAMAGE := 0.15
 const MAX_DEBRIS := 220
 const DEBRIS_LIFETIME := 30.0
 ## Toughness of each building, relative to a house.
-const TOUGHNESS := {"house": 1.0, "nursery": 1.1, "pest_house": 0.8, "barracks": 1.6, "storehouse": 2.0, "altar": 3.0, "temple": 4.0, "well": 1.5, "idol": 2.0, "camp": 0.9, "quarry": 3.0, "range": 1.0, "brazier": 2.0, "granary": 1.2, "morgue": 1.4, "watchtower": 0.9}
+const TOUGHNESS := {"house": 1.0, "nursery": 1.1, "pest_house": 0.8, "barracks": 1.6, "storehouse": 2.0, "altar": 3.0, "temple": 4.0, "well": 1.5, "idol": 2.0, "camp": 0.9, "quarry": 3.0, "range": 1.0, "brazier": 2.0, "granary": 1.2, "morgue": 1.4, "watchtower": 0.9, "gibbet": 1.0}
 ## Mending: integrity restored per second of a builder's work, and the wood
 ## each tenth of a building's integrity costs.
 const REPAIR_RATE := 0.04

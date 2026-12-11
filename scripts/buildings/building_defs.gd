@@ -3,7 +3,7 @@ class_name BuildingDefs
 ## work it takes. Construction sites, the build menu and the settlement's
 ## placement checks all read from here. Tuning numbers live in Balance.
 
-enum Kind { HOUSE, FIELD, TEMPLE, ALTAR, BARRACKS, NURSERY, PEST_HOUSE, WELL, IDOL, CAMP, QUARRY, PEN, RANGE, BRAZIER, GRANARY, MORGUE, WATCHTOWER }
+enum Kind { HOUSE, FIELD, TEMPLE, ALTAR, BARRACKS, NURSERY, PEST_HOUSE, WELL, IDOL, CAMP, QUARRY, PEN, RANGE, BRAZIER, GRANARY, MORGUE, WATCHTOWER, GIBBET }
 
 const DEFS := {
 	Kind.HOUSE: {
@@ -143,12 +143,20 @@ const DEFS := {
 		"work": Balance.WATCHTOWER_BUILD_TIME,
 		"blocks": true,
 	},
+	Kind.GIBBET: {
+		"name": "Gibbet",
+		"size": Vector2(Gibbet.SIZE.x, Gibbet.SIZE.z),
+		"height": Gibbet.SIZE.y,
+		"cost": {"wood": Balance.GIBBET_WOOD, "stone": Balance.GIBBET_STONE},
+		"work": Balance.GIBBET_BUILD_TIME,
+		"blocks": true,
+	},
 }
 
 ## The order of the build menu.
-const MENU := [Kind.HOUSE, Kind.FIELD, Kind.TEMPLE, Kind.ALTAR, Kind.BARRACKS, Kind.NURSERY, Kind.PEST_HOUSE, Kind.WELL, Kind.IDOL, Kind.CAMP, Kind.QUARRY, Kind.PEN, Kind.RANGE, Kind.BRAZIER, Kind.GRANARY, Kind.MORGUE, Kind.WATCHTOWER]
+const MENU := [Kind.HOUSE, Kind.FIELD, Kind.TEMPLE, Kind.ALTAR, Kind.BARRACKS, Kind.NURSERY, Kind.PEST_HOUSE, Kind.WELL, Kind.IDOL, Kind.CAMP, Kind.QUARRY, Kind.PEN, Kind.RANGE, Kind.BRAZIER, Kind.GRANARY, Kind.MORGUE, Kind.WATCHTOWER, Kind.GIBBET]
 ## The key shown beside each menu entry (actions build_choice_1 and on).
-const MENU_KEYS := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "`", "[", "]", "\\", ";", "'", "/"]
+const MENU_KEYS := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "`", "[", "]", "\\", ";", "'", "/", "G"]
 
 
 static func display_name(kind: Kind) -> String:
@@ -216,6 +224,8 @@ static func make_visual(kind: Kind, whitewashed := false) -> Node3D:
 			return Morgue.make_visual()
 		Kind.WATCHTOWER:
 			return Watchtower.make_visual()
+		Kind.GIBBET:
+			return Gibbet.make_visual()
 	return null
 
 
@@ -272,6 +282,8 @@ static func is_kind(building: Node, kind: Kind) -> bool:
 			return building is Morgue
 		Kind.WATCHTOWER:
 			return building is Watchtower
+		Kind.GIBBET:
+			return building is Gibbet
 	return false
 
 
@@ -315,4 +327,6 @@ static func create(kind: Kind, terrain: Terrain) -> Node3D:
 			return Morgue.new()
 		Kind.WATCHTOWER:
 			return Watchtower.new()
+		Kind.GIBBET:
+			return Gibbet.new()
 	return null

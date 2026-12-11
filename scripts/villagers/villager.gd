@@ -1157,10 +1157,32 @@ func drop_at(point: Vector3) -> void:
 	if _altar_valid():
 		# Feet at one end of the slab, so the body lies along it.
 		_place_to = _altar.to_global(Vector3(0.0, Altar.SLAB_TOP + 0.15, -0.95))
+	elif _gibbet_valid():
+		_place_to = _gibbet.feet_point()  # Up into the cage.
 	else:
 		_place_to = Vector3(point.x, terrain.height_at(point.x, point.z), point.z)
 	_timer = PLACE_TIME
 	state = State.PLACING
+
+
+# --- The gibbet ---------------------------------------------------------
+
+var _gibbet: Gibbet
+
+
+## The next gentle drop strings this villager up on [param gibbet] (or,
+## with null, doesn't).
+func hang_from(gibbet: Gibbet) -> void:
+	_gibbet = gibbet
+
+
+func _gibbet_valid() -> bool:
+	return _gibbet != null and is_instance_valid(_gibbet) and not _gibbet.is_queued_for_deletion() and not _gibbet.is_occupied()
+
+
+## Hanging dead from a gibbet: upright, limp.
+func hang() -> void:
+	_model.set_hanging()
 
 
 # --- The altar ----------------------------------------------------------
@@ -2813,6 +2835,11 @@ func _tick_placing(delta: float) -> void:
 	if _timer <= 0.0:
 		if _altar_valid():
 			_lie_on_altar()
+		elif _gibbet_valid():
+			var gibbet := _gibbet
+			_gibbet = null
+			if not gibbet.hang(self):
+				_stand_up()
 		else:
 			var reprieved := _altar != null  # Meant for an altar that has gone.
 			_altar = null

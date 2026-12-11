@@ -39,6 +39,7 @@ const BRAZIER := "res://assets/models/buildings/brazier.glb"
 const GRANARY := "res://assets/models/buildings/granary.glb"
 const MORGUE := "res://assets/models/buildings/morgue.glb"
 const WATCHTOWER := "res://assets/models/buildings/watchtower.glb"
+const GIBBET := "res://assets/models/buildings/gibbet.glb"
 const ABOMINATION := "res://assets/models/monsters/abomination.glb"
 const BUCKET := "res://assets/models/props/bucket.glb"
 ## Effect scenes (.tscn): see AGENTS.md for how each is scaled.

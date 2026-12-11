@@ -296,6 +296,16 @@ func terrify(point: Vector3, amount: float, radius: float, signed := false) -> v
 		awe = minf(awe + felt / maxf(adult_count() + child_count(), 1.0) * Balance.AWE_PER_FEAR * (1.0 - hidden) * _hope_shield(), 1.0)
 
 
+## Good villagers have seen something of the god's: [param watchers] of them,
+## each second, for [param amount] of awe at most (how much of the village
+## saw it scales it down). Hope shields against it as against fear.
+func awe_from_sight(amount: float, watchers := 1) -> void:
+	if not good or is_converted:
+		return
+	var share := float(watchers) / maxf(adult_count() + child_count(), 1.0)
+	awe = minf(awe + amount * minf(share, 1.0) * _hope_shield(), 1.0)
+
+
 ## The god has dragged the sun (or moon) across the sky: everyone awake and
 ## out of doors sees it, wherever they are, and takes up to [param amount]
 ## fear. A good village knows whose hand that was, and is awed.
@@ -1222,6 +1232,8 @@ static func building_word(node: Node) -> String:
 		return "morgue"
 	if node is Watchtower:
 		return "watchtower"
+	if node is Gibbet:
+		return "gibbet"
 	if node is Temple:
 		return "temple"
 	if node is Altar:
@@ -1761,7 +1773,8 @@ func _on_villager_died(villager: Villager, cause: String) -> void:
 		var taker := owner_of(altar)
 		altar.receive(villager, taker if taker else self, cause != "sacrificed")
 	else:
-		say(Quips.death(villager.villager_name, cause))
+		if cause != "hanged":
+			say(Quips.death(villager.villager_name, cause))  # The gibbet tells of its own.
 		_mourn(villager, cause)
 	if villager.job in INHERITED_TRADES and not villager.undead:
 		_vacancies.append({"job": villager.job, "center": villager.work_center, "home": villager.home, "dead": villager.villager_name})

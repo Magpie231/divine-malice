@@ -49,6 +49,7 @@ const DEFAULT_KEYS := {
 	"build_choice_15": [KEY_SEMICOLON],
 	"build_choice_16": [KEY_APOSTROPHE],
 	"build_choice_17": [KEY_SLASH],
+	"build_choice_18": [KEY_G],
 	"miracle_1": [KEY_1],
 	"miracle_2": [KEY_2],
 	"miracle_3": [KEY_3],

@@ -291,6 +291,8 @@ static func knocked_down(building_word: String) -> String:
 			return "The nursery has come down. The children are fine. Mostly. Some of them."
 		"barracks":
 			return "The barracks has been knocked flat. The soldiers stood well back, bravely."
+		"gibbet":
+			return "The gibbet has been knocked over. Its tenant came down with it, no better off."
 		"watchtower":
 			return "The watchtower has been knocked over. The watchman saw it coming, from closer than he liked."
 		"pest house":
@@ -349,6 +351,8 @@ static func burned_down(building_name: String) -> String:
 			return "The woodcutter's camp has burned down. It was a pile of firewood with a roof, so nobody is surprised."
 		"Watchtower":
 			return "The watchtower has burned down. The watchman had an excellent view of it, briefly."
+		"Gibbet":
+			return "The gibbet has burned down. Its tenant has been let go, after a fashion."
 	return "%s has burned down." % building_name
 
 
@@ -782,6 +786,20 @@ static func good_builds(building: String) -> String:
 
 static func good_volunteers(count: int) -> String:
 	return "A new house has appeared, freshly whitewashed. %d volunteers have moved in, eager to help." % count
+
+
+## [param victim_name] is hanged on a gibbet; [param captive] if from a good village.
+static func hanged(victim_name: String, captive: bool) -> String:
+	if captive:
+		return [
+			"%s, a guest from the good village, has been hanged on the gibbet. Their neighbours can see it from the fields." % victim_name,
+			"The gibbet has a new captive: %s. The good god's people are invited to have a look." % victim_name,
+		].pick_random()
+	return [
+		"%s has been hanged on the gibbet. Nobody asks what for; that's rather the point." % victim_name,
+		"%s now hangs from the gibbet. Everyone nearby has found new energy for their work." % victim_name,
+		"The gibbet creaks. %s won't be needing their tools." % victim_name,
+	].pick_random()
 
 
 ## A watchman sees soldiers or raiders coming, before they arrive.

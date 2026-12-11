@@ -208,6 +208,11 @@ static func give_order(villager: Villager, target: Node, point: Vector3, on_wate
 ## land next to. Dropped on open ground they keep their job, but now look
 ## for work around the new spot. Dropped by an altar, they are laid on it.
 static func assign_from_drop(villager: Villager, point: Vector3, on_water := false) -> Job:
+	villager.hang_from(null)
+	var gibbet := nearest_gibbet(villager.get_tree(), point)
+	if gibbet and not villager.is_child and not villager.undead:
+		villager.hang_from(gibbet)  # Before any kidnapping: a captive stays a captive.
+		return villager.job
 	_kidnap(villager, point)
 	if villager.job == Job.SOLDIER and Settlement.hostile_at(villager.get_tree(), point):
 		villager.raid(point)  # Set down among the enemy: get on with it.
@@ -244,12 +249,27 @@ static func _kidnap(villager: Villager, point: Vector3) -> void:
 		Events.say(Quips.kidnapped(villager.villager_name, home.village_name))
 
 
+## The player's free gibbet within DROP_SNAP_RADIUS of [param point], or null.
+static func nearest_gibbet(tree: SceneTree, point: Vector3) -> Gibbet:
+	var best: Gibbet = null
+	var best_d := DROP_SNAP_RADIUS
+	for node in tree.get_nodes_in_group("gibbets"):
+		var g := node as Gibbet
+		if g == null or g.is_queued_for_deletion() or g.is_occupied() or Settlement.owner_of(g) != Settlement.player:
+			continue
+		var d := Vector2(g.global_position.x - point.x, g.global_position.z - point.z).length()
+		if d < best_d:
+			best_d = d
+			best = g
+	return best
+
+
 ## The nearest work site or storehouse within [param radius] of [param point].
 ## With [param settlement], other villages' buildings are skipped.
 static func nearest_site(tree: SceneTree, point: Vector3, radius: float, settlement: Settlement = null) -> Node3D:
 	var best: Node3D = null
 	var best_d := radius
-	for group: String in ["trees", "boulders", "fields", "sites", "temples", "altars", "barracks", "storehouses", "camps", "quarries", "ranges", "braziers", "morgues", "watchtowers"]:
+	for group: String in ["trees", "boulders", "fields", "sites", "temples", "altars", "barracks", "storehouses", "camps", "quarries", "ranges", "braziers", "morgues", "watchtowers", "gibbets"]:
 		for node in tree.get_nodes_in_group(group):
 			var site := node as Node3D
 			if site.get("is_held") == true:

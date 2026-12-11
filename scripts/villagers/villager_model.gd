@@ -34,6 +34,7 @@ var walking := false
 var working := false
 var work_animation: StringName = &"work"
 var pose := Pose.NORMAL
+var _hanging := false
 var fear := 0.0
 var despair := 0.0
 var broken := false
@@ -528,6 +529,18 @@ func set_charred() -> void:
 	_wrap_material.albedo_color = soot
 
 
+## Dead and hanging from a gibbet: upright, limp, head dropped.
+func set_hanging() -> void:
+	_hanging = true
+	if _custom:
+		_custom.rotation.x = 0.0
+		_custom.position.z = 0.0
+	if _anim and _anim.has_animation("held"):
+		_anim.play("held")
+		_anim.seek(0.35, true)
+		_anim.speed_scale = 0.0
+
+
 func set_dead() -> void:
 	pose = Pose.DEAD
 	_body_material.albedo_color = _body_material.albedo_color.lerp(DEAD_TINT, 0.7)
@@ -607,7 +620,8 @@ func _process(delta: float) -> void:
 		Pose.FLAIL:
 			_rig.rotation.z = sin(_time * 22.0) * 0.6
 		Pose.DEAD:
-			pass
+			if _hanging:
+				_rig.rotation.x = 0.18  # Slumped forward on the rope.
 		_:
 			if _flinch > 0.0:
 				_rig.position.y = -sin(_flinch / 0.5 * PI) * 0.35
@@ -671,6 +685,8 @@ func _play_custom() -> void:
 					anim_name = "shamble" if _undead and _anim.has_animation("shamble") else "walk"
 	for clip: StringName in _work_tools:
 		_work_tools[clip].visible = clip == StringName(anim_name)
+	if _hanging:
+		return  # Held still in the dangle it was left in.
 	if anim_name == "dead" and _anim.assigned_animation == "dead":
 		return
 	if _anim.has_animation(anim_name) and _anim.current_animation != anim_name:
