@@ -70,6 +70,10 @@ var _elder := false
 ## An elder's walking staff.
 var _staff: MeshInstance3D
 var _work_tools: Dictionary[StringName, Node3D] = {}
+## A shade of the soul host: drawn with the spectre shader, hovering.
+var _spectral := false
+var _spectre_material: ShaderMaterial
+var _flare := 0.0
 
 static var _ring_material: StandardMaterial3D
 static var _carry_meshes: Dictionary = {}
@@ -294,6 +298,49 @@ func set_sick(on: bool) -> void:
 		_skin_material.albedo_color = SKIN.lerp(SICK_TINT, 0.5) if on else SKIN
 
 
+## A shade of the soul host: every mesh drawn with the spectre shader
+## (see-through, glowing, flickering), no shadow, hovering a little above
+## the ground, trailing a cold mist.
+func set_spectral() -> void:
+	_spectral = true
+	_sick = false
+	_cough_pose = 0.0
+	_spectre_material = ShaderMaterial.new()
+	_spectre_material.shader = load("res://shaders/spectre.gdshader")
+	var noise := Assets.texture_or_null(Assets.SPECTRE_NOISE)
+	if noise:
+		_spectre_material.set_shader_parameter("has_noise", true)
+		_spectre_material.set_shader_parameter("noise", noise)
+	for instance: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		if instance == _ring:
+			continue
+		instance.material_override = _spectre_material
+		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_spectral_wrap_off()
+	var mist := Effects.spectre_mist()
+	mist.name = "SpectreMist"
+	add_child(mist)
+	set_carry("")
+
+
+func _spectral_wrap_off() -> void:
+	_woman = false
+	if _wrap:
+		_wrap.visible = false
+
+
+## A shade coming apart: [param amount] from 1 (whole) to 0 (gone).
+func set_fade(amount: float) -> void:
+	if _spectre_material:
+		_spectre_material.set_shader_parameter("fade", clampf(amount, 0.0, 1.0))
+
+
+## A blow that a shade shrugs off: it flares and flickers.
+func flare() -> void:
+	_flare = 1.0
+	_flinch = 0.3
+
+
 ## Risen from the dead: grey-green skin, mouldering cloth, arms out in
 ## front, a stiff shamble.
 func set_undead() -> void:
@@ -378,6 +425,12 @@ func _bind_custom_materials() -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	_flinch = maxf(_flinch - delta, 0.0)
+	if _spectral:
+		# Not quite touching the ground.
+		position.y = Balance.SPECTRE_HOVER + sin(_time * 2.2 + _phase) * 0.12
+		if _flare > 0.0:
+			_flare = maxf(_flare - delta * 2.5, 0.0)
+			_spectre_material.set_shader_parameter("flare", _flare)
 	_cough_pose = maxf(_cough_pose - delta, 0.0)
 	_striking = maxf(_striking - delta, 0.0)
 	if _sick and pose == Pose.NORMAL:

@@ -93,6 +93,12 @@ var health_time := 0.0
 var undead := false
 ## Seconds until an undead villager falls apart.
 var undead_time := 0.0
+## A shade of the soul host (see become_spectre): undead too, but made of
+## a harvested soul, not a body. It takes [member spectre_hits] killing
+## blows to undo, and nothing else harms it.
+var spectral := false
+var spectre_hits := 0
+var _haunt := 0.0
 
 var _dest := Vector3.ZERO
 var _path := PackedVector3Array()
@@ -488,7 +494,9 @@ func describe() -> String:
 		return "%s (dead)" % villager_name
 	var role := "child" if is_child else Jobs.job_name(job).to_lower()
 	var text := "%s, %s" % [villager_name, role]
-	if undead:
+	if spectral:
+		text = "%s (a shade, %d min left), %s" % [villager_name, ceili(undead_time / 60.0), role]
+	elif undead:
 		text = "%s (undead, %d min left), %s" % [villager_name, ceili(undead_time / 60.0), role]
 	if health == Health.SICK:
 		text += ", sick"
@@ -517,9 +525,17 @@ func describe() -> String:
 	return text
 
 
+## How a shade can be undone: blows, coming apart, the sea.
+const SPECTRE_ENDS: Array[String] = ["slain", "saved", "decayed", "drowned"]
+
+
 func die(cause: String) -> void:
 	if not is_alive():
 		return
+	if spectral:
+		if cause in SPECTRE_ENDS:
+			_dissolve(cause)
+		return  # Fire, falls, plague and hunger pass through a shade.
 	_death_noise(cause)
 	_come_out()  # Nobody dies unseen.
 	tryst_house = null
@@ -563,6 +579,61 @@ func die(cause: String) -> void:
 	died.emit(self, cause)
 
 
+## A shade of the soul host. A soul the god banked, given back a body for
+## [param lifetime] seconds as a soldier: undead (no food, sleep, fear or
+## prayer), sexless, floating, frightening, and hard to kill.
+func become_spectre(lifetime: float) -> void:
+	if not is_alive():
+		return
+	_become_undead(lifetime)
+	spectral = true
+	spectre_hits = Balance.SPECTRE_HITS
+	female = false
+	_haunt = _rng.randf_range(0.0, Balance.SPECTRE_DREAD_EVERY)
+	remove_from_group("flammable")
+	set_job(Jobs.Job.SOLDIER, global_position)
+	_model.set_woman(false)
+	_model.set_spectral()
+
+
+## A shade's dread: everyone near it is frightened, now and then. Called
+## by the village every tick.
+func haunt(delta: float) -> void:
+	if not spectral or is_held or not is_alive():
+		return
+	_model.set_fade(undead_time / Balance.SPECTRE_FADE_TIME)
+	_haunt -= delta
+	if _haunt > 0.0:
+		return
+	_haunt += Balance.SPECTRE_DREAD_EVERY
+	Events.terrify(global_position, Balance.SPECTRE_DREAD, Balance.SPECTRE_DREAD_RADIUS)
+
+
+## A blow at a shade: it holds together for its first few. Returns true if
+## the blow is spent on it.
+func shrug_off_blow() -> bool:
+	if not spectral or spectre_hits <= 1:
+		return false
+	spectre_hits -= 1
+	_model.flare()
+	return true
+
+
+## A shade comes apart: a puff of cold mist, and nothing left to bury.
+func _dissolve(cause: String) -> void:
+	var at := global_position + Vector3.UP * 1.0
+	_release_site()
+	state = State.DEAD
+	cause_of_death = cause
+	carrying = ""
+	set_selected(false)
+	remove_from_group("villagers")
+	if is_inside_tree():
+		Effects.banish(get_parent(), at)
+	died.emit(self, cause)
+	queue_free()
+
+
 # --- Fire and force -----------------------------------------------------
 
 ## Flung by a blast: off their feet and into the air, like a throw.
@@ -578,7 +649,7 @@ func knock(velocity: Vector3, harmless := false) -> void:
 
 
 func flammability() -> float:
-	if not is_alive() or is_held or terrain == null:
+	if not is_alive() or is_held or terrain == null or spectral:
 		return 0.0
 	var p := global_position
 	if terrain.height_at(p.x, p.z) < 0.2 or terrain.is_near_water(p.x, p.z, 4.0):
@@ -1547,6 +1618,8 @@ func _strike(foe: Villager) -> void:
 	var kill_chance := Balance.STRIKE_KILL_CHANCE * (Balance.BLOODLUST_KILL if is_frenzied() else 1.0)
 	if _rng.randf() >= kill_chance:
 		return
+	if foe.shrug_off_blow():
+		return  # It takes more than one to undo a shade.
 	var guardian = foe.settlement.guardian if foe.settlement else null
 	if guardian and is_instance_valid(guardian) and not is_frenzied() and guardian.shield(foe):
 		return
@@ -1865,6 +1938,8 @@ func _next_task() -> void:
 
 
 func _find_work() -> bool:
+	if spectral:
+		return false  # A shade needs no drill: it waits where it was called.
 	if job == Jobs.Job.FISHER:
 		# Spread fishers out along the coast near their work centre.
 		var around := work_center + Vector3(_rng.randf_range(-12, 12), 0.0, _rng.randf_range(-12, 12))

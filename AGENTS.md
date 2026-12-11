@@ -256,7 +256,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-26 · Sound effects
-- **Status:** done (41 mastered Ogg Vorbis cues, including five seamless loops); seven new rows open (`crumble`, `splash`, `wail`, `freeze`, `night_loop`, `sky_loop`, `soul`, still synthesised placeholders)
+- **Status:** done (41 mastered Ogg Vorbis cues, including five seamless loops); nine new rows open (`crumble`, `splash`, `wail`, `freeze`, `night_loop`, `sky_loop`, `soul`, `summon`, `banish`, still synthesised placeholders)
 - **Slots:** `assets/audio/sfx/<name>.ogg` (or `.wav`), one file per name below. Every slot already has a synthesised placeholder, so they can be replaced one at a time, in any order.
 - **Direction:** follow the bible's "Sound" section: small, dry, handmade sounds for the mortals; enormous and slightly ridiculous for the god; real screams when villagers burn or fall; saccharine for the good god; wooden tines for the interface.
 - **Format:** Ogg Vorbis (quality 5 or better) or 16-bit WAV, mono, 44.1 or 48 kHz. Peaks at −1 dBFS at most. Trim silence at the start so sounds land on cue. Loops (`_loop`) must loop seamlessly with no click at the seam. One-shots don't loop.
@@ -292,6 +292,8 @@ Each item below has a slot path: when the file appears at that path, the game us
 | `wail` | about 1.5 s | A villager mourning a dead housemate: a low, keening cry that rises and falls. Sad rather than comic; the joke is elsewhere. Same voice and pitch rule as `scream`. **Open.** |
 | `freeze` | about 1.8 s | A cold snap arriving: a glassy, falling whine over ice cracking outwards across water. Cold and still rather than violent. **Open.** |
 | `soul` | about 0.9 s | A harvested soul swallowed by the temple, an altar or an idol: a breathy, whispering rush that ends in a soft, hollow gulp. Uncanny and a little greedy. Played every time a soul arrives, so it must not tire. **Open.** |
+| `summon` | about 2.4 s | The Soul Host called up: a deep thud, then hollow voices moaning upward out of the ground, swelling and ending in a thin shriek. The village's dead, back and unhappy about it. **Open.** |
+| `banish` | about 1.1 s | A shade coming apart: a long, cold sigh blown away into nothing. **Open.** |
 | `birth` | 0.6 s | A child arriving: a small pop and a bright tine. |
 | `fireball` | 0.7 s | A fireball igniting in the hand: a rising, roaring whoosh. |
 | `explosion` | 2.0 s | A fireball bursting: a heavy boom with a long tail. |
@@ -479,6 +481,22 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **The lost and the saved (`soul_lost.tscn`, `soul_saved.tscn`):** the same rules, but the game lifts them straight up 14 m over 3.5 seconds, shrinking them to nothing as they go. Lost: grey and fraying. Saved: the good god's gold, serene and smug, like the blessing (WI-21).
 - **The gulp (`soul_gulp.tscn`):** a one-shot burst at the point where the soul goes in, about 0.6 s, like the sacrifice effect (WI-17) but small and pale: a puff of pale motes sucked inwards rather than blown out. Origin at that point; the game scales it to 0.35 and adds its own small flash.
 - **The hoard (`soul_hoard.tscn`):** the souls the god has banked, circling over the temple, looping. The origin is the centre of the ring, which the game places 9 m above the temple's origin (at its eye: if the temple's eye is at another height, say so and the number will change). The game turns the whole node slowly round Y and scales it from 0.6 (a few souls) to 1.4 (60 or more), so build it for a ring about 6 m across at scale 1. Souls should seem to wheel round the spire, some pressed against an invisible wall, a few trying to get out. Under about 60 particles.
+- **Everything must work on the Compatibility renderer.**
+
+### WI-36 · The Soul Host
+- **Status:** open
+- **Asked for by Magpie (2026-12-11):** a soul army. The Soul Host spends banked souls (WI-35) on shades: dead villagers given a body again for four minutes to fight for the god (design, "Miracles", Soul Host; bible log). Bible colours: souls `#DBCCFF`, with the god's red `#F2334D` at the core.
+- **What the game already does:** a shade uses the villager model (WI-06) with the soldier's spear, drawn by `shaders/spectre.gdshader`: see-through and additive, brightest at its silhouette, with bands of light climbing through it and a flicker; pale violet-white with red at the core. The game floats it 0.3 m off the ground and fades it out over its last 15 seconds. No model is needed.
+- **Slots** (all optional; each has a placeholder):
+  - `assets/effects/summon.tscn`: the host called up.
+  - `assets/effects/banish.tscn`: a shade undone.
+  - `assets/effects/spectre_mist.tscn`: the mist a shade trails.
+  - `assets/textures/fx/spectre_noise.png`: a texture for the shader.
+- **The summoning (`summon.tscn`):** a one-shot, about 2.5 seconds, origin on the ground where the god cast it. The shades stand on a ring 1.5 to 4 m round it. A ring of pale fire opening on the ground, the earth splitting along it, and a column of souls pouring up out of it with a few reaching hands. Built at 1:1 (the game doesn't scale it); it is freed after about 2.5 seconds, and the game adds its own flash. Under about 150 particles.
+- **The banishing (`banish.tscn`):** a one-shot, about 1.5 seconds, origin at the shade's middle (1 m up): the shade blown apart into cold mist and a few motes, outwards and up. Same rules as the sacrifice effect (WI-17); the game scales it to 0.6.
+- **The mist (`spectre_mist.tscn`):** looping, a thin cold mist trailing from a shade's lower body as it floats. `CPUParticles3D` with `local_coords` off, so it trails behind; the origin is at the shade's feet. Eight shades at once, so under about 12 particles each.
+- **The noise (`spectre_noise.png`):** optional, 256 × 256 greyscale, tiling, soft wisps and streaks. The shader scrolls it up through the body to break up the glow (`has_noise`). Mid-grey on average.
+- **Proposals welcome:** if a shade should look more unlike a living villager (torn edges, a hollow face, no feet), propose a `spectre` clip or mesh for the villager model here, or a separate `assets/models/villagers/shade.glb` with the same rig and clips.
 - **Everything must work on the Compatibility renderer.**
 
 ### Coming later (not ready yet)

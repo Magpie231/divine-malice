@@ -92,7 +92,7 @@ func release(villager: Villager, cause: String) -> bool:
 		var good := villager.settlement != null and villager.settlement.good and not villager.settlement.is_converted
 		_stray(from, Effects.BLESSING_COLOR if good else Effects.LOST_SOUL_COLOR)
 		return false
-	_fly(from, catch.target, catch.village)
+	_fly(from, catch.target, catch.village, villager.villager_name)
 	return true
 
 
@@ -150,16 +150,16 @@ func in_flight(village: Settlement = null) -> int:
 func land_all() -> void:
 	for flight in _flights:
 		if is_instance_valid(flight.village):
-			(flight.village as Settlement).souls += 1
+			(flight.village as Settlement).bank_soul(flight.get("name", ""))
 		_free(flight.node)
 	_flights.clear()
 
 
-func _fly(from: Vector3, target: Node3D, village: Settlement) -> void:
+func _fly(from: Vector3, target: Node3D, village: Settlement, soul_name := "") -> void:
 	var wisp := Effects.soul_wisp(Effects.SOUL_COLOR)
 	add_child(wisp)
 	wisp.global_position = from
-	var flight := {"node": wisp, "from": from, "t": 0.0, "village": village}
+	var flight := {"node": wisp, "from": from, "t": 0.0, "village": village, "name": soul_name}
 	_retarget(flight, target)
 	_flights.append(flight)
 
@@ -183,7 +183,7 @@ func _arrive(flight: Dictionary, at: Vector3) -> void:
 	if not is_instance_valid(flight.village):
 		return
 	var village: Settlement = flight.village
-	village.souls += 1
+	village.bank_soul(flight.get("name", ""))
 	Sound.play(&"soul", at)
 	Effects.soul_gulp(self, at)
 	if not _told_first:

@@ -414,6 +414,103 @@ static func soul_gulp(parent: Node, point: Vector3) -> Node3D:
 	return _soul_burst(parent, point, 0.35, SOUL_COLOR, Assets.FX_SOUL_GULP)
 
 
+## The Soul Host called up at [param point]: a ring of pale fire on the
+## ground and a column of souls pouring up out of it, with a cold flash.
+## Frees itself.
+static func summon(parent: Node, point: Vector3) -> Node3D:
+	Sound.play(&"summon", point)
+	var custom := Assets.instance_or_null(Assets.FX_SUMMON)
+	var root := Node3D.new()
+	root.set_meta(&"fx", true)
+	parent.add_child(root)
+	root.global_position = point
+	if custom:
+		root.add_child(custom)
+	else:
+		var ring := CPUParticles3D.new()
+		ring.one_shot = true
+		ring.explosiveness = 0.85
+		ring.amount = 48
+		ring.lifetime = 1.6
+		ring.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+		ring.emission_ring_axis = Vector3.UP
+		ring.emission_ring_radius = Balance.HOST_SPREAD
+		ring.emission_ring_inner_radius = Balance.HOST_SPREAD - 0.6
+		ring.emission_ring_height = 0.1
+		ring.direction = Vector3.UP
+		ring.spread = 8.0
+		ring.gravity = Vector3(0.0, 2.0, 0.0)
+		ring.initial_velocity_min = 0.5
+		ring.initial_velocity_max = 1.5
+		ring.scale_amount_curve = _shrink_curve()
+		ring.color_ramp = _gradient([SOUL_COLOR.lightened(0.4), SOUL_COLOR, Color(SACRIFICE_COLOR, 0.0)])
+		ring.mesh = _quad(1.1, true)
+		ring.emitting = true
+		root.add_child(ring)
+		var column := CPUParticles3D.new()
+		column.one_shot = true
+		column.explosiveness = 0.3
+		column.amount = 60
+		column.lifetime = 2.2
+		column.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+		column.emission_sphere_radius = Balance.HOST_SPREAD * 0.6
+		column.direction = Vector3.UP
+		column.spread = 18.0
+		column.gravity = Vector3(0.0, 3.0, 0.0)
+		column.initial_velocity_min = 3.0
+		column.initial_velocity_max = 8.0
+		column.scale_amount_curve = _shrink_curve()
+		column.color_ramp = _gradient([Color(1, 1, 1, 0.9), SOUL_COLOR, Color(SOUL_COLOR.darkened(0.6), 0.0)])
+		column.mesh = _quad(0.8, true)
+		column.emitting = true
+		root.add_child(column)
+	var light := OmniLight3D.new()
+	light.light_color = SOUL_COLOR
+	light.omni_range = 22.0
+	light.light_energy = 6.0
+	light.position.y = 3.0
+	root.add_child(light)
+	var tween := root.create_tween()
+	tween.tween_property(light, "light_energy", 0.0, 1.6)
+	tween.tween_interval(0.8)
+	tween.tween_callback(root.queue_free)
+	return root
+
+
+## A shade of the soul host coming apart at [param point]: a puff of cold
+## mist blown outwards. Frees itself.
+static func banish(parent: Node, point: Vector3) -> Node3D:
+	Sound.play(&"banish", point)
+	return _soul_burst(parent, point, 0.6, SOUL_COLOR, Assets.FX_BANISH)
+
+
+## The cold mist a shade trails behind it, looping. Its particles stay in
+## the world as the shade moves.
+static func spectre_mist() -> Node3D:
+	var custom := Assets.instance_or_null(Assets.FX_SPECTRE_MIST)
+	if custom:
+		custom.set_meta(&"fx", true)
+		return custom
+	var mist := CPUParticles3D.new()
+	mist.set_meta(&"fx", true)
+	mist.amount = 10
+	mist.lifetime = 1.4
+	mist.local_coords = false
+	mist.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	mist.emission_sphere_radius = 0.35
+	mist.position.y = 0.4
+	mist.direction = Vector3.DOWN
+	mist.spread = 60.0
+	mist.gravity = Vector3(0.0, -0.3, 0.0)
+	mist.initial_velocity_min = 0.1
+	mist.initial_velocity_max = 0.4
+	mist.scale_amount_min = 0.8
+	mist.scale_amount_max = 1.4
+	mist.color_ramp = _gradient([Color(SOUL_COLOR, 0.0), Color(SOUL_COLOR, 0.14), Color(SOUL_COLOR, 0.0)])
+	mist.mesh = _quad(0.7, true)
+	return mist
+
+
 ## The god's banked souls, circling over the temple. The soul harvest
 ## places, spins and scales it, and with the placeholder shows one mote a
 ## soul (up to 24).

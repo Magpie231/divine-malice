@@ -14,7 +14,7 @@ const NAMES: Array[StringName] = [
 	&"chop", &"quarry", &"dig", &"hammer", &"beat", &"deliver",
 	&"place", &"built", &"collapse", &"birth", &"crumble", &"splash",
 	&"fireball", &"explosion", &"thunder", &"cast", &"no_belief",
-	&"sacrifice", &"raise", &"blessing", &"miasma", &"freeze", &"soul",
+	&"sacrifice", &"raise", &"blessing", &"miasma", &"freeze", &"soul", &"summon", &"banish",
 	&"strike", &"good_horn", &"war_drum",
 	&"click", &"message",
 	&"fire_loop", &"rain_loop", &"wind_loop", &"sea_loop", &"creak_loop",
@@ -184,6 +184,20 @@ static func make(sound: StringName) -> AudioStreamWAV:
 			_band(b, rng, 0.0, 0.6, 0.22, 0.4, 1500.0, 5000.0)
 			_tone(b, 0.0, 0.6, 600.0, 1400.0, 0.06, 1.5, "sine", 0.3, 5.0)
 			_tone(b, 0.55, 0.3, 180.0, 70.0, 0.4, 9.0, "sine", 0.01)
+		&"summon":
+			# The soul host called up: hollow voices moaning upward out of
+			# the ground, a deep thud under them, ending in a thin shriek.
+			b = _buf(2.4)
+			_tone(b, 0.0, 0.5, 50.0, 38.0, 0.6, 6.0, "sine", 0.01)
+			for f: float in [180.0, 214.0, 271.0, 320.0]:
+				_tone(b, 0.1, 2.1, f, f * 1.9, 0.09, 1.4, "tri", 0.5, 4.5)
+			_band(b, rng, 0.2, 2.0, 0.18, 1.0, 600.0, 2400.0)
+			_tone(b, 1.7, 0.6, 1800.0, 2600.0, 0.05, 4.0, "sine", 0.1)
+		&"banish":
+			# A shade coming apart: a long, cold sigh blown away.
+			b = _buf(1.1)
+			_band(b, rng, 0.0, 1.0, 0.3, 2.5, 900.0, 4200.0)
+			_tone(b, 0.0, 0.9, 520.0, 180.0, 0.12, 2.5, "sine", 0.1, 3.0)
 		&"blessing":
 			# Saccharine.
 			b = _buf(1.5)

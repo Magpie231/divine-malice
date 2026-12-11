@@ -62,6 +62,9 @@ var belief := 0.0
 ## Souls the god has harvested (see Souls): a currency apart from belief,
 ## for the miracles paid in souls.
 var souls := 0
+## The names of the last souls banked, newest last: the soul host's shades
+## come back as them.
+var soul_names: Array[String] = []
 
 var _footprints := {}  # building or site -> Rect2
 var _exit_callbacks := {}  # building or villager -> Callable on tree_exiting
@@ -132,6 +135,8 @@ func simulate_life(delta: float) -> void:
 			villager.undead_time -= delta * (1.0 - rot * Balance.CORRUPT_UNDEAD_SLOWER)
 			if villager.undead_time <= 0.0:
 				villager.die("decayed")
+			else:
+				villager.haunt(delta)
 			continue
 		if not villager.is_asleep():
 			_feed(villager, delta)  # Nobody gets hungry in their sleep.
@@ -435,9 +440,40 @@ func sick_count() -> int:
 func undead_count() -> int:
 	var n := 0
 	for villager in villagers:
-		if villager.undead:
+		if villager.undead and not villager.spectral:
 			n += 1
 	return n
+
+
+## The soul host's shades walking about.
+func shade_count() -> int:
+	var n := 0
+	for villager in villagers:
+		if villager.spectral:
+			n += 1
+	return n
+
+
+## Banks a soul: [param soul_name] is whose it was.
+func bank_soul(soul_name: String) -> void:
+	souls += 1
+	if soul_name != "":
+		soul_names.append(soul_name)
+		if soul_names.size() > Balance.SOUL_NAMES_KEPT:
+			soul_names.pop_front()
+
+
+## Spends [param count] banked souls, returning whose they were (newest
+## first; "" for any whose names are forgotten). Returns an empty list if
+## there aren't enough.
+func spend_souls(count: int) -> Array[String]:
+	var spent: Array[String] = []
+	if count > souls:
+		return spent
+	souls -= count
+	for _k: int in count:
+		spent.append(soul_names.pop_back() if not soul_names.is_empty() else "")
+	return spent
 
 
 ## The family homes (not the nurseries).
@@ -1531,6 +1567,10 @@ func absorb(other: Settlement) -> void:
 func _on_villager_died(villager: Villager, cause: String) -> void:
 	villagers.erase(villager)
 	villager_died.emit(villager, cause)
+	if villager.spectral:
+		if not good:
+			say(Quips.shade_gone(villager.villager_name, cause))
+		return  # Nobody mourns a shade, or buries it.
 	if good and cause == "plague" and not is_converted:
 		# Their god let one of them die of it: faith wavers.
 		devotion = maxf(devotion - Balance.PLAGUE_DEVOTION_LOSS, 0.0)

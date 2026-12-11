@@ -72,7 +72,7 @@ Things the player can see the village doing without being told.
   - **No soul** comes out of the undead (theirs went when they first died), out of the celebrants a great miracle uses up (their souls went into it) or out of anything already decayed. Raising a body doesn't need its soul: the god has it already.
   - **Whose:** anyone counts: your own people, the good god's people who die on your land, children, the plague dead, the old. A sacrifice on an altar near the temple sends its soul on to the temple.
   - **The bank** is a second currency, apart from belief, shown in the HUD ("Souls"). Miracles paid in souls spend it (from step 29). The hoard shows over the temple as a ring of captive souls wheeling slowly round its eye, larger the more are banked (at its largest at 60). The first soul home gets a remark in the feed.
-  - Souls in the air when the game is saved are saved as banked.
+  - Souls in the air when the game is saved are saved as banked. The bank remembers whose souls the last 60 were.
 
 ### Miracles (first set)
 - **Fireball (25 belief):** appears in the hand and is thrown like anything else; a gentle release just drops it. It bursts on whatever it hits first. Villagers at the centre burn to death; those nearby are flung through the air (and may die on landing); loose rocks and logs are thrown about; everything flammable in the blast catches fire. In the sea it fizzles.
@@ -88,6 +88,13 @@ Things the player can see the village doing without being told.
 - **Bloodlust (great miracle: 40 belief and 6 celebrants):** for 90 seconds, your soldiers within 40 m of the hand go into a frenzy. They glow the god's red, fear nothing, move half again as fast, and every blow is twice as likely to kill (so nearly always), and the good god's shields can't turn their blows. It is the war miracle: soldiers alone lose against Olumbeni's guard, and with Bloodlust a handful win. Six souls for it is a steep price, more than the soldiers.
 - **Hellfire (great miracle: 60 belief and 6 celebrants):** for twelve seconds, sixteen burning stones rain down over 24 m around the hand, each bursting like a small fireball (4.5 m) and setting everything around it alight. The wind leans the fall. Stones that land in the sea fizzle; the rest dent a shallow crater (0.9 m deep, 4.5 m across) where they land.
 - *Later great miracles:* one for each step that adds a system (a plague, a rising of the dead, a war).
+- **Soul Host (30 belief, and 5 banked souls a shade)** (Magpie's list: raise a soul army): spends the bank on as many shades as it pays for, up to eight, standing in a ring round the hand with a column of souls pouring up out of the ground. It needs no celebrants: the souls are the price.
+  - **A shade** is a banked soul given a body again for four minutes: a soldier, named for whose soul it was ("Shade of Kofi", the latest dead first). It is drawn see-through and glowing, pale violet-white with the god's red at its core, floats a little off the ground and trails a cold mist; it flickers out over its last 15 seconds.
+  - It fights like a soldier: right-click inside a rival village with shades selected (or set one down there) and they raid it, and at home they go for any intruder on your land. They don't drill (so they take no place at the barracks) and wait where they were called.
+  - It is hard to undo: it takes two killing blows (the first only makes it flare), and fire, falls, plague, lightning, hunger, cold and falling buildings pass through it. The sea undoes it. Like the undead it lasts longer on rotten ground.
+  - Everyone near a shade is frightened of it, a little every two and a half seconds within 9 m, the god's own people too, and a good village that sees it on your land is awed.
+  - Nothing comes back: an undone shade blows away in a puff of cold mist, leaving no body and no soul.
+  - Shades aren't men or women: the rule that armies are men only is about the living (Magpie's call on armies stands).
 - **Pestilence (35):** releases a miasma over the hand (see Plague and undeath). The only miracle that reaches beyond your influence, for 70 out there.
 - **Raise the Dead (30):** every body within 15 m of the hand gets up again as an undead labourer. Burned bodies, children and the already-decayed stay down. Graves less than three minutes old break open too: their occupants climb out undead, but with half the usual time before they fall apart, so a body is worth more raised before the diggers reach it. With no bodies or fresh graves in reach it can't be cast.
 
@@ -272,10 +279,10 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - WASD or arrow keys pan. Q/E rotate. Home returns home.
 
 **Miracles**
-- The miracle bar sits at the bottom centre. 1 to 9, 0 and ` (the key left of 1) take up Fireball, Lightning, Rain, Storm, Wind, Heatwave, Pestilence, Raise the Dead, Hellfire, Open the Graves and Bloodlust; the bar shows each key, and shrinks its text to fit a narrow window; pressing the same key again puts it away, as do right-click and Esc. While a miracle is in hand the hand glows its colour and the influence edge is shown.
+- The miracle bar sits at the bottom centre. 1 to 9, 0 and ` (the key left of 1) take up Fireball, Lightning, Rain, Storm, Wind, Heatwave, Pestilence, Raise the Dead, Hellfire, Open the Graves and Bloodlust, then [ and ] Fog and Cold Snap, and \ the Soul Host; the bar shows each key, and shrinks its text to fit a narrow window; pressing the same key again puts it away, as do right-click and Esc. While a miracle is in hand the hand glows its colour and the influence edge is shown.
 - Fireball: left-click to make one in the hand, then throw it (or let go to drop it).
 - Lightning: left-click to strike under the hand; hold to keep striking.
-- Rain, Storm, Heatwave, Pestilence, Raise the Dead and the great miracles: left-click to cast where the hand is (Pestilence anywhere on the island). A great miracle's bar entry is dimmed until a ring of six celebrants kneels at an altar.
+- Rain, Storm, Heatwave, Pestilence, Raise the Dead and the great miracles: left-click to cast where the hand is (Pestilence anywhere on the island). A great miracle's bar entry is dimmed until a ring of six celebrants kneels at an altar, and the Soul Host's until five souls are banked.
 - Wind: hold the left button and drag across the land the way the wind should blow; an arrow shows it.
 - The build menu's number keys take priority while it is open.
 
@@ -324,6 +331,7 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - [x] **26. Day and night.** A 12-minute day with a quarter of it night, sun and moon, stars, lamps and hearth smoke; villagers sleep at home or by the store; the hand grabs the sky to move the hour.
 - [x] **27. More music moods.** Night, dread (great miracles and the turning sky), plague, the rival's own tune and the menu, with placeholders and WI-27 slots.
 - [x] **28. Souls.** The dead give up their souls; the temple, altars and idols drag in those they reach as wisps, and the village banks them as a second currency, shown as a hoard of souls wheeling over the temple.
+- [x] **29. The Soul Host.** A miracle paid in banked souls: up to eight shades, named for the dead, that fight as soldiers, take two blows to undo, frighten everyone near them and fade after four minutes.
 
 **Known gaps**
 - Buildings break and burn away as a whole: there are no separate walls and roofs to fall in, and nothing inside a house to see through a hole but darkness.

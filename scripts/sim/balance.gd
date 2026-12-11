@@ -857,3 +857,29 @@ const SOUL_STRAY_TIME := 3.5
 ## and turns at SOUL_HOARD_SPIN radians a second.
 const SOUL_HOARD_FULL := 60.0
 const SOUL_HOARD_SPIN := 0.35
+## A soul flight remembers whose soul it was; the village keeps the last
+## SOUL_NAMES_KEPT names, for the shades of the soul host.
+const SOUL_NAMES_KEPT := 60
+
+
+# --- The soul host ----------------------------------------------------------
+## The Soul Host costs HOST_COST belief and HOST_SOULS banked souls for each
+## shade, as many as the bank pays for up to HOST_MAX, standing within
+## HOST_SPREAD metres of where it is cast.
+const HOST_COST := 30.0
+const HOST_SOULS := 5
+const HOST_MAX := 8
+const HOST_SPREAD := 4.0
+## A shade lasts SPECTRE_LIFETIME seconds (longer on rotten ground, like the
+## undead), fading out over its last SPECTRE_FADE_TIME. It takes
+## SPECTRE_HITS killing blows to undo; fire, falls, plague, cold and hunger
+## don't touch it, the sea does. Every SPECTRE_DREAD_EVERY seconds it
+## frightens everyone within SPECTRE_DREAD_RADIUS by SPECTRE_DREAD. It floats
+## SPECTRE_HOVER metres off the ground.
+const SPECTRE_LIFETIME := 240.0
+const SPECTRE_FADE_TIME := 15.0
+const SPECTRE_HITS := 2
+const SPECTRE_DREAD := 0.04
+const SPECTRE_DREAD_EVERY := 2.5
+const SPECTRE_DREAD_RADIUS := 9.0
+const SPECTRE_HOVER := 0.3

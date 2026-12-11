@@ -483,6 +483,30 @@ static func good_pest_house_built() -> String:
 	return "The pest house is finished, freshly whitewashed, with flowers on the gate. The sick will be made very comfortable, over there."
 
 
+static func no_souls(miracle: String, need: int, have: int) -> String:
+	return "%s needs %d souls in the bank. You have %d. Someone will have to die first." % [miracle, need, have]
+
+
+## A shade of the soul host, named for whose soul it was.
+static func shade_name(whose: String) -> String:
+	return "Shade of %s" % whose if whose != "" else "A nameless shade"
+
+
+static func soul_host(count: int) -> String:
+	if count == 1:
+		return "A shade climbs out of the ground, wearing a face somebody will recognise."
+	return "%d shades climb out of the ground, wearing faces the village will recognise. Nobody mentions it." % count
+
+
+static func shade_gone(shade: String, cause: String) -> String:
+	match cause:
+		"decayed":
+			return "%s has worn through and blown away." % shade
+		"drowned":
+			return "%s went into the sea and did not come out." % shade
+	return "%s has been undone. It looked relieved." % shade
+
+
 static func first_soul() -> String:
 	return "A soul has come home to your temple. It did not want to. They seldom do."
 

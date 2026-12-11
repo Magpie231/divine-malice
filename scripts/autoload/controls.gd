@@ -49,6 +49,7 @@ const DEFAULT_KEYS := {
 	"miracle_11": [KEY_QUOTELEFT],
 	"miracle_12": [KEY_BRACKETLEFT],
 	"miracle_13": [KEY_BRACKETRIGHT],
+	"miracle_14": [KEY_BACKSLASH],
 	"pause": [KEY_P, KEY_PAUSE],
 	"speed_up": [KEY_EQUAL, KEY_KP_ADD],
 	"speed_down": [KEY_MINUS, KEY_KP_SUBTRACT],

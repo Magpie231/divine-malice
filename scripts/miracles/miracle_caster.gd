@@ -182,6 +182,9 @@ func check(point: Vector3) -> String:
 		return Quips.no_graves()
 	if kind == MiracleDefs.Kind.BLOODLUST and MiracleEffects.bloodlust_soldiers(settlement, point).is_empty():
 		return Quips.no_soldiers_near()
+	var harvest := MiracleDefs.harvest(kind)
+	if harvest > settlement.souls:
+		return Quips.no_souls(MiracleDefs.display_name(kind), harvest, settlement.souls)
 	var souls := MiracleDefs.souls(kind)
 	if souls > 0:
 		var altar := settlement.ritual_altar()
@@ -253,6 +256,8 @@ func cast(point: Vector3) -> Variant:
 			return MiracleEffects.open_graves(_world(), point)
 		MiracleDefs.Kind.BLOODLUST:
 			return MiracleEffects.bloodlust(_world(), settlement, point)
+		MiracleDefs.Kind.SOUL_HOST:
+			return MiracleEffects.soul_host(_world(), settlement, point)
 	return null
 
 
@@ -378,7 +383,7 @@ func _on_bar_input(event: InputEvent, k: int) -> void:
 
 
 ## Keys whose names read badly on the bar, as the player sees them.
-const KEY_NAMES := {KEY_QUOTELEFT: "`", KEY_BRACKETLEFT: "[", KEY_BRACKETRIGHT: "]"}
+const KEY_NAMES := {KEY_QUOTELEFT: "`", KEY_BRACKETLEFT: "[", KEY_BRACKETRIGHT: "]", KEY_BACKSLASH: "\\"}
 
 
 ## The key that takes up miracle [param k] on the bar, as the player sees it.
@@ -410,11 +415,15 @@ func _refresh_bar() -> void:
 		var key := key_label(k)
 		var text := "%s  %s  (%d)" % [key, MiracleDefs.display_name(kind), roundi(cost)]
 		var souls := MiracleDefs.souls(kind)
+		var harvest := MiracleDefs.harvest(kind)
 		if souls > 0:
 			text = "%s  %s  (%d + %d)" % [key, MiracleDefs.display_name(kind), roundi(cost), souls]
+		elif harvest > 0:
+			text = "%s  %s  (%d, %d souls each)" % [key, MiracleDefs.display_name(kind), roundi(cost), harvest]
 		label.text = "[ %s ]" % text if k == selected else text
 		var color := MiracleDefs.color(kind) if k == selected else TEXT_COLOR
-		var ready := belief >= cost and ring >= MiracleDefs.souls(kind)
+		var banked := settlement.souls if settlement else 0
+		var ready := belief >= cost and ring >= MiracleDefs.souls(kind) and banked >= MiracleDefs.harvest(kind)
 		label.add_theme_color_override("font_color", color if ready else DIM_COLOR)
 	_fit_bar()
 

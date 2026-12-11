@@ -2,7 +2,7 @@ class_name MiracleDefs
 ## The god's miracles: what they cost and how they are cast. The miracle
 ## caster reads from here; tuning lives in Balance.
 
-enum Kind { FIREBALL, LIGHTNING, RAIN, STORM, WIND, HEATWAVE, PESTILENCE, RAISE_DEAD, HELLFIRE, OPEN_GRAVES, BLOODLUST, FOG, COLD_SNAP }
+enum Kind { FIREBALL, LIGHTNING, RAIN, STORM, WIND, HEATWAVE, PESTILENCE, RAISE_DEAD, HELLFIRE, OPEN_GRAVES, BLOODLUST, FOG, COLD_SNAP, SOUL_HOST }
 
 ## How a miracle is cast with the hand.
 enum Cast {
@@ -33,10 +33,12 @@ const DEFS := {
 	# Weather over the whole island, like the heatwave.
 	Kind.FOG: {"name": "Fog", "cost": Balance.FOG_COST, "cast": Cast.PLACED, "color": Color(0.74, 0.76, 0.76)},
 	Kind.COLD_SNAP: {"name": "Cold Snap", "cost": Balance.COLD_SNAP_COST, "cast": Cast.PLACED, "color": Color(0.78, 0.86, 1.0)},
+	# Paid in banked souls as well as belief: HOST_SOULS a shade.
+	Kind.SOUL_HOST: {"name": "Soul Host", "cost": Balance.HOST_COST, "cast": Cast.PLACED, "color": Color(0.86, 0.80, 1.0), "harvest": Balance.HOST_SOULS},
 }
 
 ## The order of the miracle bar (number keys 1, 2, ...).
-const BAR := [Kind.FIREBALL, Kind.LIGHTNING, Kind.RAIN, Kind.STORM, Kind.WIND, Kind.HEATWAVE, Kind.PESTILENCE, Kind.RAISE_DEAD, Kind.HELLFIRE, Kind.OPEN_GRAVES, Kind.BLOODLUST, Kind.FOG, Kind.COLD_SNAP]
+const BAR := [Kind.FIREBALL, Kind.LIGHTNING, Kind.RAIN, Kind.STORM, Kind.WIND, Kind.HEATWAVE, Kind.PESTILENCE, Kind.RAISE_DEAD, Kind.HELLFIRE, Kind.OPEN_GRAVES, Kind.BLOODLUST, Kind.FOG, Kind.COLD_SNAP, Kind.SOUL_HOST]
 
 
 static func display_name(kind: Kind) -> String:
@@ -59,6 +61,12 @@ static func cast_style(kind: Kind) -> Cast:
 
 static func color(kind: Kind) -> Color:
 	return DEFS[kind].color
+
+
+## Banked souls a miracle spends (for the Soul Host, the price of one
+## shade; 0 for miracles paid in belief alone).
+static func harvest(kind: Kind) -> int:
+	return DEFS[kind].get("harvest", 0)
 
 
 ## Celebrants a great miracle consumes (0 for ordinary miracles).

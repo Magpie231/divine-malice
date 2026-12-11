@@ -163,6 +163,29 @@ static func bloodlust(parent: Node, settlement: Settlement, point: Vector3) -> i
 	return frenzied.size()
 
 
+## The Soul Host: spends the village's banked souls, HOST_SOULS a shade,
+## on up to HOST_MAX shades standing round [param point], each named for
+## the soul it was. Returns how many came.
+static func soul_host(parent: Node, settlement: Settlement, point: Vector3) -> int:
+	var count := mini(settlement.souls / Balance.HOST_SOULS, Balance.HOST_MAX)
+	if count <= 0:
+		return 0
+	var spent := settlement.spend_souls(count * Balance.HOST_SOULS)
+	Effects.summon(parent, point)
+	var rng := RandomNumberGenerator.new()
+	for k: int in count:
+		var angle := TAU * k / count + rng.randf_range(-0.3, 0.3)
+		var at := point + Vector3(cos(angle), 0.0, sin(angle)) * rng.randf_range(1.5, Balance.HOST_SPREAD)
+		var whose := spent[k] if k < spent.size() else ""
+		var shade_name := Quips.shade_name(whose)
+		var shade := settlement.spawn_villager(at, Jobs.Job.NONE, shade_name, false, 0)
+		shade.become_spectre(Balance.SPECTRE_LIFETIME)
+	Events.terrify(point, Balance.FEAR_OF_MIRACLE, Balance.MIRACLE_FEAR_RADIUS)
+	Events.feel_dread(Balance.MUSIC_DREAD_GREAT)
+	Events.say(Quips.soul_host(count))
+	return count
+
+
 ## Whether Raise the Dead has anything to work on near [param point].
 static func anyone_to_raise(tree: SceneTree, point: Vector3) -> bool:
 	return not raisable_corpses(tree, point).is_empty() \

@@ -43,6 +43,10 @@ const FX_SOUL_LOST := "res://assets/effects/soul_lost.tscn"
 const FX_SOUL_SAVED := "res://assets/effects/soul_saved.tscn"
 const FX_SOUL_GULP := "res://assets/effects/soul_gulp.tscn"
 const FX_SOUL_HOARD := "res://assets/effects/soul_hoard.tscn"
+const FX_SUMMON := "res://assets/effects/summon.tscn"
+const FX_BANISH := "res://assets/effects/banish.tscn"
+const FX_SPECTRE_MIST := "res://assets/effects/spectre_mist.tscn"
+const SPECTRE_NOISE := "res://assets/textures/fx/spectre_noise.png"
 const CLOUD := "res://assets/models/weather/cloud.glb"
 ## Ground texture sets (WI-04): "%s_%s.png" % [layer, map], where map is
 ## albedo, normal or roughness. Used together, or not at all.

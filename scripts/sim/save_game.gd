@@ -174,7 +174,7 @@ static func capture(main: Node) -> Dictionary:
 static func _capture_village(village: Settlement, id: Callable) -> Dictionary:
 	var out := {
 		"name": village.village_name, "good": village.good, "converted": village.is_converted,
-		"stock": village.stock.duplicate(), "belief": village.belief, "souls": village.souls + (Souls.current.in_flight(village) if Souls.current else 0), "devotion": village.devotion, "awe": village.awe,
+		"stock": village.stock.duplicate(), "belief": village.belief, "soul_names": village.soul_names.duplicate(), "souls": village.souls + (Souls.current.in_flight(village) if Souls.current else 0), "devotion": village.devotion, "awe": village.awe,
 		"housing_timer": village._housing_timer,
 		"buildings": [], "sites": [],
 	}
@@ -249,7 +249,7 @@ static func _capture_people(village: Settlement, villages: Array, id: Callable) 
 			"job": v.job, "center": v.work_center, "target": id.call(v.work_target),
 			"home": id.call(v.home) if v.has_home() else -1, "sickbed": id.call(v.sickbed),
 			"hunger": v.hunger, "rations": v.rations, "fear": v.fear, "despair": v.despair, "broken": v.broken,
-			"health": v.health, "health_time": v.health_time, "undead": v.undead, "undead_time": v.undead_time,
+			"health": v.health, "health_time": v.health_time, "undead": v.undead, "undead_time": v.undead_time, "spectral": v.spectral, "spectre_hits": v.spectre_hits,
 			"carrying": v.carrying, "carry_amount": v.carry_amount, "fear_before_hand": v.fear_before_hand,
 			"since_handled": v._since_handled if is_finite(v._since_handled) else -1.0,
 			"airborne": v.state in [Villager.State.AIRBORNE, Villager.State.HELD] or v.is_held,
@@ -452,6 +452,7 @@ static func _restore_village(village: Settlement, v: Dictionary, nodes: Dictiona
 	village.stock = v.stock.duplicate()
 	village.belief = v.belief
 	village.souls = int(v.get("souls", 0))
+	village.soul_names.assign(v.get("soul_names", []))
 	village.devotion = v.devotion
 	village.awe = v.awe
 	village.is_converted = v.converted
@@ -540,7 +541,10 @@ static func _make_person(village: Settlement, p: Dictionary) -> Villager:
 	v.despair = p.despair
 	v.fear_before_hand = p.fear_before_hand
 	v._since_handled = INF if float(p.since_handled) < 0.0 else float(p.since_handled)
-	if p.undead:
+	if p.get("spectral", false):
+		v.become_spectre(p.undead_time)
+		v.spectre_hits = int(p.get("spectre_hits", Balance.SPECTRE_HITS))
+	elif p.undead:
 		v._become_undead(p.undead_time)
 		v._model.set_undead()
 	v.health = p.health
