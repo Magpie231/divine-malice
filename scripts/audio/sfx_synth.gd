@@ -14,7 +14,7 @@ const NAMES: Array[StringName] = [
 	&"chop", &"quarry", &"dig", &"hammer", &"beat", &"deliver",
 	&"place", &"built", &"collapse", &"birth", &"crumble", &"splash",
 	&"fireball", &"explosion", &"thunder", &"cast", &"no_belief",
-	&"sacrifice", &"raise", &"blessing", &"miasma", &"freeze",
+	&"sacrifice", &"raise", &"blessing", &"miasma", &"freeze", &"soul",
 	&"strike", &"good_horn", &"war_drum",
 	&"click", &"message",
 	&"fire_loop", &"rain_loop", &"wind_loop", &"sea_loop", &"creak_loop",
@@ -177,6 +177,13 @@ static func make(sound: StringName) -> AudioStreamWAV:
 			_tone(b, 0.0, 1.6, 300.0, 900.0, 0.28, 1.2, "sine", 0.2, 7.0)
 			_tone(b, 0.0, 1.6, 450.0, 1350.0, 0.1, 1.5, "sine", 0.2, 7.0)
 			_noise(b, rng, 0.0, 1.5, 0.1, 2.0, 500.0, 0.2)
+		&"soul":
+			# A soul swallowed by the temple: a breathy, whispering rush
+			# that ends in a soft, hollow gulp.
+			b = _buf(0.9)
+			_band(b, rng, 0.0, 0.6, 0.22, 0.4, 1500.0, 5000.0)
+			_tone(b, 0.0, 0.6, 600.0, 1400.0, 0.06, 1.5, "sine", 0.3, 5.0)
+			_tone(b, 0.55, 0.3, 180.0, 70.0, 0.4, 9.0, "sine", 0.01)
 		&"blessing":
 			# Saccharine.
 			b = _buf(1.5)

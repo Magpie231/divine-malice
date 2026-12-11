@@ -256,7 +256,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-26 · Sound effects
-- **Status:** done (41 mastered Ogg Vorbis cues, including five seamless loops); six new rows open (`crumble`, `splash`, `wail`, `freeze`, `night_loop`, `sky_loop`, still synthesised placeholders)
+- **Status:** done (41 mastered Ogg Vorbis cues, including five seamless loops); seven new rows open (`crumble`, `splash`, `wail`, `freeze`, `night_loop`, `sky_loop`, `soul`, still synthesised placeholders)
 - **Slots:** `assets/audio/sfx/<name>.ogg` (or `.wav`), one file per name below. Every slot already has a synthesised placeholder, so they can be replaced one at a time, in any order.
 - **Direction:** follow the bible's "Sound" section: small, dry, handmade sounds for the mortals; enormous and slightly ridiculous for the god; real screams when villagers burn or fall; saccharine for the good god; wooden tines for the interface.
 - **Format:** Ogg Vorbis (quality 5 or better) or 16-bit WAV, mono, 44.1 or 48 kHz. Peaks at −1 dBFS at most. Trim silence at the start so sounds land on cue. Loops (`_loop`) must loop seamlessly with no click at the seam. One-shots don't loop.
@@ -291,6 +291,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 | `splash` | about 0.8 s | A bucket of water thrown on a fire: a slap of water and a hiss of steam. **Open.** |
 | `wail` | about 1.5 s | A villager mourning a dead housemate: a low, keening cry that rises and falls. Sad rather than comic; the joke is elsewhere. Same voice and pitch rule as `scream`. **Open.** |
 | `freeze` | about 1.8 s | A cold snap arriving: a glassy, falling whine over ice cracking outwards across water. Cold and still rather than violent. **Open.** |
+| `soul` | about 0.9 s | A harvested soul swallowed by the temple, an altar or an idol: a breathy, whispering rush that ends in a soft, hollow gulp. Uncanny and a little greedy. Played every time a soul arrives, so it must not tire. **Open.** |
 | `birth` | 0.6 s | A child arriving: a small pop and a bright tine. |
 | `fireball` | 0.7 s | A fireball igniting in the hand: a rising, roaring whoosh. |
 | `explosion` | 2.0 s | A fireball bursting: a heavy boom with a long tail. |
@@ -461,6 +462,24 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Without it:** the shader draws a procedural pocked disc.
 
 **Note on day and night:** the sky (its gradient, sun, moon and stars) is drawn by `shaders/sky.gdshader`, and the lighting by the game, so neither needs art beyond WI-34. The houses' lamps, glowing windows and smoke are WI-33. If other buildings (the nursery, the storehouse, the pest house) should light up at night too, propose it here; the same hooks can be added to them.
+
+### WI-35 · Souls
+- **Status:** open
+- **Asked for by Magpie (2026-12-11):** harvesting souls. Every death gives up a soul; the god's temple, altars and idols drag in the ones they reach (design, "Spending people", Souls). Bible colours: souls `#DBCCFF`, lost souls `#9EA3AD`, saved souls the good god's gold `#FFD161`.
+- **Slots** (all Godot scenes, all optional: each has a placeholder in `Effects`):
+  - `assets/effects/soul.tscn`: a harvested soul in flight. The most important of the five.
+  - `assets/effects/soul_lost.tscn`: a soul nobody caught, rising away grey.
+  - `assets/effects/soul_saved.tscn`: a soul the good god keeps, rising away gold.
+  - `assets/effects/soul_gulp.tscn`: the soul going in.
+  - `assets/effects/soul_hoard.tscn`: the banked souls over the temple.
+- **The soul in flight (`soul.tscn`):**
+  - Looping, built at 1 m scale, the origin at the soul's centre. The game moves the node along an arc from the body to the temple's eye (9 m up) over 1.5 to 7 seconds, at 12 m/s, and frees it on arrival. It doesn't rotate it, so nothing should depend on facing.
+  - Look: a small, pale wisp, about 0.5 m across at its core. Cold violet-white, not red: the red belongs to the god. It should look dragged, not flying: a smear of a face or a reaching hand, half-seen, trailing back, is welcome if it stays faint. A trail of fading motes behind it, so the arc reads from the high camera. Use `CPUParticles3D` with `local_coords` off for the trail, so it stays behind as the node moves.
+  - Several can be in the air at once (a plague, a Hellfire): keep it under about 30 particles and add no lights.
+- **The lost and the saved (`soul_lost.tscn`, `soul_saved.tscn`):** the same rules, but the game lifts them straight up 14 m over 3.5 seconds, shrinking them to nothing as they go. Lost: grey and fraying. Saved: the good god's gold, serene and smug, like the blessing (WI-21).
+- **The gulp (`soul_gulp.tscn`):** a one-shot burst at the point where the soul goes in, about 0.6 s, like the sacrifice effect (WI-17) but small and pale: a puff of pale motes sucked inwards rather than blown out. Origin at that point; the game scales it to 0.35 and adds its own small flash.
+- **The hoard (`soul_hoard.tscn`):** the souls the god has banked, circling over the temple, looping. The origin is the centre of the ring, which the game places 9 m above the temple's origin (at its eye: if the temple's eye is at another height, say so and the number will change). The game turns the whole node slowly round Y and scales it from 0.6 (a few souls) to 1.4 (60 or more), so build it for a ring about 6 m across at scale 1. Souls should seem to wheel round the spire, some pressed against an invisible wall, a few trying to get out. Under about 60 particles.
+- **Everything must work on the Compatibility renderer.**
 
 ### Coming later (not ready yet)
 The quarry, the woodcutter's camp, animals, further miracle effects and interface art (including miracle icons for the bar). Each gets a work item with a slot and specs once its system exists in code.

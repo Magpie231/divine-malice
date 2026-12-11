@@ -15,6 +15,10 @@ const MIASMA_COLOR := Color(0.55, 0.60, 0.22, 0.35)
 const RAISE_COLOR := Color(0.45, 0.85, 0.55)
 ## The good god's gold, for healing.
 const BLESSING_COLOR := Color(1.0, 0.82, 0.38)
+## A soul on its way to the god: pale, cold violet-white.
+const SOUL_COLOR := Color(0.86, 0.80, 1.0)
+## A soul nobody caught, rising away: grey.
+const LOST_SOUL_COLOR := Color(0.62, 0.64, 0.68)
 
 
 ## Flames sized to [param extent] (metres), to add as a child of whatever
@@ -339,6 +343,129 @@ static func raise(parent: Node, point: Vector3) -> Node3D:
 static func blessing(parent: Node, point: Vector3) -> Node3D:
 	Sound.play(&"blessing", point)
 	return _soul_burst(parent, point, 0.7, BLESSING_COLOR, Assets.FX_BLESSING)
+
+
+## A soul in the air, as a wisp with a trail: [param color] says whose it
+## is ([const SOUL_COLOR] the god's, [const BLESSING_COLOR] saved by the
+## good god, [const LOST_SOUL_COLOR] lost). Looping; the soul harvest
+## (Souls) moves it and frees it.
+static func soul_wisp(color: Color) -> Node3D:
+	var slot := Assets.FX_SOUL
+	if color == BLESSING_COLOR:
+		slot = Assets.FX_SOUL_SAVED
+	elif color == LOST_SOUL_COLOR:
+		slot = Assets.FX_SOUL_LOST
+	var custom := Assets.instance_or_null(slot)
+	if custom:
+		custom.set_meta(&"fx", true)
+		return custom
+	var root := Node3D.new()
+	root.name = "Soul"
+	root.set_meta(&"fx", true)
+	var core := MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.22
+	sphere.height = 0.5
+	sphere.radial_segments = 8
+	sphere.rings = 4
+	var glow := StandardMaterial3D.new()
+	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	glow.albedo_color = color.lightened(0.4)
+	glow.emission_enabled = true
+	glow.emission = color
+	glow.emission_energy_multiplier = 2.0
+	sphere.material = glow
+	core.mesh = sphere
+	core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(core)
+	var halo := CPUParticles3D.new()
+	halo.amount = 6
+	halo.lifetime = 0.5
+	halo.local_coords = true
+	halo.direction = Vector3.UP
+	halo.spread = 180.0
+	halo.gravity = Vector3.ZERO
+	halo.initial_velocity_min = 0.0
+	halo.initial_velocity_max = 0.3
+	halo.color_ramp = _gradient([Color(color, 0.0), Color(color, 0.7), Color(color, 0.0)])
+	halo.mesh = _quad(1.3, true)
+	root.add_child(halo)
+	var trail := CPUParticles3D.new()
+	trail.amount = 18
+	trail.lifetime = 0.9
+	trail.local_coords = false
+	trail.direction = Vector3.DOWN
+	trail.spread = 25.0
+	trail.gravity = Vector3(0.0, -0.4, 0.0)
+	trail.initial_velocity_min = 0.1
+	trail.initial_velocity_max = 0.5
+	trail.scale_amount_min = 0.5
+	trail.scale_amount_max = 1.0
+	trail.scale_amount_curve = _shrink_curve()
+	trail.color_ramp = _gradient([color.lightened(0.3), color, Color(color.darkened(0.5), 0.0)])
+	trail.mesh = _quad(0.5, true)
+	root.add_child(trail)
+	return root
+
+
+## A soul swallowed by the temple, an altar or an idol at [param point]:
+## a small pale flash. Frees itself.
+static func soul_gulp(parent: Node, point: Vector3) -> Node3D:
+	return _soul_burst(parent, point, 0.35, SOUL_COLOR, Assets.FX_SOUL_GULP)
+
+
+## The god's banked souls, circling over the temple. The soul harvest
+## places, spins and scales it, and with the placeholder shows one mote a
+## soul (up to 24).
+static func soul_hoard() -> Node3D:
+	var custom := Assets.instance_or_null(Assets.FX_SOUL_HOARD)
+	if custom:
+		custom.set_meta(&"fx", true)
+		return custom
+	var root := Node3D.new()
+	root.name = "SoulHoard"
+	root.set_meta(&"fx", true)
+	var glow := StandardMaterial3D.new()
+	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	glow.albedo_color = SOUL_COLOR.lightened(0.3)
+	glow.emission_enabled = true
+	glow.emission = SOUL_COLOR
+	glow.emission_energy_multiplier = 1.6
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.16
+	sphere.height = 0.36
+	sphere.radial_segments = 6
+	sphere.rings = 3
+	sphere.material = glow
+	var motes: Array = []
+	for k in 24:
+		var mote := MeshInstance3D.new()
+		mote.mesh = sphere
+		mote.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# Two loose rings, one tilted, so the souls seem to wheel round.
+		var angle := TAU * k / 12.0 + (0.26 if k >= 12 else 0.0)
+		var radius := 3.2 if k < 12 else 2.3
+		mote.position = Vector3(cos(angle) * radius, sin(angle * 3.0) * 0.5 + (0.0 if k < 12 else 1.1), sin(angle) * radius)
+		root.add_child(mote)
+		motes.append(mote)
+	root.set_meta(&"motes", motes)
+	var mist := CPUParticles3D.new()
+	mist.amount = 20
+	mist.lifetime = 3.0
+	mist.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+	mist.emission_ring_axis = Vector3.UP
+	mist.emission_ring_radius = 3.0
+	mist.emission_ring_inner_radius = 2.0
+	mist.emission_ring_height = 0.6
+	mist.direction = Vector3.UP
+	mist.spread = 30.0
+	mist.gravity = Vector3(0.0, 0.3, 0.0)
+	mist.initial_velocity_min = 0.1
+	mist.initial_velocity_max = 0.4
+	mist.color_ramp = _gradient([Color(SOUL_COLOR, 0.0), Color(SOUL_COLOR, 0.35), Color(SOUL_COLOR, 0.0)])
+	mist.mesh = _quad(1.4, true)
+	root.add_child(mist)
+	return root
 
 
 ## A low, slow, sickly haze of [param radius] metres, for the plague's

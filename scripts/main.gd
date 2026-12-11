@@ -73,6 +73,9 @@ func _start_systems(home: Vector3) -> void:
 	corruption.name = "Corruption"
 	corruption.terrain = terrain
 	add_child(corruption)
+	var souls := Souls.new()
+	souls.name = "Souls"
+	add_child(souls)
 	var sky := DayNight.new()
 	sky.name = "DayNight"
 	sky.sun = sun

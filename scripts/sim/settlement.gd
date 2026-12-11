@@ -59,6 +59,9 @@ var buildings: Array[Node3D] = []
 var sites: Array[ConstructionSite] = []
 ## The god's mana, spent on miracles.
 var belief := 0.0
+## Souls the god has harvested (see Souls): a currency apart from belief,
+## for the miracles paid in souls.
+var souls := 0
 
 var _footprints := {}  # building or site -> Rect2
 var _exit_callbacks := {}  # building or villager -> Callable on tree_exiting

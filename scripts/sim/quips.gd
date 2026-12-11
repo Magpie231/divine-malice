@@ -483,6 +483,10 @@ static func good_pest_house_built() -> String:
 	return "The pest house is finished, freshly whitewashed, with flowers on the gate. The sick will be made very comfortable, over there."
 
 
+static func first_soul() -> String:
+	return "A soul has come home to your temple. It did not want to. They seldom do."
+
+
 static func corruption_spreads() -> String:
 	return "The ground around your temple has gone the colour of a bruise. Nothing grows on it, and everyone prays a little harder there."
 

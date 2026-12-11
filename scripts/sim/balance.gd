@@ -832,3 +832,28 @@ const SKY_FEAR_PER_HOUR := 0.05
 const SKY_FEAR_LUMP := 0.06
 const SKY_JADED_HOURS := 6.0
 const SKY_JADED_FADE := 0.05
+
+
+# --- Souls ------------------------------------------------------------------
+## A soul is caught if the body lies within SOUL_REACH_TEMPLE metres of the
+## temple (it goes there first), else within SOUL_REACH_ALTAR of an altar
+## or SOUL_REACH_IDOL of an idol (the nearest).
+const SOUL_REACH_TEMPLE := 70.0
+const SOUL_REACH_ALTAR := 45.0
+const SOUL_REACH_IDOL := 35.0
+## A caught soul flies at SOUL_SPEED m/s (taking SOUL_MIN_FLIGHT to
+## SOUL_MAX_FLIGHT seconds), arcing up SOUL_ARC of the distance, and goes
+## into the temple SOUL_TEMPLE_HEIGHT metres up (its eye).
+const SOUL_SPEED := 12.0
+const SOUL_MIN_FLIGHT := 1.5
+const SOUL_MAX_FLIGHT := 7.0
+const SOUL_ARC := 0.3
+const SOUL_TEMPLE_HEIGHT := 9.0
+## A soul nobody catches rises SOUL_STRAY_RISE metres and fades in
+## SOUL_STRAY_TIME seconds.
+const SOUL_STRAY_RISE := 14.0
+const SOUL_STRAY_TIME := 3.5
+## The hoard over the temple is at its largest at SOUL_HOARD_FULL souls,
+## and turns at SOUL_HOARD_SPIN radians a second.
+const SOUL_HOARD_FULL := 60.0
+const SOUL_HOARD_SPIN := 0.35

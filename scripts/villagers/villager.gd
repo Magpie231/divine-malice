@@ -558,6 +558,8 @@ func die(cause: String) -> void:
 	# The risen dead crumble soon after they fall, however they fall.
 	var lifetime := 8.0 if cause == "decayed" or undead else Balance.CORPSE_LIFETIME
 	get_tree().create_timer(lifetime, false).timeout.connect(_on_corpse_expired.bind(_corpse_id))
+	if Souls.current:
+		Souls.current.release(self, cause)
 	died.emit(self, cause)
 
 

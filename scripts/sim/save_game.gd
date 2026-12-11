@@ -174,7 +174,7 @@ static func capture(main: Node) -> Dictionary:
 static func _capture_village(village: Settlement, id: Callable) -> Dictionary:
 	var out := {
 		"name": village.village_name, "good": village.good, "converted": village.is_converted,
-		"stock": village.stock.duplicate(), "belief": village.belief, "devotion": village.devotion, "awe": village.awe,
+		"stock": village.stock.duplicate(), "belief": village.belief, "souls": village.souls + (Souls.current.in_flight(village) if Souls.current else 0), "devotion": village.devotion, "awe": village.awe,
 		"housing_timer": village._housing_timer,
 		"buildings": [], "sites": [],
 	}
@@ -451,6 +451,7 @@ static func restore_late(data: Dictionary) -> void:
 static func _restore_village(village: Settlement, v: Dictionary, nodes: Dictionary) -> void:
 	village.stock = v.stock.duplicate()
 	village.belief = v.belief
+	village.souls = int(v.get("souls", 0))
 	village.devotion = v.devotion
 	village.awe = v.awe
 	village.is_converted = v.converted

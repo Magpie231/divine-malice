@@ -65,6 +65,14 @@ Things the player can see the village doing without being told.
   - **Defence:** the good god turns aside killing blows for 10 belief each, while its belief lasts, and its people run from any raider within 14 m, then go back to work. Your own soldiers at home (drilling, not out raiding) leave off to fight any other village's soldier on your land, and your people run from raiders too. Nobody shields yours.
   - With nobody left to attack for 12 seconds, soldiers go home to their barracks. Killing builds awe in the onlookers as any death does, and a village with nobody left in it is yours, buildings and all.
 - **Undead labour:** Raise the Dead turns corpses into workers who don't eat (see Plague and undeath).
+- **Souls** (Magpie's call: harvest souls): whenever anyone dies, their soul comes out, and the god harvests the ones it can reach.
+  - **What catches them:** the temple drags in every soul within 70 m of it. Out past that, the nearest altar within 45 m or idol within 35 m catches it. Altars and idols out on the edge of the village are the god's nets.
+  - **The flight:** a caught soul rises out of the body as a pale violet-white wisp and is dragged through the air in an arc (at 12 m/s, between 1.5 and 7 seconds) into the temple's eye, or onto the altar or idol. It goes in with a soft, hollow gulp and a pale flash, and only then is it banked. If what it was flying to is destroyed, it turns for the temple; with no temple, it is lost.
+  - **The ones that get away:** a soul nobody catches rises and fades, grey. The good god's people dying out of your reach rise gold. Someone killed by the good god's raiders is "saved": the soul rises gold even on your doorstep.
+  - **No soul** comes out of the undead (theirs went when they first died), out of the celebrants a great miracle uses up (their souls went into it) or out of anything already decayed. Raising a body doesn't need its soul: the god has it already.
+  - **Whose:** anyone counts: your own people, the good god's people who die on your land, children, the plague dead, the old. A sacrifice on an altar near the temple sends its soul on to the temple.
+  - **The bank** is a second currency, apart from belief, shown in the HUD ("Souls"). Miracles paid in souls spend it (from step 29). The hoard shows over the temple as a ring of captive souls wheeling slowly round its eye, larger the more are banked (at its largest at 60). The first soul home gets a remark in the feed.
+  - Souls in the air when the game is saved are saved as banked.
 
 ### Miracles (first set)
 - **Fireball (25 belief):** appears in the hand and is thrown like anything else; a gentle release just drops it. It bursts on whatever it hits first. Villagers at the centre burn to death; those nearby are flung through the air (and may die on landing); loose rocks and logs are thrown about; everything flammable in the blast catches fire. In the sea it fizzles.
@@ -315,6 +323,7 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - [x] **25. Idols.** A small, cheap building that seeps rot and makes it creep faster and further within 30 m, so the player can push corruption out across the island. The build menu's 8th and 9th entries (well, idol) now have number keys.
 - [x] **26. Day and night.** A 12-minute day with a quarter of it night, sun and moon, stars, lamps and hearth smoke; villagers sleep at home or by the store; the hand grabs the sky to move the hour.
 - [x] **27. More music moods.** Night, dread (great miracles and the turning sky), plague, the rival's own tune and the menu, with placeholders and WI-27 slots.
+- [x] **28. Souls.** The dead give up their souls; the temple, altars and idols drag in those they reach as wisps, and the village banks them as a second currency, shown as a hoard of souls wheeling over the temple.
 
 **Known gaps**
 - Buildings break and burn away as a whole: there are no separate walls and roofs to fall in, and nothing inside a house to see through a hole but darkness.

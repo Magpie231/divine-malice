@@ -38,6 +38,11 @@ const FX_BLESSING := "res://assets/effects/blessing.tscn"
 const FX_SPLASH := "res://assets/effects/splash.tscn"
 const FX_SNOW := "res://assets/effects/snow.tscn"
 const FX_CHIMNEY_SMOKE := "res://assets/effects/chimney_smoke.tscn"
+const FX_SOUL := "res://assets/effects/soul.tscn"
+const FX_SOUL_LOST := "res://assets/effects/soul_lost.tscn"
+const FX_SOUL_SAVED := "res://assets/effects/soul_saved.tscn"
+const FX_SOUL_GULP := "res://assets/effects/soul_gulp.tscn"
+const FX_SOUL_HOARD := "res://assets/effects/soul_hoard.tscn"
 const CLOUD := "res://assets/models/weather/cloud.glb"
 ## Ground texture sets (WI-04): "%s_%s.png" % [layer, map], where map is
 ## albedo, normal or roughness. Used together, or not at all.

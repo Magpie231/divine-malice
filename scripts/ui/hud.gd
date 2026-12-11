@@ -96,8 +96,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if settlement:
-		var text := "Belief %d     Wood %d     Stone %d     Food %d     Followers %d" % [
-			floori(settlement.belief), settlement.stock.wood, settlement.stock.stone, settlement.stock.food, settlement.living_count()]
+		var text := "Belief %d     Souls %d     Wood %d     Stone %d     Food %d     Followers %d" % [
+			floori(settlement.belief), settlement.souls, settlement.stock.wood, settlement.stock.stone, settlement.stock.food, settlement.living_count()]
 		var children := settlement.child_count()
 		var undead := settlement.undead_count()
 		var kinds: Array[String] = ["%d women" % settlement.women_count()]
@@ -129,7 +129,7 @@ func _process(delta: float) -> void:
 		for node in get_tree().get_nodes_in_group("rivals"):
 			var rival := node as Settlement
 			if not rival.is_converted:
-				text += "\n%s: %d souls, devotion %d%%, awe of you %d%%" % [
+				text += "\n%s: %d people, devotion %d%%, awe of you %d%%" % [
 					rival.village_name, rival.living_count(), roundi(rival.devotion * 100.0), roundi(rival.awe * 100.0)]
 				var rival_sick: int = rival.sick_count()
 				if rival_sick > 0:
