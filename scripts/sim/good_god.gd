@@ -111,6 +111,7 @@ func step(dt: float) -> void:
 		_flee_timer = 0.5
 		call_to_arms()
 		plan_pest_house()
+		man_towers()
 		scatter_from_raiders()
 		recall_soldiers()
 	if _had_prophet and Prophet.of_village(settlement) == null:
@@ -447,8 +448,8 @@ func scatter_from_raiders() -> int:
 func defenders_at_home() -> Array[Villager]:
 	var out: Array[Villager] = []
 	for v in defenders():
-		if not v.is_raiding() and not v.is_held and v.is_on_foot():
-			out.append(v)
+		if not v.is_raiding() and not v.is_held and v.is_on_foot() and not v.work_target is Watchtower:
+			out.append(v)  # A watchman stays up his tower.
 	return out
 
 
@@ -571,7 +572,11 @@ func plan_pest_house() -> ConstructionSite:
 ## The good village plans its own growth, one building at a time: a field
 ## when its food runs short and its fields are fully worked, a house when
 ## its beds run out, a well if it has none, and a nursery once it has
-## children underfoot. Returns the site begun, or null.
+## children underfoot; then, as it grows, the work buildings you build (a
+## woodcutter's camp, a fishing hut, a quarry), and an archery range and
+## watchtowers as the evil village grows dangerous (roadmap step 50).
+## The first of its wants that has room somewhere is begun. Returns the
+## site begun, or null.
 func plan_growth() -> ConstructionSite:
 	var store := settlement.storehouse
 	if store == null:
@@ -579,20 +584,97 @@ func plan_growth() -> ConstructionSite:
 	for site in settlement.sites:
 		if is_instance_valid(site) and site.kind != BuildingDefs.Kind.PEST_HOUSE:
 			return null  # One thing at a time; a pest house doesn't wait.
-	var kind := next_project()
-	if kind < 0:
-		return null
+	for kind: int in projects():
+		var spot := _spot_for(kind, store.global_position)
+		if spot == Vector3.INF:
+			continue  # No room for it (or no shore, no woods): the next want.
+		var site := settlement.place_site(kind, spot)
+		if site == null:
+			continue
+		_draft_builder(site)
+		if kind == BuildingDefs.Kind.WATCHTOWER:
+			site.completed.connect(func(_s: ConstructionSite, _b: Node3D) -> void: man_towers())
+		if kind != BuildingDefs.Kind.FIELD:
+			Settlement.tell(settlement, Quips.good_builds(site.display_name().to_lower()))
+		return site
+	return null
+
+
+## Where the village puts a [param kind]: work buildings where the work is
+## (a camp by the most trees, a quarry on the stoniest ground, a fishing
+## hut on the nearest shore), a watchtower on the side facing the evil
+## village, the rest on rings round the store. Vector3.INF if nowhere.
+func _spot_for(kind: int, centre: Vector3) -> Vector3:
 	var rings: Array = GROWTH_RINGS[kind]
-	var spot := _free_spot(kind, store.global_position, rings)
-	if spot == Vector3.INF:
-		return null
-	var site := settlement.place_site(kind, spot)
-	if site == null:
-		return null
-	_draft_builder(site)
-	if kind != BuildingDefs.Kind.FIELD:
-		Settlement.tell(settlement, Quips.good_builds(site.display_name().to_lower()))
-	return site
+	match kind:
+		BuildingDefs.Kind.CAMP:
+			return _best_spot(kind, centre, rings, func(p: Vector3) -> float:
+				var n := _trees_near(p, Balance.GOOD_CAMP_WOODS_REACH)
+				return float(n) if n >= Balance.GOOD_CAMP_MIN_TREES else -INF)
+		BuildingDefs.Kind.QUARRY:
+			return _best_spot(kind, centre, rings, func(p: Vector3) -> float:
+				return Quarry.richness_at(get_tree(), settlement.terrain, p))
+		BuildingDefs.Kind.WATCHTOWER:
+			var player := Settlement.player
+			if player == null or not is_instance_valid(player) or player.storehouse == null:
+				return _free_spot(kind, centre, rings)
+			var enemy := player.storehouse.global_position
+			return _best_spot(kind, centre, rings, func(p: Vector3) -> float:
+				return -_flat_distance(p, enemy))
+	return _free_spot(kind, centre, rings)
+
+
+## The placeable spot on [param rings] round [param centre] that [param score]
+## likes best (a score of -INF rules a spot out), or Vector3.INF.
+func _best_spot(kind: int, centre: Vector3, rings: Array, score: Callable) -> Vector3:
+	var best := Vector3.INF
+	var best_score := -INF
+	for ring: float in rings:
+		for k: int in 12:
+			var a := k * TAU / 12.0 + ring * 0.37
+			var p := centre + Vector3(cos(a), 0.0, sin(a)) * ring
+			p.y = settlement.terrain.height_at(p.x, p.z)
+			if settlement.can_place(kind, p) != "":
+				continue
+			var s: float = score.call(p)
+			if s > -INF and s > best_score:
+				best_score = s
+				best = p
+	return best
+
+
+func _trees_near(p: Vector3, radius: float) -> int:
+	var n := 0
+	for node in get_tree().get_nodes_in_group("trees"):
+		var t := node as TreeProp
+		if t and t.is_grown() and _flat_distance(t.global_position, p) <= radius:
+			n += 1
+	return n
+
+
+## Every watchtower of the village with nobody up it gets an archer: a
+## defender at home, who takes a bow at its foot if he hasn't one.
+## Returns how many were posted.
+func man_towers() -> int:
+	var posted := 0
+	for building in settlement.buildings:
+		var tower := building as Watchtower
+		if tower == null or not is_instance_valid(tower) or tower.is_queued_for_deletion():
+			continue
+		if tower.work_slots.count() > 0:
+			continue  # Up there, or on his way.
+		var best: Villager = null
+		for v in defenders_at_home():
+			if v.is_held or not v.is_on_foot():
+				continue
+			if best == null or (v.arms == Jobs.Arms.BOW and best.arms != Jobs.Arms.BOW) \
+					or (v.arms == best.arms and _flat_distance(v.global_position, tower.global_position) < _flat_distance(best.global_position, tower.global_position)):
+				best = v
+		if best == null:
+			continue
+		best.set_job(Jobs.Job.SOLDIER, tower.global_position, tower)
+		posted += 1
+	return posted
 
 
 ## Where each kind of building goes: rings (metres) around the store.
@@ -601,7 +683,43 @@ const GROWTH_RINGS := {
 	BuildingDefs.Kind.FIELD: [22.0, 28.0, 34.0, 40.0, 46.0],
 	BuildingDefs.Kind.WELL: [9.0, 11.0, 14.0, 18.0, 22.0],
 	BuildingDefs.Kind.NURSERY: [18.0, 23.0, 28.0, 34.0],
+	BuildingDefs.Kind.CAMP: [22.0, 28.0, 34.0, 40.0],
+	BuildingDefs.Kind.FISHING_HUT: [12.0, 18.0, 24.0, 30.0, 36.0, 42.0],
+	BuildingDefs.Kind.QUARRY: [24.0, 30.0, 36.0, 42.0],
+	BuildingDefs.Kind.RANGE: [20.0, 25.0, 30.0, 35.0],
+	BuildingDefs.Kind.WATCHTOWER: [28.0, 33.0, 38.0],
 }
+
+
+## What the village wants built, most pressing first: its next need (see
+## [method next_project]), then the work and war buildings it lacks for
+## its size and the danger it is in.
+func projects() -> Array[int]:
+	var wants: Array[int] = []
+	var need := next_project()
+	if need >= 0:
+		wants.append(need)
+	var living := settlement.living_count()
+	var level := threat_level()
+	var has := {}
+	for building in settlement.buildings:
+		if not is_instance_valid(building):
+			continue
+		for kind: int in [BuildingDefs.Kind.CAMP, BuildingDefs.Kind.FISHING_HUT, BuildingDefs.Kind.QUARRY, BuildingDefs.Kind.RANGE, BuildingDefs.Kind.WATCHTOWER]:
+			if BuildingDefs.is_kind(building, kind):
+				has[kind] = int(has.get(kind, 0)) + 1
+	if living >= Balance.GOOD_CAMP_PEOPLE and not has.has(BuildingDefs.Kind.CAMP):
+		wants.append(BuildingDefs.Kind.CAMP)
+	if living >= Balance.GOOD_FISHING_PEOPLE and not has.has(BuildingDefs.Kind.FISHING_HUT):
+		wants.append(BuildingDefs.Kind.FISHING_HUT)
+	if living >= Balance.GOOD_QUARRY_PEOPLE and not has.has(BuildingDefs.Kind.QUARRY):
+		wants.append(BuildingDefs.Kind.QUARRY)
+	if archer_share > 0.0 and level >= Balance.GOOD_RANGE_THREAT and not has.has(BuildingDefs.Kind.RANGE):
+		wants.append(BuildingDefs.Kind.RANGE)
+	var towers := mini(floori(level / Balance.GOOD_TOWER_THREAT), Balance.GOOD_MAX_TOWERS)
+	if int(has.get(BuildingDefs.Kind.WATCHTOWER, 0)) < towers:
+		wants.append(BuildingDefs.Kind.WATCHTOWER)
+	return wants
 
 
 ## What the village needs most, or -1 if it wants for nothing: food first,

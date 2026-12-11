@@ -207,3 +207,66 @@ func test_gatherers_with_a_full_store_are_sent_elsewhere() -> void:
 	await tree.process_frame
 	god.put_idle_to_work()
 	check(quarrier.job == Jobs.Job.FARMER, "a quarrier with the store full of stone goes to the fields (now %s)" % Jobs.job_name(quarrier.job))
+
+
+## Grown trees round [param centre].
+func _woods(centre: Vector3, count: int) -> void:
+	for k: int in count:
+		var t := TreeProp.new()
+		var a := k * TAU / count
+		t.position = centre + Vector3(cos(a), 0.0, sin(a)) * (3.0 + k % 3)
+		add(t)
+
+
+func test_a_growing_village_builds_a_camp_by_the_woods_and_a_quarry() -> void:
+	var w := _world()
+	var rival: Settlement = w.rival
+	var god: GoodGod = w.god
+	rival.add_resource("food", 1000)
+	rival.build_well(Vector3(8, 5, -8))
+	for k: int in 3:
+		rival.build_house(Vector3(-16 + k * 9, 5, -16))
+	_people(rival, Balance.GOOD_QUARRY_PEOPLE)
+	rival.assign_homes()
+	_woods(Vector3(-34, 5, 20), 8)
+	await tree.process_frame
+	var wants := god.projects()
+	check(wants.has(BuildingDefs.Kind.CAMP) and wants.has(BuildingDefs.Kind.QUARRY), "a village this size wants a camp and a quarry")
+	check(not wants.has(BuildingDefs.Kind.WATCHTOWER), "and no tower while the evil village is harmless")
+	var spot := god._spot_for(BuildingDefs.Kind.CAMP, rival.storehouse.global_position)
+	check(spot != Vector3.INF and Vector2(spot.x + 34, spot.z - 20).length() < 26.0, "the camp goes by the woods")
+	var site := god.plan_growth()
+	check(site != null and site.kind == wants[0], "and the first want is begun (%s)" % (site.display_name() if site else "nothing"))
+	for s in rival.sites.duplicate():
+		s.queue_free()
+	rival.sites.clear()
+	await tree.process_frame
+	var bare := god._spot_for(BuildingDefs.Kind.CAMP, Vector3(200, 5, 200))
+	check(bare == Vector3.INF, "with no woods in reach, no camp")
+
+
+func test_a_threatened_village_builds_a_watchtower_and_mans_it() -> void:
+	var w := _world()
+	var rival: Settlement = w.rival
+	var god: GoodGod = w.god
+	var player: Settlement = Settlement.player
+	player.build_storehouse(Vector3(-50, 5, 0))
+	for k: int in 60:
+		var v := player.spawn_villager(Vector3(-50 + k % 6, 5, 8 + k / 6), Jobs.Job.NONE, "P%d" % k)
+		v.set_physics_process(false)
+	await tree.process_frame
+	check(god.threat_level() >= Balance.GOOD_TOWER_THREAT, "the evil village has grown dangerous (%.1f)" % god.threat_level())
+	check(god.projects().has(BuildingDefs.Kind.WATCHTOWER), "so the good village wants a watchtower")
+	var spot := god._spot_for(BuildingDefs.Kind.WATCHTOWER, rival.storehouse.global_position)
+	check(spot != Vector3.INF and spot.x < 0.0, "on the side facing the evil village")
+	var tower := rival.build_now(BuildingDefs.Kind.WATCHTOWER, spot) as Watchtower
+	var guards := _people(rival, 2)
+	for g in guards:
+		g.set_job(Jobs.Job.SOLDIER, rival.storehouse.global_position)
+		g.arm_with(Jobs.Arms.SPEAR)
+	await tree.process_frame
+	check(god.man_towers() == 1, "a defender is posted up it")
+	check(guards.any(func(g: Villager) -> bool: return g.work_target == tower and g.arms == Jobs.Arms.BOW), "with a bow")
+	check(god.man_towers() == 0, "once is enough")
+	var posted: Villager = guards[0] if guards[0].work_target == tower else guards[1]
+	check(not god.defenders_at_home().has(posted), "and he isn't sent off raiding")

@@ -787,6 +787,20 @@ const GOOD_MAX_FIELDS := 4
 const GOOD_SPARE_BEDS := 2
 const GOOD_MAX_HOUSES := 6
 const GOOD_NURSERY_CHILDREN := 4
+## Good gods build like you (roadmap step 50): a woodcutter's camp once the
+## village has GOOD_CAMP_PEOPLE (where GOOD_CAMP_MIN_TREES or more trees
+## stand within GOOD_CAMP_WOODS_REACH), a fishing hut at
+## GOOD_FISHING_PEOPLE, a quarry at GOOD_QUARRY_PEOPLE; an archery range
+## (if it fields archers) from threat level GOOD_RANGE_THREAT, and a
+## watchtower for every GOOD_TOWER_THREAT levels, GOOD_MAX_TOWERS at most.
+const GOOD_CAMP_PEOPLE := 8
+const GOOD_CAMP_MIN_TREES := 5
+const GOOD_CAMP_WOODS_REACH := 26.0
+const GOOD_FISHING_PEOPLE := 10
+const GOOD_QUARRY_PEOPLE := 12
+const GOOD_RANGE_THREAT := 1.0
+const GOOD_TOWER_THREAT := 1.5
+const GOOD_MAX_TOWERS := 2
 const GOOD_GATHERERS := 2
 const GOOD_STOCK_ENOUGH := 150
 const GOOD_WORSHIPPERS := 3
