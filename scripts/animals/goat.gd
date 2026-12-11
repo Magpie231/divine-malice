@@ -328,6 +328,14 @@ func _physics_process(delta: float) -> void:
 	tick(delta)
 
 
+## Kept where it stands for [param seconds] (grazing): held by the horns
+## for the knife. A running goat isn't caught this way.
+func hold_still(seconds: float) -> void:
+	if state == State.GRAZE or state == State.WALK:
+		state = State.GRAZE
+		_timer = maxf(_timer, seconds)
+
+
 ## Advances the goat by [param delta] seconds.
 func tick(delta: float) -> void:
 	if kid:

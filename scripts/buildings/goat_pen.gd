@@ -3,7 +3,9 @@ extends StaticBody3D
 ## A goat pen: a fenced yard with a trough and a heap of fodder. A goat set
 ## down in or beside it by the hand is the village's, and stays in the
 ## yard. With two or more goats it has a kid now and then; when it is full
-## the kid is eaten instead, and the store gains food. Nobody works it: the
+## the kid is eaten instead, and the store gains food. Now and then, while
+## it holds more than a breeding stock, someone idle is sent in to slaughter
+## a goat and carry the meat to the store. Nobody works it otherwise: the
 ## god does the catching. Walkers pass through the yard; it doesn't burn.
 
 const COLLISION_LAYER := 8
@@ -11,6 +13,8 @@ const SIZE := Vector3(10.0, 1.2, 8.0)
 
 var _breed_timer := 0.0
 var _report_cooldown := 0.0
+var _slaughter_timer := 0.0
+var _slaughter_news := 0.0
 
 
 func _ready() -> void:
@@ -80,6 +84,8 @@ func _physics_process(delta: float) -> void:
 ## pen eats it. Returns the kid, if one was born.
 func step(dt: float) -> Goat:
 	_report_cooldown -= dt
+	_slaughter_news -= dt
+	_tend_the_pot(dt)
 	var herd := goats()
 	if herd.size() < 2:
 		_breed_timer = 0.0
@@ -100,6 +106,67 @@ func step(dt: float) -> Goat:
 		if _report_cooldown <= 0.0:
 			_report_cooldown = 300.0
 			Settlement.tell_about(self, Quips.goat_eaten(Balance.GOAT_FOOD))
+	return null
+
+
+## Every Balance.PEN_SLAUGHTER_TIME, while the pen holds more than a
+## breeding stock (Balance.PEN_KEEP), the village sends its nearest idle
+## grown follower in to slaughter a goat for the pot: a grown goat before a
+## kid, the one nearest them. Returns who went, if anyone.
+func _tend_the_pot(dt: float) -> Villager:
+	_slaughter_timer += dt
+	if _slaughter_timer < Balance.PEN_SLAUGHTER_TIME:
+		return null
+	var herd := goats()
+	if herd.size() <= Balance.PEN_KEEP or being_slaughtered() != null:
+		_slaughter_timer = 0.0 if herd.size() <= Balance.PEN_KEEP else Balance.PEN_SLAUGHTER_TIME - Balance.PEN_SLAUGHTER_RETRY
+		return null
+	var butcher := send_butcher(herd)
+	# Nobody free: ask again shortly.
+	_slaughter_timer = 0.0 if butcher else Balance.PEN_SLAUGHTER_TIME - Balance.PEN_SLAUGHTER_RETRY
+	return butcher
+
+
+## Sends the village's nearest idle grown follower to slaughter one of
+## [param herd]. Returns them, or null.
+func send_butcher(herd: Array[Goat]) -> Villager:
+	var village := Settlement.owner_of(self)
+	if village == null:
+		return null
+	var best: Villager = null
+	var best_d := Balance.PEN_BUTCHER_REACH
+	for v in village.villagers:
+		if not v.is_alive() or v.is_child or v.state != Villager.State.IDLE or v.carrying != "" or v.is_preacher() or v.broken or v.is_held:
+			continue
+		var d := v.global_position.distance_to(global_position)
+		if d < best_d:
+			best_d = d
+			best = v
+	if best == null:
+		return null
+	var goat: Goat = null
+	var goat_d := INF
+	for g in herd:
+		var d := g.global_position.distance_to(best.global_position) + (50.0 if g.kid else 0.0)
+		if d < goat_d and not g.is_held:
+			goat_d = d
+			goat = g
+	if goat == null or not best.slaughter(goat):
+		return null
+	if _slaughter_news <= 0.0:
+		_slaughter_news = 240.0
+		Settlement.tell_about(self, Quips.goat_slaughtered(best.villager_name, Balance.GOAT_MEAT))
+	return best
+
+
+## Whoever is slaughtering one of this pen's goats now, or null.
+func being_slaughtered() -> Villager:
+	var village := Settlement.owner_of(self)
+	if village == null:
+		return null
+	for v in village.villagers:
+		if v.is_slaughtering() and v.slaughter_target and is_instance_valid(v.slaughter_target) and v.slaughter_target.pen == self:
+			return v
 	return null
 
 

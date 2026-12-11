@@ -460,6 +460,14 @@ static func field_trampled() -> String:
 	].pick_random()
 
 
+static func goat_slaughtered(butcher: String, food: int) -> String:
+	var lines := [
+		"%s has gone into the goat pen with a knife. The goats have stopped grazing. +%d food, shortly.",
+		"%s is slaughtering a goat for the pot. The others watch and learn nothing. +%d food, shortly.",
+	]
+	return (lines[randi() % lines.size()] as String) % [butcher, food]
+
+
 static func goat_eaten(food: int) -> String:
 	return "The goat pen is full, so a kid has been eaten. It was delicious, apparently. +%d food." % food
 

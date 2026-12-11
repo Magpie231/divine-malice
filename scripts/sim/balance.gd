@@ -1355,3 +1355,14 @@ const PEN_BUILD_TIME := 12.0
 const PEN_CAPACITY := 8
 const PEN_BREED_TIME := 100.0
 const GOAT_FOOD := 12
+## Slaughter (Magpie's call): every PEN_SLAUGHTER_TIME seconds a pen with
+## more than PEN_KEEP goats sends the nearest idle grown follower within
+## PEN_BUTCHER_REACH metres to kill one (adults before kids), which takes
+## SLAUGHTER_TIME seconds of work; they carry GOAT_MEAT food to the store.
+## If nobody is free, the pen asks again every PEN_SLAUGHTER_RETRY seconds.
+const PEN_SLAUGHTER_TIME := 75.0
+const PEN_SLAUGHTER_RETRY := 6.0
+const PEN_KEEP := 3
+const PEN_BUTCHER_REACH := 70.0
+const SLAUGHTER_TIME := 4.0
+const GOAT_MEAT := 16

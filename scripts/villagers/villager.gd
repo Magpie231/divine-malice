@@ -15,7 +15,7 @@ signal died(villager: Villager, cause: String)
 ## A corpse got up again (Raise the Dead).
 signal risen(villager: Villager)
 
-enum State { IDLE, TO_WORK, WORKING, TO_STORE, MOVING, FETCHING, DELIVERING, PLACING, HELD, AIRBORNE, OFFERED, RAIDING, FIREFIGHTING, BURYING, TRYST, DEAD, REPAIRING, MOURNING, RIOTING, VOLUNTEERING, SLEEPING, CEREMONY, SHELTERING }
+enum State { IDLE, TO_WORK, WORKING, TO_STORE, MOVING, FETCHING, DELIVERING, PLACING, HELD, AIRBORNE, OFFERED, RAIDING, FIREFIGHTING, BURYING, TRYST, DEAD, REPAIRING, MOURNING, RIOTING, VOLUNTEERING, SLEEPING, CEREMONY, SHELTERING, SLAUGHTERING }
 
 ## Plague: well, carrying it unknowing, sick, or recovered for good.
 enum Health { WELL, INCUBATING, SICK, IMMUNE }
@@ -194,6 +194,8 @@ var raid_time_limit := Balance.GOOD_RAID_TIME
 var fire_target: Node3D
 ## The body they are burying (gravediggers), or who is burying this body.
 var grave_target: Villager
+## The penned goat they have been sent to slaughter for the pot.
+var slaughter_target: Goat
 ## The damaged building they are mending.
 var repair_target: Node3D
 ## Integrity mended since they last paid wood for it.
@@ -1439,6 +1441,51 @@ func _tick_burying(delta: float) -> void:
 	_next_task()
 
 
+## Sends an idle follower into the pen to slaughter [param goat] and carry
+## the meat to the store. Returns whether they went.
+func slaughter(goat: Goat) -> bool:
+	if not is_alive() or burning or is_child or broken or is_preacher() or state != State.IDLE or carrying != "":
+		return false
+	if goat == null or not goat.is_alive() or goat.is_held:
+		return false
+	_wandering = false
+	slaughter_target = goat
+	_dest = goat.global_position
+	_timer = Balance.SLAUGHTER_TIME
+	state = State.SLAUGHTERING
+	return true
+
+
+func is_slaughtering() -> bool:
+	return state == State.SLAUGHTERING and is_alive()
+
+
+func _tick_slaughtering(delta: float) -> void:
+	var goat := slaughter_target
+	if goat == null or not is_instance_valid(goat) or not goat.is_alive() or goat.is_held:
+		slaughter_target = null
+		_next_task()
+		return
+	if _flat(_dest, goat.global_position) > 1.0:
+		_dest = goat.global_position
+	if _flat(global_position, goat.global_position) > 1.3 and not _walk(delta, Balance.WALK_SPEED):
+		return
+	_face(goat.global_position)
+	goat.hold_still(0.5)  # Held by the horns.
+	_model.work_animation = &"beat"
+	_model.working = true
+	_timer -= delta * _work_rate()
+	if _timer > 0.0:
+		return
+	slaughter_target = null
+	goat.die("slaughtered")
+	goat.queue_free()  # Butchered where it fell; nothing is left lying about.
+	carrying = "food"
+	carry_amount = Balance.GOAT_MEAT
+	_model.set_carry(carrying)
+	_go_to_store()
+
+
 ## Sends an idle follower to mend [param building]. Returns whether they
 ## went.
 func repair(building: Node3D) -> bool:
@@ -2141,6 +2188,8 @@ func _make_noise(delta: float) -> void:
 		noise = &"beat"
 	elif state == State.BURYING:
 		noise = &"dig"
+	elif state == State.SLAUGHTERING:
+		noise = &"bleat"
 	elif state == State.REPAIRING:
 		noise = &"hammer"
 	else:
@@ -2251,6 +2300,8 @@ func tick(delta: float) -> void:
 			_tick_firefighting(delta)
 		State.BURYING:
 			_tick_burying(delta)
+		State.SLAUGHTERING:
+			_tick_slaughtering(delta)
 		State.REPAIRING:
 			_tick_repairing(delta)
 		State.MOURNING:
@@ -2303,7 +2354,7 @@ func is_on_foot() -> bool:
 func _is_on_foot() -> bool:
 	if indoors:
 		return false
-	return state in [State.TRYST, State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.MOVING, State.FETCHING, State.DELIVERING, State.RAIDING, State.FIREFIGHTING, State.BURYING, State.REPAIRING, State.MOURNING, State.RIOTING, State.VOLUNTEERING, State.SLEEPING, State.CEREMONY]
+	return state in [State.TRYST, State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.MOVING, State.FETCHING, State.DELIVERING, State.RAIDING, State.FIREFIGHTING, State.BURYING, State.SLAUGHTERING, State.REPAIRING, State.MOURNING, State.RIOTING, State.VOLUNTEERING, State.SLEEPING, State.CEREMONY]
 
 
 func _next_task() -> void:

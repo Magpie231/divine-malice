@@ -150,6 +150,40 @@ func test_a_pen_keeps_breeds_and_feeds() -> void:
 	check(wild.pen == null and wild.herd >= 0, "lifted out and set down elsewhere, it is wild again")
 
 
+func test_penned_goats_are_slaughtered_for_the_pot() -> void:
+	var w := _world()
+	var herds: Herds = w.herds
+	var s: Settlement = w.settlement
+	var pen := s.build_now(BuildingDefs.Kind.PEN, Vector3(-50, 5, 30)) as GoatPen
+	pen.set_physics_process(false)
+	var penned: Array[Goat] = []
+	for k: int in Balance.PEN_KEEP:
+		var goat := herds.spawn_goat(pen.global_position + Vector3(k - 1.0, 0, 0), -1, false, pen)
+		goat.set_physics_process(false)
+		penned.append(goat)
+	var butcher := s.spawn_villager(Vector3(-55, 5, 20), Jobs.Job.NONE, "Butcher")
+	butcher.hunger = -1000.0
+	butcher.set_physics_process(false)
+	await tree.process_frame
+	pen.step(Balance.PEN_SLAUGHTER_TIME + 1.0)
+	check(not butcher.is_slaughtering(), "a pen with only its breeding stock keeps them")
+	var extra := herds.spawn_goat(pen.global_position + Vector3(2, 0, 1), -1, false, pen)
+	extra.set_physics_process(false)
+	penned.append(extra)
+	pen.step(Balance.PEN_SLAUGHTER_TIME + 1.0)
+	check(butcher.is_slaughtering() and butcher.slaughter_target != null, "one more, and someone idle is sent in with a knife")
+	var food: int = s.stock.get("food", 0)
+	var before := pen.goats().size()  # The pen may have bred meanwhile.
+	var t := 0.0
+	while t < 60.0 and (butcher.is_slaughtering() or butcher.carrying != ""):
+		butcher.tick(0.1)
+		_run(penned, 0.1)
+		t += 0.1
+	await tree.process_frame
+	check(pen.goats().size() == before - 1, "a goat has gone to the pot (%d left of %d)" % [pen.goats().size(), before])
+	check(s.stock.get("food", 0) >= food + Balance.GOAT_MEAT, "and its meat to the store (+%d food)" % (s.stock.get("food", 0) - food))
+
+
 func test_a_goat_on_the_altar_is_offered() -> void:
 	var w := _world()
 	var herds: Herds = w.herds
