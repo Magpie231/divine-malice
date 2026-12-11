@@ -31,6 +31,14 @@ uniform vec3 corrupt_ash = vec3(0.55, 0.44, 0.53);
 uniform vec3 corrupt_scorch = vec3(0.16, 0.10, 0.18);
 // Cooled lava (UV.y per vertex): black basalt, ropy and a little glassy.
 uniform vec3 basalt_color = vec3(0.11, 0.10, 0.11);
+// The mood of each village, as (x, z, radius, mood) round its store: hope
+// (mood above 0) warms the land towards the good god's gold, despair (below
+// 0) drains its colour to grey.
+const int MAX_MOODS = 8;
+uniform vec4 moods[MAX_MOODS];
+uniform int mood_count = 0;
+uniform vec3 hope_warm = vec3(1.22, 1.06, 0.72);
+uniform vec3 despair_grey = vec3(0.88, 0.88, 0.93);
 
 varying vec3 world_pos;
 varying vec3 world_normal;
@@ -100,6 +108,17 @@ void fragment() {
 	float rime = frost * smoothstep(0.6, 0.85, up) * smoothstep(0.3, 1.2, y)
 		* smoothstep(0.3, 0.7, v * 0.6 + grain * 0.6 + frost * 0.15) * (1.0 - w[2] * 0.6);
 	albedo = mix(albedo, frost_color, rime * 0.7);
+	// A village's mood, ragged at the edge like the cloud shadows.
+	float mood = 0.0;
+	for (int k = 0; k < mood_count; k++) {
+		vec4 m = moods[k];
+		float d = length(world_pos.xz - m.xy) + (v - 0.5) * m.z * 0.3;
+		mood += m.w * smoothstep(m.z, m.z * 0.45, d);
+	}
+	mood = clamp(mood, -1.0, 1.0);
+	float grey = dot(albedo, vec3(0.3, 0.59, 0.11));
+	albedo = mix(albedo, vec3(grey) * despair_grey, max(-mood, 0.0) * 0.75);
+	albedo = mix(albedo, albedo * hope_warm, max(mood, 0.0) * 0.5);
 	// Corruption: the grass greys to ash, then chars to purple-black, ragged at the edge.
 	// The ground's own light and shade show through, so it stays ground.
 	float rot = corrupt + (v - 0.5) * 0.3 + (grain - 0.5) * 0.2;

@@ -57,6 +57,7 @@ const LAVA_TEXTURE := "res://assets/textures/fx/lava_crust.png"
 const SIGIL_TEXTURE := "res://assets/textures/fx/sigil.png"
 const FX_RITUAL_EMBERS := "res://assets/effects/ritual_embers.tscn"
 const FX_RITUAL_FLARE := "res://assets/effects/ritual_flare.tscn"
+const FX_HOPE_GLOW := "res://assets/effects/hope_glow.tscn"
 const CLOUD := "res://assets/models/weather/cloud.glb"
 ## Ground texture sets (WI-04): "%s_%s.png" % [layer, map], where map is
 ## albedo, normal or roughness. Used together, or not at all.

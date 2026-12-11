@@ -770,6 +770,44 @@ static func ritual_sigil(radius: float) -> MeshInstance3D:
 	return mesh
 
 
+## Lays a flat square [param mesh] over the ground under it, [param lift]
+## metres up, so a mark drawn on it follows the slope instead of sinking
+## into it: a grid of points, each set on [param terrain].
+static func drape(mesh: MeshInstance3D, terrain: Terrain, lift: float, cells := 24) -> void:
+	var size := Vector2(2.0, 2.0)
+	if mesh.mesh is PlaneMesh:
+		size = (mesh.mesh as PlaneMesh).size
+	elif mesh.has_meta(&"drape_size"):
+		size = mesh.get_meta(&"drape_size")
+	mesh.set_meta(&"drape_size", size)
+	var material := mesh.mesh.surface_get_material(0) if mesh.mesh.get_surface_count() > 0 else null
+	var to_local := mesh.global_transform.affine_inverse()
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for j: int in cells + 1:
+		for i: int in cells + 1:
+			var u := float(i) / cells
+			var v := float(j) / cells
+			var local := Vector3((u - 0.5) * size.x, 0.0, (v - 0.5) * size.y)
+			var world := mesh.global_transform * local
+			world.y = terrain.height_at(world.x, world.z) + lift
+			st.set_uv(Vector2(u, v))
+			st.set_normal(Vector3.UP)
+			st.add_vertex(Vector3(local.x, (to_local * world).y, local.z))
+	for j: int in cells:
+		for i: int in cells:
+			var k := j * (cells + 1) + i
+			st.add_index(k)
+			st.add_index(k + 1)
+			st.add_index(k + cells + 1)
+			st.add_index(k + 1)
+			st.add_index(k + cells + 2)
+			st.add_index(k + cells + 1)
+	if material:
+		st.set_material(material)
+	mesh.mesh = st.commit()
+
+
 ## Embers and sparks of the god's red climbing from an altar while a ring
 ## chants, looping. Toggle "emitting" on its particles to start and stop it.
 static func ritual_embers() -> Node3D:
@@ -1091,3 +1129,29 @@ static func _shrink_curve() -> Curve:
 	c.add_point(Vector2(0.0, 1.0))
 	c.add_point(Vector2(1.0, 0.2))
 	return c
+
+
+## A glimmer of the good god's gold about the hopeful: a few soft motes
+## drifting up round them. Looping; the villager's model starts and stops it.
+static func hope_glow() -> Node3D:
+	var custom := Assets.instance_or_null(Assets.FX_HOPE_GLOW)
+	if custom:
+		custom.set_meta(&"fx", true)
+		return custom
+	var motes := CPUParticles3D.new()
+	motes.set_meta(&"fx", true)
+	motes.local_coords = false
+	motes.amount = 8
+	motes.lifetime = 1.8
+	motes.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	motes.emission_sphere_radius = 0.6
+	motes.direction = Vector3.UP
+	motes.spread = 20.0
+	motes.gravity = Vector3(0.0, 0.4, 0.0)
+	motes.initial_velocity_min = 0.3
+	motes.initial_velocity_max = 0.7
+	motes.scale_amount_curve = _shrink_curve()
+	motes.color_ramp = _gradient([Color(BLESSING_COLOR, 0.0), BLESSING_COLOR.lightened(0.3), Color(BLESSING_COLOR, 0.0)])
+	motes.mesh = _quad(0.22, true)
+	motes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return motes

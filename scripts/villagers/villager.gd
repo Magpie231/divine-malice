@@ -64,6 +64,9 @@ var fear := 0.0
 ## 0 to 1. Builds up under lasting terror; fewer children, and at the top
 ## they break.
 var despair := 0.0
+## 0 to 1. What the good god sows: blessings, prayer at a shrine and its
+## missionaries' talk. It slows despair; terror crushes it (design, "Hope").
+var hope := 0.0
 ## Broken villagers have given up: they don't work until despair eases.
 var broken := false
 ## On fire, and running about. The fire system decides when it ends.
@@ -419,9 +422,19 @@ func poke() -> void:
 func add_fear(amount: float) -> void:
 	if not is_alive() or undead:
 		return
+	var before := fear
 	fear = clampf(fear + amount, 0.0, 1.0)
+	if fear > before:
+		hope = maxf(hope - (fear - before) * Balance.HOPE_FEAR_CUT, 0.0)
 	if amount >= 0.05:
 		_model.flinch()
+
+
+## Lifts (or with a negative [param amount], crushes) their hope.
+func add_hope(amount: float) -> void:
+	if not is_alive() or undead:
+		return
+	hope = clampf(hope + amount, 0.0, 1.0)
 
 
 func set_broken(on: bool) -> void:
@@ -886,6 +899,7 @@ func _become_undead(lifetime: float) -> void:
 	health_time = 0.0
 	fear = 0.0
 	despair = 0.0
+	hope = 0.0
 	broken = false
 	hunger = 0.0
 	if has_home():
@@ -1339,6 +1353,7 @@ func mourn(body: Villager) -> bool:
 		if bereaved.size() > 3:
 			bereaved.remove_at(0)
 	despair = minf(1.0, despair + Balance.MOURN_DESPAIR)
+	hope = maxf(hope - Balance.HOPE_MOURN_CUT, 0.0)
 	_kneel_by(body.global_position, Balance.MOURN_TIME)
 	return true
 
@@ -1865,6 +1880,7 @@ func tick(delta: float) -> void:
 	_model.working = false
 	_model.work_animation = &"work"
 	_model.set_mood(fear, despair, broken)
+	_model.set_hope(1.0 if missionary else hope)
 	if _sleeping_rough and (state != State.SLEEPING or burning):
 		_rouse()  # Grabbed, set alight, or sent off: up they get.
 	if burning and state == State.SLEEPING:

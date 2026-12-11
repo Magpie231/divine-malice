@@ -108,10 +108,12 @@ func test_fog_dulls_awe() -> void:
 	rival.set_physics_process(false)
 	rival.build_storehouse(Vector3(10, 5, 10))
 	var a := _person(rival, Vector3(10, 5, 14), "A")
+	a.hope = 0.0  # Hope blunts awe too; keep it out of this.
 	await tree.process_frame
 	rival.terrify(a.global_position, 0.5, 5.0, true)
 	var clear := rival.awe
 	a.fear = 0.0
+	a.hope = 0.0
 	rival.awe = 0.0
 	weather.fog = 1.0
 	rival.terrify(a.global_position, 0.5, 5.0, true)

@@ -14,7 +14,7 @@ const NAMES: Array[StringName] = [
 	&"chop", &"quarry", &"dig", &"hammer", &"beat", &"deliver",
 	&"place", &"built", &"collapse", &"birth", &"crumble", &"splash",
 	&"fireball", &"explosion", &"thunder", &"cast", &"no_belief",
-	&"sacrifice", &"raise", &"blessing", &"miasma", &"freeze", &"soul", &"summon", &"banish", &"quake", &"fissure", &"eruption", &"bomb", &"steam", &"ritual_flare", &"blood_moon",
+	&"sacrifice", &"raise", &"blessing", &"miasma", &"freeze", &"soul", &"summon", &"banish", &"quake", &"fissure", &"eruption", &"bomb", &"steam", &"ritual_flare", &"blood_moon", &"hope_breaks",
 	&"strike", &"good_horn", &"war_drum",
 	&"click", &"message",
 	&"fire_loop", &"rain_loop", &"wind_loop", &"sea_loop", &"creak_loop",
@@ -253,6 +253,18 @@ static func make(sound: StringName) -> AudioStreamWAV:
 				_tone(b, 0.0, 3.4, f, f, 0.3, 0.9, "tri", 0.6, 1.5)
 			_bell(b, 0.0, 130.8, 0.25)
 			_bell(b, 0.05, 138.6, 0.2)
+		&"hope_breaks":
+			# A village's hope giving out: the good god's bright chime, cracked,
+			# sagging flat, and a dull knock as it falls silent.
+			b = _buf(2.2)
+			var falling := [1568.0, 1318.5, 1046.5]
+			for k: int in falling.size():
+				_bell(b, k * 0.12, falling[k], 0.2)
+				_bell(b, k * 0.12 + 0.01, falling[k] * 0.97, 0.12)
+			_click(b, rng, 0.4, 0.5, 2500.0)
+			_tone(b, 0.4, 1.7, 784.0, 523.0, 0.12, 1.6, "tri", 0.01, 0.4)
+			_band(b, rng, 0.4, 0.3, 0.12, 8.0, 1500.0, 5000.0)
+			_tone(b, 0.45, 0.6, 110.0, 70.0, 0.2, 5.0, "sine")
 		&"blessing":
 			# Saccharine.
 			b = _buf(1.5)

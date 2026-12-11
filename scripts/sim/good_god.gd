@@ -12,6 +12,8 @@ extends Node
 var settlement: Settlement
 
 var _heal_timer := 0.0
+var _bless_timer := Balance.GOOD_BLESS_INTERVAL
+var _last_bless_message := -INF
 var _rain_timer := 0.0
 var _mission_timer := Balance.MISSIONARY_INTERVAL
 var _flee_timer := 0.0
@@ -58,6 +60,11 @@ func step(dt: float) -> void:
 	if _heal_timer <= 0.0:
 		_heal_timer = Balance.GOOD_HEAL_INTERVAL
 		heal()
+	_bless_timer -= dt
+	if _bless_timer <= 0.0:
+		# A village whose hope has given out is blessed twice as often.
+		_bless_timer = Balance.GOOD_BLESS_INTERVAL * (0.5 if settlement.hope_broken() else 1.0)
+		bless()
 	_rain_timer -= dt
 	if _rain_timer <= 0.0:
 		_rain_timer = Balance.GOOD_RAIN_INTERVAL
@@ -118,6 +125,7 @@ func heal() -> int:
 		villager.health = Villager.Health.IMMUNE
 		villager.on_recover()
 		Effects.blessing(settlement, villager.global_position + Vector3.UP)
+		settlement.hearten(villager, Balance.HOPE_BLESSING)
 		cured += 1
 	if cured > 0:
 		Events.say(Quips.good_healed(cured, settlement.village_name))
@@ -127,6 +135,29 @@ func heal() -> int:
 	return cured
 
 
+## Blesses the least hopeful adult in the village, if any is below
+## HOPE_BLESS_BELOW and the god can pay: their hope lifts, and a little
+## of everyone's around them. Returns who was blessed, or null.
+func bless() -> Villager:
+	var chosen: Villager
+	for villager in settlement.villagers:
+		if villager.is_child or villager.undead or villager.is_held or not villager.is_alive() or villager.missionary:
+			continue
+		if villager.hope >= Balance.HOPE_BLESS_BELOW:
+			continue
+		if chosen == null or villager.hope < chosen.hope:
+			chosen = villager
+	if chosen == null or not settlement.spend_belief(Balance.GOOD_BLESS_COST):
+		return null
+	Effects.blessing(settlement, chosen.global_position + Vector3.UP)
+	settlement.hearten(chosen, Balance.HOPE_BLESSING)
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - _last_bless_message > 45.0:
+		_last_bless_message = now
+		Events.say(Quips.blessed(chosen.villager_name, settlement.village_name))
+	return chosen
+
+
 ## Turns aside a killing blow at [param villager], if the village can pay.
 func shield(villager: Villager) -> bool:
 	if settlement == null or settlement.is_converted or villager.settlement != settlement:
@@ -134,6 +165,7 @@ func shield(villager: Villager) -> bool:
 	if not settlement.spend_belief(Balance.SHIELD_COST):
 		return false
 	Effects.blessing(settlement, villager.global_position + Vector3.UP)
+	settlement.hearten(villager, Balance.HOPE_BLESSING * 0.6)
 	var now := Time.get_ticks_msec() / 1000.0
 	if now - _last_shield_message > 20.0:
 		_last_shield_message = now
@@ -642,13 +674,17 @@ func preach(dt: float) -> void:
 	for villager in player.villagers.duplicate():
 		if _converts >= Balance.MISSIONARY_MAX_CONVERTS:
 			return
-		if villager.is_child or villager.undead or villager.is_held or not villager.is_alive():
-			continue
-		if villager.despair < Balance.DEFECT_DESPAIR or villager.is_offered():
+		if villager.undead or villager.is_held or not villager.is_alive():
 			continue
 		if _flat_distance(villager.global_position, missionary.global_position) > Balance.MISSIONARY_RADIUS:
 			continue
-		if _rng.randf() < villager.despair * Balance.DEFECT_CHANCE * dt:
+		villager.add_hope(Balance.HOPE_PREACH * dt)  # Talk of a kinder god.
+		if villager.is_child or villager.is_offered():
+			continue
+		var heard: bool = villager.hope >= Balance.HOPE_DEFECT and villager.despair >= Balance.HOPE_DEFECT_DESPAIR
+		if villager.despair < Balance.DEFECT_DESPAIR and not heard:
+			continue
+		if _rng.randf() < maxf(villager.despair, villager.hope) * Balance.DEFECT_CHANCE * dt:
 			defect(villager)
 
 

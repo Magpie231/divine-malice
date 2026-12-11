@@ -476,6 +476,51 @@ const AWE_PER_FEAR := 0.3
 const AWE_DECAY := 0.0015
 ## The least awe that converts a village, however weak its devotion.
 const AWE_TO_CONVERT := 0.4
+
+# Hope: the good god's lever against despair (design, "Hope").
+## Where a good village's hope settles when nothing happens, and how fast
+## (per second) it drifts there; the player's own people drift to none.
+const HOPE_GOOD_REST := 0.45
+const HOPE_DRIFT := 0.003
+const HOPE_FADE := 0.004
+## Hope a worshipper at a good shrine gains per second, up to HOPE_PRAYER_MAX.
+const HOPE_PRAYER := 0.004
+const HOPE_PRAYER_MAX := 0.85
+## Hope lost per unit of fear actually felt, and per death mourned.
+const HOPE_FEAR_CUT := 0.8
+const HOPE_MOURN_CUT := 0.15
+## How much hope slows despair (at full hope, despair grows this much slower).
+const HOPE_DESPAIR_SHIELD := 0.6
+## How much a good village's hope blunts awe (at full hope, this much less).
+const HOPE_AWE_SHIELD := 0.5
+## A good village isn't converted while its hope is at least this; it is
+## "broken" below it, and holds again once it climbs HOPE_RALLY above.
+const HOPE_HOLDS := 0.3
+const HOPE_RALLY := 0.1
+## The good god's blessing: every GOOD_BLESS_INTERVAL seconds (half that
+## while the village's hope is broken), for GOOD_BLESS_COST belief, it lifts
+## the least hopeful adult below HOPE_BLESS_BELOW by HOPE_BLESSING (and
+## calms them by HOPE_BLESS_CALM), and those within HOPE_ONLOOKER_RADIUS
+## metres by HOPE_ONLOOKER. Healing and shielding bless in the same way.
+const GOOD_BLESS_INTERVAL := 20.0
+const GOOD_BLESS_COST := 6.0
+const HOPE_BLESS_BELOW := 0.4
+const HOPE_BLESSING := 0.5
+const HOPE_BLESS_CALM := 0.2
+const HOPE_ONLOOKER := 0.12
+const HOPE_ONLOOKER_RADIUS := 14.0
+## A missionary sows hope in the player's followers within MISSIONARY_RADIUS:
+## this much a second. A follower with at least HOPE_DEFECT hope and
+## HOPE_DEFECT_DESPAIR despair will listen even short of DEFECT_DESPAIR.
+const HOPE_PREACH := 0.02
+const HOPE_DEFECT := 0.6
+const HOPE_DEFECT_DESPAIR := 0.25
+## The player's hopeful followers pray with less conviction: at full hope,
+## this much less.
+const HOPE_WORSHIP_CUT := 0.5
+## The colour of the land under a village: hope warms it gold, despair
+## drains it grey, within MOOD_RADIUS metres of its store.
+const MOOD_RADIUS := 55.0
 ## Fear felt by a villager stolen from their village.
 const FEAR_OF_KIDNAP := 0.6
 ## The good god's healing of the visibly sick (it can't see the plague while it

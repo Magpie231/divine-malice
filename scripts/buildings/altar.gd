@@ -203,6 +203,10 @@ func _charge_up(delta: float) -> void:
 		Events.say(Quips.ring_charged())
 	var lit := charge > 0.0 or flare > 0.0
 	if _sigil:
+		if lit and not _sigil.visible and is_inside_tree():
+			var settlement := get_parent() as Settlement
+			if settlement and settlement.terrain:
+				Effects.drape(_sigil, settlement.terrain, 0.08)  # The land may have moved.
 		_sigil.visible = lit
 		if lit:
 			var material := _sigil.material_override as ShaderMaterial

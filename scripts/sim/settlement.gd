@@ -79,6 +79,12 @@ var _housing_timer := 0.0
 var _rng := RandomNumberGenerator.new()
 var _terrified := false
 var _despairing := false
+## Whether a good village's hope has given out (-1 not yet known), and when
+## it last said that awe alone wasn't enough.
+var _hope_broken := -1
+var _hope_holds_said := -INF
+## Whether the player's own people have been told of a kinder god.
+var _heard_of_hope := false
 
 
 func _enter_tree() -> void:
@@ -256,7 +262,7 @@ func terrify(point: Vector3, amount: float, radius: float, signed := false) -> v
 	if good and felt > 0.0 and (_awed_by_player(point) or (signed and player != null and is_instance_valid(player) and player != self)):
 		# Awe is how much of the village saw it, and how bad it was.
 		var hidden := Weather.current.fog * Balance.FOG_AWE_CUT if Weather.current else 0.0
-		awe = minf(awe + felt / maxf(adult_count() + child_count(), 1.0) * Balance.AWE_PER_FEAR * (1.0 - hidden), 1.0)
+		awe = minf(awe + felt / maxf(adult_count() + child_count(), 1.0) * Balance.AWE_PER_FEAR * (1.0 - hidden) * _hope_shield(), 1.0)
 
 
 ## The god has dragged the sun (or moon) across the sky: everyone awake and
@@ -271,7 +277,7 @@ func see_the_sky_move(amount: float) -> void:
 		villager.add_fear(amount)
 		felt += villager.fear - before
 	if good and felt > 0.0 and player != null and is_instance_valid(player) and player != self:
-		awe = minf(awe + felt / maxf(adult_count() + child_count(), 1.0) * Balance.AWE_PER_FEAR, 1.0)
+		awe = minf(awe + felt / maxf(adult_count() + child_count(), 1.0) * Balance.AWE_PER_FEAR * _hope_shield(), 1.0)
 
 
 ## Whether a terror at [param point] is put down to the player's god:
@@ -289,6 +295,32 @@ func average_despair() -> float:
 	return _average("despair")
 
 
+func average_hope() -> float:
+	return _average("hope")
+
+
+## How much of the awe a terror would build gets through a good village's
+## hope (all of it with none left).
+func _hope_shield() -> float:
+	return 1.0 - average_hope() * Balance.HOPE_AWE_SHIELD
+
+
+## Whether a good village's hope has given out, so awe can take it.
+func hope_broken() -> bool:
+	return average_hope() < Balance.HOPE_HOLDS
+
+
+## Lifts [param villager]'s hope by [param amount] (a blessing, a cure, a
+## blow turned aside), and a little the hope of everyone who saw it.
+func hearten(villager: Villager, amount: float) -> void:
+	villager.add_hope(amount)
+	villager.fear = maxf(villager.fear - Balance.HOPE_BLESS_CALM, 0.0)
+	for other in villagers:
+		if other != villager and other.is_alive() and not other.undead \
+				and _flat_distance(other.global_position, villager.global_position) <= Balance.HOPE_ONLOOKER_RADIUS:
+			other.add_hope(Balance.HOPE_ONLOOKER)
+
+
 func broken_count() -> int:
 	var n := 0
 	for villager in villagers:
@@ -303,15 +335,32 @@ func _feel(villager: Villager, delta: float) -> void:
 	var over := villager.fear - Balance.DESPAIR_THRESHOLD
 	if over > 0.0:
 		var rate := Balance.DESPAIR_RATE * (Balance.FEAST_DESPAIR if feast_time > 0.0 else 1.0)
+		rate *= 1.0 - villager.hope * Balance.HOPE_DESPAIR_SHIELD  # Hope holds it off.
 		villager.despair = minf(villager.despair + over * rate * delta, 1.0)
 	else:
 		villager.despair = maxf(villager.despair - Balance.DESPAIR_RECOVERY * delta, 0.0)
 	villager.fear = maxf(villager.fear - Balance.FEAR_DECAY * delta, 0.0)
+	_hope_for(villager, delta)
 	if not villager.broken and villager.despair >= Balance.BROKEN_DESPAIR:
 		villager.set_broken(true)
 		say(Quips.broken(villager.villager_name))
 	elif villager.broken and villager.despair <= Balance.BROKEN_RECOVERY:
 		villager.set_broken(false)
+
+
+## A good village's hope drifts back to where it rests, and its worshippers
+## pray themselves hopeful; the evil god's people lose what hope they are
+## given.
+func _hope_for(villager: Villager, delta: float) -> void:
+	if not good or is_converted:
+		villager.hope = maxf(villager.hope - Balance.HOPE_FADE * delta, 0.0)
+		return
+	if villager.job == Jobs.Job.WORSHIPPER and villager.is_working():
+		villager.hope = minf(villager.hope + Balance.HOPE_PRAYER * delta, maxf(villager.hope, Balance.HOPE_PRAYER_MAX))
+	elif villager.hope < Balance.HOPE_GOOD_REST:
+		villager.hope = minf(villager.hope + Balance.HOPE_DRIFT * delta, Balance.HOPE_GOOD_REST)
+	else:
+		villager.hope = maxf(villager.hope - Balance.HOPE_DRIFT * delta, Balance.HOPE_GOOD_REST)
 
 
 func _report_mood() -> void:
@@ -330,6 +379,13 @@ func _report_mood() -> void:
 		say(Quips.despairing())
 	elif _despairing and despair < 0.2:
 		_despairing = false
+	if not good:
+		var hope := average_hope()
+		if not _heard_of_hope and hope >= 0.3:
+			_heard_of_hope = true
+			say(Quips.hope_spreading())
+		elif _heard_of_hope and hope < 0.1:
+			_heard_of_hope = false
 
 
 ## The average of [param property] over the living (the undead feel nothing).
@@ -364,7 +420,9 @@ func worship_multiplier(villager: Villager) -> float:
 	var rot := Corruption.current.at(villager.global_position) if Corruption.current else 0.0
 	# Corrupted ground: the god's own pray harder on it, a good god's falter.
 	var ground := 1.0 - rot * Balance.CORRUPT_WORSHIP if good and not is_converted else 1.0 + rot * Balance.CORRUPT_WORSHIP
-	return (1.0 + villager.fear * Balance.FEAR_WORSHIP_BONUS) * ground
+	# The evil god's hopeful pray with half a heart.
+	var doubt := 1.0 - villager.hope * Balance.HOPE_WORSHIP_CUT if not good or is_converted else 1.0
+	return (1.0 + villager.fear * Balance.FEAR_WORSHIP_BONUS) * ground * doubt
 
 
 ## How much faster [param villager] works and walks than a calm villager.
@@ -1478,6 +1536,8 @@ func spawn_villager(at: Vector3, job: Jobs.Job, villager_name: String, child := 
 	if not child:
 		villager.age = _rng.randf_range(Balance.CHILD_GROWTH_TIME, Balance.YOUNG_ADULT_AGE_MAX)
 	villager.work_center = at
+	if good and not is_converted:
+		villager.hope = Balance.HOPE_GOOD_REST
 	var ground := Vector3(at.x, terrain.height_at(at.x, at.z) if terrain else at.y, at.z)
 	# Placed before it enters the tree: a frozen body moved afterwards, but
 	# outside a physics step, is put back where the physics server first
@@ -1863,11 +1923,33 @@ func _keep_faith(delta: float) -> void:
 			praying += 1
 	devotion = minf(devotion + praying * Balance.DEVOTION_PER_WORSHIPPER * delta, maxf(devotion, Balance.DEVOTION_MAX))
 	awe = maxf(awe - Balance.AWE_DECAY * delta, 0.0)
+	_watch_hope()
 	if player == null or not is_instance_valid(player) or player.is_converted:
 		return
 	if villagers.is_empty():
 		Events.say(Quips.village_emptied(village_name))
 		player.absorb(self)
 	elif awe >= devotion and awe >= Balance.AWE_TO_CONVERT:
-		Events.say(Quips.village_converted(village_name))
-		player.absorb(self)
+		if hope_broken():
+			Events.say(Quips.village_converted(village_name))
+			player.absorb(self)
+		elif Time.get_ticks_msec() / 1000.0 - _hope_holds_said > 60.0:
+			_hope_holds_said = Time.get_ticks_msec() / 1000.0
+			Events.say(Quips.hope_holds_out(village_name))
+
+
+## Tells of a good village's hope giving out, or coming back.
+func _watch_hope() -> void:
+	if villagers.is_empty():
+		return
+	var hope := average_hope()
+	if _hope_broken == -1:
+		_hope_broken = 1 if hope < Balance.HOPE_HOLDS else 0
+	elif _hope_broken == 0 and hope < Balance.HOPE_HOLDS:
+		_hope_broken = 1
+		Events.say(Quips.hope_breaks(village_name))
+		var shrine := temple()
+		Sound.play(&"hope_breaks", shrine.global_position if shrine else (storehouse.global_position if storehouse else Vector3.ZERO))
+	elif _hope_broken == 1 and hope >= Balance.HOPE_HOLDS + Balance.HOPE_RALLY:
+		_hope_broken = 0
+		Events.say(Quips.hope_returns(village_name))

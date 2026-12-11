@@ -74,6 +74,11 @@ var _work_tools: Dictionary[StringName, Node3D] = {}
 var _spectral := false
 var _spectre_material: ShaderMaterial
 var _flare := 0.0
+## Hope: a glimmer of the good god's gold about the hopeful (design, "Hope").
+var _hope := 0.0
+var _hope_glow: Node3D
+const HOPE_GLOW_ON := 0.65
+const HOPE_GLOW_OFF := 0.55
 
 static var _ring_material: StandardMaterial3D
 static var _carry_meshes: Dictionary = {}
@@ -150,6 +155,29 @@ func set_mood(new_fear: float, new_despair: float, is_broken: bool) -> void:
 	if absf(new_despair - despair) > 0.02:
 		despair = new_despair
 		_apply_tunic()
+
+
+## Hope: a glimmer of gold about them while it is high; it goes out as
+## their hope falls (or they die, or rise again as something worse).
+func set_hope(value: float) -> void:
+	_hope = value
+	var lit := pose != Pose.DEAD and not _undead and not _spectral \
+		and (value >= HOPE_GLOW_ON or (_hope_glow != null and value >= HOPE_GLOW_OFF))
+	if lit and _hope_glow == null and is_inside_tree():
+		_hope_glow = Effects.hope_glow()
+		_hope_glow.position.y = 1.1
+		add_child(_hope_glow)
+	elif not lit and _hope_glow != null:
+		if is_instance_valid(_hope_glow):
+			Effects.stop_looping(_hope_glow, 1.2)
+		_hope_glow = null
+
+
+## How far despair bows their head as they go about (none below half).
+func _slump() -> float:
+	if working or broken or sleeping or _undead or _spectral:
+		return 0.0
+	return 0.24 * smoothstep(0.5, 0.9, despair)
 
 
 ## A start of fright: a quick duck.
@@ -424,6 +452,8 @@ func _bind_custom_materials() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	if _hope_glow != null and pose == Pose.DEAD:
+		set_hope(0.0)
 	_flinch = maxf(_flinch - delta, 0.0)
 	if _spectral:
 		# Not quite touching the ground.
@@ -445,7 +475,7 @@ func _process(delta: float) -> void:
 	if _anim:
 		_custom.position.x = tremble if pose == Pose.NORMAL else 0.0
 		if pose == Pose.NORMAL and not _undead:
-			_custom.rotation.x = -0.2 if _elder and not working else 0.0
+			_custom.rotation.x = (-0.2 if _elder and not working else 0.0) - _slump()
 		_play_custom()
 		return
 	if _rig == null:
@@ -483,6 +513,7 @@ func _process(delta: float) -> void:
 				_rig.rotation.z = sin(_phase) * 0.06
 			if _elder and not working and not broken:
 				_rig.rotation.x -= 0.2  # A stoop.
+			_rig.rotation.x -= _slump()  # Despair bows the head.
 		# Legs stride while walking and stand still otherwise.
 	var stride := sin(_phase) * 0.6 if walking and pose == Pose.NORMAL else 0.0
 	for k: int in _legs.size():

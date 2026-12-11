@@ -256,7 +256,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-26 · Sound effects
-- **Status:** done (41 mastered Ogg Vorbis cues, including five seamless loops); eighteen new rows open (`crumble`, `splash`, `wail`, `freeze`, `night_loop`, `sky_loop`, `soul`, `summon`, `banish`, `quake`, `fissure`, `eruption`, `bomb`, `steam`, `ritual_flare`, `blood_moon`, `chant_loop`, `drum_loop`, still synthesised placeholders)
+- **Status:** done (41 mastered Ogg Vorbis cues, including five seamless loops); nineteen new rows open (`crumble`, `splash`, `wail`, `freeze`, `night_loop`, `sky_loop`, `soul`, `summon`, `banish`, `quake`, `fissure`, `eruption`, `bomb`, `steam`, `ritual_flare`, `blood_moon`, `hope_breaks`, `chant_loop`, `drum_loop`, still synthesised placeholders)
 - **Slots:** `assets/audio/sfx/<name>.ogg` (or `.wav`), one file per name below. Every slot already has a synthesised placeholder, so they can be replaced one at a time, in any order.
 - **Direction:** follow the bible's "Sound" section: small, dry, handmade sounds for the mortals; enormous and slightly ridiculous for the god; real screams when villagers burn or fall; saccharine for the good god; wooden tines for the interface.
 - **Format:** Ogg Vorbis (quality 5 or better) or 16-bit WAV, mono, 44.1 or 48 kHz. Peaks at −1 dBFS at most. Trim silence at the start so sounds land on cue. Loops (`_loop`) must loop seamlessly with no click at the seam. One-shots don't loop.
@@ -301,6 +301,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 | `steam` | about 1.6 s | Lava running into the sea: a violent boiling hiss with spitting and popping. **Open.** |
 | `ritual_flare` | about 1.5 s | A ring's power let go: a deep thump and a roaring rush of fire upward. **Open.** |
 | `blood_moon` | about 3.5 s | The moon turning red on a Blood Night: a low, dissonant toll swelling and dying away, heard over the whole island. **Open.** |
+| `hope_breaks` | about 2 s | A good village's hope giving out: the good god's bright chime (`blessing`) struck once more, cracked and sagging flat, and a dull knock as it goes silent. Heard over the whole island. Sad for them, quietly funny for you. **Open.** |
 | `birth` | 0.6 s | A child arriving: a small pop and a bright tine. |
 | `fireball` | 0.7 s | A fireball igniting in the hand: a rising, roaring whoosh. |
 | `explosion` | 2.0 s | A fireball bursting: a heavy boom with a long tail. |
@@ -553,6 +554,18 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **The embers (`ritual_embers.tscn`):** looping, origin just above the slab (1.55 m up). Sparks and embers of the god's red rising slowly in a loose spiral, 6 to 10 m. The game starts and stops it by setting `emitting` on every particle node in it, so build it to start either way. `CPUParticles3D` with `local_coords` off. Under about 50 particles; a few altars can chant at once.
 - **The flare (`ritual_flare.tscn`):** a one-shot, about 2 seconds, origin on the slab: a column of red fire shooting up out of the altar and a ring of it racing outward along the ground to the edge of the sigil. The game adds its own flash of light and frees it after 2 seconds. Under about 120 particles.
 - **Villager clips (proposal, WI-06):** the procession uses `walk`, waiting uses `beat` and the end uses `pray`. A `dance` clip (a stamping, swaying procession step, about 1 s, looping) and a `feast` clip (eating from a bowl, looping) would replace them; say so here if you add them to `villager.glb` and they will be wired in.
+- **Everything must work on the Compatibility renderer.**
+
+### WI-40 · Hope and despair
+- **Status:** open
+- **Asked for by Magpie (2026-12-11):** hope against despair, the design left to Claude (design, "Hope"; bible log). Hope is the good god's lever: blessings, prayer and missionaries raise it, terror and grief crush it, and a good village can't be converted until its hope is broken. Bible colours: hope `#FFD161` (the good god's gold), despair `#E0E0ED`.
+- **What the game already does** (no art needed for these): the land's mood (the terrain shader warms the ground within 55 m of a village's store towards gold with hope and drains it grey with despair, `moods` in `shaders/terrain.gdshader`), the shrine's glow (a gold light the game sets over the shrine's door, as bright as the village's hope), the blessing itself (the blessing effect, WI-21), the despairing's bowed heads (the game tips the model forward, up to about 14°, when despair is above half and they aren't working).
+- **Slot** (optional; it has a placeholder):
+  - `assets/effects/hope_glow.tscn`: the glimmer about the hopeful.
+- **The glimmer (`hope_glow.tscn`):** looping, origin at a villager's middle (1.1 m up); the game parents it to the villager's model while their hope is above 65% (and always on a missionary), and stops it by setting `emitting` off on every particle node, freeing it a second later. A few soft motes of the good god's gold drifting up round them, faint and serene, a little smug: it should read from the high camera on a walking villager without looking like a miracle. `CPUParticles3D` with `local_coords` off, so it trails as they walk. A whole good village can glow at once (thirty or more), so under about 10 particles and no lights.
+- **Villager clips (proposal, WI-06):** a `hopeful` idle (standing straighter, face up, hands open a little) and a `despair` walk and idle (shoulders down, head hung, a shuffle) would replace the game's tilting; say so here if you add them to `villager.glb` and they will be wired in, with the hopeful idle used above 65% hope and the despairing clips above 60% despair.
+- **Shrine (proposal, WI-20):** a mesh in `shrine.glb` named `sun_glow` (the gold sun disc, or a lamp in the doorway), with an emissive material, would let the game brighten and dim the shrine itself with hope instead of only lighting it from outside; say so here if you add it.
+- **Proposals welcome:** anything that makes a hopeful village look smugly well kept and a despairing one let go (washing lines, flowers at doors, swept paths against litter and broken pots) could be scattered by the game round houses by mood; propose a slot here.
 - **Everything must work on the Compatibility renderer.**
 
 ### Coming later (not ready yet)

@@ -31,7 +31,9 @@ WASD / arrows: pan · Q / E: rotate · Home: return home
 P: pause · = and -: game speed · M: mute · H: hide this help
 Esc or F10: menu (save, load, options) · F9: quick save · F12: quick load
 To win, turn every good village: frighten its people until their awe of you
-  outweighs their devotion, or leave nobody in it"""
+  outweighs their devotion and their hope is broken, or leave nobody in it
+  Hope (the good god's blessings, prayers and missionaries) holds off despair;
+  terror and grief crush it"""
 
 const MESSAGE_LIFETIME := 8.0
 const MAX_MESSAGES := 6
@@ -122,6 +124,9 @@ func _process(delta: float) -> void:
 		if hungry > 0:
 			text += "     Hungry %d" % hungry
 		text += "\nFear %d%%     Despair %d%%" % [roundi(settlement.average_fear() * 100.0), roundi(settlement.average_despair() * 100.0)]
+		var hope := settlement.average_hope()
+		if hope >= 0.05:
+			text += "     Hope %d%%" % roundi(hope * 100.0)
 		if settlement.blood_night:
 			text += "     Blood Night"
 		elif settlement.feast_time > 0.0:
@@ -142,8 +147,9 @@ func _process(delta: float) -> void:
 		for node in get_tree().get_nodes_in_group("rivals"):
 			var rival := node as Settlement
 			if not rival.is_converted:
-				text += "\n%s: %d people, devotion %d%%, awe of you %d%%" % [
-					rival.village_name, rival.living_count(), roundi(rival.devotion * 100.0), roundi(rival.awe * 100.0)]
+				text += "\n%s: %d people, devotion %d%%, awe of you %d%%, hope %d%%%s" % [
+					rival.village_name, rival.living_count(), roundi(rival.devotion * 100.0), roundi(rival.awe * 100.0),
+					roundi(rival.average_hope() * 100.0), " (broken)" if rival.hope_broken() else ""]
 				var rival_sick: int = rival.sick_count()
 				if rival_sick > 0:
 					text += ", %d sick" % rival_sick

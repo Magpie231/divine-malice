@@ -254,7 +254,7 @@ static func _capture_people(village: Settlement, villages: Array, id: Callable) 
 			"at": p, "yaw": v.rotation.y, "alive": v.is_alive(), "cause": v.cause_of_death, "dead_for": v.dead_for,
 			"job": v.job, "center": v.work_center, "target": id.call(v.work_target),
 			"home": id.call(v.home) if v.has_home() else -1, "sickbed": id.call(v.sickbed),
-			"hunger": v.hunger, "rations": v.rations, "fear": v.fear, "despair": v.despair, "broken": v.broken,
+			"hunger": v.hunger, "rations": v.rations, "fear": v.fear, "despair": v.despair, "hope": v.hope, "broken": v.broken,
 			"health": v.health, "health_time": v.health_time, "undead": v.undead, "undead_time": v.undead_time, "spectral": v.spectral, "spectre_hits": v.spectre_hits,
 			"carrying": v.carrying, "carry_amount": v.carry_amount, "fear_before_hand": v.fear_before_hand,
 			"since_handled": v._since_handled if is_finite(v._since_handled) else -1.0,
@@ -551,6 +551,7 @@ static func _make_person(village: Settlement, p: Dictionary) -> Villager:
 	v.rations = p.rations
 	v.fear = p.fear
 	v.despair = p.despair
+	v.hope = p.get("hope", 0.0)
 	v.fear_before_hand = p.fear_before_hand
 	v._since_handled = INF if float(p.since_handled) < 0.0 else float(p.since_handled)
 	if p.get("spectral", false):

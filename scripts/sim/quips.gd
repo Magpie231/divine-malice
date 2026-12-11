@@ -686,3 +686,25 @@ static func blood_night_ends() -> String:
 
 static func ceremony_broken(ceremony_name: String) -> String:
 	return "The %s has broken up before its end. The god is not fed, and remembers." % ceremony_name
+
+
+# --- Hope -----------------------------------------------------------------
+
+static func hope_spreading() -> String:
+	return "Your people have started saying there might be a kinder god. They whisper it, so you can still hear."
+
+
+static func hope_holds_out(village: String) -> String:
+	return "%s is in awe of you, but it still hopes. Hope can be dealt with." % village
+
+
+static func hope_breaks(village: String) -> String:
+	return "%s has stopped expecting things to get better. Correctly." % village
+
+
+static func hope_returns(village: String) -> String:
+	return "%s has cheered up again. Their god has been round with platitudes." % village
+
+
+static func blessed(villager_name: String, village: String) -> String:
+	return "The god of %s pats %s on the head. %s feels much better about everything." % [village, villager_name, villager_name]
