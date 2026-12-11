@@ -7,6 +7,7 @@ extends Node
 ## The full list of slots and their specs lives in AGENTS.md.
 
 const HAND := "res://assets/models/hand/god_hand.glb"
+const GOOD_HAND := "res://assets/models/hand/good_hand.glb"
 const TREE_PINE := "res://assets/models/props/tree_pine.glb"
 const TREE_BROADLEAF := "res://assets/models/props/tree_broadleaf.glb"
 const BOULDER := "res://assets/models/props/boulder_%d.glb"

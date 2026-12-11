@@ -472,6 +472,12 @@ const RIVAL_STARTING_BELIEF := 40.0
 ## it tries again SUCCESSION_RETRY later, and gives up after
 ## SUCCESSION_TRIES, leaving the island won.
 const GOOD_GODS := 3
+## The good god's hand: swatted by the evil hand while it is down working a
+## miracle, its god loses GOOD_HAND_SWAT_BELIEF belief and its people within
+## GOOD_HAND_SWAT_RADIUS of where it worked take GOOD_HAND_SWAT_FEAR fright.
+const GOOD_HAND_SWAT_BELIEF := 20.0
+const GOOD_HAND_SWAT_FEAR := 0.15
+const GOOD_HAND_SWAT_RADIUS := 16.0
 const SUCCESSION_LULL := 120.0
 const SUCCESSION_CLEARANCE := 60.0
 const SUCCESSION_RETRY := 30.0

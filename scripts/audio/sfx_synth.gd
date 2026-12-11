@@ -16,7 +16,7 @@ const NAMES: Array[StringName] = [
 	&"fireball", &"explosion", &"thunder", &"cast", &"no_belief",
 	&"sacrifice", &"raise", &"blessing", &"miasma", &"freeze", &"soul", &"summon", &"banish", &"quake", &"fissure", &"eruption", &"bomb", &"steam", &"ritual_flare", &"blood_moon", &"hope_breaks", &"curse_barren", &"curse_ill_luck", &"curse_madness", &"anoint", &"avatar_rise", &"avatar_stomp", &"avatar_roar", &"avatar_dissolve",
 	&"bleat", &"stampede",
-	&"strike", &"good_horn", &"war_drum",
+	&"strike", &"good_horn", &"war_drum", &"slap",
 	&"click", &"message",
 	&"fire_loop", &"rain_loop", &"wind_loop", &"sea_loop", &"creak_loop",
 	&"night_loop", &"sky_loop", &"chant_loop", &"drum_loop", &"sermon_loop", &"homily_loop",
@@ -381,6 +381,15 @@ static func make(sound: StringName) -> AudioStreamWAV:
 			_tone(b, 0.0, 0.38, 392.0, 392.0, 0.28, 3.0, "tri", 0.05, 5.0)
 			_tone(b, 0.4, 0.55, 523.25, 523.25, 0.3, 2.5, "tri", 0.05, 5.0)
 			_bell(b, 0.4, 2093.0, 0.08)
+		&"slap":
+			# The evil hand swatting the good one: a vast, fleshy smack, a
+			# yelp of a chime knocked out of it.
+			b = _buf(0.7)
+			_noise(b, rng, 0.0, 0.08, 0.9, 40.0, 4000.0)
+			_tone(b, 0.0, 0.25, 140.0, 70.0, 0.7, 14.0)
+			_noise(b, rng, 0.02, 0.3, 0.25, 9.0, 900.0, 0.0, true)
+			_bell(b, 0.06, 1568.0, 0.07)
+			_tone(b, 0.1, 0.35, 1046.5, 700.0, 0.08, 6.0, "tri")
 		&"war_drum":
 			b = _buf(0.95)
 			for at: float in [0.0, 0.25, 0.5]:

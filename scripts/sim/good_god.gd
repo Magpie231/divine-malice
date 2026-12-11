@@ -44,12 +44,24 @@ var _mission_age := 0.0
 ## The missionary's own job, to go back to afterwards.
 var _home_job := Jobs.Job.NONE
 var _home_center := Vector3.ZERO
+## The god's own hand, which comes down to show where it works.
+var hand: GoodHand
 
 
 func _ready() -> void:
 	_rng.seed = 9091
 	if settlement:
 		settlement.guardian = self
+	hand = GoodHand.new()
+	hand.name = "Hand"
+	hand.god = self
+	add_child(hand)
+
+
+## Sends the god's hand down to [param point] to show it working there.
+func reach(point: Vector3) -> void:
+	if hand and is_instance_valid(hand):
+		hand.touch(point)
 
 
 func _physics_process(delta: float) -> void:
@@ -139,6 +151,7 @@ func raise_prophet() -> Prophet:
 		return null
 	settlement.spend_belief(Balance.GOOD_PROPHET_COST)
 	_had_prophet = true
+	reach(chosen.global_position)
 	return Prophet.anoint(chosen, true)
 
 
@@ -164,6 +177,7 @@ func heal() -> int:
 		villager.health = Villager.Health.IMMUNE
 		villager.on_recover()
 		Effects.blessing(settlement, villager.global_position + Vector3.UP)
+		reach(villager.global_position)
 		settlement.hearten(villager, Balance.HOPE_BLESSING)
 		cured += 1
 	if cured > 0:
@@ -189,6 +203,7 @@ func bless() -> Villager:
 	if chosen == null or not settlement.spend_belief(Balance.GOOD_BLESS_COST):
 		return null
 	Effects.blessing(settlement, chosen.global_position + Vector3.UP)
+	reach(chosen.global_position)
 	settlement.hearten(chosen, Balance.HOPE_BLESSING)
 	var now := Time.get_ticks_msec() / 1000.0
 	if now - _last_bless_message > 45.0:
@@ -204,6 +219,7 @@ func shield(villager: Villager) -> bool:
 	if not settlement.spend_belief(Balance.SHIELD_COST):
 		return false
 	Effects.blessing(settlement, villager.global_position + Vector3.UP)
+	reach(villager.global_position)
 	settlement.hearten(villager, Balance.HOPE_BLESSING * 0.6)
 	var now := Time.get_ticks_msec() / 1000.0
 	if now - _last_shield_message > 20.0:
@@ -493,6 +509,7 @@ func reinforce() -> Array[Villager]:
 		arrived.append(v)
 	if house:
 		Effects.blessing(settlement, house.global_position + Vector3.UP * 3.0)
+		reach(house.global_position + Vector3.UP * 3.0)
 	settlement.assign_homes()
 	Settlement.tell(settlement, Quips.good_volunteers(arrived.size()))
 	return arrived
@@ -632,7 +649,11 @@ func rain_on_fires() -> Cloud:
 			Events.say(Quips.good_rain(settlement.village_name))
 			# Upwind of the fire, so the wind carries the rain over it.
 			var drift := weather.wind * 4.0
-			return weather.spawn_cloud(Cloud.Kind.RAIN, p - Vector3(drift.x, 0.0, drift.y))
+			var cloud := weather.spawn_cloud(Cloud.Kind.RAIN, p - Vector3(drift.x, 0.0, drift.y))
+			# The hand wrings the cloud out over the fire.
+			if cloud:
+				reach(cloud.global_position)
+			return cloud
 	return null
 
 

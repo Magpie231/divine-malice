@@ -500,6 +500,11 @@ static func village_converted(village: String) -> String:
 	return "%s has seen enough. Their god has gone quiet, and they are yours now." % village
 
 
+## The evil hand has swatted the good god's hand away.
+static func good_hand_swatted(village: String) -> String:
+	return "You slap the good god's hand out of the sky over %s. It shakes its fingers. Its people pretend they didn't see." % village
+
+
 ## Every good village is the player's, but another good god has heard.
 static func good_god_coming(fallen: String) -> String:
 	if fallen == "":

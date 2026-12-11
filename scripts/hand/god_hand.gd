@@ -163,6 +163,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			god_camera.fly_to(pointer)
 			return
 		var mouse := get_viewport().get_mouse_position()
+		# A good god's hand down working a miracle can be slapped away.
+		var meddler := GoodHand.under_pointer(get_tree(), god_camera.camera, mouse)
+		if meddler and meddler.swat():
+			return
 		var target := _find_grabbable(mouse)
 		if target:
 			grab(target)
