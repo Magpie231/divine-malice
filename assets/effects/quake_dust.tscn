@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/fx/billowing_dust.png" id="billowing_dust"]
+[ext_resource type="Texture2D" path="res://assets/textures/fx/ember_glints.png" id="ember_glints"]
+
+[sub_resource type="StandardMaterial3D" id="MatTornEarth"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+albedo_texture = ExtResource("billowing_dust")
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+proximity_fade_enabled = true
+proximity_fade_distance = 0.25
+
+[sub_resource type="QuadMesh" id="QuadTornEarth"]
+material = SubResource("MatTornEarth")
+size = Vector2(1.35, 1.13)
+
+[sub_resource type="Gradient" id="FadeTornEarth"]
+offsets = PackedFloat32Array(0, 0.12, 0.65, 1)
+colors = PackedColorArray(0.6431, 0.3765, 0.2314, 0, 0.6431, 0.3765, 0.2314, 1, 0.6431, 0.3765, 0.2314, 0.76, 0.6431, 0.3765, 0.2314, 0)
+
+[sub_resource type="StandardMaterial3D" id="MatGrit"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+albedo_texture = ExtResource("ember_glints")
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+proximity_fade_enabled = true
+proximity_fade_distance = 0.25
+
+[sub_resource type="QuadMesh" id="QuadGrit"]
+material = SubResource("MatGrit")
+size = Vector2(0.085, 0.12)
+
+[sub_resource type="Gradient" id="FadeGrit"]
+offsets = PackedFloat32Array(0, 0.12, 0.65, 1)
+colors = PackedColorArray(0.9490, 0.2000, 0.3020, 0, 0.9490, 0.2000, 0.3020, 1, 0.9490, 0.2000, 0.3020, 0.76, 0.9490, 0.2000, 0.3020, 0)
+
+[node name="QuakeDust" type="Node3D"]
+
+[node name="TornEarth" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+amount = 24
+lifetime = 2.8
+one_shot = true
+explosiveness = 0.92
+preprocess = 0
+local_coords = false
+mesh = SubResource("QuadTornEarth")
+emission_shape = 1
+emission_sphere_radius = 0.65
+direction = Vector3(0, 1, 0)
+spread = 68
+gravity = Vector3(0, -0.64, 0)
+initial_velocity_min = 0.7
+initial_velocity_max = 2
+anim_speed_min = 0.85
+anim_speed_max = 1.0
+scale_amount_min = 0.7
+scale_amount_max = 1.2
+color_ramp = SubResource("FadeTornEarth")
+
+
+[node name="Grit" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+amount = 9
+lifetime = 1
+one_shot = true
+explosiveness = 0.92
+preprocess = 0
+local_coords = false
+mesh = SubResource("QuadGrit")
+emission_shape = 1
+emission_sphere_radius = 0.8
+direction = Vector3(0, 1, 0)
+spread = 30
+gravity = Vector3(0, -4, 0)
+initial_velocity_min = 1.4
+initial_velocity_max = 3.2
+anim_speed_min = 0.85
+anim_speed_max = 1.0
+scale_amount_min = 0.7
+scale_amount_max = 1.2
+color_ramp = SubResource("FadeGrit")
+
+

@@ -1,0 +1,107 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/fx/ember_glints.png" id="ember_glints"]
+[ext_resource type="Texture2D" path="res://assets/textures/fx/volcanic_ash.png" id="volcanic_ash"]
+
+[sub_resource type="StandardMaterial3D" id="MatMist"]
+shading_mode = 0
+transparency = 1
+blend_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("volcanic_ash")
+billboard_mode = 3
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+proximity_fade_enabled = true
+proximity_fade_distance = 0.35
+
+[sub_resource type="QuadMesh" id="MeshMist"]
+material = SubResource("MatMist")
+size = Vector2(0.75, 1.55)
+
+[sub_resource type="Gradient" id="FadeMist"]
+offsets = PackedFloat32Array(0, 0.09, 0.58, 1)
+colors = PackedColorArray(0.8706, 0.9098, 0.9098, 0, 0.8706, 0.9098, 0.9098, 0.96, 0.8706, 0.9098, 0.9098, 0.83, 0.8706, 0.9098, 0.9098, 0)
+
+[sub_resource type="Curve" id="GrowMist"]
+max_value = 3.0
+_data = [Vector2(0, 0.55), 0.0, 0.0, 0, 0, Vector2(0.5, 1.15), 0.0, 0.0, 0, 0, Vector2(1, 1.8), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="StandardMaterial3D" id="MatDroplets"]
+shading_mode = 0
+transparency = 1
+blend_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("ember_glints")
+billboard_mode = 3
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+proximity_fade_enabled = true
+proximity_fade_distance = 0.35
+
+[sub_resource type="QuadMesh" id="MeshDroplets"]
+material = SubResource("MatDroplets")
+size = Vector2(0.09, 0.17)
+
+[sub_resource type="Gradient" id="FadeDroplets"]
+offsets = PackedFloat32Array(0, 0.09, 0.58, 1)
+colors = PackedColorArray(0.7922, 0.8863, 0.9098, 0, 0.7922, 0.8863, 0.9098, 0.96, 0.7922, 0.8863, 0.9098, 0.83, 0.7922, 0.8863, 0.9098, 0)
+
+[sub_resource type="Curve" id="GrowDroplets"]
+max_value = 3.0
+_data = [Vector2(0, 0.55), 0.0, 0.0, 0, 0, Vector2(0.5, 1.15), 0.0, 0.0, 0, 0, Vector2(1, 1.8), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[node name="WhaleSpout" type="Node3D"]
+
+[node name="Mist" type="CPUParticles3D" parent="."]
+amount = 24
+lifetime = 2
+cast_shadow = 0
+local_coords = false
+draw_order = 2
+one_shot = true
+explosiveness = 0.89
+mesh = SubResource("MeshMist")
+emission_shape = 1
+emission_sphere_radius = 0.17
+direction = Vector3(0,1,0)
+spread = 9
+gravity = Vector3(0,-2,0)
+initial_velocity_min = 5.3
+initial_velocity_max = 6.4
+angle_min = -24.0
+angle_max = 24.0
+anim_speed_min = 0.85
+anim_speed_max = 1.0
+scale_amount_min = 0.85
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("GrowMist")
+color_ramp = SubResource("FadeMist")
+
+[node name="Droplets" type="CPUParticles3D" parent="."]
+amount = 12
+lifetime = 1.64
+cast_shadow = 0
+local_coords = false
+draw_order = 2
+one_shot = true
+explosiveness = 0.89
+mesh = SubResource("MeshDroplets")
+emission_shape = 1
+emission_sphere_radius = 0.09
+direction = Vector3(0,1,0)
+spread = 17
+gravity = Vector3(0,-5.8,0)
+initial_velocity_min = 5.9
+initial_velocity_max = 7.3
+angle_min = -24.0
+angle_max = 24.0
+anim_speed_min = 0.85
+anim_speed_max = 1.0
+scale_amount_min = 0.85
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("GrowDroplets")
+color_ramp = SubResource("FadeDroplets")
+

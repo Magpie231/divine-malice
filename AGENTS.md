@@ -265,7 +265,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-26 · Sound effects
-- **Status:** done (47 mastered Ogg Vorbis cues, including seven seamless loops); thirty-eight new rows open (`soul`, `summon`, `banish`, `quake`, `fissure`, `eruption`, `bomb`, `steam`, `ritual_flare`, `blood_moon`, `hope_breaks`, `curse_barren`, `curse_ill_luck`, `curse_madness`, `anoint`, `avatar_rise`, `avatar_stomp`, `avatar_roar`, `avatar_dissolve`, `chant_loop`, `drum_loop`, `sermon_loop`, `homily_loop`, `bleat`, `stampede`, `slap`, `bow`, `stitch`, `abomination_roar`, `gibbet_creak`, `bear_roar`, `whale_blow`, `wings`, `laugh`, `hand_drum_loop`, `story_loop`, `children_loop`, `arena_cheer`, still synthesised placeholders)
+- **Status:** done (84 mastered 48 kHz mono cues, including the 37 miracle, creature and village-life additions); one new row open (`arena_cheer`, still a synthesised placeholder)
 - **Slots:** `assets/audio/sfx/<name>.ogg` (or `.wav`), one file per name below. Every slot already has a synthesised placeholder, so they can be replaced one at a time, in any order.
 - **Direction:** follow the bible's "Sound" section: small, dry, handmade sounds for the mortals; enormous and slightly ridiculous for the god; real screams when villagers burn or fall; saccharine for the good god; wooden tines for the interface.
 - **Format:** Ogg Vorbis (quality 5 or better) or 16-bit WAV, mono, 44.1 or 48 kHz. Peaks at −1 dBFS at most. Trim silence at the start so sounds land on cue. Loops (`_loop`) must loop seamlessly with no click at the seam. One-shots don't loop.
@@ -300,36 +300,36 @@ Each item below has a slot path: when the file appears at that path, the game us
 | `splash` | about 0.8 s | A bucket of water thrown on a fire: a slap of water and a hiss of steam. |
 | `wail` | about 1.5 s | A villager mourning a dead housemate: a low, keening cry that rises and falls. Sad rather than comic; the joke is elsewhere. Same voice and pitch rule as `scream`. |
 | `freeze` | about 1.8 s | A cold snap arriving: a glassy, falling whine over ice cracking outwards across water. Cold and still rather than violent. |
-| `soul` | about 0.9 s | A harvested soul swallowed by the temple, an altar or an idol: a breathy, whispering rush that ends in a soft, hollow gulp. Uncanny and a little greedy. Played every time a soul arrives, so it must not tire. **Open.** |
-| `summon` | about 2.4 s | The Soul Host called up: a deep thud, then hollow voices moaning upward out of the ground, swelling and ending in a thin shriek. The village's dead, back and unhappy about it. **Open.** |
-| `banish` | about 1.1 s | A shade coming apart: a long, cold sigh blown away into nothing. **Open.** |
-| `quake` | about 5 s | An earthquake: a long, deep, uneven rumble with the land groaning and stones cracking and clattering in it, heard over the whole island (also played quieter for each aftershock). Keep the low end: it should be felt as much as heard. **Open.** |
-| `fissure` | about 1.6 s | The ground tearing open along the fault: a long splintering crack running away from the listener, and a deep groan. **Open.** |
-| `eruption` | about 5 s | A volcano blowing: one enormous, deep blast, then a long roar of ash and stone rushing upward, with rocks clattering down in it. The biggest sound in the game; heard over the whole island. **Open.** |
-| `bomb` | about 0.8 s | A lava bomb landing: a heavy, wet thump and a sizzle. Dozens play during an eruption, so keep it short and let it vary. **Open.** |
-| `steam` | about 1.6 s | Lava running into the sea: a violent boiling hiss with spitting and popping. **Open.** |
-| `ritual_flare` | about 1.5 s | A ring's power let go: a deep thump and a roaring rush of fire upward. **Open.** |
-| `blood_moon` | about 3.5 s | The moon turning red on a Blood Night: a low, dissonant toll swelling and dying away, heard over the whole island. **Open.** |
-| `hope_breaks` | about 2 s | A good village's hope giving out: the good god's bright chime (`blessing`) struck once more, cracked and sagging flat, and a dull knock as it goes silent. Heard over the whole island. Sad for them, quietly funny for you. **Open.** |
-| `curse_barren` | about 1.8 s | Barrenness laid: a dry, withering hiss sinking into the ground, and a hollow knock like an empty gourd. **Open.** |
-| `curse_ill_luck` | about 1.6 s | Ill Luck laid: a cracked bell slightly out of tune with itself, and something wooden tumbling over. Petty rather than grand. **Open.** |
-| `curse_madness` | about 2.2 s | Madness laid: two or three voices wobbling up and down out of step with each other, and a short giggle that shouldn't be there. Unsettling, not comic. Same voice rule as `scream`. **Open.** |
-| `anoint` | about 2.5 s | A prophet anointed: a deep, slightly out-of-tune gong and a rush rising out of it. Heard over the village. **Open.** |
-| `avatar_rise` | about 5 s | The Avatar climbing out of the ground: a grinding, swelling rumble and a hollow roar of many voices rising out of it. Heard over the whole island. **Open.** |
-| `avatar_stomp` | about 1.5 s | The Avatar's foot coming down: a vast, deep thump, stones cracking and a short rumble. Played every couple of seconds while it hunts, so it must not tire; keep the low end. **Open.** |
-| `avatar_roar` | about 2.5 s | The Avatar bellowing: vast, inhuman, a little ridiculous (the bible's god). Heard over the whole island. **Open.** |
-| `avatar_dissolve` | about 4 s | The Avatar coming apart: a crumbling hiss, grit falling, and a long, relieved sigh of many souls let go. **Open.** |
-| `bleat` | about 0.6 s | A goat: a nasal, wobbling "meh-eh-eh". Played when one is grabbed, killed or sick, so it must not tire; the game varies its pitch. **Open.** |
-| `stampede` | about 3 s | A herd of goats stampeding: a thudding rush of hooves that swells and runs off, with a panicked bleat or two in it. **Open.** |
-| `slap` | about 0.7 s | The evil hand slapping the good god's hand out of the sky: a vast, fleshy smack, and a bright chime knocked out of it. Comic, a little petty. Heard where it happens. **Open.** |
-| `bow` | about 0.4 s | An arrow loosed: the twang of a bowstring and a short hiss of the shaft. Played for every arrow, practice included, so it must not tire; quiet. **Open.** |
-| `stitch` | about 0.5 s | A mortician at the morgue's slab: a bone needle punched through hide and the thread drawn wetly after it. Played over and over while they sew, so it must not tire; quiet, a little queasy, never gory. **Open.** |
-| `abomination_roar` | about 2 s | An Abomination bellowing: two voices that don't agree (a man's and a goat's) forced through one throat sewn up wrong. Grim and a little pathetic rather than monstrous. Same voice rule as `scream`. **Open.** |
-| `gibbet_creak` | about 1.6 s | Someone hanged on the gibbet: a short drop, a rope snapping taut, and the arm creaking slowly under the weight. Grim and quiet, never gory; no voice. **Open.** |
-| `bear_roar` | about 1.8 s | A bear rearing up and bellowing: deep, rough and rolling, with a growl under it. Played when it is grabbed, roused and every few seconds in a rage, so it must not tire. Frightening, not comic. **Open.** |
-| `whale_blow` | about 1.6 s | A whale breathing out at the surface: a long, wet whoosh of spray with a low, hollow breath under it. Heard from far off, quietly. **Open.** |
-| `wings` | about 1.5 s | A flock of birds taking off in fright: a burst of many wings flapping that thins as they rise, with two or three harsh calls. **Open.** |
-| `laugh` | about 1.2 s | A small crowd laughing at a story: three or four voices, men and women, "ha-ha-ha" out of step with each other. Warm, a little silly, quiet; it plays at a show every ten seconds or so, so it must not tire. **Open.** |
+| `soul` | about 0.9 s | A harvested soul swallowed by the temple, an altar or an idol: a breathy, whispering rush that ends in a soft, hollow gulp. Uncanny and a little greedy. Played every time a soul arrives, so it must not tire. |
+| `summon` | about 2.4 s | The Soul Host called up: a deep thud, then hollow voices moaning upward out of the ground, swelling and ending in a thin shriek. The village's dead, back and unhappy about it. |
+| `banish` | about 1.1 s | A shade coming apart: a long, cold sigh blown away into nothing. |
+| `quake` | about 5 s | An earthquake: a long, deep, uneven rumble with the land groaning and stones cracking and clattering in it, heard over the whole island (also played quieter for each aftershock). Keep the low end: it should be felt as much as heard. |
+| `fissure` | about 1.6 s | The ground tearing open along the fault: a long splintering crack running away from the listener, and a deep groan. |
+| `eruption` | about 5 s | A volcano blowing: one enormous, deep blast, then a long roar of ash and stone rushing upward, with rocks clattering down in it. The biggest sound in the game; heard over the whole island. |
+| `bomb` | about 0.8 s | A lava bomb landing: a heavy, wet thump and a sizzle. Dozens play during an eruption, so keep it short and let it vary. |
+| `steam` | about 1.6 s | Lava running into the sea: a violent boiling hiss with spitting and popping. |
+| `ritual_flare` | about 1.5 s | A ring's power let go: a deep thump and a roaring rush of fire upward. |
+| `blood_moon` | about 3.5 s | The moon turning red on a Blood Night: a low, dissonant toll swelling and dying away, heard over the whole island. |
+| `hope_breaks` | about 2 s | A good village's hope giving out: the good god's bright chime (`blessing`) struck once more, cracked and sagging flat, and a dull knock as it goes silent. Heard over the whole island. Sad for them, quietly funny for you. |
+| `curse_barren` | about 1.8 s | Barrenness laid: a dry, withering hiss sinking into the ground, and a hollow knock like an empty gourd. |
+| `curse_ill_luck` | about 1.6 s | Ill Luck laid: a cracked bell slightly out of tune with itself, and something wooden tumbling over. Petty rather than grand. |
+| `curse_madness` | about 2.2 s | Madness laid: two or three voices wobbling up and down out of step with each other, and a short giggle that shouldn't be there. Unsettling, not comic. Same voice rule as `scream`. |
+| `anoint` | about 2.5 s | A prophet anointed: a deep, slightly out-of-tune gong and a rush rising out of it. Heard over the village. |
+| `avatar_rise` | about 5 s | The Avatar climbing out of the ground: a grinding, swelling rumble and a hollow roar of many voices rising out of it. Heard over the whole island. |
+| `avatar_stomp` | about 1.5 s | The Avatar's foot coming down: a vast, deep thump, stones cracking and a short rumble. Played every couple of seconds while it hunts, so it must not tire; keep the low end. |
+| `avatar_roar` | about 2.5 s | The Avatar bellowing: vast, inhuman, a little ridiculous (the bible's god). Heard over the whole island. |
+| `avatar_dissolve` | about 4 s | The Avatar coming apart: a crumbling hiss, grit falling, and a long, relieved sigh of many souls let go. |
+| `bleat` | about 0.6 s | A goat: a nasal, wobbling "meh-eh-eh". Played when one is grabbed, killed or sick, so it must not tire; the game varies its pitch. |
+| `stampede` | about 3 s | A herd of goats stampeding: a thudding rush of hooves that swells and runs off, with a panicked bleat or two in it. |
+| `slap` | about 0.7 s | The evil hand slapping the good god's hand out of the sky: a vast, fleshy smack, and a bright chime knocked out of it. Comic, a little petty. Heard where it happens. |
+| `bow` | about 0.4 s | An arrow loosed: the twang of a bowstring and a short hiss of the shaft. Played for every arrow, practice included, so it must not tire; quiet. |
+| `stitch` | about 0.5 s | A mortician at the morgue's slab: a bone needle punched through hide and the thread drawn wetly after it. Played over and over while they sew, so it must not tire; quiet, a little queasy, never gory. |
+| `abomination_roar` | about 2 s | An Abomination bellowing: two voices that don't agree (a man's and a goat's) forced through one throat sewn up wrong. Grim and a little pathetic rather than monstrous. Same voice rule as `scream`. |
+| `gibbet_creak` | about 1.6 s | Someone hanged on the gibbet: a short drop, a rope snapping taut, and the arm creaking slowly under the weight. Grim and quiet, never gory; no voice. |
+| `bear_roar` | about 1.8 s | A bear rearing up and bellowing: deep, rough and rolling, with a growl under it. Played when it is grabbed, roused and every few seconds in a rage, so it must not tire. Frightening, not comic. |
+| `whale_blow` | about 1.6 s | A whale breathing out at the surface: a long, wet whoosh of spray with a low, hollow breath under it. Heard from far off, quietly. |
+| `wings` | about 1.5 s | A flock of birds taking off in fright: a burst of many wings flapping that thins as they rise, with two or three harsh calls. |
+| `laugh` | about 1.2 s | A small crowd laughing at a story: three or four voices, men and women, "ha-ha-ha" out of step with each other. Warm, a little silly, quiet; it plays at a show every ten seconds or so, so it must not tire. |
 | `arena_cheer` | about 1.8 s | The crowd round the arena roaring at a blow landed: a dozen voices, men and women, a ragged "hey!" or "ha!" out of step over a rush of shouting, swelling and falling away. Played at every hit and louder at the kill, so it must not tire; bloodthirsty fairground, not a stadium. **Open.** |
 | `birth` | 0.6 s | A child arriving: a small pop and a bright tine. |
 | `fireball` | 0.7 s | A fireball igniting in the hand: a rising, roaring whoosh. |
@@ -352,13 +352,13 @@ Each item below has a slot path: when the file appears at that path, the game us
 | `sea_loop` | 6 s, seamless loop | Surf on the island's shores, slow swells. |
 | `creak_loop` | about 1.5 s, seamless loop | A house rocking on its posts: a wooden creak, a pause, a creak. Two creaks per loop. |
 | `night_loop` | about 4 s, seamless loop | The island after dark: insects trilling (two or three kinds, at their own rates), a low frog now and then, over a soft hush. Warm and a little eerie; the game fades it in as night falls. |
-| `chant_loop` | about 4 s, seamless loop | A ring of celebrants chanting round an altar: low voices droning on a note and its neighbour, no words (or invented ones), with breath in it. The game raises its volume as the ring's power builds. **Open.** |
-| `drum_loop` | about 2.4 s, seamless loop | A ceremony's drums: a slow, heavy beat and a quicker answer, for the procession round the altar. Island drums (bible, "Sound"). **Open.** |
-| `sermon_loop` | about 4 s, seamless loop | The evil prophet preaching: one voice ranting in invented words (rising, jabbing phrases, no real language), over a low murmur of a frightened crowd. Played at the prophet while they preach. Same voice rule as `scream`. **Open.** |
-| `homily_loop` | about 4 s, seamless loop | The good god's prophet preaching: a sweet, sing-song voice on a little rising and falling tune, invented words, a faint bell now and then. Saccharine; a little irritating. **Open.** |
-| `hand_drum_loop` | about 2.4 s, seamless loop | Someone drumming for fun in the village: a small hand drum, a low open note and bright slaps, quick and bouncing with a little swing. Island drums (bible, "Sound"), lighter and happier than the ceremony's `drum_loop`. **Open.** |
-| `story_loop` | about 4 s, seamless loop | A storyteller to a ring of listeners: one warm voice in invented words (no real language), rising and falling, slower than a sermon, with pauses for effect and a faint murmur round it. Same voice rule as `scream`. **Open.** |
-| `children_loop` | about 3 s, seamless loop | Children playing chase: giggles and shrieks, two or three voices, running feet on dry earth. Distant and small. **Open.** |
+| `chant_loop` | about 4 s, seamless loop | A ring of celebrants chanting round an altar: low voices droning on a note and its neighbour, no words (or invented ones), with breath in it. The game raises its volume as the ring's power builds. |
+| `drum_loop` | about 2.4 s, seamless loop | A ceremony's drums: a slow, heavy beat and a quicker answer, for the procession round the altar. Island drums (bible, "Sound"). |
+| `sermon_loop` | about 4 s, seamless loop | The evil prophet preaching: one voice ranting in invented words (rising, jabbing phrases, no real language), over a low murmur of a frightened crowd. Played at the prophet while they preach. Same voice rule as `scream`. |
+| `homily_loop` | about 4 s, seamless loop | The good god's prophet preaching: a sweet, sing-song voice on a little rising and falling tune, invented words, a faint bell now and then. Saccharine; a little irritating. |
+| `hand_drum_loop` | about 2.4 s, seamless loop | Someone drumming for fun in the village: a small hand drum, a low open note and bright slaps, quick and bouncing with a little swing. Island drums (bible, "Sound"), lighter and happier than the ceremony's `drum_loop`. |
+| `story_loop` | about 4 s, seamless loop | A storyteller to a ring of listeners: one warm voice in invented words (no real language), rising and falling, slower than a sermon, with pauses for effect and a faint murmur round it. Same voice rule as `scream`. |
+| `children_loop` | about 3 s, seamless loop | Children playing chase: giggles and shrieks, two or three voices, running feet on dry earth. Distant and small. |
 | `sky_loop` | about 3 s, seamless loop | The god dragging the sky round: the heavens grinding like a millstone the size of the world, a deep stony rumble with slow groans. Enormous and slightly ridiculous. The game raises its volume with how fast the sky is turned. |
 
 **WI-06 work tools:** the `beat` loop equips a sack and the `dig` loop equips a spade. The tools are visible only during their matching clip. Saplings (WI-02) use the same trees scaled down to 15% before growing to full size.
@@ -511,7 +511,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 **Note on day and night:** the sky (its gradient, sun, moon and stars) is drawn by `shaders/sky.gdshader`, and the lighting by the game, so neither needs art beyond WI-34. The houses' lamps, glowing windows and smoke are WI-33. If other buildings (the nursery, the storehouse, the pest house) should light up at night too, propose it here; the same hooks can be added to them.
 
 ### WI-35 · Souls
-- **Status:** open
+- **Status:** done (five soul scenes with painted faces, a world-space trail, inward gulp and circling hoard)
 - **Asked for by Magpie (2026-12-11):** harvesting souls. Every death gives up a soul; the god's temple, altars and idols drag in the ones they reach (design, "Spending people", Souls). Bible colours: souls `#DBCCFF`, lost souls `#9EA3AD`, saved souls the good god's gold `#FFD161`.
 - **Slots** (all Godot scenes, all optional: each has a placeholder in `Effects`):
   - `assets/effects/soul.tscn`: a harvested soul in flight. The most important of the five.
@@ -529,7 +529,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-36 · The Soul Host
-- **Status:** open
+- **Status:** done (summoning ring, banishment, trailing mist and seamless spectre noise)
 - **Asked for by Magpie (2026-12-11):** a soul army. The Soul Host spends banked souls (WI-35) on shades: dead villagers given a body again for four minutes to fight for the god (design, "Miracles", Soul Host; bible log). Bible colours: souls `#DBCCFF`, with the god's red `#F2334D` at the core.
 - **What the game already does:** a shade uses the villager model (WI-06) with the soldier's spear, drawn by `shaders/spectre.gdshader`: see-through and additive, brightest at its silhouette, with bands of light climbing through it and a flicker; pale violet-white with red at the core. The game floats it 0.3 m off the ground and fades it out over its last 15 seconds. No model is needed.
 - **Slots** (all optional; each has a placeholder):
@@ -545,7 +545,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-37 · Earthquake
-- **Status:** open
+- **Status:** done (fault-line dust, hot grit and a U-tiling torn-earth texture)
 - **Asked for by Magpie (2026-12-11):** an earthquake great miracle with bespoke animation, effects and shaders, the design left to Claude (design, "Miracles", Earthquake; bible log). The god drags across the land; the ground shakes, tears open in a glowing fissure along the drag, sinks along it and heaves up beside it.
 - **What the game already does** (no art needed for these): the camera shake, the land sinking and heaving (the terrain), the crack itself (`shaders/fissure.gdshader` on a ragged strip the game lays over the ground, torn red earth at its lips, black below, the god's red breathing far down), toppling trees, cracked and fallen buildings (the building damage shader and rubble), the rot along the fault (the terrain's corruption).
 - **Slots** (both optional; each has a placeholder):
@@ -556,7 +556,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Proposals welcome:** rocks or slabs tipped up along the lips (a mesh the game can scatter along the fault), a ground-crack decal for the lesser cracks spreading from it, or anything that makes the tear itself read better as it runs. Say so here, with a slot, and it will be wired in.
 
 ### WI-38 · Volcano
-- **Status:** open
+- **Status:** done (wind-bent ash column, emissive basalt bomb with a world-space smoke trail, impact spray, steam and tiling basalt crust)
 - **Asked for by Magpie (2026-12-11):** a volcano great miracle with bespoke animation, effects and shaders, the design left to Claude (design, "Miracles", Volcano; bible log). A mountain rises where the god points, blows, throws burning bombs, and pours lava that runs downhill, burns what it reaches and cools to black basalt that stays. Bible colours: lava `#FF5C12` (white-hot `#FFDB6B`), basalt `#1C1A1C`.
 - **What the game already does** (no art needed for these):
   - the mountain itself (the terrain rises; its slopes take the terrain's rock layer), the shaking and the rumble;
@@ -565,7 +565,7 @@ Each item below has a slot path: when the file appears at that path, the game us
   - the light from the crater and from each bomb, fires, rubble and wrecked buildings.
 - **Slots** (all optional; each has a placeholder):
   - `assets/effects/ash_plume.tscn`: the eruption column.
-  - `assets/models/miracles/lava_bomb.glb`: a bomb in flight.
+  - `assets/models/miracles/lava_bomb.glb`: a bomb in flight, instanced by the smoke-trailing scene at `assets/effects/lava_bomb.tscn`.
   - `assets/effects/lava_splash.tscn`: a bomb landing.
   - `assets/effects/steam.tscn`: lava meeting the sea.
   - `assets/textures/fx/lava_crust.png`: the crust for the lava shader.
@@ -578,7 +578,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-39 · Rituals and ceremonies
-- **Status:** open
+- **Status:** done (seven-pointed sigil, eight kneeling marks, rising embers and a ground flare)
 - **Asked for by Magpie (2026-12-11):** rituals and ceremonies made visible, the design left to Claude (design, "Spending people", Rituals and Ceremonies; bible log). A full ring of celebrants chanting at an altar builds power, shown by a sigil burning into the ground, embers and a chant. The god can order ceremonies: a Feast of Fear (the village walks round the altar with a bonfire, and one of them climbs onto the slab) and a Blood Night (the ring walks, then dies, and the moon turns red until dawn).
 - **What the game already does** (no art needed for these): the sigil (`shaders/sigil.gdshader`, drawn on a flat square round the altar), the red moon and its light (the sky shader and the lighting), the bonfire (the fire effect, WI-12), the procession (villagers walking round the altar, kneeling at the end).
 - **Slots** (all optional; each has a placeholder):
@@ -592,7 +592,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-40 · Hope and despair
-- **Status:** open
+- **Status:** done (six world-space gold motes per hopeful villager)
 - **Asked for by Magpie (2026-12-11):** hope against despair, the design left to Claude (design, "Hope"; bible log). Hope is the good god's lever: blessings, prayer and missionaries raise it, terror and grief crush it, and a good village can't be converted until its hope is broken. Bible colours: hope `#FFD161` (the good god's gold), despair `#E0E0ED`.
 - **What the game already does** (no art needed for these): the land's mood (the terrain shader warms the ground within 55 m of a village's store towards gold with hope and drains it grey with despair, `moods` in `shaders/terrain.gdshader`), the shrine's glow (a gold light the game sets over the shrine's door, as bright as the village's hope), the blessing itself (the blessing effect, WI-21), the despairing's bowed heads (the game tips the model forward, up to about 14°, when despair is above half and they aren't working).
 - **Slot** (optional; it has a placeholder):
@@ -604,7 +604,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-41 · Curses
-- **Status:** open
+- **Status:** done (three outlined curse glyphs and an inward-falling cast ring)
 - **Asked for by Magpie (2026-12-11):** curses (Barrenness, Ill Luck, Madness), the design left to Claude (design, "Curses"; bible log). Each needs a mark over the cursed, a cast effect and a sound (WI-26 rows `curse_barren`, `curse_ill_luck`, `curse_madness`). Bible colours: Barrenness `#9E8C66`, Ill Luck `#8CB359`, Madness `#B859FF`.
 - **What the game already does** (no art needed for these): the mad running about and trembling, the falls (a puff of dust), the light of the cast, the curse menu.
 - **Slots** (all optional; each has a placeholder):
@@ -616,7 +616,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-42 · Prophets
-- **Status:** open
+- **Status:** done (two mantles and staves, 14 m sermon rings and anointing light)
 - **Asked for by Magpie (2026-12-11):** prophets, the design left to Claude (design, "Prophets"; bible log and palette). The player anoints a follower (ceremony menu) who walks between pulpits preaching fear; the good god answers with a prophet of hope. Each needs regalia, a preaching aura and an anointing effect, plus sounds (WI-26 rows `anoint`, `sermon_loop`, `homily_loop`). Bible colours: the god's red `#F2334D`, the prophet's mantle `#5C0F17`; the good god's gold `#FFD161`, the good prophet's mantle `#F2EDDB`.
 - **What the game already does** (no art needed for these): the walking between pulpits, the preaching (the effects on fear, hope and prayer), the anointing's light, the HUD and feed lines.
 - **Slots** (all optional; each has a placeholder in `Effects`):
@@ -631,7 +631,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-43 · The Avatar
-- **Status:** open
+- **Status:** done (rigged basalt Avatar with six clips and three flipbook effects)
 - **Asked for by Magpie (2026-12-11):** an Avatar great miracle, the design left to Claude (design, "Miracles", Avatar; bible log and palette). The god's own body, built of banked souls, climbs out of the ground, hunts the good god's people for 70 seconds, stamping them flat, then burns away from the head down. Needs a full model and rig, rise, stamp and dissolve effects, and four sounds (WI-26 rows `avatar_rise`, `avatar_stomp`, `avatar_roar`, `avatar_dissolve`). Bible colours: the Avatar row (black stone `#121012`, veins of the god's red `#F2334D`, a rim of souls `#DBCCFF`).
 - **What the game already does** (no art needed for these): the body's look (`shaders/avatar.gdshader`: veins, rim and the ragged burning edge of the dissolve, all drawn over the model), climbing out (the game raises the whole body out of the ground over five seconds), the walking and hunting, the camera shake, the dust where each foot falls, the rot on the ground, the wrecked buildings and thrown villagers. Without the model the game uses the villager (WI-06) eight times its size.
 - **Slots** (all optional; each has a placeholder):
@@ -651,7 +651,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-44 · Miracle icons and the belief gauge
-- **Status:** open
+- **Status:** done (17 coloured miracle glyphs at the runtime paths)
 - **Asked for by Magpie (2026-12-11):** a gauge for belief and souls, icons for the miracles and an overhaul of the long miracle bar (design, "Controls"; bible log). The bar is now a row of round badges, each holding an icon, its key and its price, led by a red vessel of belief and an orb of banked souls. Every icon has a procedural placeholder (`scripts/ui/miracle_icons.gd`); the gauge is drawn in code (`scripts/ui/belief_gauge.gd`).
 - **Slots:** `assets/ui/miracles/<name>.png`, one per miracle: `fireball.png`, `lightning.png`, `rain.png`, `storm.png`, `wind.png`, `heatwave.png`, `pestilence.png`, `raise_the_dead.png`, `hellfire.png`, `open_the_graves.png`, `bloodlust.png`, `fog.png`, `cold_snap.png`, `soul_host.png`, `earthquake.png`, `volcano.png`, `avatar.png`. Each replaces its placeholder on its own, so they can arrive one at a time.
 - **Spec:**
@@ -681,7 +681,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Curse and ceremony menus (proposal):** the curse menu (V) and the ceremony menu (C) are still text. If icons there would help, propose `assets/ui/curses/<name>.png` and `assets/ui/ceremonies/<name>.png` on the same spec, and they will be wired in.
 
 ### WI-45 · Roofs that fall in
-- **Status:** open
+- **Status:** done (six detachable roofs, closed wall ledges and furnished interiors)
 - **Asked for by Magpie (2026-12-11):** roofs that burn and fall in (design, "Buildings that break"). A building whose model has a separate roof loses it when fire or blows have taken enough of it: the game sinks the roof into the walls, hides it and throws out reed debris and dust; the walls stay standing, open to the sky, until the building is mended whole. The hut (WI-33) already works this way.
 - **What's needed** (each optional; without it the building just can't lose its roof):
   - **Separate roofs on the other buildings:** a mesh (or a node holding the roof's meshes) named `roof` in `nursery.glb`, `barracks.glb`, `pest_house.glb`, `storehouse.glb`, `temple.glb` and `shrine.glb`, like the hut's. Everything that belongs to the roof (thatch, ribs, a smoke hole, the temple's spires if they would fall with it) goes under it; what is left must read as roofless walls from above, so close the tops of the walls (a ledge of clay or stone) rather than leaving them paper-thin.
@@ -690,7 +690,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Keep to standard PBR materials** so the damage shader works on the walls.
 
 ### WI-46 · Woodcutter's camp and quarry
-- **Status:** open
+- **Status:** done (log yard with a removable shed roof and a stepped quarry with a sledge)
 - **Asked for by Magpie (2026-12-11):** work buildings that make gathering a choice about where to build (design, "Economy and city-building", Work buildings; bible log). Both have procedural placeholders in code (`LumberCamp.make_visual`, `Quarry.make_visual`).
 - **Slots:** `assets/models/buildings/lumber_camp.glb`, `assets/models/buildings/quarry.glb`.
 - **Woodcutter's camp (`lumber_camp.glb`):**
@@ -709,7 +709,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-47 · Goats and the goat pen
-- **Status:** open
+- **Status:** done (2,354-triangle tintable island goat with six clips and a bark-rail pen)
 - **Asked for by Magpie (2026-12-11):** animals to eat, frighten, sacrifice, stampede and spread plague through, the design left to Claude (design, "Animals"; bible log). Goats run wild in herds and live in the village's pens. Both have procedural placeholders in code (`Goat._build_visual`, `GoatPen.make_visual`). Sounds are WI-26 rows `bleat` and `stampede`.
 - **Slots:** `assets/models/animals/goat.glb`, `assets/models/buildings/goat_pen.glb`.
 - **The goat (`goat.glb`):**
@@ -726,7 +726,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Proposal welcome:** another beast or two on the same rules (a bush pig in the woods, a flightless bird on the shore) would only need a model like the goat's and a line in the design. Say so here.
 
 ### WI-48 · The good god's hand
-- **Status:** open
+- **Status:** done (right hand with a 2048² sculpt bake and a one-second spread verified in Godot)
 - **Asked for by Magpie (2026-12-11):** a visible enemy god hand when the good god performs miracles (design, "Rival good gods", The good god's hand; bible log and palette row "Good hand"). The game has a procedural placeholder (`GoodHand._build_placeholder`): a plump pale hand, a gold ring and a white sleeve rising into the sky.
 - **Slot:** `assets/models/hand/good_hand.glb`
 - **What:** the good god's own hand, the evil hand's opposite. A **right** hand: soft, pale, plump and manicured (short rounded nails, no claws), a gold ring on the ring finger, and a pressed white sleeve with a gold hem at the wrist that rises back up and out of frame (it should look like it comes from somewhere above the sky, so let the sleeve run long, 5 m or more, and widen). Smug, saccharine, fussy; never menacing, never majestic. Bible colours: the "Good hand" row (skin `#EDD1B8`, sleeve `#F2EDDB`, gold `#FFD161`).
@@ -738,7 +738,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (god hand row).
 
 ### WI-49 · Archers and the archery range
-- **Status:** open
+- **Status:** done (three archery butts, a removable shade roof, and rigged bow and torch)
 - **Asked for by Magpie (2026-12-11):** more soldier types and more buildings (design, "Spending people", Archers; bible log). Archers train at an archery range, practise on its butts and shoot arrows at raiders and rivals. Everything has a procedural placeholder (`ArcheryRange.make_visual`, `VillagerModel._make_bow`, `Arrow._make_visual`). The sound is the WI-26 row `bow`.
 - **Slot:** `assets/models/buildings/archery_range.glb`
 - **The range (`archery_range.glb`):**
@@ -750,7 +750,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **The arrow (proposal):** the placeholder is a dark shaft with a pale flight, drawn about 1.3 m long so it reads from the high camera. If you want to model it, propose `assets/models/villagers/arrow.glb` here (origin at its middle, pointing along −Z) and it will be wired in.
 
 ### WI-50 · The brazier
-- **Status:** open
+- **Status:** done (clay coal bowl on a basalt plinth and six practice stakes)
 - **Asked for by Magpie (2026-12-11):** more soldier types and more buildings (design, "Spending people", Torchbearers; bible log). The brazier trains torchbearers, the evil god's own arsonists. It has a procedural placeholder (`Brazier.make_visual`). The torch the torchbearers carry is the `torch` mesh in WI-49.
 - **Slot:** `assets/models/buildings/brazier.glb`
 - **What:** a great fat clay bowl on a squat basalt plinth, blackened at the lip, full of glowing coals, about 2.2 m across and 1.5 m up to the rim, on a disc of scorched earth 5 m across. Round it a ring of six crooked, charred practice stakes about 2.2 m from the centre, some with scraps of burnt cloth. The god's red (`#F2334D`) somewhere, perhaps handprints on the bowl. Menacing and a little festive, like a party nobody was invited to.
@@ -758,7 +758,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-51 · Grass
-- **Status:** open
+- **Status:** done (five bent cards, 30 triangles and a 512² grey blade-and-seed atlas)
 - **Asked for by Magpie (2026-12-11):** grass to raise the graphics towards the best PC games of 2000 to 2005 (design, "The island's look"; bible, "Fidelity and budgets"). The game draws tens of thousands of tufts over the green ground with its own shader (`shaders/grass.gdshader`), placing, tinting, swaying and fading them itself. The placeholder is a fan of seven flat, bent blades (`Grass.tuft_mesh`).
 - **Slots** (both optional):
   - `assets/models/props/grass_tuft.glb`: one tuft. The game takes the first mesh in it.
@@ -771,7 +771,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Proposals welcome:** flowering tufts, reeds for the shore or a dry yellow grass for the high tops would only need a second tuft slot and a line in the design. Say so here.
 
 ### WI-52 · The hand's pointer
-- **Status:** open
+- **Status:** done (ground ring with active shader hook and world-space animated sparks)
 - **Asked for by Magpie (2026-12-11):** make it more obvious where the evil hand is pointing, with a sparkling mark on the ground beneath it (design, "Controls"; bible log). The game has a procedural placeholder (`Effects.hand_pointer`): a crooked, turning ring of the god's red drawn by `shaders/hand_pointer.gdshader`, glints chasing round it, an ember at its heart, and sparks rising off it.
 - **Slot:** `assets/effects/hand_pointer.tscn` (optional; it replaces the whole placeholder).
 - **What:** looping, built at 1 m scale with the origin on the ground at the pointer, Y up along the ground's normal (the game lays it flat on slopes). The ring should be about 2 m across at scale 1; the game scales it with the zoom (about 0.35 to 10). It must read on grass, red earth, sand, rock and the sea, by day and night, without hiding what it points at: keep the middle mostly clear. The god's red (`#F2334D`) with warm, hot glints. Draw it over everything (no depth test, as the placeholder's shader does) and turn fog off on it, or grass hides it and fog greys it.
@@ -779,7 +779,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** one at a time, under about 40 particles, no lights. It must work on the Compatibility renderer.
 
 ### WI-53 · Granary
-- **Status:** open
+- **Status:** done (two raised bins, ladders, hatch shutters, grain and detachable roofs)
 - **Asked for by Magpie (2026-12-11):** a granary to increase crop yields (design, "Economy and city-building", The granary; bible log). Fields of the village within 40 m of one yield 1.4 times as much. It has a procedural placeholder (`Granary.make_visual`).
 - **Slot:** `assets/models/buildings/granary.glb`
 - **What:** two (or three) round clay grain bins raised about 0.8 m off the ground on squat stone legs or a basalt platform, out of reach of rats and damp, each under a pointed reed roof, with a small hatch high on the bin and a notched-log ladder up to it, and a little spilled grain and a basket at the foot. The village's red clay with whitewashed bands or handprints, reed, bark posts. From the high camera it must read as a granary, not a house: the round bins and pointed roofs carry it.
@@ -787,7 +787,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-54 · Morgue
-- **Status:** open
+- **Status:** done (windowless clay room, shaded work slab and wrapped figure)
 - **Asked for by Magpie (2026-12-11):** a morgue where morticians sew Abominations together out of human and animal parts (design, "Spending people", The morgue; bible log and palette). It has a procedural placeholder (`Morgue.make_visual`). The sound at the slab is the WI-26 row `stitch`.
 - **Slot:** `assets/models/buildings/morgue.glb`
 - **What:** a low, windowless clay house with a dark, steep reed roof and a narrow dark doorway, and in front of it an awning of reed on four bark posts over a waist-high stone slab, stained, with a body wrapped in a mat on it. Goat skulls on the awning's posts; a rack of hooks, bone needles and coils of fibre thread against the wall; a basket of something better not looked into. The village's red clay, dark stone and reed, kept shabby and quiet: a place people walk round. From the high camera it must read as something other than a house: the awning, the slab and the pale skulls carry it.
@@ -796,7 +796,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-55 · Abomination
-- **Status:** open
+- **Status:** done (rigged two-bodied Abomination with six clips)
 - **Asked for by Magpie (2026-12-11):** abominations sewn together out of animal and human parts, sent to terrorise the good villagers (design, "Spending people", The morgue; bible log and palette row "Abomination"). The game has a procedural placeholder (`Abomination._build_visual`): a hunched, lopsided block figure with a goat's skull. Its roar is the WI-26 row `abomination_roar`.
 - **Slot:** `assets/models/monsters/abomination.glb`
 - **What:** two dead people and a goat sewn into one thing that walks. About 2.4 m tall, hunched and lopsided: a broad torso of patched grey-violet flesh with a second back humped on one shoulder, crossed with black stitching; a bleached goat's skull for a head, set crooked on a man's neck; one human arm too long (its hand nearly reaches the knee) and a goat's foreleg for the other, hoof and all; one man's leg and one goat's hind leg, bent backwards, so it limps. A rag of barkcloth round the middle. It should read from the high camera as a figure that is plainly wrong, a little taller than a villager, without gore: no exposed organs, no blood beyond dark stains at the seams. Grim and a little pathetic, not heroic; nothing borrowed from a famous patchwork monster.
@@ -807,7 +807,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Proposals welcome:** a `heap` model it leaves behind, or a one-shot effect for it falling apart (`assets/effects/abomination_collapse.tscn`), or a few variants (different parts sewn on) as `variant_0`… sibling nodes. Say so here and they will be wired in.
 
 ### WI-56 · Fidelity upgrade of the finished art
-- **Status:** open
+- **Status:** in progress (approved day and night frames. Rebuilt hands, villagers, three huts, both tree crowns, all six terrain sets, temple, shrine, village buildings and props. Updated miracle and weather flipbooks. Gameplay camera comparison remains pending)
 - **Asked for by Magpie (2026-12-11):** aim the art at the best PC games of 2003 and 2004, "so much improved over what we have right now" (bible, "Fidelity and budgets"; the general specs above). The finished items were made for the earlier, faceted target, so each is rebuilt to the new one at its existing slot. Slots, origins, sizes, node names, hooks and clip names stay exactly as their items specify, so the game picks up each replacement with no code change.
 - **Order of work** (concept frames first, then what the player looks at most; replace each file when it is ready, and note it here):
   1. Concept frames (WI-05): two new frames at the new fidelity in `docs/art/fidelity_2004/`: the village by day from the game's camera, and the hand over it by night. Wait for Magpie's approval before step 3 goes far. If the approved palette or tone should shift with the new detail, say so there.
@@ -823,7 +823,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Done when:** each item above loads at its slot and behaves as before (rocks, burns, breaks, tints, animates), and a screenshot of the village from the game's usual camera ("Running the project") reads as 2003–2004 PC art beside the approved frames.
 
 ### WI-57 · Watchtower
-- **Status:** open
+- **Status:** done (6 m lookout deck, ladder, detachable roof and pennant)
 - **Asked for by Magpie (2026-12-11):** a watchtower an archer is posted on (design, "War", Watchtowers; roadmap step 47; bible log). It has a procedural placeholder (`Watchtower.make_visual`). Its alarm uses the existing `war_drum` sound.
 - **Slot:** `assets/models/buildings/watchtower.glb`
 - **What:** a tall lookout of four leaning bark posts lashed with fibre and braced with crossed poles, a plank platform with a waist-high rail about 6 m up, a pointed reed roof over it, a ladder up the front, and a pennant in the god's red (`#F2334D`) on a pole above the roof. A stone footing round the post feet; perhaps a drum or a horn hanging from the rail, a water jar on the platform. The village's bark, fibre and reed, a little rickety and patched, the tallest thing in a young village. From the high camera it must read as a lookout, not a house or a granary: the height, the open platform and the pennant carry it.
@@ -833,7 +833,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-58 · Gibbet
-- **Status:** open
+- **Status:** done (braced gallows post and open hanging cage)
 - **Asked for by Magpie (2026-12-11):** a gibbet to hang followers or captives from (design, "Spending people", The gibbet; roadmap step 48; bible log). It has a procedural placeholder (`Gibbet.make_visual`). The sound is the WI-26 row `gibbet_creak`.
 - **Slot:** `assets/models/buildings/gibbet.glb`
 - **What:** a tall, blackened post of bark wood on a footing of rough stones, an arm braced out from its top along +X, a fibre rope from the arm's end, and an open cage of iron bands and wooden slats hanging from it, big enough for a standing villager. A scrap of the god's red (`#F2334D`) tied round the post; perhaps crows' droppings on the arm, a worn patch of earth beneath. Grim and simple; it should read from the high camera as a gallows-tree, not a well or a lamp post, by the arm and the cage.
@@ -843,7 +843,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-59 · Fishing hut
-- **Status:** open
+- **Status:** done (stilt hut, silver fish rack, drying net, dugout and water jar)
 - **Asked for by Magpie (2026-12-11):** a fishing hut where fishers drop their catch (design, "Economy and city-building", Work buildings; roadmap step 49; bible log). It has a procedural placeholder (`FishingHut.make_visual`).
 - **Slot:** `assets/models/buildings/fishing_hut.glb`
 - **What:** a small clay-and-reed hut raised on short bark stilts above the sand, a pointed reed roof, a plank platform round the door; at one end a drying rack hung with rows of silver fish; behind, a net hung out between two poles; in front, a dugout canoe drawn up with a paddle in it, a basket of the day's catch, a cobalt water jar. Practical and weathered by salt. From the high camera it must read as a fisher's place by the shore: the canoe, the racks and the net carry it.
@@ -852,7 +852,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-60 · Wildlife: bears, caves, whales, dolphins, birds
-- **Status:** open
+- **Status:** done (animated bear, whale and dolphin, cave, flock mesh, spout and splash)
 - **Asked for by Magpie (2026-12-11):** more of the island alive: bears living in caves in the hills that hunt goats and the unwary and can be grabbed, thrown or set down in a village; whales and dolphins in the sea; flocks of birds wheeling over the land (design, "Wildlife"; roadmap step 51; bible palette rows "Bear", "Sea life" and "Birds"). Everything has a procedural placeholder in code. Sounds are the WI-26 rows `bear_roar`, `whale_blow` and `wings`.
 - **Slots:** `assets/models/animals/bear.glb`, `assets/models/props/bear_cave.glb`, `assets/models/animals/whale.glb`, `assets/models/animals/dolphin.glb`, `assets/models/animals/bird.glb`, `assets/effects/whale_spout.tscn`, `assets/effects/sea_splash.tscn`. Each replaces its placeholder on its own.
 - **Order of work:** the bear and its cave first (they are the ones the player handles), then the whale, the dolphin, the bird and the two effects.
@@ -871,7 +871,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-61 · Village life: shows, games and explorers
-- **Status:** open
+- **Status:** done (goblet drum and five 30 fps performance and play clips)
 - **Asked for by Magpie (2026-12-11):** livelier villagers who decide for themselves, wander off to explore, and gather round someone entertaining the rest (a drummer, a storyteller, children playing), with new animations, behaviours and sounds (design, "Village life"; roadmap step 52; bible log). The game already does the behaviour; the placeholders pose the villager's arms in code and build a little drum. The sounds are the WI-26 rows `laugh`, `hand_drum_loop`, `story_loop` and `children_loop`.
 - **Slot:** `assets/models/props/hand_drum.glb`, plus five new clips in `villager.glb` (WI-06).
 - **Villager clips (WI-06)** in the `AnimationPlayer`, played by these names; until each exists the game falls back to an older clip:
@@ -885,7 +885,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Proposals welcome:** a storyteller's prop (a fly-whisk or a carved stick), a mat or a log for the audience to sit on, or toys for the children (a hoop, a rag ball), each with a slot. Say so here and they will be wired in.
 
 ### WI-62 · The sea and the ground's clutter
-- **Status:** open
+- **Status:** done (two seamless 1024² sea textures, a three-stalk wildflower and four tintable pebbles)
 - **Asked for by Magpie (2026-12-11):** the graphics pass towards the best PC games of 2003 and 2004 (roadmap step 53; design, "The island's look"; bible log and palette rows "Mid sea", "Surf and whitecaps", "Wildflowers", "Pebbles"). The sea, the wet sand, the caustics and the dusk light are drawn by the game's shaders; the textures and two small models below replace procedural placeholders, each on its own.
 - **Slots:** `assets/textures/water/water_normal.png`, `assets/textures/water/foam.png`, `assets/models/props/flower_tuft.glb`, `assets/models/props/pebbles.glb`.
 - **Ripples (`water_normal.png`):** a tiling normal map (OpenGL convention, Y up) of small wind ripples and wavelets, 1024², seamless on both axes. The shader scrolls two copies of it across each other with the wind, one at about 11 m a tile and one turned and at about 21 m, so paint detail that reads at both: no single obvious wave, no directional streaks that show the tiling. Keep it gentle: the swell is drawn by the shader.
@@ -896,7 +896,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-63 · Thought bubbles
-- **Status:** open
+- **Status:** done (ink-rimmed 512 × 256 thought cloud and matching 64 × 64 puff)
 - **Asked for by Magpie (2026-12-11):** cartoon thought bubbles over villagers' heads saying what they mean to do or how they feel, drawn in the bible's style (design, "Village life", Thought bubbles; roadmap step 54; bible log and palette row "Thought bubbles"). The game draws a placeholder cloud in code (`ThoughtBubbles._draw_cloud`) and writes the words over it.
 - **Slots:** `assets/ui/thought_bubble.png`, `assets/ui/thought_puff.png`.
 - **The bubble (`thought_bubble.png`):** a lumpy, hand-drawn thought cloud of warm paper (`#F2EBD9`) with a scratchy dark ink rim (`#291F24`), on a transparent background, 512 × 256. The game stretches it round the words (from about 90 × 50 px to 250 × 110 px on screen, plus 10 px all round), so keep the lumps small and even round the edge and the middle plain paper, with the rim about 6 px wide at full size: it must still look hand-drawn when squashed or stretched. A faint paper grain is welcome; no text, no tail. Same scratchy family as the sigil (WI-39) and the curse marks (WI-41); nothing from a comic's or another game's speech bubbles.
@@ -905,7 +905,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-64 · Shipyard, boats and landing camps
-- **Status:** open
+- **Status:** done (two outrigger boats, a boatwright yard with detachable roof and a landing camp with a tintable pennant)
 - **Asked for by Magpie (2026-12-11):** a shipyard that builds boats to carry villagers over the sea to other islands (design, "Islands and boats"; roadmap step 55; bible log and palette row "Boats and shipyard"). Everything has a procedural placeholder in code (`Shipyard.make_visual`, `Boat.make_visual`, `LandingCamp.make_visual`). Launching a boat and a boat sinking use the existing `splash` sound.
 - **Slots:** `assets/models/buildings/shipyard.glb`, `assets/models/boats/boat.glb`, `assets/models/boats/boat_good.glb` (optional), `assets/models/buildings/landing_camp.glb`. Each replaces its placeholder on its own.
 - **Order of work:** the boat first (it is seen moving across open water at every zoom), then the shipyard, then the landing camp.
@@ -928,7 +928,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-65 · Zealots
-- **Status:** open
+- **Status:** done (rigged zealot_paint, cuff, sneak and zealot_idle in villager.glb)
 - **Asked for by Magpie (2026-12-11):** the most devoted followers turn malevolent in look and deed: they hit children, kill animals and sneak to the good villages to start fires or kidnap (design, "Awe and devotion"; roadmap step 56; bible log and palette row "Zealots"). The game already darkens a zealot's tunic towards dried blood (`#4D0F14`) and makes it smoulder faintly with the god's red (`#F2334D`); the deeds reuse the `strike` clip and existing sounds. Everything below is optional, in `villager.glb` (WI-06).
 - **Body paint (`zealot_paint`):** a mesh named `zealot_paint`, rigged to the villager's skeleton like the head wrap, holding the zealot's marks: smeared handprints and stripes of red-black clay on the face, chest and forearms, a strip of red cloth tied round the brow or upper arm, maybe a necklace of goat teeth. The game hides it and shows it only on zealots. Paint, not scars: crude, done by their own hands for the god, in the same scratchy family as the sigil (WI-39). Standard PBR material, a faint emission on the red welcome. It must read from the high camera on a walking villager, so put the boldest marks on the shoulders and the top of the head.
 - **Clips** (proposals; say so here when added and they will be wired in): `cuff` (a quick backhand swing at child height, about 0.6 s), `sneak` (a crouched, quick, looking-about walk, made for about 1.2 m/s, looping), `zealot_idle` (standing too still, staring, a twitch of the head now and then; looping).
@@ -936,7 +936,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-66 · Targeting ring and blast scorch
-- **Status:** open
+- **Status:** done (256 × 64 repeating hand-drawn band and 512 × 512 soot impact)
 - **Asked for by Magpie (2026-12-11):** a quality pass on the miracles (design, "Controls", the targeting ring; design, "Miracles (first set)", Fireball; bible log). While a miracle is in hand, a ring on the ground under the hand shows its reach; fireballs and lightning leave a round burn. Both are drawn in code (`TargetRing`, `Effects.blast_scorch`) and work without art; the textures below make them hand-made.
 - **Slots** (both optional; each replaces its placeholder on its own):
   - `assets/textures/fx/target_ring.png`: the ring's band.

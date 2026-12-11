@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/fx/ember_glints.png" id="ember_glints"]
+
+[sub_resource type="StandardMaterial3D" id="MatSpiral"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+albedo_texture = ExtResource("ember_glints")
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+proximity_fade_enabled = true
+proximity_fade_distance = 0.25
+
+[sub_resource type="QuadMesh" id="QuadSpiral"]
+material = SubResource("MatSpiral")
+size = Vector2(0.16, 0.27)
+
+[sub_resource type="Gradient" id="FadeSpiral"]
+offsets = PackedFloat32Array(0, 0.12, 0.65, 1)
+colors = PackedColorArray(0.9490, 0.2000, 0.3020, 0, 0.9490, 0.2000, 0.3020, 1, 0.9490, 0.2000, 0.3020, 0.76, 0.9490, 0.2000, 0.3020, 0)
+
+[node name="RitualEmbers" type="Node3D"]
+
+[node name="Spiral" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+amount = 37
+lifetime = 3
+one_shot = false
+explosiveness = 0
+preprocess = 3
+local_coords = false
+mesh = SubResource("QuadSpiral")
+emission_shape = 1
+emission_sphere_radius = 0.55
+direction = Vector3(0, 1, 0)
+spread = 30
+gravity = Vector3(0, 0.1, 0)
+initial_velocity_min = 1.85
+initial_velocity_max = 2.65
+anim_speed_min = 0.85
+anim_speed_max = 1.0
+scale_amount_min = 0.7
+scale_amount_max = 1.2
+color_ramp = SubResource("FadeSpiral")
+tangential_accel_min = 0.85
+tangential_accel_max = 1.45
+

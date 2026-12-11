@@ -1,0 +1,157 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/fx/ember_glints.png" id="ember_glints"]
+[ext_resource type="Texture2D" path="res://assets/textures/fx/volcanic_ash.png" id="volcanic_ash"]
+
+[sub_resource type="StandardMaterial3D" id="MatGobs"]
+shading_mode = 0
+transparency = 1
+blend_mode = 1
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("ember_glints")
+billboard_mode = 3
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+proximity_fade_enabled = true
+proximity_fade_distance = 0.35
+
+[sub_resource type="QuadMesh" id="MeshGobs"]
+material = SubResource("MatGobs")
+size = Vector2(0.42, 0.53)
+
+[sub_resource type="Gradient" id="FadeGobs"]
+offsets = PackedFloat32Array(0, 0.09, 0.58, 1)
+colors = PackedColorArray(1.0, 0.5608, 0.1451, 0, 1.0, 0.5608, 0.1451, 0.96, 1.0, 0.5608, 0.1451, 0.83, 1.0, 0.5608, 0.1451, 0)
+
+[sub_resource type="Curve" id="GrowGobs"]
+max_value = 3.0
+_data = [Vector2(0, 0.55), 0.0, 0.0, 0, 0, Vector2(0.5, 1.15), 0.0, 0.0, 0, 0, Vector2(1, 1.8), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="StandardMaterial3D" id="MatImpactSmoke"]
+shading_mode = 0
+transparency = 1
+blend_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("volcanic_ash")
+billboard_mode = 3
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+proximity_fade_enabled = true
+proximity_fade_distance = 0.35
+
+[sub_resource type="QuadMesh" id="MeshImpactSmoke"]
+material = SubResource("MatImpactSmoke")
+size = Vector2(1.02, 1.1)
+
+[sub_resource type="Gradient" id="FadeImpactSmoke"]
+offsets = PackedFloat32Array(0, 0.09, 0.58, 1)
+colors = PackedColorArray(0.6314, 0.5412, 0.498, 0, 0.6314, 0.5412, 0.498, 0.96, 0.6314, 0.5412, 0.498, 0.83, 0.6314, 0.5412, 0.498, 0)
+
+[sub_resource type="Curve" id="GrowImpactSmoke"]
+max_value = 3.0
+_data = [Vector2(0, 0.55), 0.0, 0.0, 0, 0, Vector2(0.5, 1.15), 0.0, 0.0, 0, 0, Vector2(1, 1.8), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="StandardMaterial3D" id="MatSpittingSparks"]
+shading_mode = 0
+transparency = 1
+blend_mode = 1
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("ember_glints")
+billboard_mode = 3
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+proximity_fade_enabled = true
+proximity_fade_distance = 0.35
+
+[sub_resource type="QuadMesh" id="MeshSpittingSparks"]
+material = SubResource("MatSpittingSparks")
+size = Vector2(0.12, 0.23)
+
+[sub_resource type="Gradient" id="FadeSpittingSparks"]
+offsets = PackedFloat32Array(0, 0.09, 0.58, 1)
+colors = PackedColorArray(1.0, 0.8588, 0.4196, 0, 1.0, 0.8588, 0.4196, 0.96, 1.0, 0.8588, 0.4196, 0.83, 1.0, 0.8588, 0.4196, 0)
+
+[sub_resource type="Curve" id="GrowSpittingSparks"]
+max_value = 3.0
+_data = [Vector2(0, 0.55), 0.0, 0.0, 0, 0, Vector2(0.5, 1.15), 0.0, 0.0, 0, 0, Vector2(1, 1.8), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[node name="LavaSplash" type="Node3D"]
+
+[node name="Gobs" type="CPUParticles3D" parent="."]
+amount = 12
+lifetime = 1.3
+cast_shadow = 0
+local_coords = false
+draw_order = 2
+one_shot = true
+explosiveness = 0.89
+mesh = SubResource("MeshGobs")
+emission_shape = 1
+emission_sphere_radius = 0.16
+direction = Vector3(0,1,0)
+spread = 55
+gravity = Vector3(0,-6.2,0)
+initial_velocity_min = 2.3
+initial_velocity_max = 4.6
+angle_min = -24.0
+angle_max = 24.0
+anim_speed_min = 0.85
+anim_speed_max = 1.0
+scale_amount_min = 0.85
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("GrowGobs")
+color_ramp = SubResource("FadeGobs")
+
+[node name="ImpactSmoke" type="CPUParticles3D" parent="."]
+amount = 8
+lifetime = 1.47
+cast_shadow = 0
+local_coords = false
+draw_order = 2
+one_shot = true
+explosiveness = 0.89
+mesh = SubResource("MeshImpactSmoke")
+emission_shape = 1
+emission_sphere_radius = 0.32
+direction = Vector3(0,1,0)
+spread = 41
+gravity = Vector3(0,0.08,0)
+initial_velocity_min = 0.85
+initial_velocity_max = 1.4
+angle_min = -24.0
+angle_max = 24.0
+anim_speed_min = 0.85
+anim_speed_max = 1.0
+scale_amount_min = 0.85
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("GrowImpactSmoke")
+color_ramp = SubResource("FadeImpactSmoke")
+
+[node name="SpittingSparks" type="CPUParticles3D" parent="."]
+amount = 7
+lifetime = 0.74
+cast_shadow = 0
+local_coords = false
+draw_order = 2
+one_shot = true
+explosiveness = 0.89
+mesh = SubResource("MeshSpittingSparks")
+emission_shape = 1
+emission_sphere_radius = 0.21
+direction = Vector3(0,1,0)
+spread = 69
+gravity = Vector3(0,-6,0)
+initial_velocity_min = 3.8
+initial_velocity_max = 6
+angle_min = -24.0
+angle_max = 24.0
+anim_speed_min = 0.85
+anim_speed_max = 1.0
+scale_amount_min = 0.85
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("GrowSpittingSparks")
+color_ramp = SubResource("FadeSpittingSparks")
+

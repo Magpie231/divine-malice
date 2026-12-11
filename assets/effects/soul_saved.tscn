@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/fx/soul_faces.png" id="soul_faces"]
+[ext_resource type="Texture2D" path="res://assets/textures/fx/ember_glints.png" id="ember_glints"]
+
+[sub_resource type="StandardMaterial3D" id="MatVisage"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+albedo_texture = ExtResource("soul_faces")
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+proximity_fade_enabled = true
+proximity_fade_distance = 0.25
+
+[sub_resource type="QuadMesh" id="QuadVisage"]
+material = SubResource("MatVisage")
+size = Vector2(0.53, 0.55)
+
+[sub_resource type="Gradient" id="FadeVisage"]
+offsets = PackedFloat32Array(0, 0.12, 0.65, 1)
+colors = PackedColorArray(1.0000, 0.8196, 0.3804, 0, 1.0000, 0.8196, 0.3804, 0.92, 1.0000, 0.8196, 0.3804, 0.6992, 1.0000, 0.8196, 0.3804, 0)
+
+[sub_resource type="StandardMaterial3D" id="MatWake"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+albedo_texture = ExtResource("ember_glints")
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+proximity_fade_enabled = true
+proximity_fade_distance = 0.25
+
+[sub_resource type="QuadMesh" id="QuadWake"]
+material = SubResource("MatWake")
+size = Vector2(0.13, 0.18)
+
+[sub_resource type="Gradient" id="FadeWake"]
+offsets = PackedFloat32Array(0, 0.12, 0.65, 1)
+colors = PackedColorArray(1.0000, 0.8196, 0.3804, 0, 1.0000, 0.8196, 0.3804, 0.8, 1.0000, 0.8196, 0.3804, 0.6080000000000001, 1.0000, 0.8196, 0.3804, 0)
+
+[node name="SoulSaved" type="Node3D"]
+
+[node name="Visage" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+amount = 4
+lifetime = 0.38
+one_shot = false
+explosiveness = 0
+preprocess = 0.38
+local_coords = false
+mesh = SubResource("QuadVisage")
+emission_shape = 1
+emission_sphere_radius = 0
+direction = Vector3(0, 1, 0)
+spread = 30
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0
+initial_velocity_max = 0
+anim_speed_min = 0.85
+anim_speed_max = 1.0
+scale_amount_min = 0.7
+scale_amount_max = 1.2
+color_ramp = SubResource("FadeVisage")
+
+
+[node name="Wake" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+amount = 16
+lifetime = 0.85
+one_shot = false
+explosiveness = 0
+preprocess = 0.85
+local_coords = false
+mesh = SubResource("QuadWake")
+emission_shape = 1
+emission_sphere_radius = 0.14
+direction = Vector3(0, 1, 0)
+spread = 30
+gravity = Vector3(0, 0.12, 0)
+initial_velocity_min = 0.05
+initial_velocity_max = 0.36
+anim_speed_min = 0.85
+anim_speed_max = 1.0
+scale_amount_min = 0.7
+scale_amount_max = 1.2
+color_ramp = SubResource("FadeWake")
+
+

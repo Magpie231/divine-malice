@@ -1012,13 +1012,16 @@ static func ash_plume(parent: Node, point: Vector3) -> Node3D:
 	root.set_meta(&"fx", true)
 	parent.add_child(root)
 	root.global_position = point
+	var wind := Weather.current.wind if Weather.current else Vector2.ZERO
+	# The wind at the vent carries the eruption column downwind.
+	var drift := Vector3(wind.x, 0.0, wind.y) * 0.08
 	var custom := Assets.instance_or_null(Assets.FX_ASH_PLUME)
 	if custom:
+		for emitter in custom.find_children("*", "CPUParticles3D", true, false):
+			var particles := emitter as CPUParticles3D
+			particles.gravity += drift
 		root.add_child(custom)
 		return root
-	var wind := Weather.current.wind if Weather.current else Vector2.ZERO
-	# The wind carries the top of the column off a little.
-	var drift := Vector3(wind.x, 0.0, wind.y) * 0.08
 	var ash := CPUParticles3D.new()
 	ash.local_coords = false
 	ash.amount = 90

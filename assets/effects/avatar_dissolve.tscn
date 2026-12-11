@@ -1,0 +1,160 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/fx/soul_faces.png" id="soul_faces"]
+[ext_resource type="Texture2D" path="res://assets/textures/fx/volcanic_ash.png" id="volcanic_ash"]
+
+[sub_resource type="StandardMaterial3D" id="MatCrownAsh"]
+shading_mode = 0
+transparency = 1
+blend_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("volcanic_ash")
+billboard_mode = 3
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+proximity_fade_enabled = true
+proximity_fade_distance = 0.35
+
+[sub_resource type="QuadMesh" id="MeshCrownAsh"]
+material = SubResource("MatCrownAsh")
+size = Vector2(1.1, 1.6)
+
+[sub_resource type="Gradient" id="FadeCrownAsh"]
+offsets = PackedFloat32Array(0, 0.09, 0.58, 1)
+colors = PackedColorArray(0.5882, 0.5137, 0.5098, 0, 0.5882, 0.5137, 0.5098, 0.96, 0.5882, 0.5137, 0.5098, 0.83, 0.5882, 0.5137, 0.5098, 0)
+
+[sub_resource type="Curve" id="GrowCrownAsh"]
+max_value = 3.0
+_data = [Vector2(0, 0.55), 0.0, 0.0, 0, 0, Vector2(0.5, 1.15), 0.0, 0.0, 0, 0, Vector2(1, 1.8), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="StandardMaterial3D" id="MatChestAsh"]
+shading_mode = 0
+transparency = 1
+blend_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("volcanic_ash")
+billboard_mode = 3
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+proximity_fade_enabled = true
+proximity_fade_distance = 0.35
+
+[sub_resource type="QuadMesh" id="MeshChestAsh"]
+material = SubResource("MatChestAsh")
+size = Vector2(1.2, 1.58)
+
+[sub_resource type="Gradient" id="FadeChestAsh"]
+offsets = PackedFloat32Array(0, 0.09, 0.58, 1)
+colors = PackedColorArray(0.4471, 0.3725, 0.3961, 0, 0.4471, 0.3725, 0.3961, 0.96, 0.4471, 0.3725, 0.3961, 0.83, 0.4471, 0.3725, 0.3961, 0)
+
+[sub_resource type="Curve" id="GrowChestAsh"]
+max_value = 3.0
+_data = [Vector2(0, 0.55), 0.0, 0.0, 0, 0, Vector2(0.5, 1.15), 0.0, 0.0, 0, 0, Vector2(1, 1.8), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="StandardMaterial3D" id="MatUnboundSouls"]
+shading_mode = 0
+transparency = 1
+blend_mode = 1
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("soul_faces")
+billboard_mode = 3
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+proximity_fade_enabled = true
+proximity_fade_distance = 0.35
+
+[sub_resource type="QuadMesh" id="MeshUnboundSouls"]
+material = SubResource("MatUnboundSouls")
+size = Vector2(0.81, 1.22)
+
+[sub_resource type="Gradient" id="FadeUnboundSouls"]
+offsets = PackedFloat32Array(0, 0.09, 0.58, 1)
+colors = PackedColorArray(0.8588, 0.8, 1.0, 0, 0.8588, 0.8, 1.0, 0.96, 0.8588, 0.8, 1.0, 0.83, 0.8588, 0.8, 1.0, 0)
+
+[sub_resource type="Curve" id="GrowUnboundSouls"]
+max_value = 3.0
+_data = [Vector2(0, 0.55), 0.0, 0.0, 0, 0, Vector2(0.5, 1.15), 0.0, 0.0, 0, 0, Vector2(1, 1.8), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[node name="AvatarDissolve" type="Node3D"]
+
+[node name="CrownAsh" type="CPUParticles3D" parent="."]
+position = Vector3(0,13,0)
+amount = 54
+lifetime = 3.9
+cast_shadow = 0
+local_coords = false
+draw_order = 2
+one_shot = true
+explosiveness = 0.89
+mesh = SubResource("MeshCrownAsh")
+emission_shape = 1
+emission_sphere_radius = 1.4
+direction = Vector3(0,1,0)
+spread = 80
+gravity = Vector3(0,-2.0,0)
+initial_velocity_min = 0.12
+initial_velocity_max = 0.36
+angle_min = -24.0
+angle_max = 24.0
+anim_speed_min = 0.85
+anim_speed_max = 1.0
+scale_amount_min = 0.85
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("GrowCrownAsh")
+color_ramp = SubResource("FadeCrownAsh")
+
+[node name="ChestAsh" type="CPUParticles3D" parent="."]
+position = Vector3(0,8,0)
+amount = 43
+lifetime = 3.35
+cast_shadow = 0
+local_coords = false
+draw_order = 2
+one_shot = true
+explosiveness = 0.89
+mesh = SubResource("MeshChestAsh")
+emission_shape = 1
+emission_sphere_radius = 1.8
+direction = Vector3(0,1,0)
+spread = 70
+gravity = Vector3(0,-2.3,0)
+initial_velocity_min = 0.2
+initial_velocity_max = 0.47
+angle_min = -24.0
+angle_max = 24.0
+anim_speed_min = 0.85
+anim_speed_max = 1.0
+scale_amount_min = 0.85
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("GrowChestAsh")
+color_ramp = SubResource("FadeChestAsh")
+
+[node name="UnboundSouls" type="CPUParticles3D" parent="."]
+position = Vector3(0,7,0)
+amount = 66
+lifetime = 3.95
+cast_shadow = 0
+local_coords = false
+draw_order = 2
+one_shot = true
+explosiveness = 0.89
+mesh = SubResource("MeshUnboundSouls")
+emission_shape = 1
+emission_sphere_radius = 2
+direction = Vector3(0,1,0)
+spread = 38
+gravity = Vector3(0,0.2,0)
+initial_velocity_min = 1.55
+initial_velocity_max = 2.7
+angle_min = -24.0
+angle_max = 24.0
+anim_speed_min = 0.85
+anim_speed_max = 1.0
+scale_amount_min = 0.85
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("GrowUnboundSouls")
+color_ramp = SubResource("FadeUnboundSouls")
+

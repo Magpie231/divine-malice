@@ -1,0 +1,83 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/fx/volcanic_ash.png" id="volcanic_ash"]
+
+[ext_resource type="Texture2D" path="res://assets/textures/fx/preach_aura_wave.png" id="Wave"]
+
+[sub_resource type="StandardMaterial3D" id="MatVoice"]
+shading_mode = 0
+transparency = 1
+blend_mode = 1
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("volcanic_ash")
+billboard_mode = 3
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+proximity_fade_enabled = true
+proximity_fade_distance = 0.35
+
+[sub_resource type="QuadMesh" id="MeshVoice"]
+material = SubResource("MatVoice")
+size = Vector2(0.26, 0.49)
+
+[sub_resource type="Gradient" id="FadeVoice"]
+offsets = PackedFloat32Array(0, 0.09, 0.58, 1)
+colors = PackedColorArray(0.949, 0.2, 0.302, 0, 0.949, 0.2, 0.302, 0.96, 0.949, 0.2, 0.302, 0.83, 0.949, 0.2, 0.302, 0)
+
+[sub_resource type="Curve" id="GrowVoice"]
+max_value = 3.0
+_data = [Vector2(0, 0.55), 0.0, 0.0, 0, 0, Vector2(0.5, 1.15), 0.0, 0.0, 0, 0, Vector2(1, 1.8), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="StandardMaterial3D" id="WaveMaterial"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("Wave")
+
+[sub_resource type="PlaneMesh" id="WaveMesh"]
+material = SubResource("WaveMaterial")
+size = Vector2(31.8,31.8)
+
+[sub_resource type="Curve" id="WaveGrowth"]
+_data = [Vector2(0,0.07),0.0,1.0,0,0,Vector2(1,1),0.6,0.0,0,0]
+point_count = 2
+
+[node name="PreachAura" type="Node3D"]
+
+[node name="Voice" type="CPUParticles3D" parent="."]
+amount = 23
+lifetime = 1.75
+cast_shadow = 0
+local_coords = false
+draw_order = 2
+one_shot = false
+explosiveness = 0
+mesh = SubResource("MeshVoice")
+emission_shape = 1
+emission_sphere_radius = 0.66
+direction = Vector3(0,1,0)
+spread = 32
+gravity = Vector3(0,0.28,0)
+initial_velocity_min = 0.29
+initial_velocity_max = 0.77
+angle_min = -24.0
+angle_max = 24.0
+anim_speed_min = 0.85
+anim_speed_max = 1.0
+scale_amount_min = 0.85
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("GrowVoice")
+color_ramp = SubResource("FadeVoice")
+
+[node name="ExpandingVoice" type="CPUParticles3D" parent="."]
+position = Vector3(0,0.12,0)
+cast_shadow = 0
+amount = 2
+lifetime = 2.8
+local_coords = false
+gravity = Vector3(0,0,0)
+mesh = SubResource("WaveMesh")
+scale_amount_curve = SubResource("WaveGrowth")
+color_ramp = SubResource("FadeVoice")

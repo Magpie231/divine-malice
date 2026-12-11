@@ -1,0 +1,107 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/fx/ember_glints.png" id="ember_glints"]
+[ext_resource type="Texture2D" path="res://assets/textures/fx/volcanic_ash.png" id="volcanic_ash"]
+
+[sub_resource type="StandardMaterial3D" id="MatFoam"]
+shading_mode = 0
+transparency = 1
+blend_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("volcanic_ash")
+billboard_mode = 3
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+proximity_fade_enabled = true
+proximity_fade_distance = 0.35
+
+[sub_resource type="QuadMesh" id="MeshFoam"]
+material = SubResource("MatFoam")
+size = Vector2(0.24, 0.15)
+
+[sub_resource type="Gradient" id="FadeFoam"]
+offsets = PackedFloat32Array(0, 0.09, 0.58, 1)
+colors = PackedColorArray(0.8784, 0.9255, 0.8902, 0, 0.8784, 0.9255, 0.8902, 0.96, 0.8784, 0.9255, 0.8902, 0.83, 0.8784, 0.9255, 0.8902, 0)
+
+[sub_resource type="Curve" id="GrowFoam"]
+max_value = 3.0
+_data = [Vector2(0, 0.55), 0.0, 0.0, 0, 0, Vector2(0.5, 1.15), 0.0, 0.0, 0, 0, Vector2(1, 1.8), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="StandardMaterial3D" id="MatDrops"]
+shading_mode = 0
+transparency = 1
+blend_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("ember_glints")
+billboard_mode = 3
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+proximity_fade_enabled = true
+proximity_fade_distance = 0.35
+
+[sub_resource type="QuadMesh" id="MeshDrops"]
+material = SubResource("MatDrops")
+size = Vector2(0.045, 0.09)
+
+[sub_resource type="Gradient" id="FadeDrops"]
+offsets = PackedFloat32Array(0, 0.09, 0.58, 1)
+colors = PackedColorArray(0.9412, 0.9647, 0.9137, 0, 0.9412, 0.9647, 0.9137, 0.96, 0.9412, 0.9647, 0.9137, 0.83, 0.9412, 0.9647, 0.9137, 0)
+
+[sub_resource type="Curve" id="GrowDrops"]
+max_value = 3.0
+_data = [Vector2(0, 0.55), 0.0, 0.0, 0, 0, Vector2(0.5, 1.15), 0.0, 0.0, 0, 0, Vector2(1, 1.8), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[node name="SeaSplash" type="Node3D"]
+
+[node name="Foam" type="CPUParticles3D" parent="."]
+amount = 14
+lifetime = 1.15
+cast_shadow = 0
+local_coords = false
+draw_order = 2
+one_shot = true
+explosiveness = 0.89
+mesh = SubResource("MeshFoam")
+emission_shape = 1
+emission_sphere_radius = 0.35
+direction = Vector3(0,1,0)
+spread = 70
+gravity = Vector3(0,-0.8,0)
+initial_velocity_min = 0.28
+initial_velocity_max = 0.72
+angle_min = -24.0
+angle_max = 24.0
+anim_speed_min = 0.85
+anim_speed_max = 1.0
+scale_amount_min = 0.85
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("GrowFoam")
+color_ramp = SubResource("FadeFoam")
+
+[node name="Drops" type="CPUParticles3D" parent="."]
+amount = 22
+lifetime = 1.41
+cast_shadow = 0
+local_coords = false
+draw_order = 2
+one_shot = true
+explosiveness = 0.89
+mesh = SubResource("MeshDrops")
+emission_shape = 1
+emission_sphere_radius = 0.33
+direction = Vector3(0,1,0)
+spread = 48
+gravity = Vector3(0,-4.6,0)
+initial_velocity_min = 1.35
+initial_velocity_max = 2.4
+angle_min = -24.0
+angle_max = 24.0
+anim_speed_min = 0.85
+anim_speed_max = 1.0
+scale_amount_min = 0.85
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("GrowDrops")
+color_ramp = SubResource("FadeDrops")
+

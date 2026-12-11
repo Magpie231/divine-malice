@@ -1,0 +1,113 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/fx/ember_glints.png" id="ember_glints"]
+[ext_resource type="Texture2D" path="res://assets/textures/fx/volcanic_ash.png" id="volcanic_ash"]
+
+[sub_resource type="StandardMaterial3D" id="MatDustRing"]
+shading_mode = 0
+transparency = 1
+blend_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("volcanic_ash")
+billboard_mode = 3
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+proximity_fade_enabled = true
+proximity_fade_distance = 0.35
+
+[sub_resource type="QuadMesh" id="MeshDustRing"]
+material = SubResource("MatDustRing")
+size = Vector2(1.5, 0.82)
+
+[sub_resource type="Gradient" id="FadeDustRing"]
+offsets = PackedFloat32Array(0, 0.09, 0.58, 1)
+colors = PackedColorArray(0.6824, 0.5725, 0.502, 0, 0.6824, 0.5725, 0.502, 0.96, 0.6824, 0.5725, 0.502, 0.83, 0.6824, 0.5725, 0.502, 0)
+
+[sub_resource type="Curve" id="GrowDustRing"]
+max_value = 3.0
+_data = [Vector2(0, 0.55), 0.0, 0.0, 0, 0, Vector2(0.5, 1.15), 0.0, 0.0, 0, 0, Vector2(1, 1.8), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="StandardMaterial3D" id="MatHotGrit"]
+shading_mode = 0
+transparency = 1
+blend_mode = 1
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("ember_glints")
+billboard_mode = 3
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+proximity_fade_enabled = true
+proximity_fade_distance = 0.35
+
+[sub_resource type="QuadMesh" id="MeshHotGrit"]
+material = SubResource("MatHotGrit")
+size = Vector2(0.12, 0.31)
+
+[sub_resource type="Gradient" id="FadeHotGrit"]
+offsets = PackedFloat32Array(0, 0.09, 0.58, 1)
+colors = PackedColorArray(0.9216, 0.3255, 0.2235, 0, 0.9216, 0.3255, 0.2235, 0.96, 0.9216, 0.3255, 0.2235, 0.83, 0.9216, 0.3255, 0.2235, 0)
+
+[sub_resource type="Curve" id="GrowHotGrit"]
+max_value = 3.0
+_data = [Vector2(0, 0.55), 0.0, 0.0, 0, 0, Vector2(0.5, 1.15), 0.0, 0.0, 0, 0, Vector2(1, 1.8), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[node name="AvatarStomp" type="Node3D"]
+
+[node name="DustRing" type="CPUParticles3D" parent="."]
+amount = 39
+lifetime = 1.5
+cast_shadow = 0
+local_coords = false
+draw_order = 2
+one_shot = true
+explosiveness = 0.89
+mesh = SubResource("MeshDustRing")
+emission_shape = 5
+emission_ring_axis = Vector3(0,1,0)
+emission_ring_radius = 1.4
+emission_ring_inner_radius = 1
+emission_ring_height = 0.3
+radial_accel_min = 4.2
+radial_accel_max = 5.3
+emission_sphere_radius = 1
+direction = Vector3(0,1,0)
+spread = 20
+gravity = Vector3(0,-0.2,0)
+initial_velocity_min = 0.22
+initial_velocity_max = 0.57
+angle_min = -24.0
+angle_max = 24.0
+anim_speed_min = 0.85
+anim_speed_max = 1.0
+scale_amount_min = 0.85
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("GrowDustRing")
+color_ramp = SubResource("FadeDustRing")
+
+[node name="HotGrit" type="CPUParticles3D" parent="."]
+amount = 15
+lifetime = 0.74
+cast_shadow = 0
+local_coords = false
+draw_order = 2
+one_shot = true
+explosiveness = 0.89
+mesh = SubResource("MeshHotGrit")
+emission_shape = 1
+emission_sphere_radius = 0.7
+direction = Vector3(0,1,0)
+spread = 68
+gravity = Vector3(0,-5,0)
+initial_velocity_min = 1.8
+initial_velocity_max = 4
+angle_min = -24.0
+angle_max = 24.0
+anim_speed_min = 0.85
+anim_speed_max = 1.0
+scale_amount_min = 0.85
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("GrowHotGrit")
+color_ramp = SubResource("FadeHotGrit")
+
