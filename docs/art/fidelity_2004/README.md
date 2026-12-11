@@ -87,3 +87,34 @@ The woodland still and fire sequence were captured in the main Godot scene. The 
 ![Model views of the storehouse, barracks, nursery and shrine roofs](fitted-roofs.jpg)
 
 The storehouse, barracks and nursery use continuous roof surfaces from crown to eave. The temple and shrine use fitted canopy sections around the central structures, with an open front bay for the entrance ornaments. Eaves have thickness and enclosed returns to the wall. The architectural joint standard is recorded in the [visual bible](../../bible.md#fidelity-and-budgets).
+
+## Island production rebuild
+
+![The same settlement in Godot, seen at three distances in daylight and darkness](gameplay-distances.jpg)
+
+The columns show the same house at 14, 60 and 130 metres. The top row uses daylight and the bottom row uses night lighting. These are Godot Compatibility captures of the art checkout. The model sheets below use neutral studio lighting to show the surfaces and joints more clearly.
+
+| Asset family | Changes for integration |
+| --- | --- |
+| Residents and god hand (WI-76) | The villager and champion share a new closed body with a one-shoulder mantle, a full undyed wrap, beads and a textured face. The champion wears a fitted hide mantle and a paired horn crown. The fitted indigo head wrap has woven folds and an overlapping tail weighted to WrapTail. Both use the current production skeleton and all 26 clips. The god hand has a continuous palm and fingers, dark claws, the existing rig and the curl clip. The new slap, flick and point clips start and finish in the relaxed pose. Character atlases are 1024 square and the hand atlas is 2048 square. The three body meshes have zero open edges when welded by position. |
+| Village architecture | All three hut variants have fitted roof bindings, quieter straw and a decorated clay wall band. The watchtower, granary, fishing hut, archery shelter, lumber shelter and morgue have new roof meshes. The well has a hollow shaft, a winding drum, rope and a suspended bucket. The altar has an incised offering slab. The brazier has fired decoration and a textured emissive coal bed at the flame socket. |
+| Coast and wildlife | Both outriggers have different sewn sails, rigging and slatted work platforms. The kite has a hooked bill and separate flight-feather silhouettes. Bear and goat coats, cetacean skin and the abomination's hide have new material sets. The quadruped and cetacean bodies retain their earlier geometry. |
+| Ground and vegetation | Six new terrain layer sets, six individually shaped boulders, a pebble cluster, a dry branching tree, a thorn shrub, seed grass and starflowers. The grass mesh uses 32 triangles, the flowers 75 and the pebble cluster 110. The grass stays on the game's distance-fade material. |
+| Water and particles | New shoreline foam and ripple normals. Dust and ash have separate expanding 16-frame flipbooks in the existing particle slots. |
+| Village objects | A stave bucket with water at its brim, a laced hide drum and a freshly disturbed grave mound. Timber, plant fibre, basalt and clay have new shared albedo, normal and packed occlusion/roughness maps. |
+
+![Production villager, champion and god hand at close range](production-characters.jpg)
+
+![Villager and champion poses, followed by curl, slap, flick and point in Godot](production-poses.jpg)
+
+The pose check sampled all 26 production clips on both characters and all four hand clips in Godot.
+
+![Well, altar and brazier](votive-models.jpg)
+
+![Granary, drying landing and lookout](workplaces-models.jpg)
+
+![Fishing and sun-marked outriggers](shore-models.jpg)
+
+![Dry woodland, ground plants and boulders](woodland-models.jpg)
+
+WI-56 remains open. The reference frames still show a denser settlement, more distinct paths between houses and stronger silhouettes against storm light. Scene dressing, lighting and integration can be judged from the playable village after the merge. Other buildings using the new shared textures still need individual silhouette review. WI-76 is submitted for integration and the close-zoom animation review. The mesh checks cover topology, weights and preservation of the animation data. Full visual comparison of each clip and each asset with its previous and placeholder versions remains outstanding.
