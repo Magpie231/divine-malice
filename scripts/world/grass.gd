@@ -61,6 +61,7 @@ var _pebble_material: StandardMaterial3D
 var _pebble_mesh: Mesh
 var _shrub_material: ShaderMaterial
 var _shrub_mesh: Mesh
+var _draw_time := 0.0
 var _review := 0.0
 var _reach := 80.0
 var _focus := Vector3.ZERO
@@ -114,6 +115,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_draw_time += delta
+	_track_camera()
 	_update_uniforms()
 	_review -= delta
 	if _review <= 0.0:
@@ -128,15 +131,19 @@ func _process(delta: float) -> void:
 			break
 
 
-## Works out which patches are wanted round the camera's focus: queues the
-## missing ones (nearest first) and drops those well out of reach.
-func review() -> void:
+func _track_camera() -> void:
 	if god_camera:
 		_reach = clampf(god_camera.distance * REACH, REACH_MIN, REACH_MAX)
 		var ahead := -god_camera.camera.global_basis.z if god_camera.camera else Vector3.ZERO
 		ahead.y = 0.0
 		ahead = ahead.normalized() if ahead.length() > 0.01 else Vector3.ZERO
 		_focus = god_camera.focus + ahead * _reach * AHEAD
+
+
+## Works out which patches are wanted round the camera's focus: queues the
+## missing ones (nearest first) and drops those well out of reach.
+func review() -> void:
+	_track_camera()
 	var lo := Vector2i(floori((_focus.x - _reach) / PATCH), floori((_focus.z - _reach) / PATCH))
 	var hi := Vector2i(floori((_focus.x + _reach) / PATCH), floori((_focus.z + _reach) / PATCH))
 	var missing: Array[Vector2i] = []
@@ -281,6 +288,8 @@ func _build(key: Vector2i) -> void:
 	var transforms: Array[Transform3D] = []
 	var colours: Array[Color] = []
 	var customs: Array[Color] = []
+	# Retain the creation time when regrowing an existing patch.
+	var born := float(old.get_meta(&"born", _draw_time)) if is_instance_valid(old) else _draw_time
 	for sz: int in steps:
 		for sx: int in steps:
 			var x := origin.x + (sx + rng.randf()) * SPACING
@@ -313,7 +322,7 @@ func _build(key: Vector2i) -> void:
 			var shade := rng.randf_range(0.88, 1.12)
 			var dry := 1.0 - smoothstep(0.25, 0.7, lush)
 			colours.append(Color(0.5 * shade * (1.0 + dry * 0.12), 0.5 * shade * (1.0 - dry * 0.04), 0.5 * shade * (1.0 - dry * 0.2)))
-			customs.append(Color(rng.randf(), 0.55 * basis.get_scale().y, 0.0, 0.0))
+			customs.append(Color(rng.randf(), 0.55 * basis.get_scale().y, floorf(born / 16.0), fmod(born, 16.0)))
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
@@ -332,6 +341,7 @@ func _build(key: Vector2i) -> void:
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.extra_cull_margin = 2.0
 		add_child(node)
+	node.set_meta(&"born", born)
 	node.multimesh = mm
 	var spots := PackedVector2Array()
 	spots.resize(transforms.size())
@@ -493,6 +503,7 @@ func _distance(key: Vector2i) -> float:
 # --- Keeping up with the world -------------------------------------------
 
 func _update_uniforms() -> void:
+	_material.set_shader_parameter("draw_time", _draw_time)
 	var weather := Weather.current
 	if weather:
 		_uniform("wind", weather.wind)

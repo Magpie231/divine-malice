@@ -40,7 +40,10 @@ uniform bool keep_normals = false;
 
 varying float tipness;
 varying vec3 tint;
+uniform float draw_time = 0.0;
+
 varying float faded;
+varying float coverage;
 
 void vertex() {
 	tipness = clamp(1.0 - UV.y, 0.0, 1.0);
@@ -49,8 +52,12 @@ void vertex() {
 	float bend = tipness * tipness;
 	// Shrink into the ground towards the edge of the drawn grass, ragged so
 	// the edge is no circle.
-	float far = length(VERTEX.xz - centre) + sin(VERTEX.x * 0.21) * sin(VERTEX.z * 0.17) * (fade_far - fade_near) * 0.35;
-	float keep = 1.0 - smoothstep(fade_near, fade_far, far);
+	float radial_distance = length(VERTEX.xz - centre);
+	float offset = (0.5 + 0.5 * sin(VERTEX.x * 0.21) * sin(VERTEX.z * 0.17)) * (fade_far - fade_near) * 0.25;
+	float keep = 1.0 - smoothstep(fade_near - offset, fade_far, radial_distance);
+	float born = INSTANCE_CUSTOM.b * 16.0 + INSTANCE_CUSTOM.a;
+	float arrival = (flowers || keep_normals) ? 1.0 : smoothstep(0.0, 0.55, draw_time - born);
+	coverage = keep * arrival;
 	faded = 1.0 - keep;
 	VERTEX.y -= tipness * height * (1.0 - keep);
 	// Sway: a slow lean with the wind and a quicker flutter, in waves that
@@ -73,6 +80,11 @@ void vertex() {
 }
 
 void fragment() {
+	// Screen-door coverage keeps depth writes and alpha-cut blades on Compatibility.
+	float threshold = fract(52.9829189 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715))));
+	if (coverage <= threshold) {
+		discard;
+	}
 	vec3 colour = mix(base_color, tip_color, tipness) * (flowers ? vec3(1.0) : tint * 2.0);
 	if (flowers && tipness > 0.95) {
 		colour = tint;

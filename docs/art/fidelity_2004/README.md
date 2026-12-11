@@ -15,7 +15,7 @@ The frames are production references. The gameplay camera, mesh bakes, texture f
 | --- | --- |
 | ![Village at 52 metres](gameplay-52.jpg) | ![Village at 84 metres](gameplay-84.jpg) |
 
-Both captures use the Compatibility renderer and the project camera at 48° pitch. At 52 m the three roofs and cleared yard read distinctly. At 84 m the villagers largely disappear against the ground. The pale roofs, cool pasture and sparse canopy fall short of the approved daylight frame. These captures precede the warmer soil and grass pass. WI-56 remains open for another camera comparison, including the hand at night.
+Both captures use the Compatibility renderer and the project camera at 48° pitch. At 52 m the three roofs and cleared yard read distinctly. At 84 m the villagers largely disappear against the ground. The pale roofs, cool pasture and sparse canopy fall short of the approved daylight frame. These captures precede the warmer soil and grass pass. The subsequent daylight and night captures below use the warmer soil and grass.
 
 ## Village work orders
 
@@ -24,3 +24,17 @@ The 24 build portraits use the production models under the same afternoon light.
 ![Build-menu portraits](build-portraits.jpg)
 
 WI-70 supplies the stills, flipbooks, portraits and frame textures at the documented UI paths. The interface work on the roadmap owns their menu placement and playback. The dry broadleaf variant for WI-74 is at `assets/models/props/tree_broadleaf_dry.glb`. Its thinner crown keeps one third of the leaf cards. The four dry-grass textures and four season glyphs are also available for integration.
+
+## Final camera checks
+
+| Afternoon, 48 m | Night, 48 m |
+| --- | --- |
+| ![Afternoon village](gameplay-day.jpg) | ![Night village](gameplay-night.jpg) |
+
+At 18 m the broken eaves, reed courses and alternating wall bands distinguish the huts. At 48 m the yard reads as red earth and the lit doors pick out the occupied buildings at night. Individual facial expressions read chiefly at close zoom. The approved concept places the camera lower and closer to its foreground villagers.
+
+![Village at 18 metres](gameplay-close.jpg)
+
+The left column below shows the authored grass and the right shows the procedural mesh. The top row is 52 m, the bottom row 84 m. The replacement uses eight outward-facing strips and 32 triangles, with 45.8% of its 512² atlas above the alpha cut. At the greater distance both tufts read as ground cover rather than individual blades. These stills compare shape and coverage. The subsequent shader change updates the fade centre every frame and fades newly streamed grass in over 0.55 seconds.
+
+![Authored and procedural grass at two distances](grass-comparison.jpg)
