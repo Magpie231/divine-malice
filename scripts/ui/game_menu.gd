@@ -225,6 +225,7 @@ func _show_options() -> void:
 	_slider("Volume", "master")
 	_slider("Sound effects", "sfx")
 	_slider("Music", "music")
+	_slider("Grass", "grass")
 	var mute := CheckButton.new()
 	mute.text = "Mute everything (M)"
 	mute.button_pressed = bool(Settings.get_value("muted"))

@@ -44,6 +44,7 @@ var _shadow: MeshInstance3D
 
 
 func _ready() -> void:
+	add_to_group("god_hand")
 	_model = HandModel.new()
 	add_child(_model)
 	_shadow = _make_shadow()

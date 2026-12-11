@@ -737,5 +737,18 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Spec:** footprint 5 × 5 m, origin at ground level in the centre, facing −Z. The solid part is a 2.4 × 2.2 × 2.4 m box in the middle. Torchbearers stand in a ring 2.6 m from the centre, so keep that ring clear. The game adds its own flames (the fire effect, WI-12) 1.55 m up over the bowl, about 1.2 m across, and a fire loop. Paint the coals emissive. It doesn't burn but can be knocked flat: standard PBR materials only.
 - **Budget:** see the bible (small building row).
 
+### WI-51 · Grass
+- **Status:** open
+- **Asked for by Magpie (2026-12-11):** grass to raise the graphics towards the best PC games of 2000 to 2005 (design, "The island's look"; bible, "Fidelity and budgets"). The game draws tens of thousands of tufts over the green ground with its own shader (`shaders/grass.gdshader`), placing, tinting, swaying and fading them itself. The placeholder is a fan of seven flat, bent blades (`Grass.tuft_mesh`).
+- **Slots** (both optional):
+  - `assets/models/props/grass_tuft.glb`: one tuft. The game takes the first mesh in it.
+  - `assets/textures/terrain/grass_blades.png`: a blade texture for the tuft, RGBA. Alpha below half cuts the blade away (alpha scissor), so the tuft can be a few crossed cards with painted blades rather than modelled ones.
+- **The tuft:** a clump of island grass about 0.5 m tall and 0.5 m across, origin at the base in the centre, Y up. Coarse, wiry savanna grass rather than lawn: a few longer seed stalks are welcome. It must stay short enough that a villager's legs show above it. The game scales it from about 0.6 to 1.5 and turns it at random.
+  - **UVs:** V runs from **1 at the base to 0 at the tips** (the shader sways the tuft by how far up a vertex is, and shades the base darker), U across each blade or card.
+  - **Colour:** paint the texture (if any) in mid greys with a little variation; the game multiplies it by the ground's own grass colour, varied per tuft, so it matches the terrain textures (WI-04) wherever it stands. Without a texture the game colours it from the base and tip colours alone.
+  - **Normals:** the game lights every tuft as if it faced straight up (like the ground beneath), so normals don't matter.
+- **Budget:** under about 40 triangles per tuft (tens of thousands are drawn at once); the texture 256² to 512².
+- **Proposals welcome:** flowering tufts, reeds for the shore or a dry yellow grass for the high tops would only need a second tuft slot and a line in the design. Say so here.
+
 ### Coming later (not ready yet)
 Further miracle effects and the rest of the interface art (menus, panels, the end screen). Each gets a work item with a slot and specs once its system exists in code.

@@ -131,8 +131,9 @@ func test_the_broken_lie_down_on_the_altar() -> void:
 	var altar := s.build_altar(Vector3(0, 5, 0))
 	var v := _person(s, Vector3(-15, 5, 0), "Broken", 0.9)
 	v.set_broken(true)
-	v.state = Villager.State.IDLE
 	await tree.process_frame
+	v.state = Villager.State.IDLE
+	v.carrying = ""
 	check(v.volunteer(altar), "a broken follower walks to the altar")
 	var before := s.belief
 	var t := 0.0

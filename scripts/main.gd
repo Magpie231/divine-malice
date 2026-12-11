@@ -70,8 +70,21 @@ func _ready() -> void:
 	Succession.current.arrivals = good_gods.size()
 
 
+## Shadows only as far as the camera needs them, so the shadow map's detail
+## goes where the player is looking: crisp close in, still covering the
+## island from high up.
+func _process(_delta: float) -> void:
+	if sun and god_camera:
+		sun.directional_shadow_max_distance = clampf(god_camera.distance * 2.6 + 60.0, 140.0, 900.0)
+
+
 ## The woodland, the game's rules and the menu, for a new game or a loaded one.
 func _start_systems(home: Vector3) -> void:
+	var grass := Grass.new()
+	grass.name = "Grass"
+	grass.terrain = terrain
+	grass.god_camera = god_camera
+	add_child(grass)
 	var woodland := Woodland.new()
 	woodland.name = "Woodland"
 	woodland.terrain = terrain

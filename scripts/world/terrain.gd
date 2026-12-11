@@ -8,6 +8,9 @@ extends Node3D
 ## The land changed shape within this world-space rectangle (x, z): see
 ## [method reshape] and LandShaper.
 signal reshaped(region: Rect2)
+## The ground's look was redrawn within this world-space rectangle (x, z):
+## wear, paths, corruption, basalt or a new shape. The grass follows it.
+signal ground_redrawn(region: Rect2)
 
 ## Corruption's colours on the plain ground (bible: mauve ash, purple-black scorch).
 const CORRUPT_ASH := Color(0.55, 0.44, 0.53)
@@ -47,6 +50,7 @@ var wear := PackedFloat32Array()
 ## How trodden the ground is at each vertex (0 to 1): paths worn by feet.
 ## Grass grows back over paths nobody walks.
 var paths := PackedFloat32Array()
+var _variation_image: Image
 ## How corrupted the ground is at each vertex (0 to 1): the god's mark on
 ## the land (see Corruption). Drawn as mauve ash, then purple-black scorch.
 var corruption := PackedFloat32Array()
@@ -379,6 +383,8 @@ func make_height_texture() -> ImageTexture:
 func _rebuild_chunk(cx: int, cz: int) -> void:
 	var i0 := cx * CHUNK_CELLS
 	var j0 := cz * CHUNK_CELLS
+	var side := CHUNK_CELLS * cell_size
+	ground_redrawn.emit(Rect2(i0 * cell_size - half_extent, j0 * cell_size - half_extent, side, side))
 	var w := mini(i0 + CHUNK_CELLS, cells) - i0 + 1
 	var d := mini(j0 + CHUNK_CELLS, cells) - j0 + 1
 	var positions := PackedVector3Array()
@@ -622,6 +628,22 @@ func _mark_vertex_dirty(i: int, j: int) -> void:
 
 
 ## How trodden the ground is at [param x], [param z] (0 to 1).
+## How worn the ground is at [param x], [param z] (0 to 1): the bare red
+## earth round buildings.
+func wear_at(x: float, z: float) -> float:
+	if wear.is_empty():
+		return 0.0
+	var fx := clampf((x + half_extent) / cell_size, 0.0, float(cells))
+	var fz := clampf((z + half_extent) / cell_size, 0.0, float(cells))
+	var i := mini(floori(fx), cells - 1)
+	var j := mini(floori(fz), cells - 1)
+	var tx := fx - i
+	var tz := fz - j
+	var a := lerpf(wear[j * verts_per_side + i], wear[j * verts_per_side + i + 1], tx)
+	var b := lerpf(wear[(j + 1) * verts_per_side + i], wear[(j + 1) * verts_per_side + i + 1], tx)
+	return lerpf(a, b, tz)
+
+
 func path_at(x: float, z: float) -> float:
 	if paths.is_empty():
 		return 0.0
@@ -739,6 +761,27 @@ func add_wear(center: Vector3, radius: float, margin := 4.0) -> void:
 			_rebuild_chunk(cx, cz)
 
 
+## The large-scale variation pattern the ground shader blends by (lush
+## grass where it is high, bare patches where low), made once.
+func _variation() -> Image:
+	if _variation_image == null:
+		var noise := FastNoiseLite.new()
+		noise.seed = map_seed + 707
+		noise.frequency = 0.02
+		noise.fractal_octaves = 3
+		_variation_image = noise.get_seamless_image(256, 256)
+	return _variation_image
+
+
+## The ground's variation pattern at [param x], [param z], 0 to 1, as the
+## ground shader samples it (variation_scale 0.008 over 256 pixels).
+func variation_at(x: float, z: float) -> float:
+	var image := _variation()
+	var px := posmod(roundi(x * 0.008 * 256.0), 256)
+	var pz := posmod(roundi(z * 0.008 * 256.0), 256)
+	return image.get_pixel(px, pz).r
+
+
 ## The textured ground (WI-04), or null if any texture is missing or can't
 ## be read (as on a headless run): then the vertex colours stand in.
 func _textured_material() -> ShaderMaterial:
@@ -765,11 +808,7 @@ func _textured_material() -> ShaderMaterial:
 		if array.create_from_images(images) != OK:
 			return null
 		arrays[map] = array
-	var noise := FastNoiseLite.new()
-	noise.seed = map_seed + 707
-	noise.frequency = 0.02
-	noise.fractal_octaves = 3
-	var variation := ImageTexture.create_from_image(noise.get_seamless_image(256, 256))
+	var variation := ImageTexture.create_from_image(_variation())
 	var material := ShaderMaterial.new()
 	material.shader = load("res://shaders/terrain.gdshader")
 	material.set_shader_parameter("albedo_layers", arrays.albedo)

@@ -8,6 +8,10 @@ extends Node
 
 const HAND := "res://assets/models/hand/god_hand.glb"
 const GOOD_HAND := "res://assets/models/hand/good_hand.glb"
+## Grass (WI-51): one tuft, drawn thousands of times; and optionally a
+## blade texture whose alpha cuts the blades.
+const GRASS_TUFT := "res://assets/models/props/grass_tuft.glb"
+const GRASS_BLADES := "res://assets/textures/terrain/grass_blades.png"
 const TREE_PINE := "res://assets/models/props/tree_pine.glb"
 const TREE_BROADLEAF := "res://assets/models/props/tree_broadleaf.glb"
 const BOULDER := "res://assets/models/props/boulder_%d.glb"
