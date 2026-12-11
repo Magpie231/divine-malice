@@ -28,4 +28,4 @@ The game files use edited mono excerpts. They may be layered with original sound
 
 Original sound design fills the other WI-26 slots, including the cold snap, night insects and frogs, and the grinding sky.
 
-All five WI-27 pieces are original compositions and performances made with modelled tines, tuned wood, drums and seed rattles.
+All ten WI-27 pieces are original compositions and performances made with modelled tines, tuned wood, drums and seed rattles.

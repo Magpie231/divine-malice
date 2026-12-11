@@ -327,7 +327,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 **Note on the Hellfire great miracle:** its burning stones reuse the fireball model (WI-13) at 0.8 scale, with the fire effect (WI-12) trailing behind them, and each stone bursts with the explosion effect at 4.5 m. No separate asset is needed unless the reuse looks wrong.
 
 ### WI-27 · Music
-- **Status:** in progress (five original pieces mastered, five more queued)
+- **Status:** done (ten original pieces, with five seamless loops)
 - **Slots:** `assets/audio/music/<name>.ogg` (or `.wav`), one file per name below. Every slot already has a synthesised placeholder (`scripts/audio/music_synth.gd`), so they can be replaced one at a time, in any order.
 - **Direction:** follow the bible's "Sound" section on music: sparse and percussive, built on the island's own invented instruments (tuned wood, log and skin drums, tines, rattles), African-inspired but never borrowed from a real tradition's songs, and never a recognisable theme from another game. The god is malevolent and a little ridiculous; the music can smirk, but it should never sound heroic.
 - **How the game uses it:**
