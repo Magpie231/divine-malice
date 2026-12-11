@@ -21,6 +21,8 @@ const JOB_COLORS := {
 const SKIN := Color(0.22, 0.13, 0.09)
 ## Undyed barkcloth and plant fibre.
 const CLOTH := Color(0.58, 0.48, 0.32)
+## The devout's tunic darkens towards dried blood; a zealot's smoulders.
+const ZEALOT_TUNIC := Color(0.30, 0.06, 0.08)
 const DEAD_TINT := Color(0.45, 0.47, 0.42)
 ## The plague's sallow cast, and the grey-green of the risen dead.
 const SICK_TINT := Color(0.42, 0.40, 0.18)
@@ -58,6 +60,8 @@ var sleeping := false
 var _rig: Node3D
 ## The job-coloured wrap and headband.
 var _body_material := StandardMaterial3D.new()
+var _zeal := 0.0
+var _zealot := false
 var _cloth_material := StandardMaterial3D.new()
 var _legs: Array[Node3D] = []
 var _arms: Array[Node3D] = []
@@ -127,6 +131,9 @@ func _ready() -> void:
 		_show_spear(false)
 		_bind_work_tool(&"beat", "FireSack")
 		_bind_work_tool(&"dig", "GraveSpade")
+		var paint := _custom.find_child("zealot_paint", true, false) as Node3D
+		if paint:
+			paint.visible = _zealot
 	else:
 		_build_placeholder()
 	_build_carry_items()
@@ -321,6 +328,12 @@ func _apply_tunic() -> void:
 		return
 	var grey := Color(_job_color.get_luminance(), _job_color.get_luminance(), _job_color.get_luminance())
 	_body_material.albedo_color = _job_color.lerp(grey, despair * 0.7)
+	if _zeal > 0.5:
+		_body_material.albedo_color = _body_material.albedo_color.lerp(ZEALOT_TUNIC, (_zeal - 0.5) * 1.3)
+	_body_material.emission_enabled = _zealot and not _undead
+	if _zealot:
+		_body_material.emission = Color(0.95, 0.2, 0.3)
+		_body_material.emission_energy_multiplier = 0.35
 	if _bleached:
 		_body_material.albedo_color = _body_material.albedo_color.lerp(BLEACHED, 0.6)
 	if _undead:
@@ -357,6 +370,25 @@ func set_elder(on: bool) -> void:
 		_anim.speed_scale = 0.75 if on else 1.0
 	if pose != Pose.DEAD and not _undead:
 		_cloth_material.albedo_color = CLOTH.lerp(Color(0.74, 0.71, 0.66), 0.45) if on else CLOTH
+
+
+## Devotion (roadmap 56): the devout's tunic darkens towards dried blood,
+## and a zealot's smoulders the god's red.
+func set_zeal(value: float, is_zealot: bool) -> void:
+	if absf(value - _zeal) < 0.02 and is_zealot == _zealot:
+		return
+	_zeal = value
+	_zealot = is_zealot
+	_apply_tunic()
+	# The artist's body paint, if the model has it (WI-65).
+	if _custom:
+		var paint := _custom.find_child("zealot_paint", true, false) as Node3D
+		if paint:
+			paint.visible = is_zealot
+
+
+func is_zealot_look() -> bool:
+	return _zealot
 
 
 ## A Bloodlust frenzy: the cloth glows the god's red.

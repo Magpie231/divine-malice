@@ -422,6 +422,51 @@ const FEAR_WORSHIP_BONUS := 2.0
 ## How much despair (a house's average) cuts its birth rate.
 const DESPAIR_BIRTH_PENALTY := 0.9
 
+# Awe and devotion (roadmap 56; designed by Claude). The god's own people:
+# fear alone turns to despair, fear with awe to devotion.
+## Awe gained for each unit of fear felt (seeing the god at work).
+const AWE_FROM_FEAR := 0.6
+## Awe lost per second (gone in about three minutes).
+const AWE_FADE := 0.005
+## Devotion gained per second for each unit of the lesser of awe and fear
+## (so it takes being both awed and frightened), less what hope takes off.
+const DEVOTION_RATE := 0.012
+## Devotion lost per second: always a little, more for each unit of despair
+## over DEVOTION_DESPAIR (despair eats faith), more for each unit of hope.
+const DEVOTION_FADE := 0.0006
+const DEVOTION_DESPAIR := 0.5
+const DEVOTION_DESPAIR_EROSION := 0.02
+const DEVOTION_HOPE_EROSION := 0.01
+## At full devotion despair grows this much slower...
+const DEVOTION_DESPAIR_SHIELD := 0.6
+## ...prayer is worth this much more...
+const DEVOTION_WORSHIP_BONUS := 1.0
+## ...and hope offered to them takes this much less.
+const DEVOTION_HOPE_SHIELD := 0.6
+## The devout (at least this devoted) never riot or desert.
+const DEVOUT := 0.5
+## A follower turns zealot at ZEALOT devotion, and is one until it falls to
+## ZEALOT_RECOVERY.
+const ZEALOT := 0.85
+const ZEALOT_RECOVERY := 0.7
+## How often (seconds) the zealots are looked over for a deed, and the
+## chance each one goes out to do one; then each rests ZEALOT_REST seconds.
+const ZEALOT_CHECK := 3.0
+const ZEALOT_DEED_CHANCE := 0.12
+const ZEALOT_REST := 75.0
+## How far they'll go: a child to cuff, a goat to kill, a good village to
+## burn or rob (measured to its store).
+const ZEALOT_CUFF_REACH := 30.0
+const ZEALOT_BUTCHER_REACH := 40.0
+const ZEALOT_RAID_REACH := 260.0
+## Fear a cuffed child gets, and the fear of those who see it.
+const ZEALOT_CUFF_FEAR := 0.35
+const ZEALOT_CUFF_WITNESS := 0.06
+## A zealot gives up on a deed after this long.
+const ZEALOT_DEED_TIME := 150.0
+## Sneaking walk speed, as a share of walking.
+const ZEALOT_SNEAK := 0.85
+
 # Population
 ## Seconds between meals. Each meal is eaten from the food a villager
 ## carries, wherever they are.

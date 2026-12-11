@@ -926,5 +926,13 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Proposals welcome:** a wake effect behind a sailing boat (`assets/effects/boat_wake.tscn`, looping, `CPUParticles3D` with `local_coords` off), a bigger war canoe for raids, or driftwood and wreckage left where a boat sank. Say so here, with a slot, and they will be wired in.
 - **Everything must work on the Compatibility renderer.**
 
+### WI-65 · Zealots
+- **Status:** open
+- **Asked for by Magpie (2026-12-11):** the most devoted followers turn malevolent in look and deed: they hit children, kill animals and sneak to the good villages to start fires or kidnap (design, "Awe and devotion"; roadmap step 56; bible log and palette row "Zealots"). The game already darkens a zealot's tunic towards dried blood (`#4D0F14`) and makes it smoulder faintly with the god's red (`#F2334D`); the deeds reuse the `strike` clip and existing sounds. Everything below is optional, in `villager.glb` (WI-06).
+- **Body paint (`zealot_paint`):** a mesh named `zealot_paint`, rigged to the villager's skeleton like the head wrap, holding the zealot's marks: smeared handprints and stripes of red-black clay on the face, chest and forearms, a strip of red cloth tied round the brow or upper arm, maybe a necklace of goat teeth. The game hides it and shows it only on zealots. Paint, not scars: crude, done by their own hands for the god, in the same scratchy family as the sigil (WI-39). Standard PBR material, a faint emission on the red welcome. It must read from the high camera on a walking villager, so put the boldest marks on the shoulders and the top of the head.
+- **Clips** (proposals; say so here when added and they will be wired in): `cuff` (a quick backhand swing at child height, about 0.6 s), `sneak` (a crouched, quick, looking-about walk, made for about 1.2 m/s, looping), `zealot_idle` (standing too still, staring, a twitch of the head now and then; looping).
+- **Fidelity:** the 2003–2004 target in the general specs.
+- **Everything must work on the Compatibility renderer.**
+
 ### Coming later (not ready yet)
 Further miracle effects and the rest of the interface art (menus, panels, the end screen). Each gets a work item with a slot and specs once its system exists in code.

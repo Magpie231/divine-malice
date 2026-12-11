@@ -15,7 +15,7 @@ signal died(villager: Villager, cause: String)
 ## A corpse got up again (Raise the Dead).
 signal risen(villager: Villager)
 
-enum State { IDLE, TO_WORK, WORKING, TO_STORE, MOVING, FETCHING, DELIVERING, PLACING, HELD, AIRBORNE, OFFERED, RAIDING, FIREFIGHTING, BURYING, TRYST, DEAD, REPAIRING, MOURNING, RIOTING, VOLUNTEERING, SLEEPING, CEREMONY, SHELTERING, SLAUGHTERING, HAULING }
+enum State { IDLE, TO_WORK, WORKING, TO_STORE, MOVING, FETCHING, DELIVERING, PLACING, HELD, AIRBORNE, OFFERED, RAIDING, FIREFIGHTING, BURYING, TRYST, DEAD, REPAIRING, MOURNING, RIOTING, VOLUNTEERING, SLEEPING, CEREMONY, SHELTERING, SLAUGHTERING, HAULING, DEED }
 
 ## What an idle villager is doing for themselves (VillageLife): nothing,
 ## off exploring, performing a show, watching one, or (children) playing.
@@ -123,6 +123,16 @@ var _dest := Vector3.ZERO
 var _path := PackedVector3Array()
 var _path_index := 0
 var _path_dest := Vector3.INF
+## The god's own people (roadmap 56): awe of what they've seen it do, and
+## the devotion that awe and fear together grow. Zealots go out and do
+## its kind of work unasked (Zealotry).
+var awe := 0.0
+var devotion := 0.0
+var zealot := false
+enum Deed { NONE, CUFF, BUTCHER, ARSON, KIDNAP }
+var deed := Deed.NONE
+var deed_target: Node3D
+var _deed_time := 0.0
 ## The boat carrying them over the sea, if any (Fleet).
 var aboard: Boat
 ## Where they're waiting on the shore for a boat, or INF.
@@ -475,6 +485,8 @@ func add_fear(amount: float) -> void:
 	fear = clampf(fear + amount, 0.0, 1.0)
 	if fear > before:
 		hope = maxf(hope - (fear - before) * Balance.HOPE_FEAR_CUT, 0.0)
+		if serves_the_god():
+			awe = minf(awe + (fear - before) * Balance.AWE_FROM_FEAR, 1.0)
 	if amount >= 0.05:
 		_model.flinch()
 
@@ -483,7 +495,19 @@ func add_fear(amount: float) -> void:
 func add_hope(amount: float) -> void:
 	if not is_alive() or undead:
 		return
+	if amount > 0.0 and serves_the_god():
+		amount *= 1.0 - devotion * Balance.DEVOTION_HOPE_SHIELD  # The devout don't listen.
 	hope = clampf(hope + amount, 0.0, 1.0)
+
+
+## Whether they belong to the evil god (a village of yours, or one won over).
+func serves_the_god() -> bool:
+	return settlement != null and (not settlement.good or settlement.is_converted)
+
+
+## Devout enough never to riot or run.
+func is_devout() -> bool:
+	return devotion >= Balance.DEVOUT
 
 
 func set_broken(on: bool) -> void:
@@ -2440,6 +2464,7 @@ func tick(delta: float) -> void:
 	_model.work_animation = &"work"
 	_model.set_mood(fear, despair, broken)
 	_model.set_hope(1.0 if missionary else hope)
+	_model.set_zeal(devotion, zealot)
 	_model.leisure = &""
 	if aboard != null:
 		if is_instance_valid(aboard) and aboard.passengers.has(self):
@@ -2564,6 +2589,8 @@ func tick(delta: float) -> void:
 			_tick_placing(delta)
 		State.RAIDING:
 			_tick_raid(delta)
+		State.DEED:
+			_tick_deed(delta)
 		State.TRYST:
 			_tick_tryst(delta)
 		State.SLEEPING:
@@ -2586,7 +2613,7 @@ func is_on_foot() -> bool:
 func _is_on_foot() -> bool:
 	if indoors:
 		return false
-	return state in [State.TRYST, State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.MOVING, State.FETCHING, State.DELIVERING, State.RAIDING, State.FIREFIGHTING, State.BURYING, State.SLAUGHTERING, State.HAULING, State.REPAIRING, State.MOURNING, State.RIOTING, State.VOLUNTEERING, State.SLEEPING, State.CEREMONY]
+	return state in [State.TRYST, State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.MOVING, State.FETCHING, State.DELIVERING, State.RAIDING, State.FIREFIGHTING, State.BURYING, State.SLAUGHTERING, State.HAULING, State.REPAIRING, State.MOURNING, State.RIOTING, State.VOLUNTEERING, State.SLEEPING, State.CEREMONY, State.DEED]
 
 
 func _next_task() -> void:
@@ -3072,6 +3099,99 @@ func _steer(dir: Vector2, pos: Vector3) -> Vector2:
 		if terrain.height_at(probe.x, probe.y) > 0.1:
 			return d
 	return Vector2.ZERO
+
+
+# --- Zealots' deeds (roadmap 56) -----------------------------------------
+
+## Goes out to do [param kind] to [param target] unasked: cuff a child,
+## kill a goat, set a good village's building alight, or drag one of the
+## good god's people home.
+func begin_deed(kind: Deed, target: Node3D) -> void:
+	if not is_alive() or target == null:
+		return
+	if leisure != Leisure.NONE:
+		end_leisure()
+	_release_site()
+	deed = kind
+	deed_target = target
+	_deed_time = 0.0
+	_wandering = false
+	state = State.DEED
+	_path_dest = Vector3.INF
+
+
+func end_deed() -> void:
+	deed = Deed.NONE
+	deed_target = null
+	if state == State.DEED:
+		state = State.IDLE
+		_timer = _rng.randf_range(1.0, 3.0)
+		_next_task()
+
+
+func _deed_valid() -> bool:
+	if not is_instance_valid(deed_target) or deed_target.is_queued_for_deletion():
+		return false
+	match deed:
+		Deed.CUFF:
+			var child := deed_target as Villager
+			return child.is_alive() and child.is_child and not child.is_held and child.settlement == settlement
+		Deed.BUTCHER:
+			var goat := deed_target as Goat
+			return goat.is_alive() and not goat.is_held
+		Deed.KIDNAP:
+			var victim := deed_target as Villager
+			return victim.is_alive() and not victim.is_held and victim.settlement != null and victim.settlement.good and not victim.settlement.is_converted
+		Deed.ARSON:
+			return not (FireSystem.current and FireSystem.current.is_burning(deed_target))
+	return false
+
+
+func _tick_deed(delta: float) -> void:
+	_deed_time += delta
+	if not _deed_valid() or _deed_time > Balance.ZEALOT_DEED_TIME or settlement == null:
+		end_deed()
+		return
+	var at := deed_target.global_position
+	if deed == Deed.ARSON:
+		# Up to the wall on the near side.
+		var reach := 1.2 + (deed_target.call("footprint_radius") as float if deed_target.has_method("footprint_radius") else 2.5)
+		var off := Vector3(global_position.x - at.x, 0.0, global_position.z - at.z)
+		off = off.normalized() * reach if off.length() > 0.01 else Vector3(reach, 0.0, 0.0)
+		at += off
+	if _dest.distance_to(at) > 1.0:
+		_dest = at
+	var close := _flat(global_position, deed_target.global_position) <= (2.0 if deed != Deed.ARSON else 99.0)
+	if not close and not _walk(delta, Balance.WALK_SPEED * Balance.ZEALOT_SNEAK):
+		return
+	_face(deed_target.global_position)
+	_model.strike()
+	match deed:
+		Deed.CUFF:
+			var child := deed_target as Villager
+			Sound.play(&"strike", global_position, -6.0)
+			Sound.play(&"yelp", child.global_position, -2.0, 0.1, 1.5)
+			child.add_fear(Balance.ZEALOT_CUFF_FEAR)
+			for other in settlement.villagers:
+				if other != child and other != self and other.is_alive() and _flat(other.global_position, global_position) <= 12.0:
+					other.add_fear(Balance.ZEALOT_CUFF_WITNESS)
+			Zealotry.report(self, Quips.zealot_cuffed(villager_name, child.villager_name))
+		Deed.BUTCHER:
+			(deed_target as Goat).die("butchered")
+			Zealotry.report(self, Quips.zealot_butchered(villager_name))
+		Deed.ARSON:
+			if FireSystem.current and FireSystem.current.ignite(deed_target):
+				Events.terrify(deed_target.global_position, Balance.FEAR_OF_FIRE, Balance.WITNESS_RADIUS, true)
+				Zealotry.report(self, Quips.zealot_arson(villager_name, Settlement.building_word(deed_target), Settlement.owner_of(deed_target).village_name if Settlement.owner_of(deed_target) else ""))
+		Deed.KIDNAP:
+			var victim := deed_target as Villager
+			var from := victim.settlement
+			settlement.adopt(victim)
+			victim.add_fear(0.6)
+			victim.set_job(Jobs.Job.NONE, settlement.storehouse.global_position if settlement.storehouse else global_position)
+			Events.terrify(victim.global_position, Balance.FEAR_OF_GRAB, Balance.WITNESS_RADIUS, true)
+			Zealotry.report(self, Quips.zealot_kidnap(villager_name, victim.villager_name, from.village_name))
+	end_deed()
 
 
 ## Set down on a far shore by a boat: they find their way on from here.

@@ -212,6 +212,20 @@ static func _key_of(v: Villager) -> String:
 		return "prophet"
 	if v.missionary:
 		return "missionary"
+	if v.state == Villager.State.DEED:
+		match v.deed:
+			Villager.Deed.CUFF:
+				return "deed_cuff"
+			Villager.Deed.BUTCHER:
+				return "deed_butcher"
+			Villager.Deed.ARSON:
+				return "deed_arson"
+			Villager.Deed.KIDNAP:
+				return "deed_kidnap"
+	if v.zealot:
+		return "zealot"
+	if v.is_devout() and not good and v.fear > 0.3:
+		return "devout"
 	if v.fear > 0.6 and not good:
 		return "terrified"
 	if v.state == Villager.State.FIREFIGHTING:
