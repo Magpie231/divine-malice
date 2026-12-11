@@ -50,6 +50,10 @@ func _ready() -> void:
 		var flames := Effects.flames(Vector3(1.2, 1.2, 1.2))
 		flames.position.y = -0.5
 		add_child(flames)
+	# A trail of combustion left behind it in the world as it flies (WI-12).
+	var wake := Assets.instance_or_null(Assets.FX_FIREBALL_WAKE)
+	if wake:
+		add_child(wake)
 	var light := OmniLight3D.new()
 	light.light_color = Effects.FLAME_COLOR
 	light.omni_range = 10.0

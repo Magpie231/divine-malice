@@ -34,6 +34,8 @@ const CHAMPION_SCALE := 1.18
 const DEAD_TINT := Color(0.45, 0.47, 0.42)
 ## The plague's sallow cast, and the grey-green of the risen dead.
 const SICK_TINT := Color(0.42, 0.40, 0.18)
+## The face material of a model that paints the face apart from the skin.
+const FACE := "Raised brow and cheek pigment"
 const UNDEAD_SKIN := Color(0.27, 0.32, 0.24)
 ## A good god's people: cloth bleached almost white, accents washed out.
 const BLEACHED := Color(0.90, 0.87, 0.78)
@@ -84,6 +86,12 @@ var _cloth_material := StandardMaterial3D.new()
 var _legs: Array[Node3D] = []
 var _arms: Array[Node3D] = []
 var _skin_material := StandardMaterial3D.new()
+## The face's own material on a model that paints it apart from the body
+## ("Raised brow and cheek pigment"), tinted along with the skin.
+var _face_material: StandardMaterial3D
+## The artist's skin texture already holds the skin tone, so tints are
+## applied relative to SKIN instead of over it.
+var _painted_skin := false
 var _carry: Dictionary = {}  # kind -> Node3D
 var _ring: MeshInstance3D
 var _phase := 0.0
@@ -624,7 +632,7 @@ func set_sick(on: bool) -> void:
 	if not on:
 		_cough_pose = 0.0
 	if not _undead and pose != Pose.DEAD:
-		_skin_material.albedo_color = SKIN.lerp(SICK_TINT, 0.5) if on else SKIN
+		_tint_skin(SKIN.lerp(SICK_TINT, 0.5) if on else SKIN)
 
 
 ## A shade of the soul host: every mesh drawn with the spectre shader
@@ -684,7 +692,7 @@ func set_undead() -> void:
 		_custom.position = Vector3.ZERO
 	if _anim:
 		_anim.speed_scale = 0.75 if _elder else 1.0
-	_skin_material.albedo_color = UNDEAD_SKIN
+	_tint_skin(UNDEAD_SKIN)
 	_cloth_material.albedo_color = CLOTH.darkened(0.45)
 	_apply_tunic()
 	_apply_wrap()
@@ -717,7 +725,7 @@ func set_charred() -> void:
 	var soot := Color(0.07, 0.06, 0.06)
 	_body_material.albedo_color = soot
 	_cloth_material.albedo_color = soot
-	_skin_material.albedo_color = soot
+	_tint_skin(soot)
 	_wrap_material.albedo_color = soot
 
 
@@ -780,7 +788,7 @@ func set_dead() -> void:
 	pose = Pose.DEAD
 	_body_material.albedo_color = _body_material.albedo_color.lerp(DEAD_TINT, 0.7)
 	_cloth_material.albedo_color = CLOTH.lerp(DEAD_TINT, 0.5)
-	_skin_material.albedo_color = SKIN.lerp(DEAD_TINT, 0.35)
+	_tint_skin(SKIN.lerp(DEAD_TINT, 0.35))
 	_wrap_material.albedo_color = _wrap_material.albedo_color.lerp(DEAD_TINT, 0.5)
 	if _anim and _anim.has_animation("dead"):
 		# The preview clip lies flat. The physics body already topples in play.
@@ -810,16 +818,30 @@ func _bind_custom_materials() -> void:
 	for instance: MeshInstance3D in _custom.find_children("*", "MeshInstance3D", true, false):
 		for index: int in instance.get_surface_override_material_count():
 			var material := instance.mesh.surface_get_material(index) as StandardMaterial3D
-			if material == null or material.resource_name not in ["JobAccent", "skin", "cloth"]:
+			if material == null or material.resource_name not in ["JobAccent", "skin", "cloth", FACE]:
 				continue
 			if not overrides.has(material.resource_name):
 				overrides[material.resource_name] = material.duplicate()
 			instance.set_surface_override_material(index, overrides[material.resource_name])
 	_body_material = overrides.get("JobAccent", _body_material)
 	_skin_material = overrides.get("skin", _skin_material)
+	_face_material = overrides.get(FACE)
 	_cloth_material = overrides.get("cloth", _cloth_material)
-	_skin_material.albedo_color = SKIN
+	# A pale factor over a texture means the tone is painted in.
+	_painted_skin = _skin_material.albedo_texture != null and _skin_material.albedo_color.get_luminance() > 0.5
+	_tint_skin(SKIN)
 	_cloth_material.albedo_color = CLOTH
+
+
+## Sets the skin's colour: as given on a plain skin, or as a shift from
+## SKIN over a painted one, so the sick, the dead and the undead still show.
+func _tint_skin(color: Color) -> void:
+	var tint := color
+	if _painted_skin:
+		tint = Color(minf(color.r / SKIN.r, 3.0), minf(color.g / SKIN.g, 3.0), minf(color.b / SKIN.b, 3.0))
+	_skin_material.albedo_color = tint
+	if _face_material:
+		_face_material.albedo_color = tint
 
 
 func _process(delta: float) -> void:

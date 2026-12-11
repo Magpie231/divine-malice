@@ -77,6 +77,8 @@ const BUCKET := "res://assets/models/props/bucket.glb"
 ## Effect scenes (.tscn): see AGENTS.md for how each is scaled.
 const FX_FIRE := "res://assets/effects/fire.tscn"
 const FX_EXPLOSION := "res://assets/effects/explosion.tscn"
+## The fireball's trail of combustion, left behind in the world as it flies.
+const FX_FIREBALL_WAKE := "res://assets/effects/fireball_wake.tscn"
 const FX_LIGHTNING := "res://assets/effects/lightning.tscn"
 const FX_RAIN := "res://assets/effects/rain.tscn"
 const FX_SACRIFICE := "res://assets/effects/sacrifice.tscn"

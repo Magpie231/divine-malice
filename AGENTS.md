@@ -152,7 +152,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **What:** four concept images establish the look of the storm-lit island, the working village, the god hand and the village aftermath.
 
 ### WI-06 · Villager
-- **Status:** done (15 clips, tintable skin and cloth, a soldier spear and a rigged head wrap)
+- **Status:** done (15 clips, tintable skin and cloth, a soldier spear and a rigged head wrap); body replaced by the courtyard resident (2026-12-12, WI-76), its head wrap still to rebuild
 - **Slot:** `assets/models/villagers/villager.glb`
 - **What:** one rigged mortal, used for every follower. Use the bible’s job colours for tintable cloth accents. A separate material or a mask keeps the woven workwear’s main colours consistent.
 - **Spec:** about 1.8 m tall, origin at the feet, facing −Z. Whatever they carry is held above the head, at about 1.95 m.
@@ -161,15 +161,15 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (villager row). Hundreds can be on screen.
 
 ### WI-07 · Storehouse
-- **Status:** done (red-earth granary with three curved reed roofs)
-- **Close-up review (2026-12-12, Claude; Magpie spotted it):** the door is one flat, featureless leaf of near-black oiled palm filling the doorway, so it reads as a black rectangle, at night most of all. The game now draws that material as weathered palm. Asked for: a planked door with battens, a pull and a gap of shadow round it, set back in a frame, or an open doorway with a hanging reed mat and sacks visible inside.
+- **Status:** done (red-earth granary with three curved reed roofs); door reworked in the 2026-12-12 batch (open entrance), and the game no longer repaints it. Wares from the batch (baskets, jars, trays, mortars) are set out by its door and by each hut's (`VillageWares`).
+- **Close-up review (2026-12-12, Claude; Magpie spotted it; resolved by the rework):** the door is one flat, featureless leaf of near-black oiled palm filling the doorway, so it reads as a black rectangle, at night most of all. The game now draws that material as weathered palm. Asked for: a planked door with battens, a pull and a gap of shadow round it, set back in a frame, or an open doorway with a hanging reed mat and sacks visible inside.
 - **Slot:** `assets/models/buildings/storehouse.glb`
 - **What:** the village store, where goods are delivered. Footprint 7 × 6 m, about 5.5 m to the ridge, with the door on the +Z side. Origin at ground level in the centre.
 - **Budget:** see the bible (small building row).
 
 ### WI-08 · Field
-- **Status:** done (terrain-conforming millet and soil with a separate Crops node)
-- **Close-up review (2026-12-12, Claude):** at the closest zoom the growing `Crops` are flat arrow-shaped cards textured with the weave sheet, which read as a checker. The game now drops the weave textures on the crop materials and mutes the rains' green tint. Asked for: rebuild `Crops` as bunched millet stems and leaf blades (crossed alpha-cut cards on a painted leaf atlas, like the grass tuft of WI-51), mid-green-gold so the season tints still work, under the field's budget.
+- **Status:** done (terrain-conforming millet and soil with a separate Crops node); crops rebuilt in the 2026-12-12 batch as millet stems and leaf blades with green, ripe (`Crops_ripe`) and stubble (`Crops_stubble`) stages, which the game shows by season. Their textures are used again.
+- **Close-up review (2026-12-12, Claude; resolved by the rework):** at the closest zoom the growing `Crops` are flat arrow-shaped cards textured with the weave sheet, which read as a checker. The game now drops the weave textures on the crop materials and mutes the rains' green tint. Asked for: rebuild `Crops` as bunched millet stems and leaf blades (crossed alpha-cut cards on a painted leaf atlas, like the grass tuft of WI-51), mid-green-gold so the season tints still work, under the field's budget.
 - **Slot:** `assets/models/buildings/field.glb`
 - **What:** a crop plot of 14 × 10 m, origin at the centre. Ground-hugging: the code drapes the placeholder over uneven terrain, so keep the art low and let the soil be a texture. Put the crops in a child node named `Crops`: the game hides it while a burnt field lies fallow.
 - **Budget:** see the bible (field row).
@@ -196,7 +196,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (large building row).
 
 ### WI-12 · Fire, explosion and lightning effects
-- **Status:** done (layered fire, cinder burst and forked lightning scenes)
+- **Status:** done (layered fire, cinder burst and forked lightning scenes); combustion flipbooks reworked in the 2026-12-12 batch, with a `fireball_wake.tscn` the fireball now trails
 - **Slots:** `assets/effects/fire.tscn`, `assets/effects/explosion.tscn`, `assets/effects/lightning.tscn`
 - **What:** the first miracle effects. These are Godot scenes (particles, meshes, lights), not models. Colours are in the bible (fire, lightning, burnt).
 - **fire.tscn:** flames and smoke for anything burning, looping. The game scales it to the burning thing's size: build it for a **1 × 1 × 1 m** box with the origin at the base, flames rising to about 1 m. It is scaled from a villager (0.8 × 1.9 × 0.8 m) up to a field (11 × 1.5 × 8 m), so it must still read when stretched flat. The game frees it when the fire goes out.
@@ -480,8 +480,8 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** under 4,000 triangles. A player may build a dozen.
 
 ### WI-33 · Hut redesign
-- **Status:** done (three approved roof variants, lamplight and wind-driven hearth smoke)
-- **Close-up review (2026-12-12, Claude):** the curved roof leaves each gable end open above the side wall, so you look straight down onto the dark interior floor, and by day it showed as a black triangle under the eaves. The game now draws the "Unlit floor and hearth" material and the glow cards in a dim shaded brown by day. Asked for: close each gable with a clay or woven-reed infill up to the roof's underside, with a small smoke vent if wanted (glow card behind it), so the gap reads as wall rather than a hole.
+- **Status:** done (three approved roof variants, lamplight and wind-driven hearth smoke); gables closed in the 2026-12-12 batch, and the game no longer shades them
+- **Close-up review (2026-12-12, Claude; resolved by the rework):** the curved roof leaves each gable end open above the side wall, so you look straight down onto the dark interior floor, and by day it showed as a black triangle under the eaves. The game now draws the "Unlit floor and hearth" material and the glow cards in a dim shaded brown by day. Asked for: close each gable with a clay or woven-reed infill up to the roof's underside, with a small smoke vent if wanted (glow card behind it), so the gap reads as wall rather than a hole.
 - **Approved concepts:** Magpie approved A, B and C on 2026-12-11. [Day, night and reference views](docs/art/house_v2/README.md).
 - **Asked for by Magpie (2026-12-11):** the huts need a full redesign: new design, model, textures, shaders and effects. At night they must show life inside, with lamplight visible through windows and holes and smoke rising from chimneys (here, smoke holes or chimneys in the village's style). This replaces the WI-09 house.
 - **Slots:**
@@ -795,7 +795,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-51 · Grass
-- **Status:** done (32-triangle outward fan, 45.8% blade coverage, compared against the procedural tuft at 52 and 84 m. Coverage fades continuously with distance and new patches fade in over 0.55 s)
+- **Status:** done (32-triangle outward fan, 45.8% blade coverage, compared against the procedural tuft at 52 and 84 m. Coverage fades continuously with distance and new patches fade in over 0.55 s; Claude kept the game's per-tuft thinning and fade from the eye, and grows new patches in over 0.55 s from the patch's build time in the tuft's `INSTANCE_CUSTOM.a`)
 - **Review from the gameplay camera (2026-12-11):** from the usual camera (about 50° down, 50 to 85 m away) the new tuft reads as sparse dark speckle on the grass rather than the dense carpet the placeholder fan gave. The atlas covers only about a fifth of its area, and the five upright cards are seen nearly edge-on from above, so most of each tuft vanishes past the alpha cut at a distance. The shader now keeps alpha up in the lower mip levels, which helps a little. Asked for: more blade coverage seen **from above**. Fan the cards outward (blades bent out at 30° to 60° from vertical rather than standing up), widen the clump to 0.6 to 0.7 m, fill the atlas to 40% to 50% alpha coverage with thicker blades near the base, and keep mid-grey values (the game multiplies by the terrain's grass colour). Check it in a screenshot at 52 m and 84 m (`tools/screenshot.gd`, "Running the project") against the procedural tuft (move `grass_tuft.glb` aside to see it).
 - **Asked for by Magpie (2026-12-11):** grass to raise the graphics towards the best PC games of 2000 to 2005 (design, "The island's look"; bible, "Fidelity and budgets"). The game draws tens of thousands of tufts over the green ground with its own shader (`shaders/grass.gdshader`), placing, tinting, swaying and fading them itself. The placeholder is a fan of seven flat, bent blades (`Grass.tuft_mesh`).
 - **Slots** (both optional):
@@ -1129,7 +1129,8 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Fidelity:** the 2003–2004 target in the general specs.
 
 ### WI-76 · Rebuild the hand, villager and champion meshes (broken export)
-- **Status:** open (urgent: the game is running on stand-ins)
+- **Status:** villager in (2026-12-12, Claude: `villager.glb` now carries Sol/Astra's closed `courtyard_resident.glb` body, 2,984 triangles with every clip, tool and mesh kept); hand and champion still open
+- **Villager, still asked for (2026-12-12, Claude):** the `head_wrap` mesh is the older wrap, made for the earlier head. On the resident it is a tall, faceted, flat-shaded block of bright blue sitting on the crown. Rebuild it for the resident's head: smooth, with woven folds and an overlapping tail, an indigo cloth texture with its normal and AO maps, rigged to `Head` (with `WrapTail`). The resident paints its skin tone in the texture; the game now tints it relative to that, and tints the face material ("Raised brow and cheek pigment") with it, so keep both names.
 - **Found in the QA pass (2026-12-12, Claude; Magpie saw it first at the closest zoom):** the WI-56 rebuilds of `god_hand.glb`, `villager.glb` and `champion.glb` were exported broken. Their skin meshes are not closed surfaces: each triangle, or small group of triangles, is a separate, shrunken plate with gaps between them (about half of all edges are open, where the older models have under 5%). The baked atlases (`god_hand_albedo.jpg`, `villager_villager_pigment.png`, `champion_villager_pigment.png` and their relief, roughness and occlusion maps) hold one small oval per plate on black, so a third of every triangle samples the black. In the game the hand looks like purple scales with grass showing through, and the villagers look black with orange or green blotches.
 - **What the game uses until this is done:**
   - `god_hand.glb`: the earlier hand (commit 3d9ee3f), with its `curl` clip and `god_hand_hand_*` / `god_hand_claw_*` textures.

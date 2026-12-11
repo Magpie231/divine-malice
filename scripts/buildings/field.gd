@@ -30,7 +30,7 @@ var _season := -1
 ## its own: green in the rains, gold at harvest, straw in the dry, cut to
 ## stubble in the hungry months (a tint over the crops' own colour, and
 ## their height).
-const CROP_TINTS := [Color(0.72, 0.9, 0.52), Color(1.0, 1.0, 1.0), Color(1.0, 0.92, 0.75), Color(0.78, 0.7, 0.58)]
+const CROP_TINTS := [Color(0.94, 1.0, 0.9), Color(1.0, 1.0, 1.0), Color(1.0, 0.92, 0.75), Color(0.78, 0.7, 0.58)]
 const CROP_HEIGHTS := [0.85, 1.0, 0.9, 0.3]
 ## The crops' own materials (made the field's own) and their colours.
 var _crop_materials: Dictionary[StandardMaterial3D, Color] = {}
@@ -184,10 +184,6 @@ func _build_placeholder() -> void:
 					var crop := instance.mesh.surface_get_material(surface) as StandardMaterial3D
 					if crop:
 						var own := crop.duplicate() as StandardMaterial3D
-						# The weave texture read as a checker on the flat leaf cards.
-						own.albedo_texture = null
-						own.normal_enabled = false
-						own.roughness_texture = null
 						instance.set_surface_override_material(surface, own)
 						_crop_materials[own] = own.albedo_color
 				continue

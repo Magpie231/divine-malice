@@ -68,6 +68,9 @@ var _pebble_mesh: Mesh
 var _shrub_material: ShaderMaterial
 var _shrub_mesh: Mesh
 var _review := 0.0
+## Seconds the grass has been drawing: a patch's build time is kept in its
+## tufts so a new patch grows in rather than popping.
+var _draw_time := 0.0
 var _reach := 80.0
 var _focus := Vector3.ZERO
 var _fade_near := 60.0
@@ -123,6 +126,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_draw_time += delta
 	_update_uniforms()
 	_review -= delta
 	if _review <= 0.0:
@@ -296,6 +300,8 @@ func _build(key: Vector2i) -> void:
 	var transforms: Array[Transform3D] = []
 	var colours: Array[Color] = []
 	var customs: Array[Color] = []
+	# A patch grown again (the ground redrawn) keeps its first build time.
+	var born := float(old.get_meta(&"born", _draw_time)) if is_instance_valid(old) else _draw_time
 	for sz: int in steps:
 		for sx: int in steps:
 			var x := origin.x + (sx + rng.randf()) * SPACING
@@ -328,7 +334,7 @@ func _build(key: Vector2i) -> void:
 			var shade := rng.randf_range(0.88, 1.12)
 			var dry := 1.0 - smoothstep(0.25, 0.7, lush)
 			colours.append(Color(0.5 * shade * (1.0 + dry * 0.12), 0.5 * shade * (1.0 - dry * 0.04), 0.5 * shade * (1.0 - dry * 0.2)))
-			customs.append(Color(rng.randf(), 0.55 * basis.get_scale().y, rng.randf(), 0.0))
+			customs.append(Color(rng.randf(), 0.55 * basis.get_scale().y, rng.randf(), born))
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
@@ -347,6 +353,7 @@ func _build(key: Vector2i) -> void:
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.extra_cull_margin = 2.0
 		add_child(node)
+	node.set_meta(&"born", born)
 	node.multimesh = mm
 	var spots := PackedVector2Array()
 	spots.resize(transforms.size())
@@ -516,6 +523,7 @@ func _update_uniforms() -> void:
 		_uniform("frost", clampf(inverse_lerp(Balance.COLD_BITES * 0.5, Balance.COLD_BITES, weather.cold), 0.0, 1.0))
 	if Seasons.current:
 		_uniform("season", Seasons.current.tint())
+	_uniform("draw_time", _draw_time)
 	_uniform("fade_near", _fade_near)
 	_uniform("fade_far", _fade_far)
 	# The pebbles dither away over the same stretch, a little sooner.

@@ -11,7 +11,8 @@ shader_type spatial;
 //
 // Per tuft (multimesh): COLOR tints it (the ground's own colour, varied),
 // INSTANCE_CUSTOM.r is its sway phase (0 to 1), .g its height in metres,
-// .b where it falls in the thinning (0 kept furthest, 1 gone first).
+// .b where it falls in the thinning (0 kept furthest, 1 gone first), .a
+// when its patch was built (seconds of draw_time), so a new patch grows in.
 // The tuft mesh's UV.y runs from 1 at the base to 0 at the tips (WI-51).
 render_mode world_vertex_coords, cull_disabled, diffuse_burley, specular_schlick_ggx;
 
@@ -31,6 +32,10 @@ uniform vec3 frost_color : source_color = vec3(0.86, 0.89, 0.92);
 // distances from the eye (metres).
 uniform float fade_near = 60.0;
 uniform float fade_far = 100.0;
+// Seconds the grass has been drawing, and how long a new patch takes to
+// grow in.
+uniform float draw_time = 1000.0;
+uniform float grow_in = 0.55;
 // The artist's blade texture (WI-51), if any: alpha cuts the blades.
 uniform sampler2D blades : source_color, filter_linear_mipmap, repeat_disable;
 uniform bool has_blades = false;
@@ -56,6 +61,7 @@ void vertex() {
 	vec3 root = MODEL_MATRIX[3].xyz;
 	float keep = 1.0 - smoothstep(fade_near, fade_far, distance(root, CAMERA_POSITION_WORLD));
 	float grow = clamp((keep * 1.25 - INSTANCE_CUSTOM.b) / 0.25, 0.0, 1.0);
+	grow *= clamp((draw_time - INSTANCE_CUSTOM.a) / grow_in, 0.0, 1.0);
 	faded = 1.0 - keep;
 	VERTEX = root + (VERTEX - root) * grow;
 	height *= grow;
