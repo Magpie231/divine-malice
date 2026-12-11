@@ -81,7 +81,10 @@ Each item below has a slot path: when the file appears at that path, the game us
 **General asset specs**
 - Format: glTF binary (`.glb`) for models; PNG for textures. Use 1 Godot unit = 1 metre, Y up, and models facing −Z.
 - Style and budgets: follow the bible's "Visual style" and "Fidelity and budgets" sections. Every model must read clearly from a high god's-eye camera.
-- **Fidelity target (raised 2026-12-11, Magpie's call): the best PC games of 2003 and 2004**, much improved over the current art. This applies to every open and future item, whatever an older item's notes say; finished art is rebuilt to it under WI-56. In practice:
+- **The fidelity bar (Magpie, 2026-12-11, restated 2026-12-12): the game must look like a *good*, polished, high-end PC game of 2003–2004.** Not an average one, not a budget one, not an indie or mobile game, and not a modern low-poly or "stylised minimal" look. Picture the best-looking big releases of those two years, seen at their highest settings: that is the floor for every asset, not the ceiling. This applies to every open and future item, whatever an older item's notes say; finished art is rebuilt to it under WI-56.
+  - **Where we are (Magpie, 2026-12-12):** the delivered art falls well short of this, and in Magpie's words the game currently looks worse than it did with the procedural placeholders. Sol/Astra is reworking the assets; Claude merges and wires in each batch as it lands. Every reworked asset must be **plainly, visibly better** than both the version it replaces and the procedural placeholder, from the game's camera and at the closest zoom. If it isn't, it isn't done.
+  - Painterly and readable stays (the approved frames' palette and chunky forms), but painterly means *richly hand-painted at high resolution*, not flat, blurry, blotchy or sparse.
+  In practice:
   - Sculpt each model in high detail and bake it to the game model: a normal map and an ambient-occlusion map on everything, not only the hand.
   - Smooth silhouettes: enough geometry that curves read as curves at the closest zoom, hard edges bevelled. Facets only where the material is faceted (cut stone, basalt).
   - Hand-painted albedo with the light kept out of it, a roughness map that separates wet, dry, worn and new, and painted wear (dust at wall feet, soot over doors, smoothed handles).
@@ -90,6 +93,20 @@ Each item below has a slot path: when the file appears at that path, the game us
   - Effects from painted flipbook sprite sheets (4 × 4 or 8 × 8 frames, 512² to 1024²), soft where they meet the ground. Each item's particle limits still hold.
   - Author only the full-detail mesh: Godot builds the lower-detail versions on import.
   - Where an item's own triangle or texture budget is lower than the bible's table, the table wins.
+- **What fails the bar** (each of these has shipped and had to be pulled or patched; see the bible, "Fidelity and budgets"):
+  - Meshes exported in loose, shrunken or separated plates, holes, flipped normals or open seams (WI-76). Every character and prop mesh must be one welded, closed surface where it should be.
+  - Texture atlases with gaps, dots or black between islands, so faces sample black (WI-76). Pad every UV island (at least 8 px at 1024²) and fill the empty atlas space with the neighbouring colour.
+  - Visible facets on things that are round: heads, limbs, pots, round walls, trunks.
+  - Flat, featureless surfaces that read as black or white slabs (the storehouse door, WI-07), and dark holes you can see straight into (the huts' open gables, WI-33). Close every opening the camera can look through, or furnish what's behind it.
+  - Flat cards that read as cards at the closest zoom, or a repeating texture that reads as a checker (the crops, WI-08).
+  - Ground cover that reads as sparse speckle from the game's camera (the grass, WI-51).
+  - Textures with lighting or shadow painted in, muddy values, or detail too small to read from 20 m.
+- **The check before delivering** (attach the renders to the item, under `docs/art/<item>/`, and note them in its status):
+  1. Load the asset in Godot (`godot --path .`, or `tools/screenshot.gd`, "Running the project"), not only in the modelling tool.
+  2. Render it at the **closest zoom** (the camera at about 14 m) and from the **game's usual camera** (about 50° down, 60 m and 130 m away), **by day and by night**.
+  3. Put each render beside the same view of the version it replaces and of the procedural placeholder (move the file out of its slot to see the placeholder). The new one must be clearly better in every view.
+  4. For animated models, check every clip at the closest zoom: no stretching, popping, or parts leaving the body.
+  5. For models: one welded surface where it should be one, no holes, padded UVs, normal and AO maps present (WI-76 shows how it went wrong).
 - Materials: PBR (albedo, normal, roughness and, where needed, metallic and emission), unless the bible says otherwise.
 - Commit the source `.glb` and textures. If you can't run Godot, don't worry about `.import` files; they are generated the next time the project is opened.
 
@@ -827,7 +844,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Proposals welcome:** a `heap` model it leaves behind, or a one-shot effect for it falling apart (`assets/effects/abomination_collapse.tscn`), or a few variants (different parts sewn on) as `variant_0`… sibling nodes. Say so here and they will be wired in.
 
 ### WI-56 · Fidelity upgrade of the finished art
-- **Status:** in progress (approved day and night frames. Rebuilt hands, villagers, three huts, both tree crowns, all six terrain sets, temple, shrine, village buildings and props. Updated miracle and weather flipbooks)
+- **Status:** reopened (Magpie, 2026-12-12: the rebuilt art falls well short of the bar and looks worse than the placeholders it replaced; Sol/Astra is reworking it, and Claude merges and wires in each batch). Every item below is held to the restated bar and the check before delivering, in the general specs above. Earlier deliveries: approved day and night frames; rebuilt hands, villagers, three huts, both tree crowns, all six terrain sets, temple, shrine, village buildings and props; updated miracle and weather flipbooks.
 - **Close-up review (2026-12-12, Claude):** the hand, villager and champion rebuilds were exported broken (WI-76) and are back on stand-ins. Every other WI-56 model was checked from two sides at close range and renders whole.
 - **Gameplay camera review (2026-12-11, Claude):** merged into `main` and checked from the game's camera at 18, 52 and 84 m. Huts, temple, buildings, trees, terrain (with its AO maps), villagers and the hand read well and hold the approved frames' palette. One regression: the grass (WI-51, reopened above). The camera-review CI workflow on `art/wi56-camera-review` was not merged; screenshots are taken locally with `tools/screenshot.gd`.
 - **Asked for by Magpie (2026-12-11):** aim the art at the best PC games of 2003 and 2004, "so much improved over what we have right now" (bible, "Fidelity and budgets"; the general specs above). The finished items were made for the earlier, faceted target, so each is rebuilt to the new one at its existing slot. Slots, origins, sizes, node names, hooks and clip names stay exactly as their items specify, so the game picks up each replacement with no code change.
