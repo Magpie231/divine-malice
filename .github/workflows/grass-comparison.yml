@@ -1,0 +1,45 @@
+name: WI-56 gameplay camera review
+on:
+  push:
+    branches: [art/wi51-grass-comparison]
+permissions:
+  contents: read
+jobs:
+  village:
+    strategy:
+      matrix:
+        tuft: [authored, procedural]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare the project renderer
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xauth libgl1-mesa-dri
+          curl --fail --location --silent --show-error --output "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+      - name: Import artwork and capture the village
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          Godot_v4.5.1-stable_linux.x86_64 --headless --path . --import
+          mkdir -p screenshots
+          if [[ "${{ matrix.tuft }}" == procedural ]]; then
+            mv assets/models/props/grass_tuft.glb "$RUNNER_TEMP/grass_tuft.glb"
+            mv assets/models/props/grass_tuft.glb.import "$RUNNER_TEMP/grass_tuft.glb.import"
+          fi
+          export SHOT_HOUR=15 SHOT_FRAMES=14 SHOT_HIDE_CLOUDS=1
+          distances="52 84"
+          if [[ "${{ matrix.tuft }}" == authored ]]; then distances="18 52 84"; fi
+          for distance in $distances; do
+            timeout 180 xvfb-run -a -s '-screen 0 1600x900x24' Godot_v4.5.1-stable_linux.x86_64 --resolution 1600x900 --path . --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 -s tools/screenshot.gd -- "screenshots/village-${{ matrix.tuft }}-$distance.png" 35 48 "$distance"
+            test -s "screenshots/village-${{ matrix.tuft }}-$distance.png"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wi51-${{ matrix.tuft }}
+          path: screenshots/village-*.png

@@ -71,6 +71,7 @@ func _run() -> void:
 		mat.set_shader_parameter(kv[0], float(kv[1]) if not kv[1].is_valid_int() else int(kv[1]))
 	if OS.get_environment("SHOT_HIDE_WATER") != "":
 		main.get_node("Water").visible = false
+	main.get_node("HUD").hide()
 	Input.warp_mouse(root.get_visible_rect().size * Vector2(0.55, 0.6))
 	for _k: int in int(OS.get_environment("SHOT_FRAMES")) if OS.get_environment("SHOT_FRAMES") != "" else 40:
 		await process_frame
