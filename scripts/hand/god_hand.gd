@@ -222,6 +222,11 @@ func _process(delta: float) -> void:
 		pointer = hit.position
 		pointer_normal = hit.normal
 		pointer_on_water = hit.water
+	if mode != Mode.HOVER and not Input.is_action_pressed("hand_primary"):
+		# The button came up where the hand never heard it (while paused, in
+		# a menu, or with the window out of focus): let go, gently.
+		_history.clear()
+		let_go()
 	hand_scale = clampf(god_camera.distance / scale_reference_distance, 0.4, 12.0)
 	hover_target = _find_grabbable(mouse) if mode == Mode.HOVER else null
 	var ray := god_camera.camera.project_ray_normal(mouse)
@@ -263,12 +268,14 @@ func _physics_process(delta: float) -> void:
 	_history.append(Vector4(hp.x, hp.y, hp.z, _physics_time))
 	while _history.size() > 2 and _physics_time - _history[0].w > THROW_WINDOW:
 		_history.pop_front()
-	if held:
-		if is_instance_valid(held):
-			held.follow(hp)
-		else:
-			held = null
-			mode = Mode.HOVER
+	if is_instance_valid(held):
+		held.follow(hp)
+	elif mode == Mode.HOLDING:
+		# What the hand held is gone (burnt, eaten, exploded): a freed
+		# object reads as null, so look at validity, not truth. Anything
+		# gathered with it is set down.
+		_history.clear()
+		release()
 	for k: int in range(gathered.size() - 1, -1, -1):
 		var g := gathered[k]
 		if not is_instance_valid(g) or g.is_queued_for_deletion() or not g.is_held:
@@ -378,16 +385,23 @@ func _unhandled_input(event: InputEvent) -> void:
 			DayNight.current.begin_drag(god_camera.camera.project_ray_normal(mouse))
 			mode = Mode.HOLDING_SKY
 	elif event.is_action_released("hand_primary"):
-		match mode:
-			Mode.HOLDING:
-				release()
-			Mode.DRAGGING_LAND:
+		let_go()
+
+
+## The button is up: throw or set down what the hand holds, or stop
+## dragging the land or the sky.
+func let_go() -> void:
+	match mode:
+		Mode.HOLDING:
+			release()
+		Mode.DRAGGING_LAND:
+			if god_camera:
 				god_camera.end_land_drag()
-				mode = Mode.HOVER
-			Mode.HOLDING_SKY:
-				if DayNight.current:
-					DayNight.current.end_drag()
-				mode = Mode.HOVER
+			mode = Mode.HOVER
+		Mode.HOLDING_SKY:
+			if DayNight.current:
+				DayNight.current.end_drag()
+			mode = Mode.HOVER
 
 
 func _find_grabbable(screen_pos: Vector2) -> Grabbable:

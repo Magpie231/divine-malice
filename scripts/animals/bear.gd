@@ -13,6 +13,9 @@ extends Grabbable
 enum State { DEN, PROWL, HUNT, FEED, HOME, ROUSED, HELD, AIRBORNE, PLACING, DEAD }
 
 const PLACE_TIME := 0.4
+## Barred this close to its den, a bear going home counts itself there
+## (metres).
+const BLOCKED_HOME := 4.0
 ## Bible: bear fur, muzzle, claws.
 const FUR := Color(0.23, 0.16, 0.11)
 const MUZZLE := Color(0.42, 0.32, 0.22)
@@ -50,6 +53,9 @@ var _place_from := Vector3.ZERO
 var _place_to := Vector3.ZERO
 var _dead_for := 0.0
 var _rear := 0.0
+## Whether the last step towards somewhere was barred (water, a cliff)
+## rather than taken.
+var _blocked := false
 
 
 func _ready() -> void:
@@ -341,7 +347,8 @@ static func _prey_alive(target: Node3D) -> bool:
 	if target is Goat:
 		return (target as Goat).is_alive() and not (target as Goat).is_held
 	if target is Villager:
-		return (target as Villager).is_alive() and not (target as Villager).is_held
+		var v := target as Villager
+		return v.is_alive() and not v.is_held and not v.indoors
 	return false
 
 
@@ -423,14 +430,25 @@ func tick(delta: float) -> void:
 		State.HOME:
 			_moving = true
 			if _step_towards(den_point(), Balance.BEAR_WALK_SPEED, delta):
-				state = State.DEN
 				_moving = false
+				if _blocked and _flat(global_position, den_point()) > BLOCKED_HOME:
+					# The way home is barred here: amble off and try again
+					# from somewhere else rather than sleep where it stands.
+					var a := _rng.randf() * TAU
+					_dest = global_position + Vector3(cos(a), 0.0, sin(a)) * _rng.randf_range(6.0, 15.0)
+					state = State.PROWL
+					_timer = 8.0
+				else:
+					state = State.DEN
 		State.PLACING:
 			_timer -= delta
 			var k := 1.0 - clampf(_timer / PLACE_TIME, 0.0, 1.0)
 			global_position = _place_from.lerp(_place_to, k)
 			if _timer <= 0.0:
-				_settle_at(_place_to)
+				if terrain and terrain.height_at(_place_to.x, _place_to.z) < -Balance.DROWN_DEPTH:
+					die("drowned")  # Set down gently in deep water: it goes under all the same.
+				else:
+					_settle_at(_place_to)
 	_animate(delta)
 
 
@@ -465,9 +483,16 @@ func _tick_hunt(delta: float, enraged: bool) -> void:
 	_running = true
 	if _step_towards(prey.global_position, Balance.BEAR_SPEED * (1.1 if enraged else 1.0), delta):
 		_moving = false
+		if _blocked:
+			# It can't get at them (across water, up a cliff): it gives up.
+			prey = null
+			state = State.HOME
 
 
+## Walks towards [param goal]; true once there or if the way is barred
+## (then [member _blocked] says which).
 func _step_towards(goal: Vector3, speed: float, delta: float) -> bool:
+	_blocked = false
 	var flat := Vector3(goal.x - global_position.x, 0.0, goal.z - global_position.z)
 	var d := flat.length()
 	if d < 0.4:
@@ -478,6 +503,7 @@ func _step_towards(goal: Vector3, speed: float, delta: float) -> bool:
 		if _can_stand(next):
 			_place(next, dir)
 			return false
+	_blocked = true
 	return true
 
 

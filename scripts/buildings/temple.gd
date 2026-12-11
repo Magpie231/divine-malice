@@ -47,7 +47,7 @@ func set_good(on: bool) -> void:
 		add_child(_visual)
 		var structure := Structure.of(self)
 		if structure:
-			structure.wall_color = Structure.WHITEWASH if good else Structure.STONE
+			structure.wall_color = Structure.WHITEWASH if good else Structure.WALL
 			structure.visual_changed()
 
 

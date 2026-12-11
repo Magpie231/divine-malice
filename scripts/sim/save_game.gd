@@ -166,7 +166,7 @@ static func capture(main: Node) -> Dictionary:
 		data["succession"] = Succession.current.capture()
 	var game := GameState.current
 	if game:
-		data["game"] = {"outcome": game.outcome, "elapsed": game.elapsed, "deaths": game.deaths.duplicate(),
+		data["game"] = {"outcome": game.outcome, "won_by": game.won_by, "elapsed": game.elapsed, "deaths": game.deaths.duplicate(),
 			"slain": game.enemies_slain, "speed": game.speed_index}
 	if Corruption.current:
 		data["corruption"] = {"souls": Corruption.current.souls, "timer": Corruption.current._timer}
@@ -241,6 +241,8 @@ static func _capture_village(village: Settlement, id: Callable) -> Dictionary:
 			entry["progress"] = m.progress
 			entry["immured"] = m.immured
 			entry["fallen"] = m.fallen
+		if building is Gibbet and (building as Gibbet).is_occupied():
+			entry["hanged"] = id.call((building as Gibbet).body)
 		if building is Shipyard and Fleet.current:
 			entry["boats"] = Fleet.current.boats_of(building as Shipyard).size()
 			entry["building_boat"] = (building as Shipyard).building_boat
@@ -307,7 +309,7 @@ static func _capture_people(village: Settlement, villages: Array, id: Callable) 
 			"job": v.job, "arms": v.arms, "recruit": v.recruit, "center": v.work_center, "target": id.call(v.work_target),
 			"home": id.call(v.home) if v.has_home() else -1, "sickbed": id.call(v.sickbed),
 			"hunger": v.hunger, "rations": v.rations, "fear": v.fear, "despair": v.despair, "hope": v.hope, "broken": v.broken,
-			"awe": v.awe, "devotion": v.devotion, "zealot": v.zealot, "champion": v.champion, "champion_wounds": v.champion_wounds,
+			"awe": v.awe, "devotion": v.devotion, "frenzy": v.frenzy_time, "smarting": v.smarting, "zealot": v.zealot, "champion": v.champion, "champion_wounds": v.champion_wounds,
 			"prophet": (2 if Prophet.of(v).good else 1) if Prophet.of(v) else 0,
 			"health": v.health, "health_time": v.health_time, "undead": v.undead, "undead_time": v.undead_time, "spectral": v.spectral, "spectre_hits": v.spectre_hits,
 			"carrying": v.carrying, "carry_amount": v.carry_amount, "fear_before_hand": v.fear_before_hand,
@@ -463,6 +465,14 @@ static func restore(main: Node, data: Dictionary) -> void:
 	for k: int in data.villages.size():
 		for p: Dictionary in data.villages[k].get("people", []):
 			_join_person(nodes[int(p.id)], p, nodes)
+	# The hanged go back up on their gibbets.
+	for v: Dictionary in data.villages:
+		for b: Dictionary in v.buildings:
+			if b.has("hanged"):
+				var gibbet: Gibbet = nodes.get(int(b.id)) as Gibbet
+				var body: Villager = nodes.get(int(b.hanged)) as Villager
+				if gibbet and body:
+					gibbet.rehang(body)
 	for village in villages:
 		village.assign_homes()
 	for r: Array in raids:
@@ -522,6 +532,7 @@ static func restore_late(data: Dictionary) -> void:
 	if game and data.has("game"):
 		var g: Dictionary = data.game
 		game.outcome = g.outcome
+		game.won_by = str(g.get("won_by", ""))
 		game.elapsed = g.elapsed
 		game.deaths = g.deaths
 		game.enemies_slain = g.slain
@@ -706,6 +717,7 @@ static func _make_person(village: Settlement, p: Dictionary) -> Villager:
 	v.awe = float(p.get("awe", 0.0))
 	v.devotion = float(p.get("devotion", 0.0))
 	v.zealot = bool(p.get("zealot", false))
+	v.smarting = float(p.get("smarting", 0.0))
 	v.fear_before_hand = p.fear_before_hand
 	v._since_handled = INF if float(p.since_handled) < 0.0 else float(p.since_handled)
 	if p.get("spectral", false):
@@ -776,6 +788,8 @@ static func _join_person(v: Villager, p: Dictionary, nodes: Dictionary) -> void:
 		v.champion_wounds = int(p.get("champion_wounds", 0))
 	if int(p.get("prophet", 0)) > 0:
 		Prophet.anoint(v, int(p.prophet) == 2, true)
+	if float(p.get("frenzy", 0.0)) > 0.0:
+		v.frenzy(float(p.frenzy))  # Bloodlust still on them.
 	if p.has("jailed"):
 		var jail: Prison = nodes.get(int(p.jailed.in)) as Prison
 		if jail:

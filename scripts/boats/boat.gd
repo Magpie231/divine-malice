@@ -41,6 +41,17 @@ func terrain() -> Terrain:
 	return village.terrain if village else null
 
 
+## Hands it to [param new_village] (its village was absorbed): the sail
+## takes the new owner's colours.
+func set_village(new_village: Settlement) -> void:
+	var was_good := village != null and is_instance_valid(village) and village.good
+	village = new_village
+	if _model and is_inside_tree() and was_good != new_village.good:
+		_model.queue_free()
+		_model = make_visual(new_village.good)
+		add_child(_model)
+
+
 ## Whether it can still take people anywhere.
 func afloat() -> bool:
 	return state != State.SUNK and is_instance_valid(village)
@@ -261,7 +272,8 @@ static func make_visual(bleached := false) -> Node3D:
 	var hull := VillageStyle.material(Color(0.30, 0.20, 0.13))
 	var inside := VillageStyle.material(Color(0.20, 0.13, 0.09))
 	var pole := VillageStyle.material(Color(0.42, 0.30, 0.18))
-	var sail := VillageStyle.material(Color(0.90, 0.86, 0.74) if bleached else Color(0.62, 0.47, 0.30))
+	# Its own copy: the shared village material is single-sided.
+	var sail := VillageStyle.material(Color(0.90, 0.86, 0.74) if bleached else Color(0.62, 0.47, 0.30)).duplicate() as StandardMaterial3D
 	sail.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var body := CapsuleMesh.new()
 	body.radius = 0.55

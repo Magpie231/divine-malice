@@ -62,6 +62,8 @@ static func candidate(settlement: Settlement) -> Villager:
 			continue
 		if v.job in [Jobs.Job.SOLDIER, Jobs.Job.CELEBRANT] or v.is_offered() or not v.is_on_foot():
 			continue
+		if v.spy_for != null:
+			continue  # The god's spy won't preach for the other side.
 		var score := (v.hope if settlement.good and not settlement.is_converted else v.fear)
 		if v.job == Jobs.Job.WORSHIPPER:
 			score += 0.2

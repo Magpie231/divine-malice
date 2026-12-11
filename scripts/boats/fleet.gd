@@ -92,13 +92,15 @@ func crossing(v: Villager, from: Vector3, to: Vector3) -> Vector3:
 	if a < 0 or b < 0 or a == b:
 		cancel(v)
 		return Vector3.INF
+	if boats_of_village(v.settlement).is_empty():
+		# The last boat is gone: nobody waits for it, however long they have.
+		cancel(v)
+		_warn(v.settlement)
+		return Vector3.INF
 	var mine := request_of(v)
 	if not mine.is_empty() and mine.from_mass == a and mine.to_mass == b and (mine.dest as Vector3).distance_to(to) < 0.5:
 		return mine.pickup
 	cancel(v)
-	if boats_of_village(v.settlement).is_empty():
-		_warn(v.settlement)
-		return Vector3.INF
 	# Share the crossing others are already waiting for.
 	var pickup := Vector3.INF
 	var drop := Vector3.INF
@@ -168,8 +170,10 @@ func waiting_for(boat: Boat) -> int:
 
 
 ## Drops crossings nobody wants any more: the walker died, was grabbed,
-## changed their mind or is already aboard.
+## changed their mind or is already aboard. With no boat left in their
+## village, those waiting give up at the water's edge.
 func _prune() -> void:
+	var no_boats := {}
 	for k: int in range(requests.size() - 1, -1, -1):
 		var r := requests[k]
 		if not is_instance_valid(r.who):
@@ -178,6 +182,12 @@ func _prune() -> void:
 		var v := r.who as Villager
 		if not v.is_alive() or v.is_held or v.aboard != null or v.settlement != r.village or v._dest.distance_to(r.dest) > 0.5:
 			requests.remove_at(k)
+			continue
+		if not no_boats.has(r.village):
+			no_boats[r.village] = not is_instance_valid(r.village) or boats_of_village(r.village).is_empty()
+		if no_boats[r.village]:
+			requests.remove_at(k)
+			v.came_ashore()  # Off the shore: their next step finds there is no crossing.
 
 
 func _warn(village: Settlement) -> void:

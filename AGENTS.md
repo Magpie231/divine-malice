@@ -82,7 +82,10 @@ Each item below has a slot path: when the file appears at that path, the game us
 - Format: glTF binary (`.glb`) for models; PNG for textures. Use 1 Godot unit = 1 metre, Y up, and models facing −Z.
 - **Architecture:** Fit roof panels to common ridges and valleys. Give eaves a finished thickness and seat supports beneath them. Cut openings for vents and ornaments. Exposed intersecting sheets, projecting ribs and doorway blockers fail art review.
 - Style and budgets: follow the bible's "Visual style" and "Fidelity and budgets" sections. Every model must read clearly from a high god's-eye camera.
-- **Fidelity target (raised 2026-12-11, Magpie's call): the best PC games of 2003 and 2004**, much improved over the current art. This applies to every open and future item, whatever an older item's notes say; finished art is rebuilt to it under WI-56. In practice:
+- **The fidelity bar (Magpie, 2026-12-11, restated 2026-12-12): the game must look like a *good*, polished, high-end PC game of 2003–2004.** Not an average one, not a budget one, not an indie or mobile game, and not a modern low-poly or "stylised minimal" look. Picture the best-looking big releases of those two years, seen at their highest settings: that is the floor for every asset, not the ceiling. This applies to every open and future item, whatever an older item's notes say; finished art is rebuilt to it under WI-56.
+  - **Where we are (Magpie, 2026-12-12):** the delivered art falls well short of this, and in Magpie's words the game currently looks worse than it did with the procedural placeholders. Sol/Astra is reworking the assets; Claude merges and wires in each batch as it lands. Every reworked asset must be **plainly, visibly better** than both the version it replaces and the procedural placeholder, from the game's camera and at the closest zoom. If it isn't, it isn't done.
+  - Painterly and readable stays (the approved frames' palette and chunky forms), but painterly means *richly hand-painted at high resolution*, not flat, blurry, blotchy or sparse.
+  In practice:
   - Sculpt each model in high detail and bake it to the game model: a normal map and an ambient-occlusion map on everything, not only the hand.
   - Smooth silhouettes: enough geometry that curves read as curves at the closest zoom, hard edges bevelled. Facets only where the material is faceted (cut stone, basalt).
   - Hand-painted albedo with the light kept out of it, a roughness map that separates wet, dry, worn and new, and painted wear (dust at wall feet, soot over doors, smoothed handles).
@@ -91,6 +94,20 @@ Each item below has a slot path: when the file appears at that path, the game us
   - Effects from painted flipbook sprite sheets (4 × 4 or 8 × 8 frames, 512² to 1024²), soft where they meet the ground. Each item's particle limits still hold.
   - Author only the full-detail mesh: Godot builds the lower-detail versions on import.
   - Where an item's own triangle or texture budget is lower than the bible's table, the table wins.
+- **What fails the bar** (each of these has shipped and had to be pulled or patched; see the bible, "Fidelity and budgets"):
+  - Meshes exported in loose, shrunken or separated plates, holes, flipped normals or open seams (WI-76). Every character and prop mesh must be one welded, closed surface where it should be.
+  - Texture atlases with gaps, dots or black between islands, so faces sample black (WI-76). Pad every UV island (at least 8 px at 1024²) and fill the empty atlas space with the neighbouring colour.
+  - Visible facets on things that are round: heads, limbs, pots, round walls, trunks.
+  - Flat, featureless surfaces that read as black or white slabs (the storehouse door, WI-07), and dark holes you can see straight into (the huts' open gables, WI-33). Close every opening the camera can look through, or furnish what's behind it.
+  - Flat cards that read as cards at the closest zoom, or a repeating texture that reads as a checker (the crops, WI-08).
+  - Ground cover that reads as sparse speckle from the game's camera (the grass, WI-51).
+  - Textures with lighting or shadow painted in, muddy values, or detail too small to read from 20 m.
+- **The check before delivering** (attach the renders to the item, under `docs/art/<item>/`, and note them in its status):
+  1. Load the asset in Godot (`godot --path .`, or `tools/screenshot.gd`, "Running the project"), not only in the modelling tool.
+  2. Render it at the **closest zoom** (the camera at about 14 m) and from the **game's usual camera** (about 50° down, 60 m and 130 m away), **by day and by night**.
+  3. Put each render beside the same view of the version it replaces and of the procedural placeholder (move the file out of its slot to see the placeholder). The new one must be clearly better in every view.
+  4. For animated models, check every clip at the closest zoom: no stretching, popping, or parts leaving the body.
+  5. For models: one welded surface where it should be one, no holes, padded UVs, normal and AO maps present (WI-76 shows how it went wrong).
 - Materials: PBR (albedo, normal, roughness and, where needed, metallic and emission), unless the bible says otherwise.
 - Commit the source `.glb` and textures. If you can't run Godot, don't worry about `.import` files; they are generated the next time the project is opened.
 
@@ -145,12 +162,14 @@ Each item below has a slot path: when the file appears at that path, the game us
 
 ### WI-07 · Storehouse
 - **Status:** done (red-earth granary with three curved reed roofs)
+- **Close-up review (2026-12-12, Claude; Magpie spotted it):** the door is one flat, featureless leaf of near-black oiled palm filling the doorway, so it reads as a black rectangle, at night most of all. The game now draws that material as weathered palm. Asked for: a planked door with battens, a pull and a gap of shadow round it, set back in a frame, or an open doorway with a hanging reed mat and sacks visible inside.
 - **Slot:** `assets/models/buildings/storehouse.glb`
 - **What:** the village store, where goods are delivered. Footprint 7 × 6 m, about 5.5 m to the ridge, with the door on the +Z side. Origin at ground level in the centre.
 - **Budget:** see the bible (small building row).
 
 ### WI-08 · Field
 - **Status:** done (terrain-conforming millet and soil with a separate Crops node)
+- **Close-up review (2026-12-12, Claude):** at the closest zoom the growing `Crops` are flat arrow-shaped cards textured with the weave sheet, which read as a checker. The game now drops the weave textures on the crop materials and mutes the rains' green tint. Asked for: rebuild `Crops` as bunched millet stems and leaf blades (crossed alpha-cut cards on a painted leaf atlas, like the grass tuft of WI-51), mid-green-gold so the season tints still work, under the field's budget.
 - **Slot:** `assets/models/buildings/field.glb`
 - **What:** a crop plot of 14 × 10 m, origin at the centre. Ground-hugging: the code drapes the placeholder over uneven terrain, so keep the art low and let the soil be a texture. Put the crops in a child node named `Crops`: the game hides it while a burnt field lies fallow.
 - **Budget:** see the bible (field row).
@@ -462,6 +481,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 
 ### WI-33 · Hut redesign
 - **Status:** done (three approved roof variants, lamplight and wind-driven hearth smoke)
+- **Close-up review (2026-12-12, Claude):** the curved roof leaves each gable end open above the side wall, so you look straight down onto the dark interior floor, and by day it showed as a black triangle under the eaves. The game now draws the "Unlit floor and hearth" material and the glow cards in a dim shaded brown by day. Asked for: close each gable with a clay or woven-reed infill up to the roof's underside, with a small smoke vent if wanted (glow card behind it), so the gap reads as wall rather than a hole.
 - **Approved concepts:** Magpie approved A, B and C on 2026-12-11. [Day, night and reference views](docs/art/house_v2/README.md).
 - **Asked for by Magpie (2026-12-11):** the huts need a full redesign: new design, model, textures, shaders and effects. At night they must show life inside, with lamplight visible through windows and holes and smoke rising from chimneys (here, smoke holes or chimneys in the village's style). This replaces the WI-09 house.
 - **Slots:**
@@ -825,7 +845,8 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Proposals welcome:** a `heap` model it leaves behind, or a one-shot effect for it falling apart (`assets/effects/abomination_collapse.tscn`), or a few variants (different parts sewn on) as `variant_0`… sibling nodes. Say so here and they will be wired in.
 
 ### WI-56 · Fidelity upgrade of the finished art
-- **Status:** reopened by Magpie on 2026-12-12 after inspecting the playable village at close zoom. The worn thatch, earthen walls and seasonal millet have a replacement pass. Character and hand fidelity remain open. Compare with the approved concept frames and the [gameplay captures](docs/art/fidelity_2004/README.md).
+- **Status:** reopened (Magpie, 2026-12-12: the rebuilt art falls well short of the bar and looks worse than the placeholders it replaced; Sol/Astra is reworking it, and Claude merges and wires in each batch). Every item below is held to the restated bar and the check before delivering, in the general specs above. Earlier deliveries: approved day and night frames; rebuilt hands, villagers, three huts, both tree crowns, all six terrain sets, temple, shrine, village buildings and props; updated miracle and weather flipbooks.
+- **Close-up review (2026-12-12, Claude):** the hand, villager and champion rebuilds were exported broken (WI-76) and are back on stand-ins. Every other WI-56 model was checked from two sides at close range and renders whole.
 - **Gameplay camera review (2026-12-11, Claude):** merged into `main` and checked from the game's camera at 18, 52 and 84 m. Huts, temple, buildings, trees, terrain (with its AO maps), villagers and the hand read well and hold the approved frames' palette. One regression: the grass (WI-51, reopened above). The camera-review CI workflow on `art/wi56-camera-review` was not merged; screenshots are taken locally with `tools/screenshot.gd`.
 - **Asked for by Magpie (2026-12-11):** aim the art at the best PC games of 2003 and 2004, "so much improved over what we have right now" (bible, "Fidelity and budgets"; the general specs above). The finished items were made for the earlier, faceted target, so each is rebuilt to the new one at its existing slot. Slots, origins, sizes, node names, hooks and clip names stay exactly as their items specify, so the game picks up each replacement with no code change.
 - **Order of work** (concept frames first, then what the player looks at most; replace each file when it is ready, and note it here):
@@ -1008,7 +1029,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-70 · Interface: portraits, animated icons and a hand-made frame
-- **Status:** done (17 miracle flipbooks, 24 model portraits, eight frame textures and curse and ceremony icons)
+- **Status:** done (17 miracle flipbooks, 24 model portraits, eight frame textures and curse and ceremony icons; wired in by roadmap 66. The display font is still open)
 - **Asked for by Magpie (2026-12-11):** a major UI pass: an interface that scales with the resolution, portraits of the structures in the build menu, and cooler miracle icons with subtle animations (roadmap step 66; design, "Controls"; bible log). Each slot below has a placeholder in code, so the art can arrive a piece at a time, in any order.
 - **Order of work:** the miracle icons first (the player looks at the bar all game), then the build portraits, then the interface frame, then the curse and ceremony icons.
 - **Resolution:** the interface is laid out for **1600 × 900** and scaled to the window, from 1280 × 720 up to 3840 × 2160, with a UI scale option of 75% to 150% on top. So paint everything at **2×** the size it is shown at 1600 × 900 (the sizes below are already 2×), and keep strokes and outlines thick enough to survive being shown at half that.
@@ -1030,6 +1051,10 @@ Each item below has a slot path: when the file appears at that path, the game us
   - Keep them flat-lit (the game adds no lighting), with the light kept out of the painting, and nothing glossy, chrome or sci-fi.
 - **Font (proposal):** a display font for headings and the feed (`assets/ui/fonts/display.ttf`), an open-licence font with a hand-cut, slightly crooked look that reads at 16 px, listed in a credits file. Propose one here; the body text stays plain for legibility.
 - **Curse and ceremony icons (`assets/ui/curses/<name>.png`, `assets/ui/ceremonies/<name>.png`):** the proposal under WI-44, now wanted. Curses: `barrenness`, `ill_luck`, `madness` (one family with their marks, WI-41). Ceremonies: one per entry in the ceremony menu (Feast of Fear, Blood Night, Anoint a Prophet; named in snake case). Same spec as the miracle icons, sheets optional.
+- **How the game uses them (roadmap 66):**
+  - The frame: `panel.png` and the button states are drawn as nine-slices at **half** their painted size (`UiTheme.NineBox`), so a 48 px painted border shows as 24 px. `tooltip.png` and `divider.png` likewise. `badge.png` is the miracle bar's rim (wired in by the QA pass): the game draws it under each icon, dimmed when the miracle can't be paid for, with a thin line of the miracle's colour inside the rim.
+  - Portraits: shown at 128 × 96 in the build menu's detail pane and 64 × 48 on each button. The placeholder renders lack the island's sky and grass, so a painted portrait will look richer than its neighbours until all have arrived.
+  - Season marks (WI-74) and title badges (WI-75) are white glyphs the game tints (the seasons in their own colours, the titles in a pale gold, or dried red on the chronicle's barkcloth); full-colour art is drawn untinted. The same holds for the curse and ceremony icons.
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-71 · The island's look: bushes, high cloud, rain, wind and heat
@@ -1086,8 +1111,8 @@ Each item below has a slot path: when the file appears at that path, the game us
   - `Crops_stubble`: the hungry months: cut stubble in rows, dry and pale, a scatter of chaff and a few gleaned heads, the soil showing through. Shown in the hungry months in place of `Crops`.
   - With either present the game shows it as it is (no tint) in its season; without them it tints `Crops` (green in the rains, gold at harvest, straw in the dry, grey-brown in the hungry months) and squashes it to 30% for stubble. So paint `Crops` itself as young, green-gold millet that reads well tinted either way, and keep it a standard material.
   - Hidden while the field lies burnt and fallow, like `Crops`.
-- **Dry grass layer (proposal, WI-04):** a seventh terrain set, `assets/textures/terrain/dry_grass_albedo.png` with its `_normal`, `_roughness` and `_ao` maps (same size and painting as the grass set): sun-bleached savanna grass, straw and dust, bare patches. The game would blend it over the grass layers by the season instead of tinting them. Say so here when it exists and it will be wired in.
-- **Trees through the year (proposal, WI-02):** the broadleaf could drop some leaves in the dry and the hungry months. A `leaves_dry…` set of meshes in `tree_broadleaf.glb` (thinner, browner crowns, named like the `leaves…` meshes so fire still finds them) would be shown in those seasons in place of the green crown; or a `tree_broadleaf_dry.glb`. The pines stay as they are. Say so here and it will be wired in.
+- **Dry grass layer (proposal, WI-04):** a seventh terrain set, `assets/textures/terrain/dry_grass_albedo.png` with its `_normal`, `_roughness` and `_ao` maps (same size and painting as the grass set): sun-bleached savanna grass, straw and dust, bare patches. In and wired in (QA pass): the game blends it over the grass layers by the season (a little at harvest, mostly in the dry and hungry months) as a seventh layer of the terrain's arrays, and tints only lightly over it.
+- **Trees through the year (proposal, WI-02):** the broadleaf could drop some leaves in the dry and the hungry months. A `leaves_dry…` set of meshes in `tree_broadleaf.glb` (thinner, browner crowns, named like the `leaves…` meshes so fire still finds them) would be shown in those seasons in place of the green crown; or a `tree_broadleaf_dry.glb`. The pines stay as they are. In and wired in (QA pass): `tree_broadleaf_dry.glb`'s `leaves…` meshes stand in for the green ones by name in the dry and hungry months.
 - **Season marks (proposal, WI-70):** four small glyphs for the HUD's season, `assets/ui/seasons/rains.png`, `harvest.png`, `dry.png`, `hungry.png`, 64 × 64 white on transparent with a dark outline, in the scratchy family of the curse marks (WI-41): rain falling on a sprout; a bowed head of millet; a cracked sun; an empty bowl. The interface pass (roadmap 66) will set them beside the day and the year.
 - **Fidelity:** the 2003–2004 target in the general specs.
 
@@ -1102,5 +1127,13 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Title badges (proposal, for WI-70):** six small glyphs for the titles, `assets/ui/titles/<key>.png` with keys `thrown`, `plague`, `last`, `pit`, `champion`, `prophet`, 64 × 64 white on transparent with a dark outline, in the curse marks' family (WI-41): a figure tumbling through three arcs; a cracked bowl with a sprout through it; a house with one lit doorway; a hand reaching out of a black hole; a spear crossed over a ring; a staff with an eye. The interface pass (roadmap 66) will show them beside a titled villager's name in the inspector and in the chronicle.
 - **Fidelity:** the 2003–2004 target in the general specs.
 
+### WI-76 · Rebuild the hand, villager and champion meshes (broken export)
+- **Status:** open (urgent: the game is running on stand-ins)
+- **Found in the QA pass (2026-12-12, Claude; Magpie saw it first at the closest zoom):** the WI-56 rebuilds of `god_hand.glb`, `villager.glb` and `champion.glb` were exported broken. Their skin meshes are not closed surfaces: each triangle, or small group of triangles, is a separate, shrunken plate with gaps between them (about half of all edges are open, where the older models have under 5%). The baked atlases (`god_hand_albedo.jpg`, `villager_villager_pigment.png`, `champion_villager_pigment.png` and their relief, roughness and occlusion maps) hold one small oval per plate on black, so a third of every triangle samples the black. In the game the hand looks like purple scales with grass showing through, and the villagers look black with orange or green blotches.
+- **What the game uses until this is done:**
+  - `god_hand.glb`: the earlier hand (commit 3d9ee3f), with its `curl` clip and `god_hand_hand_*` / `god_hand_claw_*` textures.
+  - `villager.glb` and `champion.glb`: the current files, with every clip, rig, tool and mesh kept, but the `Island villager` body swapped for the earlier closed body (commit 73e22a5) and its `skin` and `cloth` materials. Its rig and bind pose are identical.
+- **What's asked:** re-export the three bodies as closed, welded meshes (no split or shrunken faces), with a properly unwrapped 1024² (2048² for the hand) atlas whose islands fill their triangles, baked again. Keep every node, material, bone and clip name. Check each export before committing: render it close at the nearest zoom (`tools/screenshot.gd`, or open the `.glb` in Godot or Blender with backface culling on). No background should show through, and no black should show in the albedo between islands.
+
 ### Coming later (not ready yet)
-Further miracle effects and the rest of the interface art (menus, panels, the end screen). Each gets a work item with a slot and specs once its system exists in code.
+Further miracle effects. Each gets a work item with a slot and specs once its system exists in code.

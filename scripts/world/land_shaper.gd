@@ -4,8 +4,9 @@ extends Node
 ## earth (Hellfire's craters now; a volcano or a sinking later). Each
 ## shaping is a smooth dome or bowl that grows over a few seconds, applied a
 ## little at a time to the low-resolution heightmap (one height every two
-## metres). Everything on the land follows it: people, trees, graves and
-## corpses ride the ground; boulders and rubble wake and settle; buildings
+## metres). Everything on the land follows it: people, beasts, trees,
+## graves, caves and corpses ride the ground; boulders, rubble and fallen
+## trees wake and settle; buildings (stores too)
 ## rise or sink with it, crack where it heaves unevenly beneath them, and
 ## go under if it drops into the sea; fields are laid over the new ground.
 
@@ -80,21 +81,53 @@ func _apply(center: Vector3, radius: float, rise: float) -> void:
 	var before := {}
 	for building in _buildings_in(area):
 		before[building] = _corners(building)
+	# The hanged and those on an altar's slab go with what holds them up,
+	# not down onto the ground (looked at before anything moves: a gibbet
+	# lets go of a body that is no longer at the rope's end).
+	var gibbets := {}  # Villager -> the gibbet they hang from
+	for node in get_tree().get_nodes_in_group("gibbets"):
+		var gibbet := node as Gibbet
+		if gibbet and gibbet.is_occupied():
+			gibbets[gibbet.body] = gibbet
+	var altars: Array[Altar] = []
+	for node in get_tree().get_nodes_in_group("altars"):
+		var altar := node as Altar
+		if altar and altar.is_busy():
+			altars.append(altar)
 	terrain.reshape(center, radius, rise)
 	for building: Node3D in before:
 		_move_building(building, before[building])
 	for group: StringName in [&"villagers", &"corpses"]:
 		for node in get_tree().get_nodes_in_group(group):
 			var v := node as Villager
-			if v and _inside(area, v.global_position) and v.state not in [Villager.State.HELD, Villager.State.AIRBORNE]:
+			if v == null or not _inside(area, v.global_position) or v.state in [Villager.State.HELD, Villager.State.AIRBORNE]:
+				continue
+			if gibbets.has(v):
+				var gibbet: Gibbet = gibbets[v]
+				if is_instance_valid(gibbet):
+					v.global_position = gibbet.feet_point()
+				continue
+			var on_slab := false
+			for altar in altars:
+				if is_instance_valid(altar) and altar.has_victim(v):
+					v.global_position = altar.slab_point()
+					on_slab = true
+					break
+			if not on_slab:
 				v.global_position.y = terrain.height_at(v.global_position.x, v.global_position.z)
-	for group: StringName in [&"trees", &"graves"]:
+	# Standing trees, graves, bear caves and the beasts on their feet ride
+	# the ground; anything lying loose under physics (a fallen tree, a
+	# thrown goat) is woken and lifted.
+	for group: StringName in [&"trees", &"graves", &"bear_caves", &"goats", &"bears", &"abominations"]:
 		for node in get_tree().get_nodes_in_group(group):
 			var thing := node as Node3D
 			if thing == null or not _inside(area, thing.global_position):
 				continue
-			var tree_prop := thing as TreeProp
-			if tree_prop and not tree_prop.rooted:
+			var loose := thing as Grabbable
+			if loose and loose.is_held:
+				continue
+			if loose and not loose.freeze:
+				_wake_and_lift(loose, 0.7 if loose is TreeProp else 0.3)
 				continue
 			thing.global_position.y = terrain.height_at(thing.global_position.x, thing.global_position.z)
 	for group: StringName in [&"boulders", &"debris"]:
@@ -102,15 +135,19 @@ func _apply(center: Vector3, radius: float, rise: float) -> void:
 			var body := node as RigidBody3D
 			if body == null or not _inside(area, body.global_position):
 				continue
-			body.sleeping = false
-			# Rising ground lifts what lies on it rather than swallowing it.
-			var ground := terrain.height_at(body.global_position.x, body.global_position.z)
-			var lift := 0.3
 			var boulder := body as Boulder
-			if boulder:
-				lift = boulder.current_radius() * 0.6
-			if body.global_position.y < ground + lift:
-				body.global_position.y = ground + lift
+			_wake_and_lift(body, boulder.current_radius() * 0.6 if boulder else 0.3)
+
+
+## Wakes [param body] (a sleeping body never notices the ground move under
+## it) and lifts it to [param lift] over the ground if the ground has
+## risen through it: rising ground lifts what lies on it rather than
+## swallowing it.
+func _wake_and_lift(body: RigidBody3D, lift: float) -> void:
+	body.sleeping = false
+	var ground := terrain.height_at(body.global_position.x, body.global_position.z)
+	if body.global_position.y < ground + lift:
+		body.global_position.y = ground + lift
 
 
 func _move_building(building: Node3D, was: PackedFloat32Array) -> void:
@@ -177,6 +214,9 @@ func _buildings_in(area: Rect2) -> Array[Node3D]:
 		for building in village.buildings:
 			if is_instance_valid(building) and not building.is_queued_for_deletion() and _touches(area, building):
 				out.append(building)
+		for store in village.stores:
+			if is_instance_valid(store) and not store.is_queued_for_deletion() and _touches(area, store):
+				out.append(store)
 		for site in village.sites:
 			if is_instance_valid(site) and not site.is_queued_for_deletion() and _touches(area, site):
 				out.append(site)

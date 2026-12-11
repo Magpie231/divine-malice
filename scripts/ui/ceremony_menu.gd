@@ -3,7 +3,7 @@ extends Node
 ## The ceremony menu (C): lists the ceremonies the god can order (see
 ## Ceremony), with their price and what they do, dimmed with the reason
 ## when one can't be held now. 1, 2 … holds one; C, Esc or a right click
-## puts the menu away.
+## puts the menu away. Each line has the ceremony's icon (UiIcons, WI-70).
 
 const TEXT_COLOR := Color(0.92, 0.88, 0.84)
 const DIM_COLOR := Color(0.55, 0.52, 0.50)
@@ -17,7 +17,9 @@ var _reasons: Array[Label] = []
 
 
 func _ready() -> void:
+	add_to_group(BuildPlacer.BAR_MENUS)
 	var layer := CanvasLayer.new()
+	layer.layer = 5  # Over the HUD.
 	add_child(layer)
 	_menu = PanelContainer.new()
 	_menu.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
@@ -28,16 +30,20 @@ func _ready() -> void:
 	layer.add_child(_menu)
 	var box := VBoxContainer.new()
 	_menu.add_child(box)
-	var title := Label.new()
-	title.text = "Ceremonies"
-	title.add_theme_font_size_override("font_size", 18)
-	box.add_child(title)
+	box.add_child(UiTheme.heading("Ceremonies", 20))
 	for k: int in Ceremony.MENU.size():
 		var kind: Ceremony.Kind = Ceremony.MENU[k]
 		var button := Button.new()
 		button.text = "%d   %s   (%s): %s" % [k + 1, Ceremony.display_name(kind), Ceremony.cost_text(kind), Ceremony.summary(kind)]
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.focus_mode = Control.FOCUS_NONE
+		button.icon = UiIcons.ceremony(kind)
+		button.expand_icon = false  # icon_max_width scales it; expanding lets a long line squeeze it out
+		button.custom_minimum_size = Vector2(0, 48)
+		button.add_theme_constant_override("icon_max_width", 36)
+		var tint := UiIcons.tint("ceremony/%d" % kind, UiIcons.CEREMONY_COLORS[kind])
+		for state: String in ["icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_focus_color"]:
+			button.add_theme_color_override(state, tint)
 		button.pressed.connect(choose.bind(kind))
 		box.add_child(button)
 		_buttons.append(button)
@@ -49,6 +55,7 @@ func _ready() -> void:
 
 
 func open_menu() -> void:
+	BuildPlacer.close_bar_menus(get_tree())
 	menu_open = true
 	_menu.visible = true
 	_refresh()

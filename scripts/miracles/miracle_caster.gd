@@ -58,6 +58,7 @@ func _ready() -> void:
 	_bar.picked.connect(select)
 	layer.add_child(_bar)
 	_hint = Label.new()
+	_hint.theme_type_variation = &"FeedLabel"
 	_hint.add_theme_font_size_override("font_size", 15)
 	_hint.add_theme_color_override("font_color", TEXT_COLOR)
 	_hint.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.8))
@@ -253,6 +254,7 @@ func cast(point: Vector3) -> Variant:
 	if MiracleDefs.cast_style(kind) == MiracleDefs.Cast.DRAG:
 		return null  # Wind and earthquakes need a direction: see cast_drag.
 	settlement.spend_belief(cost_at(point))
+	_flourish(kind)
 	match kind:
 		MiracleDefs.Kind.FIREBALL:
 			Sound.play(&"fireball", god_hand.hold_point() if god_hand else point)
@@ -291,7 +293,7 @@ func cast(point: Vector3) -> Variant:
 			Weather.current.fog_bank()
 			return true
 		MiracleDefs.Kind.COLD_SNAP:
-			Weather.current.cold_snap()
+			Weather.current.cold_snap(Balance.COLD_TIME, true)
 			Sound.play(&"freeze", point)
 			return true
 		MiracleDefs.Kind.PESTILENCE:
@@ -372,6 +374,7 @@ func cast_quake(from: Vector3, to: Vector3) -> Earthquake:
 		Events.say(Quips.quake_needs_drag())
 		return null
 	settlement.spend_belief(cost_at(from))
+	_flourish(MiracleDefs.Kind.EARTHQUAKE)
 	settlement.spend_souls(MiracleDefs.harvest(MiracleDefs.Kind.EARTHQUAKE))
 	_refresh_bar()
 	var quake := Earthquake.create(from, to, settlement.terrain, _rng.randi())
@@ -392,6 +395,7 @@ func cast_wind(from: Vector3, to: Vector3) -> bool:
 		Events.say(Quips.wind_needs_drag())
 		return false
 	settlement.spend_belief(cost_at(from))
+	_flourish(MiracleDefs.Kind.WIND)
 	_refresh_bar()
 	var strength := clampf(drag.length() * 0.4, Balance.GUST_MIN, Balance.GUST_MAX)
 	Weather.current.gust(drag, strength)
@@ -404,6 +408,8 @@ func _world() -> Node:
 
 func _process(delta: float) -> void:
 	_refresh_bar()
+	if (_took_primary or _striking or _dragging) and not Input.is_action_pressed("hand_primary"):
+		_lost_release()
 	if selected < 0:
 		return
 	if build_placer and (build_placer.placing or build_placer.menu_open):
@@ -428,6 +434,17 @@ func _process(delta: float) -> void:
 			_strike_timer = Balance.LIGHTNING_REPEAT
 			if cast(god_hand.pointer if god_hand else Vector3.ZERO) == null:
 				_striking = false
+
+
+## The button came up where the caster never heard it (released while the
+## game was paused or a menu was open, or the window lost focus): stop
+## striking, and drop a drag uncast rather than cast it somewhere unseen.
+func _lost_release() -> void:
+	_took_primary = false
+	_striking = false
+	if _dragging:
+		_dragging = false
+		_arrow.visible = false
 
 
 ## Shows the miracle in hand aimed at [param point]: its reach as a ring
@@ -478,6 +495,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("hand_primary"):
 		if god_hand and god_hand.held:
 			return  # Already holding something: let the hand deal with it.
+		if god_hand and god_hand.pointer_in_sky:
+			return  # Nowhere to cast: let the hand grab the sky instead.
 		var kind: MiracleDefs.Kind = MiracleDefs.PICK[selected]
 		var point: Vector3 = god_hand.pointer if god_hand else Vector3.ZERO
 		var style := MiracleDefs.cast_style(kind)
@@ -524,6 +543,12 @@ static func key_label(k: int) -> String:
 				var code := key.keycode if key.keycode != KEY_NONE else key.physical_keycode
 				return KEY_NAMES.get(code, OS.get_keycode_string(code))
 	return str(k + 1)
+
+
+## The bar's flourish on the badge of a miracle just cast.
+func _flourish(kind: MiracleDefs.Kind) -> void:
+	if _bar:
+		_bar.flourish(kind)
 
 
 func _refresh_bar() -> void:

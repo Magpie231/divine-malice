@@ -1,6 +1,9 @@
 extends CanvasLayer
-## Prototype interface: resource bar, selection panel, message feed and help.
-## Placeholder look until the interface gets proper art (see AGENTS.md).
+## The HUD: the village's figures (top centre), the day, season and weather
+## with the season's mark (top right), the selection with a titled
+## villager's badge (bottom left), the message feed (bottom right), the
+## help and the verdict. Each sits in a panel of the interface's one look
+## (UiTheme, roadmap 66), laid out for 1600 × 900 and scaled to the window.
 
 const HELP := """DIVINE MALICE (prototype)
 Left mouse: grab / throw · drag the land · double-click to fly
@@ -51,8 +54,17 @@ const TEXT_COLOR := Color(0.96, 0.92, 0.86)
 @export var command_hand: CommandHand
 
 var _help: Label
+var _help_panel: PanelContainer
+## The small note standing in for the help while it is hidden.
+var _help_hint: PanelContainer
 var _resources: Label
+var _resources_panel: PanelContainer
+var _sky: Label
+var _sky_panel: PanelContainer
+var _season_mark: TextureRect
 var _selection: Label
+var _selection_panel: PanelContainer
+var _title_badge: TextureRect
 var _feed: VBoxContainer
 var _messages: Array[Dictionary] = []  # {label, age}
 var _clock: Label
@@ -69,26 +81,58 @@ var _abomination_key := ""
 
 
 func _ready() -> void:
-	_help = _label(HELP, 14)
-	_help.position = Vector2(16, 128)  # Below the buttons.
-	add_child(_help)
+	_help_panel = _panel("HelpPanel")
+	_help_panel.position = Vector2(12, 128)  # Below the buttons.
+	# In two columns, split where the miracles begin, so it stays clear of
+	# the bar.
+	var lines := HELP.split("\n")
+	var split := floori(lines.size() * 0.5)
+	for k: int in lines.size():
+		if lines[k].begins_with("1 to 9"):
+			split = k
+	var columns := HBoxContainer.new()
+	columns.add_theme_constant_override("separation", 22)
+	_help_panel.add_child(columns)
+	_help = _label("\n".join(lines.slice(0, split)), 13)
+	_help.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	columns.add_child(_help)
+	var more := _label("\n".join(lines.slice(split)), 13)
+	more.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	columns.add_child(more)
 
-	_resources = _label("", 22)
-	_resources.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_resources_panel = _panel("ResourcesPanel")
+	_resources = _label("", 19)
 	_resources.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_resources.position.y = 10
-	add_child(_resources)
+	_resources_panel.add_child(_resources)
 
+	_sky_panel = _panel("SkyPanel")
+	var sky_row := HBoxContainer.new()
+	sky_row.add_theme_constant_override("separation", 10)
+	_sky_panel.add_child(sky_row)
+	_season_mark = _icon_rect(Vector2(34, 34))
+	sky_row.add_child(_season_mark)
+	var sky_words := VBoxContainer.new()
+	sky_words.add_theme_constant_override("separation", 0)
+	sky_words.alignment = BoxContainer.ALIGNMENT_CENTER
+	sky_row.add_child(sky_words)
+	_sky = _label("", 16)
+	_sky.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	sky_words.add_child(_sky)
+
+	_selection_panel = _panel("SelectionPanel")
+	var selection_row := HBoxContainer.new()
+	selection_row.add_theme_constant_override("separation", 10)
+	_selection_panel.add_child(selection_row)
+	_title_badge = _icon_rect(Vector2(40, 40))
+	selection_row.add_child(_title_badge)
 	_selection = _label("", 16)
-	_selection.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	_selection.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_selection.position += Vector2(16, -104)  # Above the miracle bar.
-	add_child(_selection)
+	selection_row.add_child(_selection)
 
 	_feed = VBoxContainer.new()
 	_feed.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	_feed.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_feed.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_feed.add_theme_constant_override("separation", 4)
 	_feed.position += Vector2(-16, -132)  # Above the miracle bar and its hint.
 	_feed.alignment = BoxContainer.ALIGNMENT_END
 	add_child(_feed)
@@ -101,24 +145,40 @@ func _ready() -> void:
 	_abominations.pressed.connect(_on_abominations_pressed)
 	_abominations.visible = false
 
-	_clock = _label("", 18)
-	_clock.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	_clock.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_clock = _label("", 16)
 	_clock.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_clock.position += Vector2(-16, 12)
-	add_child(_clock)
+	_clock.add_theme_color_override("font_color", UiTheme.RED.lightened(0.3))
+	sky_words.add_child(_clock)
 
 	_verdict = ColorRect.new()
 	_verdict.color = Color(0.05, 0.02, 0.03, 0.72)
 	_verdict.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_verdict.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_verdict.visible = false
+	var verdict_center := CenterContainer.new()
+	verdict_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	verdict_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_verdict.add_child(verdict_center)
+	var verdict_panel := PanelContainer.new()
+	verdict_panel.name = "VerdictPanel"
+	verdict_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	verdict_center.add_child(verdict_panel)
 	_verdict_text = _label("", 22)
-	_verdict_text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_verdict_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_verdict_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_verdict.add_child(_verdict_text)
+	_verdict_text.custom_minimum_size = Vector2(640, 0)
+	_verdict_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	verdict_panel.add_child(_verdict_text)
 	add_child(_verdict)
+
+	# The help starts folded away behind a small note, so the island shows;
+	# when it is open it sits over the feed.
+	_help_hint = _panel("HelpHint")
+	_help_hint.position = _help_panel.position
+	_help_hint.add_child(_label("H: the controls", 13))
+	_help_panel.move_to_front()
+	_verdict.move_to_front()
+	show_help(false)
 
 	# The interface keeps working while the game is paused.
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -165,15 +225,7 @@ func _process(delta: float) -> void:
 		var sick := settlement.sick_count()
 		if sick > 0:
 			text += "     Sick %d" % sick
-		var sky_line: Array[String] = []
-		if DayNight.current:
-			sky_line.append(DayNight.current.describe())
-		if Seasons.current:
-			sky_line.append(Seasons.current.describe())
-		if Weather.current and is_instance_valid(settlement.storehouse):
-			sky_line.append(Weather.current.describe(settlement.storehouse.global_position))
-		if not sky_line.is_empty():
-			text += "\n" + "     ".join(sky_line)
+		_update_sky()
 		for node in get_tree().get_nodes_in_group("rivals"):
 			var rival := node as Settlement
 			if not rival.is_converted:
@@ -191,13 +243,17 @@ func _process(delta: float) -> void:
 			var left := ceili(succession.lull)
 			text += "\nSails on the horizon: another good god lands in %d:%02d" % [left / 60, left % 60]
 		_resources.text = text
-		_resources.size.x = 0  # Let it re-fit, then re-centre.
-		_resources.position.x = (get_viewport().get_visible_rect().size.x - _resources.size.x) * 0.5
+	_resources_panel.visible = settlement != null
 	_selection.text = _selection_text()
+	_update_title_badge()
+	_selection_panel.visible = _selection.text != ""
 	_update_idle()
 	_update_arms()
 	_update_abominations()
 	_clock.text = _clock_text()
+	_clock.visible = _clock.text != ""
+	_sky_panel.visible = _sky.text != "" or _clock.visible
+	_layout()
 	for k: int in range(_messages.size() - 1, -1, -1):
 		var m := _messages[k]
 		m.age += delta
@@ -210,13 +266,26 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_help"):
-		_help.visible = not _help.visible
+		show_help(not _help_panel.visible)
+
+
+## Whether the verdict is on screen (the game is over and it hasn't been put
+## away with Esc).
+func verdict_showing() -> bool:
+	return _verdict != null and _verdict.visible
+
+
+## Opens or folds away the help.
+func show_help(open: bool) -> void:
+	_help_panel.visible = open
+	_help_hint.visible = not open and not _verdict.visible
 
 
 func _input(event: InputEvent) -> void:
 	# Esc on the verdict dismisses it before anything else hears the key.
 	if _verdict.visible and event.is_action_pressed("clear_selection"):
 		_verdict.visible = false
+		show_help(false)
 		get_viewport().set_input_as_handled()
 
 
@@ -233,7 +302,7 @@ func _on_game_ended(won: bool) -> void:
 	_verdict_text.text = "%s\n\n%s\n\nEnter: start again     Esc: keep playing" % [
 		title, game.summary()]
 	_verdict.visible = true
-	_help.visible = false
+	show_help(false)
 
 
 func _clock_text() -> String:
@@ -261,30 +330,77 @@ func _update_idle() -> void:
 
 
 ## A small rounded badge button at the top left, near-black with the god's
-## red edge, in the miracle bar's family.
+## red edge, in the miracle bar's family (the theme's BadgeButton).
 func _badge_button(button_name: String, at: Vector2, tip: String) -> Button:
 	var button := Button.new()
 	button.name = button_name
 	button.focus_mode = Control.FOCUS_NONE
 	button.position = at
 	button.tooltip_text = tip
-	button.add_theme_font_size_override("font_size", 16)
-	for state: String in ["normal", "hover", "pressed", "disabled"]:
-		var box := StyleBoxFlat.new()
-		box.bg_color = Color(0.07, 0.05, 0.06, 0.82 if state != "hover" else 0.95)
-		box.border_color = Color(0.95, 0.20, 0.30, 0.9 if state != "disabled" else 0.3)
-		box.set_border_width_all(2)
-		box.set_corner_radius_all(14)
-		box.content_margin_left = 12
-		box.content_margin_right = 12
-		box.content_margin_top = 4
-		box.content_margin_bottom = 4
-		button.add_theme_stylebox_override(state, box)
-	button.add_theme_color_override("font_color", TEXT_COLOR)
-	button.add_theme_color_override("font_hover_color", Color(1, 1, 1))
-	button.add_theme_color_override("font_disabled_color", Color(0.6, 0.57, 0.53))
+	button.theme_type_variation = &"BadgeButton"
 	add_child(button)
 	return button
+
+
+## A HUD panel (the theme's HudPanel) that sizes itself to what it holds.
+func _panel(panel_name: String) -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.name = panel_name
+	panel.theme_type_variation = &"HudPanel"
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(panel)
+	return panel
+
+
+func _icon_rect(at_size: Vector2) -> TextureRect:
+	var rect := TextureRect.new()
+	rect.custom_minimum_size = at_size
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rect.visible = false
+	return rect
+
+
+## The day, the season (with its mark) and the weather at home.
+func _update_sky() -> void:
+	var sky_line: Array[String] = []
+	if DayNight.current:
+		sky_line.append(DayNight.current.describe())
+	if Seasons.current:
+		sky_line.append(Seasons.current.describe())
+		var season := int(Seasons.current.season())
+		_season_mark.texture = UiIcons.season(season)
+		_season_mark.modulate = UiIcons.tint("season/%d" % season, UiIcons.SEASON_COLORS[season])
+		_season_mark.tooltip_text = Seasons.NAMES[season]
+	_season_mark.visible = Seasons.current != null
+	if Weather.current and settlement and is_instance_valid(settlement.storehouse):
+		sky_line.append(Weather.current.describe(settlement.storehouse.global_position))
+	_sky.text = "\n".join(sky_line)
+
+
+## The badge of the one selected villager's title, if they have one.
+func _update_title_badge() -> void:
+	var key := ""
+	if command_hand and command_hand.selection.size() == 1 and is_instance_valid(command_hand.selection[0]):
+		key = str(command_hand.selection[0].get("title_key"))
+	var badge := UiIcons.title(key) if key != "" and key != "<null>" else null
+	_title_badge.texture = badge
+	_title_badge.visible = badge != null
+	if badge:
+		_title_badge.modulate = UiIcons.tint("title/" + key, UiIcons.TITLE_COLOR)
+		_title_badge.tooltip_text = str(Chronicle.TITLES.get(key, ""))
+
+
+## Places the panels on the visible rect (which grows past 1600 × 900 on a
+## wider window, or with a smaller interface size).
+func _layout() -> void:
+	var view := get_viewport().get_visible_rect().size
+	for panel: PanelContainer in [_resources_panel, _sky_panel, _selection_panel, _help_panel]:
+		panel.reset_size()
+	_resources_panel.position = Vector2(roundf((view.x - _resources_panel.size.x) * 0.5), 8.0)
+	_sky_panel.position = Vector2(view.x - _sky_panel.size.x - 12.0, 10.0)
+	_selection_panel.position = Vector2(12.0, view.y - 104.0 - _selection_panel.size.y)
 
 
 ## Keeps the call-to-arms button's count of idle men up to date.
@@ -363,7 +479,9 @@ func _selection_text() -> String:
 
 func _on_message(text: String) -> void:
 	var label := _label(text, 16)
+	label.theme_type_variation = &"FeedLabel"
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	label.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_feed.add_child(label)
 	_messages.append({"label": label, "age": 0.0})
 	while _messages.size() > MAX_MESSAGES:

@@ -348,9 +348,13 @@ func _hope_shield() -> float:
 	return 1.0 - average_hope() * Balance.HOPE_AWE_SHIELD
 
 
-## Whether a good village's hope has given out, so awe can take it.
+## Whether a good village's hope has given out, so awe can take it. Once
+## broken it stays broken until hope rallies past HOPE_HOLDS + HOPE_RALLY
+## (kept by _watch_hope).
 func hope_broken() -> bool:
-	return average_hope() < Balance.HOPE_HOLDS
+	if _hope_broken == -1:
+		return average_hope() < Balance.HOPE_HOLDS
+	return _hope_broken == 1
 
 
 ## Lifts [param villager]'s hope by [param amount] (a blessing, a cure, a
@@ -403,9 +407,10 @@ func _feel(villager: Villager, delta: float) -> void:
 ## despair and hope eat it. At its height they turn zealot.
 func _devote(villager: Villager, delta: float) -> void:
 	if good and not is_converted:
-		villager.awe = 0.0
-		villager.devotion = 0.0
-		villager.zealot = false
+		if villager.spy_for == null:  # The god's spy keeps their faith, hidden.
+			villager.awe = 0.0
+			villager.devotion = 0.0
+			villager.zealot = false
 		return
 	villager.awe = maxf(villager.awe - Balance.AWE_FADE * delta, 0.0)
 	var grip := minf(villager.awe, villager.fear)
@@ -1039,6 +1044,16 @@ func take_resource(kind: String, amount: int) -> int:
 		stock[kind] -= got
 		stock_changed.emit(kind, stock[kind])
 	return got
+
+
+## Takes [param amount] of [param kind] out of the store only if all of it
+## is there (mending a wall needs a whole bundle of wood, not the last
+## splinters). Returns whether it did.
+func take_all(kind: String, amount: int) -> bool:
+	if stock.get(kind, 0) < amount:
+		return false
+	take_resource(kind, amount)
+	return true
 
 
 ## Puts news from [param village] in the feed: a rival's news is marked
@@ -1829,6 +1844,13 @@ func absorb(other: Settlement) -> void:
 		_take_building(building, rect)
 		if building is Temple:
 			(building as Temple).set_good(false)
+		elif building is LandingCamp:
+			(building as LandingCamp).recolour(good)
+	# Its boats sail for the new owner, under the new owner's sails.
+	if Fleet.current:
+		for boat: Boat in Fleet.current.boats:
+			if is_instance_valid(boat) and boat.village == other:
+				boat.set_village(self)
 	for villager in other.villagers.duplicate():
 		adopt(villager, true)
 	# The dead too, so that whoever raises them later gets them.
@@ -2002,8 +2024,8 @@ func _riot_check(dt: float) -> void:
 		crowd.sort_custom(func(a: Villager, b: Villager) -> bool: return a.despair > b.despair)
 		for i in mini(Balance.PRISON_RIOT_TAKEN, crowd.size() - Balance.RIOT_MIN_CROWD + 1):
 			var ringleader: Villager = crowd.pop_front()
-			ringleader.march_to(jail)
-			say(Quips.marched_in(ringleader.villager_name, "riot"))
+			if ringleader.march_to(jail):
+				say(Quips.marched_in(ringleader.villager_name, "riot"))
 	var joined := 0
 	for villager in crowd:
 		if villager.join_riot(target):
@@ -2045,9 +2067,8 @@ func _desertions(dt: float) -> void:
 		if _rng.randf() < chance * dt:
 			# A village with a jailer catches its deserters at the edge of town.
 			var jail := prison_with_room()
-			if jail:
+			if jail and villager.march_to(jail):
 				say(Quips.marched_in(villager.villager_name, "desert"))
-				villager.march_to(jail)
 				continue
 			say(Quips.deserted(villager.villager_name, refuge.village_name))
 			refuge.guardian.defect(villager, false)

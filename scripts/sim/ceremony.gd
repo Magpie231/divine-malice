@@ -225,7 +225,8 @@ func step(dt: float) -> void:
 				while _kill_timer <= 0.0 and not _to_kill.is_empty():
 					_kill_timer += Balance.BLOOD_KILL_EVERY
 					var v: Villager = _to_kill.pop_front()
-					if is_instance_valid(v) and v.is_alive():
+					# One the hand snatched out of the ring is spared.
+					if is_instance_valid(v) and v.is_alive() and not v.is_held and attendees.has(v):
 						Effects.sacrifice(get_parent(), v.global_position + Vector3.UP, 0.6)
 						v.die("ritual")
 				if _to_kill.is_empty() and _kill_timer <= 0.0:
@@ -286,8 +287,15 @@ func _climax() -> void:
 			else:
 				village.say(Quips.feast_chosen(victim.villager_name))
 	else:
+		if _is_day():
+			finish(false)  # Dawn came while they walked: no red moon by day.
+			return
 		_to_kill = attendees.duplicate()
 		_kill_timer = 0.5
+
+
+static func _is_day() -> bool:
+	return DayNight.current != null and not DayNight.current.is_night()
 
 
 ## Ends it: [param completed] if it ran its course (its effects follow),
@@ -307,7 +315,10 @@ func finish(completed: bool) -> void:
 	elif completed:
 		if is_instance_valid(altar):
 			altar.discharge()
-		village.begin_blood_night()
+		if _is_day():
+			village.say(Quips.blood_night_too_late())  # The sun rose as they died.
+		else:
+			village.begin_blood_night()
 	elif village:
 		village.say(Quips.ceremony_broken(display_name(kind)))
 	for v in attendees:

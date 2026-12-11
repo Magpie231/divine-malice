@@ -196,6 +196,11 @@ func _refresh() -> void:
 	box.size = Vector3(SIZE.x * (0.9 if stage == 0 else 0.55), h, SIZE.z * (0.9 if stage == 0 else 0.55))
 	_collision.position = Vector3(0.0, h * 0.5, 0.0)
 	_place_scaffold()
+	# The damage follows the stone as it rises, and stays on the new look.
+	var structure := Structure.of(self)
+	if structure and structure.building:
+		structure.refit()
+		structure.visual_changed()
 
 
 func _place_scaffold() -> void:

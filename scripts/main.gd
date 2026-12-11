@@ -43,6 +43,11 @@ var good_gods: Array[GoodGod] = []
 var _clearings: Array[Vector3] = []
 
 
+func _enter_tree() -> void:
+	# Before the interface's controls are made, so they all wear the look.
+	UiTheme.install()
+
+
 func _ready() -> void:
 	sun.rotation_degrees = Vector3(-48.0, -35.0, 0.0)
 	var fleet := Fleet.new()
@@ -54,6 +59,7 @@ func _ready() -> void:
 		SaveGame.restore(self, data)
 		_start_systems(data.camera.home)
 		SaveGame.restore_late(data)
+		(get_node("GameMenu") as GameMenu).reset_autosave()
 		Events.say("The game is as you left it. So are they.")
 		return
 	var start := find_start_point()

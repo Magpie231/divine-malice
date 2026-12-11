@@ -84,6 +84,8 @@ var _fright := 0.0
 var _broke := false
 var _was_night := false
 var _nights := 0
+## Whether it was night when the hand took hold of the sky.
+var _night_at_grab := false
 var _lamp_timer := 0.0
 var _base_fog_color := Color(0.42, 0.42, 0.46)
 
@@ -398,6 +400,7 @@ func begin_drag(ray: Vector3) -> void:
 	_drag_angle = _arc_angle(ray)
 	_drag_hours = 0.0
 	_broke = false
+	_night_at_grab = is_night()
 	Sound.play(&"grab")
 
 
@@ -440,8 +443,19 @@ func end_drag() -> void:
 	_frighten()
 	if absf(_drag_hours) >= DRAG_REMARK_HOURS:
 		Events.say(Quips.sky_moved(_drag_hours))
-	_was_night = not is_night()
-	_check_nightfall()
+	# Only a drag that left the sky on the other side of dusk or dawn is
+	# remarked on, and only one dragged forwards brings a new night.
+	var night := is_night()
+	_was_night = night
+	if night == _night_at_grab:
+		return
+	if not night:
+		Events.say(Quips.daybreak())
+	elif _drag_hours > 0.0:
+		_nights += 1
+		Events.say(Quips.nightfall(_nights))
+	else:
+		Events.say(Quips.nightfall(maxi(_nights, 1)))
 
 
 ## Everyone awake who can see the sky takes the fright owed so far.

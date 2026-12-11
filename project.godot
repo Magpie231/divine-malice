@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Divine Malice"
 config/description="An evil god game. It's good to be feared."
-config/version="0.4.0"
+config/version="0.5.0"
 config/icon="res://icon.svg"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.5", "Forward Plus")
@@ -29,6 +29,8 @@ Music="*res://scripts/autoload/music.gd"
 
 window/size/viewport_width=1600
 window/size/viewport_height=900
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
 
 [shader_globals]
 

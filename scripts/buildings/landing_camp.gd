@@ -9,6 +9,8 @@ extends StaticBody3D
 const COLLISION_LAYER := 8
 const SIZE := Vector3(4.0, 2.4, 4.0)
 
+var _visual: Node3D
+
 
 func _ready() -> void:
 	add_to_group("landing_camps")
@@ -21,9 +23,24 @@ func _ready() -> void:
 	collision.shape = shape
 	collision.position = Vector3(-0.8, 0.8, -0.9)
 	add_child(collision)
-	var village := get_parent() as Settlement
-	add_child(make_visual(village != null and village.good))
+	var village := Settlement.owner_of(self)
+	if village == null:
+		village = get_parent() as Settlement
+	_visual = make_visual(village != null and village.good)
+	add_child(_visual)
 	Structure.attach(self, Balance.TOUGHNESS.landing)
+
+
+## Flies the colours of [param good] (its village was absorbed).
+func recolour(good: bool) -> void:
+	if _visual == null:
+		return
+	_visual.queue_free()
+	_visual = make_visual(good)
+	add_child(_visual)
+	var structure := Structure.of(self)
+	if structure:
+		structure.visual_changed()
 
 
 func footprint_radius() -> float:
@@ -65,7 +82,8 @@ func knock_down() -> void:
 ## of fire stones with charred sticks, a pennant on a pole, and stakes.
 ## [param good] whitens the pennant for the good villages.
 static func make_visual(good := false) -> Node3D:
-	var flag := VillageStyle.material(Color(1.0, 0.82, 0.38) if good else Color(0.95, 0.2, 0.3))
+	# Its own copy: the shared village material is single-sided.
+	var flag := VillageStyle.material(Color(1.0, 0.82, 0.38) if good else Color(0.95, 0.2, 0.3)).duplicate() as StandardMaterial3D
 	flag.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var custom := Assets.instance_or_null(Assets.LANDING_CAMP)
 	if custom:

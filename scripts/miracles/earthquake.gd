@@ -190,7 +190,9 @@ func jolt(power: float) -> void:
 		var village := node as Settlement
 		if village == null:
 			continue
-		for building in village.buildings.duplicate():
+		var standing: Array = village.buildings.duplicate()
+		standing.append_array(village.stores)  # The stores shake too.
+		for building in standing:
 			if not is_instance_valid(building) or building.is_queued_for_deletion():
 				continue
 			var structure := Structure.of(building)

@@ -46,6 +46,13 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	if _pressed and not Input.is_action_pressed("hand_command"):
+		# The button came up unheard (while paused or in a menu): drop the
+		# box rather than leave it drawn and waiting.
+		_pressed = false
+		_dragging = false
+		_overlay.rect = Rect2()
+		_overlay.queue_redraw()
 	var before := selection.size()
 	_prune()
 	if selection.size() != before:

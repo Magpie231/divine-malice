@@ -2,7 +2,8 @@ shader_type spatial;
 // The island's ground: six tiling texture sets (WI-04) blended by height,
 // slope, a large-scale variation pattern and worn earth around buildings.
 // Layers, in the arrays: 0 sea bed, 1 sand, 2 soil, 3 grass, 4 lush grass,
-// 5 rock. Vertex colour alpha carries the wear. Mapping is planar (x, z).
+// 5 rock, and 6 dry grass when it exists. Vertex colour alpha carries the
+// wear. Mapping is planar (x, z).
 render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx;
 
 uniform sampler2DArray albedo_layers : source_color, filter_linear_mipmap, repeat_enable;
@@ -11,6 +12,9 @@ uniform sampler2DArray roughness_layers : filter_linear_mipmap, repeat_enable;
 // Optional ambient-occlusion sets (`<layer>_ao.png`), used only when every layer has one.
 uniform sampler2DArray ao_layers : filter_linear_mipmap, repeat_enable;
 uniform bool has_ao = false;
+// The dry grass set (WI-74) as a seventh layer in the arrays: the dry
+// seasons blend it over the grass instead of only tinting it.
+uniform bool has_dry = false;
 uniform sampler2D variation : filter_linear, repeat_enable;
 // Metres one texture tile covers, and the scale of the variation pattern.
 uniform float tile_size = 7.0;
@@ -122,7 +126,19 @@ void fragment() {
 	lit = max(lit, 0.6);
 	// The season browns or golds the grass layers (the soil and rock keep
 	// their colour), patchy with the variation so it never turns at once.
-	float grassy = (w[3] + w[4]) * season.a * smoothstep(0.1, 0.6, v + 0.25);
+	float patchy = (w[3] + w[4]) * smoothstep(0.1, 0.6, v + 0.25);
+	if (has_dry) {
+		// The dry grass itself takes over, then the tint finishes the season.
+		float dry = patchy * clamp(season.a * 1.6, 0.0, 1.0);
+		if (dry > 0.004) {
+			vec3 dry_albedo = mix(texture(albedo_layers, vec3(uv, 6.0)).rgb, texture(albedo_layers, vec3(uv_far, 6.0)).rgb, 0.4);
+			albedo = mix(albedo, dry_albedo, dry);
+			normal_map = mix(normal_map, texture(normal_layers, vec3(uv, 6.0)).rgb, dry);
+			rough = mix(rough, texture(roughness_layers, vec3(uv, 6.0)).r, dry);
+			occlusion = mix(occlusion, has_ao ? texture(ao_layers, vec3(uv, 6.0)).r : 1.0, dry);
+		}
+	}
+	float grassy = patchy * season.a * (has_dry ? 0.45 : 1.0);
 	float lum = dot(albedo, vec3(0.3, 0.55, 0.15));
 	albedo = mix(albedo, lum * season.rgb * 1.15, grassy);
 	// Frost settles on the flat and the open first, patchy with the variation.

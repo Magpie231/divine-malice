@@ -314,7 +314,8 @@ static func cost_text(kind: Kind) -> String:
 	var parts: Array[String] = []
 	var c := cost(kind)
 	for resource: String in c:
-		parts.append("%d %s" % [c[resource], resource])
+		if int(c[resource]) > 0:
+			parts.append("%d %s" % [c[resource], resource])
 	return ", ".join(parts)
 
 

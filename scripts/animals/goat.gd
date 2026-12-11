@@ -376,7 +376,10 @@ func tick(delta: float) -> void:
 			var k := 1.0 - clampf(_timer / PLACE_TIME, 0.0, 1.0)
 			global_position = _place_from.lerp(_place_to, k)
 			if _timer <= 0.0:
-				_settle_at(_place_to)
+				if terrain and terrain.height_at(_place_to.x, _place_to.z) < -Balance.DROWN_DEPTH:
+					die("drowned")  # Set down gently in deep water: it goes under all the same.
+				else:
+					_settle_at(_place_to)
 	_animate(delta)
 
 
