@@ -34,7 +34,8 @@ func test_island_is_surrounded_by_sea() -> void:
 		if h > Terrain.SEA_LEVEL:
 			land += 1
 	var fraction := float(land) / t.heights.size()
-	check(fraction > 0.2 and fraction < 0.7, "island should cover a sensible share of the map (%.2f)" % fraction)
+	# The home island and its islets in a wider sea (roadmap 55).
+	check(fraction > 0.12 and fraction < 0.5, "island should cover a sensible share of the map (%.2f)" % fraction)
 	t.free()
 
 

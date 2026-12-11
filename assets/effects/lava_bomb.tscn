@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/fx/volcanic_ash.png" id="volcanic_ash"]
+[ext_resource type="PackedScene" path="res://assets/models/miracles/lava_bomb.glb" id="bomb"]
+
+[sub_resource type="StandardMaterial3D" id="MatTrailingSmoke"]
+shading_mode = 0
+transparency = 1
+blend_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("volcanic_ash")
+billboard_mode = 3
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+proximity_fade_enabled = true
+proximity_fade_distance = 0.35
+
+[sub_resource type="QuadMesh" id="MeshTrailingSmoke"]
+material = SubResource("MatTrailingSmoke")
+size = Vector2(0.66, 0.74)
+
+[sub_resource type="Gradient" id="FadeTrailingSmoke"]
+offsets = PackedFloat32Array(0, 0.09, 0.58, 1)
+colors = PackedColorArray(0.6157, 0.5412, 0.5137, 0, 0.6157, 0.5412, 0.5137, 0.96, 0.6157, 0.5412, 0.5137, 0.83, 0.6157, 0.5412, 0.5137, 0)
+
+[sub_resource type="Curve" id="GrowTrailingSmoke"]
+max_value = 3.0
+_data = [Vector2(0, 0.55), 0.0, 0.0, 0, 0, Vector2(0.5, 1.15), 0.0, 0.0, 0, 0, Vector2(1, 1.8), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[node name="LavaBomb" type="Node3D"]
+
+[node name="BasaltCrust" parent="." instance=ExtResource("bomb")]
+
+[node name="TrailingSmoke" type="CPUParticles3D" parent="."]
+amount = 12
+lifetime = 1.03
+cast_shadow = 0
+local_coords = false
+draw_order = 2
+one_shot = false
+explosiveness = 0
+mesh = SubResource("MeshTrailingSmoke")
+emission_shape = 1
+emission_sphere_radius = 0.15
+direction = Vector3(0,1,0)
+spread = 90
+gravity = Vector3(0,0.35,0)
+initial_velocity_min = 0.16
+initial_velocity_max = 0.43
+angle_min = -24.0
+angle_max = 24.0
+anim_speed_min = 0.85
+anim_speed_max = 1.0
+scale_amount_min = 0.85
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("GrowTrailingSmoke")
+color_ramp = SubResource("FadeTrailingSmoke")
+

@@ -29,6 +29,9 @@ uniform float fade_far = 90.0;
 // The artist's blade texture (WI-51), if any: alpha cuts the blades.
 uniform sampler2D blades : source_color, filter_linear_mipmap, repeat_disable;
 uniform bool has_blades = false;
+// Drawn as wildflowers (roadmap 53): stalks in the grass colours, the heads
+// (UV.y near 0) in the instance's colour.
+uniform bool flowers = false;
 
 varying float tipness;
 varying vec3 tint;
@@ -63,11 +66,14 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 colour = mix(base_color, tip_color, tipness) * tint * 2.0;
+	vec3 colour = mix(base_color, tip_color, tipness) * (flowers ? vec3(1.0) : tint * 2.0);
+	if (flowers && tipness > 0.95) {
+		colour = tint;
+	}
 	// The base sits in its own shadow, a little.
 	colour *= mix(0.78, 1.0, smoothstep(0.0, 0.6, tipness));
 	// Far out it settles into the ground's own colour.
-	colour = mix(colour, mix(base_color, tip_color, 0.45) * tint * 2.0, faded);
+	colour = mix(colour, mix(base_color, tip_color, 0.45) * (flowers ? vec3(1.0) : tint * 2.0), faded);
 	if (has_blades) {
 		vec4 t = texture(blades, UV);
 		if (t.a < 0.5) {

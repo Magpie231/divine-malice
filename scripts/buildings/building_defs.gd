@@ -3,7 +3,7 @@ class_name BuildingDefs
 ## work it takes. Construction sites, the build menu and the settlement's
 ## placement checks all read from here. Tuning numbers live in Balance.
 
-enum Kind { HOUSE, FIELD, TEMPLE, ALTAR, BARRACKS, NURSERY, PEST_HOUSE, WELL, IDOL, CAMP, QUARRY, PEN, RANGE, BRAZIER, GRANARY, MORGUE, WATCHTOWER, GIBBET, FISHING_HUT }
+enum Kind { HOUSE, FIELD, TEMPLE, ALTAR, BARRACKS, NURSERY, PEST_HOUSE, WELL, IDOL, CAMP, QUARRY, PEN, RANGE, BRAZIER, GRANARY, MORGUE, WATCHTOWER, GIBBET, FISHING_HUT, SHIPYARD, LANDING }
 
 const DEFS := {
 	Kind.HOUSE: {
@@ -159,12 +159,29 @@ const DEFS := {
 		"work": Balance.FISHING_HUT_BUILD_TIME,
 		"blocks": true,
 	},
+	Kind.SHIPYARD: {
+		"name": "Shipyard",
+		"size": Vector2(Shipyard.SIZE.x, Shipyard.SIZE.z),
+		"height": Shipyard.SIZE.y,
+		"cost": {"wood": Balance.SHIPYARD_WOOD, "stone": Balance.SHIPYARD_STONE},
+		"work": Balance.SHIPYARD_BUILD_TIME,
+		"blocks": true,
+	},
+	# Not in the menu: a boat's landing plants it (Fleet.make_landing).
+	Kind.LANDING: {
+		"name": "Landing camp",
+		"size": Vector2(LandingCamp.SIZE.x, LandingCamp.SIZE.z),
+		"height": LandingCamp.SIZE.y,
+		"cost": {},
+		"work": 1.0,
+		"blocks": false,
+	},
 }
 
 ## The order of the build menu.
-const MENU := [Kind.HOUSE, Kind.FIELD, Kind.TEMPLE, Kind.ALTAR, Kind.BARRACKS, Kind.NURSERY, Kind.PEST_HOUSE, Kind.WELL, Kind.IDOL, Kind.CAMP, Kind.QUARRY, Kind.PEN, Kind.RANGE, Kind.BRAZIER, Kind.GRANARY, Kind.MORGUE, Kind.WATCHTOWER, Kind.GIBBET, Kind.FISHING_HUT]
+const MENU := [Kind.HOUSE, Kind.FIELD, Kind.TEMPLE, Kind.ALTAR, Kind.BARRACKS, Kind.NURSERY, Kind.PEST_HOUSE, Kind.WELL, Kind.IDOL, Kind.CAMP, Kind.QUARRY, Kind.PEN, Kind.RANGE, Kind.BRAZIER, Kind.GRANARY, Kind.MORGUE, Kind.WATCHTOWER, Kind.GIBBET, Kind.FISHING_HUT, Kind.SHIPYARD]
 ## The key shown beside each menu entry (actions build_choice_1 and on).
-const MENU_KEYS := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "`", "[", "]", "\\", ";", "'", "/", "G", "F"]
+const MENU_KEYS := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "`", "[", "]", "\\", ";", "'", "/", "G", "F", "Y"]
 
 
 static func display_name(kind: Kind) -> String:
@@ -236,6 +253,10 @@ static func make_visual(kind: Kind, whitewashed := false) -> Node3D:
 			return Gibbet.make_visual()
 		Kind.FISHING_HUT:
 			return FishingHut.make_visual()
+		Kind.SHIPYARD:
+			return Shipyard.make_visual()
+		Kind.LANDING:
+			return LandingCamp.make_visual(whitewashed)
 	return null
 
 
@@ -296,6 +317,10 @@ static func is_kind(building: Node, kind: Kind) -> bool:
 			return building is Gibbet
 		Kind.FISHING_HUT:
 			return building is FishingHut
+		Kind.SHIPYARD:
+			return building is Shipyard
+		Kind.LANDING:
+			return building is LandingCamp
 	return false
 
 
@@ -343,4 +368,8 @@ static func create(kind: Kind, terrain: Terrain) -> Node3D:
 			return Gibbet.new()
 		Kind.FISHING_HUT:
 			return FishingHut.new()
+		Kind.SHIPYARD:
+			return Shipyard.new()
+		Kind.LANDING:
+			return LandingCamp.new()
 	return null

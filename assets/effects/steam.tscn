@@ -1,0 +1,106 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/fx/volcanic_ash.png" id="volcanic_ash"]
+
+[sub_resource type="StandardMaterial3D" id="MatSteam"]
+shading_mode = 0
+transparency = 1
+blend_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("volcanic_ash")
+billboard_mode = 3
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+proximity_fade_enabled = true
+proximity_fade_distance = 0.35
+
+[sub_resource type="QuadMesh" id="MeshSteam"]
+material = SubResource("MatSteam")
+size = Vector2(2.4, 3.5)
+
+[sub_resource type="Gradient" id="FadeSteam"]
+offsets = PackedFloat32Array(0, 0.09, 0.58, 1)
+colors = PackedColorArray(1.0, 0.9373, 0.8784, 0, 1.0, 0.9373, 0.8784, 0.96, 1.0, 0.9373, 0.8784, 0.83, 1.0, 0.9373, 0.8784, 0)
+
+[sub_resource type="Curve" id="GrowSteam"]
+max_value = 3.0
+_data = [Vector2(0, 0.55), 0.0, 0.0, 0, 0, Vector2(0.5, 1.15), 0.0, 0.0, 0, 0, Vector2(1, 1.8), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="StandardMaterial3D" id="MatSurfaceFroth"]
+shading_mode = 0
+transparency = 1
+blend_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("volcanic_ash")
+billboard_mode = 3
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+proximity_fade_enabled = true
+proximity_fade_distance = 0.35
+
+[sub_resource type="QuadMesh" id="MeshSurfaceFroth"]
+material = SubResource("MatSurfaceFroth")
+size = Vector2(1.83, 0.53)
+
+[sub_resource type="Gradient" id="FadeSurfaceFroth"]
+offsets = PackedFloat32Array(0, 0.09, 0.58, 1)
+colors = PackedColorArray(0.8745, 0.8745, 0.8431, 0, 0.8745, 0.8745, 0.8431, 0.96, 0.8745, 0.8745, 0.8431, 0.83, 0.8745, 0.8745, 0.8431, 0)
+
+[sub_resource type="Curve" id="GrowSurfaceFroth"]
+max_value = 3.0
+_data = [Vector2(0, 0.55), 0.0, 0.0, 0, 0, Vector2(0.5, 1.15), 0.0, 0.0, 0, 0, Vector2(1, 1.8), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[node name="Steam" type="Node3D"]
+
+[node name="Steam" type="CPUParticles3D" parent="."]
+amount = 32
+lifetime = 3.4
+cast_shadow = 0
+local_coords = false
+draw_order = 2
+one_shot = true
+explosiveness = 0.89
+mesh = SubResource("MeshSteam")
+emission_shape = 1
+emission_sphere_radius = 0.8
+direction = Vector3(0,1,0)
+spread = 35
+gravity = Vector3(0,0.25,0)
+initial_velocity_min = 1.2
+initial_velocity_max = 2.2
+angle_min = -24.0
+angle_max = 24.0
+anim_speed_min = 0.85
+anim_speed_max = 1.0
+scale_amount_min = 0.85
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("GrowSteam")
+color_ramp = SubResource("FadeSteam")
+
+[node name="SurfaceFroth" type="CPUParticles3D" parent="."]
+amount = 10
+lifetime = 1.2
+cast_shadow = 0
+local_coords = false
+draw_order = 2
+one_shot = true
+explosiveness = 0.89
+mesh = SubResource("MeshSurfaceFroth")
+emission_shape = 1
+emission_sphere_radius = 0.6
+direction = Vector3(0,1,0)
+spread = 68
+gravity = Vector3(0,0.05,0)
+initial_velocity_min = 0.2
+initial_velocity_max = 0.5
+angle_min = -24.0
+angle_max = 24.0
+anim_speed_min = 0.85
+anim_speed_max = 1.0
+scale_amount_min = 0.85
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("GrowSurfaceFroth")
+color_ramp = SubResource("FadeSurfaceFroth")
+

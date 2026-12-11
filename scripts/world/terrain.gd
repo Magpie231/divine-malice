@@ -3,7 +3,8 @@ extends Node3D
 ## The island. Owns the heightmap, builds the chunked render meshes and the
 ## physics collider, and answers height, normal and ray queries for the rest
 ## of the game. Units are metres; the island is centred on the origin and
-## sea level is y = 0.
+## sea level is y = 0. Smaller islands lie offshore round it (roadmap 55):
+## see [member islets] and [method landmass_at].
 
 ## The land changed shape within this world-space rectangle (x, z): see
 ## [method reshape] and LandShaper.
@@ -21,7 +22,7 @@ const CHUNK_CELLS := 32
 const SEA_LEVEL := 0.0
 const COLLISION_LAYER := 1
 
-@export var cells: int = 256
+@export var cells: int = 384
 @export var cell_size: float = 2.0
 @export var map_seed: int = 1337
 @export var plains_height: float = 4.0
@@ -36,6 +37,16 @@ var heights := PackedFloat32Array()
 static var pending_load: Dictionary = {}
 var verts_per_side: int = 0
 var half_extent: float = 0.0
+## The home island's radius in metres (its coast is ragged round it).
+const HOME_RADIUS := 205.0
+## The smaller islands offshore, as (x, z, radius), from the seed.
+var islets: Array[Vector3] = []
+var _landmass := PackedInt32Array()
+var _landmass_dirty := true
+var _landmass_total := 0
+## Land smaller than this many cells (a rock, a sandbar) isn't a landmass.
+const MIN_LANDMASS_CELLS := 40
+var _sea_grid: SeaGrid
 
 var _chunks: Array[MeshInstance3D] = []
 var _chunks_per_side: int = 0
@@ -80,6 +91,9 @@ func _ready() -> void:
 	if heights.is_empty() and not saved.is_empty():
 		# Loading a saved game: the island as it was left, dug and flattened.
 		map_seed = saved.seed
+		# The size of the saved island (smaller before the islets came).
+		var side := int(round(sqrt(float(saved.heights.size()))))
+		cells = int(saved.get("cells", side - 1))
 		verts_per_side = cells + 1
 		half_extent = cells * cell_size * 0.5
 		heights = saved.heights
@@ -90,6 +104,9 @@ func _ready() -> void:
 			corruption = saved.corruption
 		if saved.has("basalt"):
 			basalt = saved.basalt
+		islets.clear()
+		if half_extent > HOME_RADIUS * 1.5:
+			islets = islet_layout()
 	if heights.is_empty():
 		generate()
 	build()
@@ -115,7 +132,12 @@ func generate() -> void:
 	plains.seed = map_seed + 202
 	plains.frequency = 0.012
 
-	var island_radius := half_extent * 0.8
+	# The home island keeps its size in a bigger sea; a small world (tests)
+	# is all island, as before.
+	var island_radius := minf(HOME_RADIUS, half_extent * 0.8)
+	islets.clear()
+	if half_extent > HOME_RADIUS * 1.5:
+		islets = islet_layout()
 	for j: int in verts_per_side:
 		for i: int in verts_per_side:
 			var x := i * cell_size - half_extent
@@ -128,7 +150,153 @@ func generate() -> void:
 			var h := lerpf(sea_floor, plains_height + plains.get_noise_2d(x, z) * 2.5, shore)
 			var hill := maxf(hills.get_noise_2d(x, z) + 0.05, 0.0)
 			h += pow(hill, 1.5) * max_hill_height * smoothstep(0.12, 0.5, inland)
+			for islet: Vector3 in islets:
+				var d := Vector2(x - islet.x, z - islet.y).length()
+				if d > islet.z * 1.5:
+					continue
+				var ri := d / islet.z + coast.get_noise_2d(x * 1.7, z * 1.7) * 0.28
+				var land := clampf(1.0 - ri, 0.0, 1.0)
+				var hi := lerpf(sea_floor, plains_height * 0.8 + plains.get_noise_2d(x, z) * 2.0, smoothstep(0.0, 0.3, land))
+				hi += pow(maxf(hills.get_noise_2d(x * 1.4, z * 1.4) + 0.15, 0.0), 1.4) * 24.0 * smoothstep(0.2, 0.7, land)
+				h = maxf(h, hi)
 			heights[j * verts_per_side + i] = h
+
+
+## Where the offshore islands lie for this seed, as (x, z, radius): three
+## or four of them round the home island, a channel of 50 to 70 m off its
+## nominal coast, each 30 to 55 m in radius, clear of each other and the
+## map's edge.
+func islet_layout() -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = map_seed + 777
+	var count := rng.randi_range(3, 4)
+	var start := rng.randf() * TAU
+	var extent := cells * cell_size * 0.5
+	for k: int in count:
+		var radius := rng.randf_range(30.0, 55.0)
+		var angle := start + k * TAU / count + rng.randf_range(-0.35, 0.35)
+		var reach := HOME_RADIUS * 1.18 + rng.randf_range(15.0, 35.0) + radius
+		reach = minf(reach, extent - radius - 15.0)
+		out.append(Vector3(cos(angle) * reach, sin(angle) * reach, radius))
+	return out
+
+
+## Which piece of land [param x], [param z] stands on: 0 for the home
+## island (or whatever land holds the middle), other numbers for the rest,
+## -1 for the sea. Worked out again when the land changes shape.
+func landmass_at(x: float, z: float) -> int:
+	if _landmass_dirty or _landmass.size() != cells * cells:
+		_label_landmasses()
+	var i := clampi(floori((x + half_extent) / cell_size), 0, cells - 1)
+	var j := clampi(floori((z + half_extent) / cell_size), 0, cells - 1)
+	return _landmass[j * cells + i]
+
+
+## How many separate pieces of land there are.
+func landmass_count() -> int:
+	if _landmass_dirty or _landmass.size() != cells * cells:
+		_label_landmasses()
+	return _landmass_total
+
+
+func _label_landmasses() -> void:
+	_landmass_dirty = false
+	_landmass.resize(cells * cells)
+	_landmass.fill(-2)
+	var land := PackedByteArray()
+	land.resize(cells * cells)
+	for j: int in cells:
+		for i: int in cells:
+			var k := j * verts_per_side + i
+			var avg := (heights[k] + heights[k + 1] + heights[k + verts_per_side] + heights[k + verts_per_side + 1]) * 0.25
+			land[j * cells + i] = 1 if avg >= NavGrid.MIN_LAND else 0
+	# The land under the middle of the map is always 0.
+	var next := 0
+	var centre := (cells / 2) * cells + cells / 2
+	var order: Array[int] = []
+	if land[centre] == 1:
+		order.append(centre)
+	for c: int in cells * cells:
+		order.append(c)
+	var stack := PackedInt32Array()
+	for seed_cell: int in order:
+		if land[seed_cell] == 0 or _landmass[seed_cell] != -2:
+			continue
+		_landmass[seed_cell] = next
+		stack.append(seed_cell)
+		var members := PackedInt32Array()
+		while not stack.is_empty():
+			var c := stack[stack.size() - 1]
+			stack.resize(stack.size() - 1)
+			members.append(c)
+			var ci := c % cells
+			var cj := c / cells
+			for o: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var ni := ci + o.x
+				var nj := cj + o.y
+				if ni < 0 or nj < 0 or ni >= cells or nj >= cells:
+					continue
+				var n := nj * cells + ni
+				if land[n] == 1 and _landmass[n] == -2:
+					_landmass[n] = next
+					stack.append(n)
+		if members.size() < MIN_LANDMASS_CELLS and next > 0:
+			for c in members:
+				_landmass[c] = -3  # A rock or a sandbar: nobody sails for it.
+			continue
+		next += 1
+	_landmass_total = next
+	for c: int in cells * cells:
+		if _landmass[c] < -1:
+			_landmass[c] = -1
+
+
+## The boats' chart of the sea (see SeaGrid), made when first needed and
+## made again when the land changes shape.
+func sea_grid() -> SeaGrid:
+	if _sea_grid == null:
+		_sea_grid = SeaGrid.new(self)
+	return _sea_grid
+
+
+## The point on the water's edge of landmass [param mass] nearest to
+## [param from], or Vector3.INF if it has no shore.
+func shore_of(mass: int, from: Vector3) -> Vector3:
+	if _shore_points.is_empty():
+		_find_shore_points()
+	var best := Vector3.INF
+	var best_d := INF
+	for p in _shore_points:
+		var d := Vector2(p.x - from.x, p.z - from.z).length_squared()
+		if d < best_d and _mass_near(p) == mass:
+			best_d = d
+			best = p
+	return best
+
+
+## The landmass a shore point belongs to: its own cell's, or a neighbour's
+## if its cell is mostly water.
+func _mass_near(p: Vector3) -> int:
+	for o: Vector2 in [Vector2.ZERO, Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]:
+		var m := landmass_at(p.x + o.x * cell_size * 0.6, p.z + o.y * cell_size * 0.6)
+		if m >= 0:
+			return m
+	return -1
+
+
+## A point a few steps up the beach from [param p] (a shore point), where
+## someone can stand dry.
+func inland_of(p: Vector3, step := 2.5) -> Vector3:
+	var best := p
+	best.y = height_at(p.x, p.z)
+	for k: int in 8:
+		var a := k * TAU / 8.0
+		var q := p + Vector3(cos(a), 0.0, sin(a)) * step
+		q.y = height_at(q.x, q.z)
+		if q.y > best.y:
+			best = q
+	return best
 
 
 ## Builds render meshes and the collider from [member heights].
@@ -341,6 +509,8 @@ func reshape(center: Vector3, radius: float, rise: float) -> Rect2i:
 ## frames).
 func _heights_changed(i0: int, i1: int, j0: int, j1: int, now: bool) -> void:
 	_shore_points.clear()
+	_landmass_dirty = true
+	_sea_grid = null
 	if _nav:
 		_nav.refresh(Rect2i(i0 - 1, j0 - 1, i1 - i0 + 2, j1 - j0 + 2))
 	if _chunks.is_empty():

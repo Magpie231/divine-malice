@@ -1,0 +1,157 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/fx/ember_glints.png" id="ember_glints"]
+[ext_resource type="Texture2D" path="res://assets/textures/fx/volcanic_ash.png" id="volcanic_ash"]
+
+[sub_resource type="StandardMaterial3D" id="MatColumn"]
+shading_mode = 0
+transparency = 1
+blend_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("volcanic_ash")
+billboard_mode = 3
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+proximity_fade_enabled = true
+proximity_fade_distance = 0.35
+
+[sub_resource type="QuadMesh" id="MeshColumn"]
+material = SubResource("MatColumn")
+size = Vector2(9.7, 12.6)
+
+[sub_resource type="Gradient" id="FadeColumn"]
+offsets = PackedFloat32Array(0, 0.09, 0.58, 1)
+colors = PackedColorArray(0.5804, 0.5294, 0.5451, 0, 0.5804, 0.5294, 0.5451, 0.96, 0.5804, 0.5294, 0.5451, 0.83, 0.5804, 0.5294, 0.5451, 0)
+
+[sub_resource type="Curve" id="GrowColumn"]
+max_value = 3.0
+_data = [Vector2(0, 0.55), 0.0, 0.0, 0, 0, Vector2(0.5, 1.15), 0.0, 0.0, 0, 0, Vector2(1, 1.8), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="StandardMaterial3D" id="MatHotVent"]
+shading_mode = 0
+transparency = 1
+blend_mode = 1
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("volcanic_ash")
+billboard_mode = 3
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+proximity_fade_enabled = true
+proximity_fade_distance = 0.35
+
+[sub_resource type="QuadMesh" id="MeshHotVent"]
+material = SubResource("MatHotVent")
+size = Vector2(3.5, 4.8)
+
+[sub_resource type="Gradient" id="FadeHotVent"]
+offsets = PackedFloat32Array(0, 0.09, 0.58, 1)
+colors = PackedColorArray(1.0, 0.4549, 0.1686, 0, 1.0, 0.4549, 0.1686, 0.96, 1.0, 0.4549, 0.1686, 0.83, 1.0, 0.4549, 0.1686, 0)
+
+[sub_resource type="Curve" id="GrowHotVent"]
+max_value = 3.0
+_data = [Vector2(0, 0.55), 0.0, 0.0, 0, 0, Vector2(0.5, 1.15), 0.0, 0.0, 0, 0, Vector2(1, 1.8), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="StandardMaterial3D" id="MatSparks"]
+shading_mode = 0
+transparency = 1
+blend_mode = 1
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("ember_glints")
+billboard_mode = 3
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+proximity_fade_enabled = true
+proximity_fade_distance = 0.35
+
+[sub_resource type="QuadMesh" id="MeshSparks"]
+material = SubResource("MatSparks")
+size = Vector2(0.31, 0.58)
+
+[sub_resource type="Gradient" id="FadeSparks"]
+offsets = PackedFloat32Array(0, 0.09, 0.58, 1)
+colors = PackedColorArray(1.0, 0.7059, 0.2588, 0, 1.0, 0.7059, 0.2588, 0.96, 1.0, 0.7059, 0.2588, 0.83, 1.0, 0.7059, 0.2588, 0)
+
+[sub_resource type="Curve" id="GrowSparks"]
+max_value = 3.0
+_data = [Vector2(0, 0.55), 0.0, 0.0, 0, 0, Vector2(0.5, 1.15), 0.0, 0.0, 0, 0, Vector2(1, 1.8), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[node name="AshPlume" type="Node3D"]
+
+[node name="Column" type="CPUParticles3D" parent="."]
+amount = 90
+lifetime = 8.2
+cast_shadow = 0
+local_coords = false
+draw_order = 2
+one_shot = false
+explosiveness = 0
+mesh = SubResource("MeshColumn")
+emission_shape = 1
+emission_sphere_radius = 1.8
+direction = Vector3(0,1,0)
+spread = 7
+gravity = Vector3(0,-0.1,0)
+initial_velocity_min = 7.4
+initial_velocity_max = 8.2
+angle_min = -24.0
+angle_max = 24.0
+anim_speed_min = 0.85
+anim_speed_max = 1.0
+scale_amount_min = 0.85
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("GrowColumn")
+color_ramp = SubResource("FadeColumn")
+
+[node name="HotVent" type="CPUParticles3D" parent="."]
+amount = 26
+lifetime = 2.1
+cast_shadow = 0
+local_coords = false
+draw_order = 2
+one_shot = false
+explosiveness = 0
+mesh = SubResource("MeshHotVent")
+emission_shape = 1
+emission_sphere_radius = 1.4
+direction = Vector3(0,1,0)
+spread = 14
+gravity = Vector3(0,0.7,0)
+initial_velocity_min = 4.2
+initial_velocity_max = 5.3
+angle_min = -24.0
+angle_max = 24.0
+anim_speed_min = 0.85
+anim_speed_max = 1.0
+scale_amount_min = 0.85
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("GrowHotVent")
+color_ramp = SubResource("FadeHotVent")
+
+[node name="Sparks" type="CPUParticles3D" parent="."]
+amount = 24
+lifetime = 3.6
+cast_shadow = 0
+local_coords = false
+draw_order = 2
+one_shot = false
+explosiveness = 0
+mesh = SubResource("MeshSparks")
+emission_shape = 1
+emission_sphere_radius = 1.6
+direction = Vector3(0,1,0)
+spread = 23
+gravity = Vector3(0,-5,0)
+initial_velocity_min = 8
+initial_velocity_max = 12
+angle_min = -24.0
+angle_max = 24.0
+anim_speed_min = 0.85
+anim_speed_max = 1.0
+scale_amount_min = 0.85
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("GrowSparks")
+color_ramp = SubResource("FadeSparks")
+

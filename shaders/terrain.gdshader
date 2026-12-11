@@ -46,6 +46,10 @@ uniform vec3 despair_grey = vec3(0.88, 0.88, 0.93);
 // darkens and loses its colour, as if a shadow stood over it.
 uniform float mood_fear[MAX_MOODS];
 uniform vec3 fear_shadow = vec3(0.58, 0.52, 0.66);
+// The sea's edge: sand darkened and glossy where the surf reaches, and the
+// sun's light rippling over the sea bed in the shallows (caustics).
+uniform float wet_reach = 0.7;
+uniform float caustic_strength = 0.5;
 
 varying vec3 world_pos;
 varying vec3 world_normal;
@@ -150,6 +154,21 @@ void fragment() {
 	float ropes = 0.75 + 0.5 * texture(variation, world_pos.xz * 0.35).r;
 	albedo = mix(albedo, basalt_color * ropes, rock * 0.95);
 	rough = mix(rough, 0.55, rock);
+	// Wet sand where the surf runs up, the line rising and falling with it.
+	float swash = sin(TIME * 0.9 + world_pos.x * 0.05 + world_pos.z * 0.04) * 0.25;
+	float wet = (1.0 - smoothstep(0.0, wet_reach, y - swash * 0.6 - 0.1)) * (1.0 - rock);
+	albedo *= mix(1.0, 0.6, wet);
+	rough = mix(rough, 0.22, wet * smoothstep(-0.3, 0.2, y));
+	// Caustics: two drifting patterns cross, bright where they meet, fading
+	// with depth (and lit by the sun, so gone at night).
+	float under = smoothstep(0.1, -0.4, y) * (1.0 - smoothstep(2.0, 9.0, -y));
+	if (under > 0.001) {
+		vec2 cp = world_pos.xz * 0.42;
+		float c1 = texture(variation, cp * 0.21 + vec2(TIME * 0.013, TIME * 0.009)).r;
+		float c2 = texture(variation, cp * 0.17 - vec2(TIME * 0.011, -TIME * 0.014) + 0.37).r;
+		float web = pow(1.0 - clamp(abs(c1 - c2) * 6.0, 0.0, 1.0), 5.0);
+		albedo += vec3(0.85, 0.95, 0.9) * web * caustic_strength * under * lit;
+	}
 	ALBEDO = albedo * grade * lit;
 	NORMAL_MAP = normal_map;
 	NORMAL_MAP_DEPTH = normal_depth;

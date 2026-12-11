@@ -344,6 +344,34 @@ static func roof_fallen() -> String:
 	].pick_random()
 
 
+static func boat_launched(good: bool) -> String:
+	if good:
+		return "The good folk have built a boat, and blessed it, and painted a little sun on it."
+	return ["A boat slides down the slipway. It floats, which surprises everyone.",
+		"The shipyard has built a boat. Your followers can cross the sea now, if they must."][randi() % 2]
+
+
+static func cannot_cross(has_shipyard: bool) -> String:
+	if has_shipyard:
+		return "Your followers are waiting to cross the sea, but there are no boats yet. The shipyard needs wood."
+	return "Your followers can't cross the sea. Build a shipyard on the shore and they'll have boats."
+
+
+static func landing_camp(good: bool) -> String:
+	if good:
+		return "The good folk have landed on a far shore and made camp. They've already put up a little flag."
+	return ["Your followers have landed on a far shore and made camp. Your reach goes with them.",
+		"A landing camp on the far shore. Your influence wades ashore behind them."][randi() % 2]
+
+
+static func boat_sunk(drowned: int) -> String:
+	if drowned <= 0:
+		return "A boat has gone down. Nobody was aboard, which is a waste."
+	if drowned == 1:
+		return "A boat has gone down. Its passenger washed up on the shore, later."
+	return "A boat has gone down with %d aboard. They washed up on the shore, later." % drowned
+
+
 static func burned_down(building_name: String) -> String:
 	match building_name:
 		"House":
@@ -1065,3 +1093,55 @@ static func avatar_gone(killed: int) -> String:
 	if killed > 0:
 		return "Your body comes apart and its souls go free. It trod on %d on its way. The village will speak of nothing else." % killed
 	return "Your body comes apart and its souls go free. The village will speak of nothing else."
+
+
+# --- Thought bubbles (roadmap 54) ---------------------------------------
+
+## What villagers think, by what they are doing or feeling (see
+## ThoughtBubbles.thought_of). Their own voice: small, busy, frightened,
+## sometimes smug; the joke is in the gap between them and the god. A %s
+## is a building's name, or for "mourning" the one they lost.
+const THOUGHTS := {
+	"aboard": ["The sea is very large.", "Don't look down.", "Is it meant to leak?", "Land. Any land."],
+	"boat_wait": ["Where's that boat?", "Waiting for the boat.", "I'll swim. No I won't."],
+	"held": ["Put me down. Please put me down.", "I can see my house from here.", "Don't drop me. Don't drop me.", "This is it. This is how it ends."],
+	"burning": ["HOT. HOT. HOT.", "Water! Anyone! Water!", "I'm on fire, aren't I."],
+	"sick": ["I don't feel well.", "Is it hot, or is it me?", "Nobody come near me. Or do. I'm lonely."],
+	"undead": ["Hnnngh.", "...dig...", "Was I... someone?"],
+	"broken": ["What's the point.", "...", "I used to like things."],
+	"rioting": ["Enough is enough!", "Burn it all down!", "Someone has to pay. Someone small."],
+	"mourning": ["I miss %s.", "%s still owed me a goat.", "Why %s? Why not someone worse?"],
+	"terrified": ["I hope it doesn't see me.", "Don't look up. Don't look up.", "Please, not today.", "Is that the hand? That's the hand."],
+	"firefighting": ["Water, water, water.", "Why is it always a house?", "Somebody else's turn next time."],
+	"building": ["I'm going to build that %s.", "One %s, coming up. Slowly.", "Mud, sticks, more mud. A %s."],
+	"woodcutter": ["Wood. More wood. Always wood.", "Sorry, tree.", "This one looks heavy."],
+	"quarrier": ["Rocks. Rocks are good.", "Hit the rock. Hit it again.", "My back."],
+	"farmer": ["Grow, you lazy millet.", "Pull the weeds. Leave the millet. Pull the weeds.", "Rain would be nice. Not too much."],
+	"fisher": ["Fish today. Surely.", "Here, fishy fishy.", "Nothing. Again."],
+	"soldier": ["I'd like to stab something.", "Sharp end at them. Got it.", "Left, right. Stab. Left, right."],
+	"worshipper": ["Please be pleased. Please be pleased.", "I'm praying. Look, I'm praying.", "Not me. Anyone but me."],
+	"celebrant": ["I hope it's not my turn on the slab.", "Chant louder. It likes it loud.", "Hmmmmmm. Hmmmmm."],
+	"mortician": ["Left leg. Goat leg. Close enough.", "Hold still. You're dead, hold still.", "Needle, thread, neighbour."],
+	"carrying": ["Nearly there. Nearly there.", "Heavy. So heavy.", "Who put this much in one load?"],
+	"hungry": ["I could eat a goat. Raw.", "Is it supper yet?", "My stomach is talking to me."],
+	"despair": ["Why do we even bother?", "Tomorrow will be worse.", "Everything is mud."],
+	"perform": ["Wait till they hear this one.", "And the goat said...", "Bang the drum. Bang it."],
+	"watch": ["And then what happened?", "I've heard this one. Still good.", "Ha! The goat!"],
+	"play": ["Can't catch me!", "You're it!", "Again! Again!"],
+	"explore": ["What's over that hill?", "Nobody's been here. Except bears.", "I'll just go a bit further."],
+	"prophet": ["Repent! Or don't. It's coming either way.", "It speaks through me. Loudly.", "Fear it. I do."],
+	"missionary": ["Have you heard the good news?", "Our god loves you. Probably.", "Smile. It helps."],
+	"hopeful": ["What a lovely, lovely day.", "Our god will keep us safe.", "Everything is going to be fine."],
+	"good": ["Our god is kind. Mostly.", "Someone should sweep that.", "Did you hear about the other village? Dreadful."],
+	"child": ["I'm bored.", "Why is the sky that colour?", "When I'm big I'll be a soldier."],
+	"elder": ["In my day the god was worse. Much worse.", "My knees know a storm's coming.", "I've outlived three huts."],
+	"idle": ["Nothing to do. Nice.", "Should I be doing something?", "If I stand still nobody will notice."],
+}
+
+
+## A line for [param key], with [param fill] put in where the line asks
+## for it.
+static func thought(key: String, fill := "", rng: RandomNumberGenerator = null) -> String:
+	var lines: Array = THOUGHTS.get(key, THOUGHTS.idle)
+	var line: String = lines[rng.randi() % lines.size()] if rng else lines.pick_random()
+	return line % fill if line.contains("%s") else line

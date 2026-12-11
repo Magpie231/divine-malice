@@ -43,6 +43,9 @@ var _clearings: Array[Vector3] = []
 
 func _ready() -> void:
 	sun.rotation_degrees = Vector3(-48.0, -35.0, 0.0)
+	var fleet := Fleet.new()
+	fleet.name = "Fleet"
+	add_child(fleet)
 	if not SaveGame.pending.is_empty():
 		var data := SaveGame.pending
 		SaveGame.pending = {}
@@ -115,6 +118,13 @@ func _start_systems(home: Vector3) -> void:
 	var souls := Souls.new()
 	souls.name = "Souls"
 	add_child(souls)
+	var thoughts_layer := CanvasLayer.new()
+	thoughts_layer.name = "Thoughts"
+	thoughts_layer.layer = 0
+	add_child(thoughts_layer)
+	var thoughts := ThoughtBubbles.new()
+	thoughts.name = "ThoughtBubbles"
+	thoughts_layer.add_child(thoughts)
 	var sky := DayNight.new()
 	sky.name = "DayNight"
 	sky.sun = sun
@@ -157,13 +167,13 @@ func find_start_point() -> Vector3:
 	var best := Vector3.ZERO
 	var best_score := INF
 	var step := terrain.cell_size * 4.0
-	var r := terrain.half_extent * 0.6
+	var r := minf(terrain.half_extent * 0.6, Terrain.HOME_RADIUS * 0.75)
 	var x := -r
 	while x <= r:
 		var z := -r
 		while z <= r:
 			var h := terrain.height_at(x, z)
-			if h > 2.5 and h < 12.0:
+			if h > 2.5 and h < 12.0 and terrain.landmass_at(x, z) == 0:
 				var roughness := 0.0
 				for o: Vector2 in [Vector2(12, 0), Vector2(-12, 0), Vector2(0, 12), Vector2(0, -12)]:
 					roughness += absf(terrain.height_at(x + o.x, z + o.y) - h)
@@ -183,12 +193,13 @@ func find_rival_point(start: Vector3, min_distance := Balance.RIVAL_MIN_DISTANCE
 
 ## The flattest low plain at least [param clearance] beyond the edge of
 ## every circle in [param avoid] (each x, z and radius), preferring the
-## nearer ones; INF if there is none.
-func find_clear_point(avoid: Array[Vector3], clearance: float) -> Vector3:
+## nearer ones; INF if there is none. [param on_islet] looks on the
+## offshore islands instead of the home island.
+func find_clear_point(avoid: Array[Vector3], clearance: float, on_islet := false) -> Vector3:
 	var best := Vector3.INF
 	var best_score := INF
 	var step := terrain.cell_size * 4.0
-	var r := terrain.half_extent * 0.75
+	var r := terrain.half_extent * 0.92 if on_islet else minf(terrain.half_extent * 0.75, Terrain.HOME_RADIUS * 0.94)
 	var x := -r
 	while x <= r:
 		var z := -r
@@ -197,7 +208,8 @@ func find_clear_point(avoid: Array[Vector3], clearance: float) -> Vector3:
 			for c in avoid:
 				d = minf(d, Vector2(x - c.x, z - c.y).length() - c.z)
 			var h := terrain.height_at(x, z)
-			if d >= clearance and h > 2.5 and h < 12.0:
+			var mass := terrain.landmass_at(x, z) if h > 2.5 else -1
+			if d >= clearance and h > 2.5 and h < 12.0 and (mass > 0 if on_islet else mass == 0):
 				var roughness := 0.0
 				for o: Vector2 in [Vector2(12, 0), Vector2(-12, 0), Vector2(0, 12), Vector2(0, -12), Vector2(20, 20), Vector2(-20, -20)]:
 					var oh := terrain.height_at(x + o.x, z + o.y)
@@ -230,6 +242,16 @@ func found_good_village(index: int) -> Settlement:
 			avoid.append_array(village.influence_circles())
 	if avoid.is_empty():
 		return null
+	# Every other good god after the first lands on an island offshore, if
+	# one is free, and comes with a shipyard and a boat to cross back.
+	if index % 2 == 1:
+		var landing := find_clear_point(avoid, Balance.ISLET_CLEARANCE, true)
+		if landing != Vector3.INF:
+			_clear_ground(landing, village_clearing_radius * 0.7)
+			var islanders := _found_rival(landing, index)
+			if islanders:
+				Shipyard.found_for(islanders, landing)
+			return islanders
 	for share: float in [1.0, 0.6, 0.3, 0.2]:
 		var at := find_clear_point(avoid, Balance.SUCCESSION_CLEARANCE * share)
 		if at != Vector3.INF:

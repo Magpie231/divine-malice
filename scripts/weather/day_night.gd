@@ -40,6 +40,13 @@ const SUN_LOW := Color(1.0, 0.56, 0.32)
 const SUN_HIGH := Color(1.0, 1.0, 1.0)
 const MOON_LIGHT := Color(0.62, 0.72, 1.0)
 const NIGHT_AMBIENT := Color(0.24, 0.28, 0.46)
+## The ambient light at sunrise and sunset, and how far the sun's warm haze
+## spreads in the fog then (roadmap 53).
+const DUSK_AMBIENT := Color(0.62, 0.42, 0.36)
+const DUSK_SCATTER := 0.45
+## Shadow softness: crisp at noon, long and soft with the sun low.
+const SHADOW_BLUR_NOON := 1.1
+const SHADOW_BLUR_LOW := 2.8
 ## A Blood Night's moon, its light, and the night it casts (bible: blood moon).
 const BLOOD_MOON := Color(0.95, 0.16, 0.12)
 const BLOOD_LIGHT := Color(1.0, 0.36, 0.30)
@@ -278,6 +285,7 @@ func apply_light(dim: float, cold: float) -> void:
 		sun.light_energy = float(l[0]) * dim
 		sun.light_color = (l[1] as Color).lerp(Weather.COLD_LIGHT, cold * 0.6)
 		sun.visible = sun.light_energy > 0.002
+		sun.shadow_blur = lerpf(SHADOW_BLUR_LOW, SHADOW_BLUR_NOON, smoothstep(0.05, 0.5, sun_direction().y))
 	if moon:
 		moon.light_energy = float(l[2]) * lerpf(1.0, dim, 0.6)
 		moon.light_color = MOON_LIGHT.lerp(Weather.COLD_LIGHT, cold * 0.4).lerp(BLOOD_LIGHT, blood)
@@ -286,7 +294,9 @@ func apply_light(dim: float, cold: float) -> void:
 		var env := world_environment.environment
 		var light := daylight()
 		# The sky lights the island by day; by night a cold blue does.
-		env.ambient_light_color = NIGHT_AMBIENT.lerp(BLOOD_AMBIENT, blood)
+		var warm := dusk() * light
+		env.ambient_light_color = NIGHT_AMBIENT.lerp(BLOOD_AMBIENT, blood).lerp(DUSK_AMBIENT, warm * 0.6)
+		env.fog_sun_scatter = 0.06 + DUSK_SCATTER * warm * dim
 		env.ambient_light_sky_contribution = lerpf(0.3, 1.0, light)
 
 

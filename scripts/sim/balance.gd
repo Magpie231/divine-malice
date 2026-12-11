@@ -671,6 +671,30 @@ const FISHING_HUT_WOOD := 40
 const FISHING_HUT_STONE := 0
 const FISHING_HUT_BUILD_TIME := 10.0
 const FISHING_HUT_SHORE := 14.0
+## The shipyard and boats (roadmap 55). A shipyard stands within
+## SHIPYARD_SHORE metres of the water and, while its village has the wood,
+## builds a boat every BOAT_BUILD_TIME seconds, up to SHIPYARD_BOATS. A boat
+## carries BOAT_SEATS people at BOAT_SPEED m/s, waits BOAT_LOAD_WAIT seconds
+## once someone is aboard for anyone else coming, and gives up on an empty
+## shore after BOAT_IDLE_WAIT. People landed where their god's influence
+## doesn't reach raise a landing camp, which spreads it LANDING_RADIUS.
+const SHIPYARD_WOOD := 60
+const SHIPYARD_STONE := 10
+const SHIPYARD_BUILD_TIME := 14.0
+const SHIPYARD_SHORE := 14.0
+const SHIPYARD_BOATS := 2
+const BOAT_WOOD := 30
+const BOAT_BUILD_TIME := 45.0
+const BOAT_SEATS := 8
+const BOAT_SPEED := 7.0
+const BOAT_LOAD_WAIT := 8.0
+const BOAT_IDLE_WAIT := 30.0
+## Waiting at a shore this close (metres) counts as at the boat.
+const BOAT_BOARD_REACH := 5.0
+const LANDING_RADIUS := 40.0
+## A good god landing on an island offshore wants this much room (metres
+## beyond anyone's influence).
+const ISLET_CLEARANCE := 15.0
 ## The gibbet (roadmap step 48): a villager set down on it is hanged. While
 ## the body hangs (until it rots, CORPSE_LIFETIME), the village's people
 ## within GIBBET_RADIUS stay at least GIBBET_FEAR afraid, and good villagers
@@ -873,7 +897,7 @@ const LIGHTNING_STRUCTURE_DAMAGE := 0.15
 const MAX_DEBRIS := 220
 const DEBRIS_LIFETIME := 30.0
 ## Toughness of each building, relative to a house.
-const TOUGHNESS := {"house": 1.0, "nursery": 1.1, "pest_house": 0.8, "barracks": 1.6, "storehouse": 2.0, "altar": 3.0, "temple": 4.0, "well": 1.5, "idol": 2.0, "camp": 0.9, "quarry": 3.0, "range": 1.0, "brazier": 2.0, "granary": 1.2, "morgue": 1.4, "watchtower": 0.9, "gibbet": 1.0, "fishing_hut": 0.8}
+const TOUGHNESS := {"house": 1.0, "nursery": 1.1, "pest_house": 0.8, "barracks": 1.6, "storehouse": 2.0, "altar": 3.0, "temple": 4.0, "well": 1.5, "idol": 2.0, "camp": 0.9, "quarry": 3.0, "range": 1.0, "brazier": 2.0, "granary": 1.2, "morgue": 1.4, "watchtower": 0.9, "gibbet": 1.0, "fishing_hut": 0.8, "shipyard": 1.0, "landing": 0.6}
 ## Mending: integrity restored per second of a builder's work, and the wood
 ## each tenth of a building's integrity costs.
 const REPAIR_RATE := 0.04

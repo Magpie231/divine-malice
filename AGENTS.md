@@ -555,7 +555,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Proposals welcome:** rocks or slabs tipped up along the lips (a mesh the game can scatter along the fault), a ground-crack decal for the lesser cracks spreading from it, or anything that makes the tear itself read better as it runs. Say so here, with a slot, and it will be wired in.
 
 ### WI-38 · Volcano
-- **Status:** open
+- **Status:** done (wind-bent ash column, emissive basalt bomb with a world-space smoke trail, impact spray, steam and tiling basalt crust)
 - **Asked for by Magpie (2026-12-11):** a volcano great miracle with bespoke animation, effects and shaders, the design left to Claude (design, "Miracles", Volcano; bible log). A mountain rises where the god points, blows, throws burning bombs, and pours lava that runs downhill, burns what it reaches and cools to black basalt that stays. Bible colours: lava `#FF5C12` (white-hot `#FFDB6B`), basalt `#1C1A1C`.
 - **What the game already does** (no art needed for these):
   - the mountain itself (the terrain rises; its slopes take the terrain's rock layer), the shaking and the rumble;
@@ -564,7 +564,7 @@ Each item below has a slot path: when the file appears at that path, the game us
   - the light from the crater and from each bomb, fires, rubble and wrecked buildings.
 - **Slots** (all optional; each has a placeholder):
   - `assets/effects/ash_plume.tscn`: the eruption column.
-  - `assets/models/miracles/lava_bomb.glb`: a bomb in flight.
+  - `assets/models/miracles/lava_bomb.glb`: a bomb in flight, instanced by the smoke-trailing scene at `assets/effects/lava_bomb.tscn`.
   - `assets/effects/lava_splash.tscn`: a bomb landing.
   - `assets/effects/steam.tscn`: lava meeting the sea.
   - `assets/textures/fx/lava_crust.png`: the crust for the lava shader.
@@ -882,6 +882,49 @@ Each item below has a slot path: when the file appears at that path, the game us
   - Fidelity: the 2003–2004 target in the general specs: anticipation and follow-through, the wrap and cloth moving.
 - **The drum (`hand_drum.glb`):** a small goblet hand drum about 0.6 m tall, a carved wooden body stained dark, a pale hide head laced down with fibre cords, maybe a strip of the god's red or a few cowrie-like shells tied on. Origin at the centre of its base, upright along Y. The game parents it to the drummer about 0.35 m in front of their feet and shows it only while they drum. Under about 800 triangles, a 512² set. Standard PBR materials.
 - **Proposals welcome:** a storyteller's prop (a fly-whisk or a carved stick), a mat or a log for the audience to sit on, or toys for the children (a hoop, a rag ball), each with a slot. Say so here and they will be wired in.
+
+### WI-62 · The sea and the ground's clutter
+- **Status:** open
+- **Asked for by Magpie (2026-12-11):** the graphics pass towards the best PC games of 2003 and 2004 (roadmap step 53; design, "The island's look"; bible log and palette rows "Mid sea", "Surf and whitecaps", "Wildflowers", "Pebbles"). The sea, the wet sand, the caustics and the dusk light are drawn by the game's shaders; the textures and two small models below replace procedural placeholders, each on its own.
+- **Slots:** `assets/textures/water/water_normal.png`, `assets/textures/water/foam.png`, `assets/models/props/flower_tuft.glb`, `assets/models/props/pebbles.glb`.
+- **Ripples (`water_normal.png`):** a tiling normal map (OpenGL convention, Y up) of small wind ripples and wavelets, 1024², seamless on both axes. The shader scrolls two copies of it across each other with the wind, one at about 11 m a tile and one turned and at about 21 m, so paint detail that reads at both: no single obvious wave, no directional streaks that show the tiling. Keep it gentle: the swell is drawn by the shader.
+- **Foam (`foam.png`):** a tiling greyscale pattern, 1024², seamless, white where foam is thickest: lacy, broken surf foam with holes and trailing threads, like the froth left by a breaking wave. The shader uses it (at about 7 m and 16 m a tile) to break up the surf bands at the shore and the whitecaps, cutting it at different levels, so give it a full range of greys rather than hard black and white.
+- **Wildflowers (`flower_tuft.glb`):** a small clump of island wildflowers, about 0.4 m tall: two to four thin stalks with a leaf or two, each topped with a small flower head about 0.12 m across, read from above. Origin at the base in the centre, Y up. Drawn thousands of times with the grass shader (WI-51), which sways it and colours it: **UV.y runs from 1 at the base to 0 at the tips, and everything with UV.y below 0.05 (the flower heads) takes the flower's colour** (the bible's four, chosen by the game); the stalks take the grass colours. So keep the heads at UV.y 0 and paint nothing that depends on a texture. Under about 80 triangles.
+- **Pebbles (`pebbles.glb`):** a little cluster of three to five rounded, flattened grey stones about 0.4 m across, origin at the ground in the centre. The game tints each cluster a grey from the bible's pebbles row (vertex colour as albedo), varies its size from 0.6 to 1.6 and turns it, so model the shape and leave the material plain. Under about 120 triangles. Thousands are drawn.
+- **Proposals welcome:** shells and driftwood for the beaches, fallen leaves under the trees, or a third clutter kind (mushrooms in the woods, bones round bear caves) would each need only a slot and a line in the design. Say so here.
+- **Everything must work on the Compatibility renderer.**
+
+### WI-63 · Thought bubbles
+- **Status:** open
+- **Asked for by Magpie (2026-12-11):** cartoon thought bubbles over villagers' heads saying what they mean to do or how they feel, drawn in the bible's style (design, "Village life", Thought bubbles; roadmap step 54; bible log and palette row "Thought bubbles"). The game draws a placeholder cloud in code (`ThoughtBubbles._draw_cloud`) and writes the words over it.
+- **Slots:** `assets/ui/thought_bubble.png`, `assets/ui/thought_puff.png`.
+- **The bubble (`thought_bubble.png`):** a lumpy, hand-drawn thought cloud of warm paper (`#F2EBD9`) with a scratchy dark ink rim (`#291F24`), on a transparent background, 512 × 256. The game stretches it round the words (from about 90 × 50 px to 250 × 110 px on screen, plus 10 px all round), so keep the lumps small and even round the edge and the middle plain paper, with the rim about 6 px wide at full size: it must still look hand-drawn when squashed or stretched. A faint paper grain is welcome; no text, no tail. Same scratchy family as the sigil (WI-39) and the curse marks (WI-41); nothing from a comic's or another game's speech bubbles.
+- **The puff (`thought_puff.png`):** one small round puff of the same paper and rim, 64 × 64, transparent outside it. The game draws three of them, smallest at the head (about 6 px across) growing to about 18 px, trailing up to the bubble.
+- **Proposal (optional):** if the bubble should use a hand-lettered font, propose `assets/ui/fonts/thought.ttf` (an open-licence font, listed in a credits file) here and it will be wired in; it must read at 15 px.
+- **Everything must work on the Compatibility renderer.**
+
+### WI-64 · Shipyard, boats and landing camps
+- **Status:** open
+- **Asked for by Magpie (2026-12-11):** a shipyard that builds boats to carry villagers over the sea to other islands (design, "Islands and boats"; roadmap step 55; bible log and palette row "Boats and shipyard"). Everything has a procedural placeholder in code (`Shipyard.make_visual`, `Boat.make_visual`, `LandingCamp.make_visual`). Launching a boat and a boat sinking use the existing `splash` sound.
+- **Slots:** `assets/models/buildings/shipyard.glb`, `assets/models/boats/boat.glb`, `assets/models/boats/boat_good.glb` (optional), `assets/models/buildings/landing_camp.glb`. Each replaces its placeholder on its own.
+- **Order of work:** the boat first (it is seen moving across open water at every zoom), then the shipyard, then the landing camp.
+- **The boat (`boat.glb`):**
+  - What: a long dugout canoe hollowed from one dark trunk, about 7 m long and 1.1 m across, with an outrigger float on two lashed poles to its **+X** side (about 2.1 m out), a short mast near the bow and a square sail of woven reed matting on a yard, patched and stained. Paddles laid along the hull, a water jar, a coil of fibre rope. The village's dark wood, undyed fibre and reed; a smear of the god's red (`#F2334D`) at the bow is welcome. Nothing borrowed from a real culture's named boat design beyond the general outrigger form.
+  - Spec: origin at the waterline in the middle of the hull, bow towards **−Z**, Y up. The game sets it on the sea at y = 0, bobs and rolls it a little, turns it to its heading and sinks it (sliding down and heeling over) when it is hit. Passengers sit in single file down the middle of the hull, from z = −2.5 to +2.5 m, 0.2 m above the origin, so keep that line clear and the hull's inside floor near that height.
+  - Optional clip in an `AnimationPlayer`: `sail` (the sail and yard swaying, the matting rippling; looping). The game will play it if it is there.
+  - **The good gods' boat (`boat_good.glb`, optional):** the same boat with a bleached, neatly mended sail (`#E6DBBD`), the hull scrubbed paler and a small gold sun (`#FFD161`) painted on the bow. Without it, the good gods use `boat.glb`.
+  - Budget: under about 3,000 triangles and a 1024² set. A dozen may be afloat at once.
+- **The shipyard (`shipyard.glb`):**
+  - What: a working boatyard on the beach. An open shed of bark posts under a sloping reed roof at the back (−X, −Z corner), with stacked timber and adzes under it; a slipway of two log rails running out along **+Z** down to the water, with a dugout half hollowed on it (the trunk with its inside rough-cut, a few chips round it), and a trestle for shaping planks. Fresh-cut timber (`#A88052`), dark bark, reed, red earth trodden to mud by the rails.
+  - Spec: footprint 8 × 6 m (8 along X), origin at ground level in the centre, facing −Z, about 3.4 m to the shed's ridge. The game turns it so the slipway (+Z) faces the water. The solid part is the shed, a 3.6 × 3.4 × 3 m box centred at (−2, 0, −1.2); the slipway and its hull are walked past. Keep the shed's roof under a node named `roof` (WI-45). It burns and breaks: standard PBR materials only.
+  - Budget: see the bible (small building row).
+- **The landing camp (`landing_camp.glb`):**
+  - What: a claim staked on a beach by people who've just come ashore. A small lean-to of reed matting on two bark posts, a ring of fire stones with charred sticks, a bundle or two dragged up from the boat, a few marker stakes, and a pennant on a 3 m pole. The pennant's cloth is a separate mesh named `Pennant` with its own material: the game tints it the god's red for you and gold (`#FFD161`) for the good gods, so paint it near white.
+  - Spec: footprint 4 × 4 m, origin at ground level in the centre, facing −Z. The solid part is the lean-to, a 1.8 × 1.6 × 1.4 m box centred at (−0.8, 0, −0.9). It stands on sand by the sea, so keep the base shallow and let it sit on uneven ground. Keep the lean-to's matting under a node named `roof` (WI-45). It burns: standard PBR materials only.
+  - Budget: under about 2,500 triangles.
+- **Fidelity:** the 2003–2004 target in the general specs: sculpted wood grain and adze marks baked to normal and AO maps, woven matting that reads as woven, wet darkening on the hull below the waterline.
+- **Proposals welcome:** a wake effect behind a sailing boat (`assets/effects/boat_wake.tscn`, looping, `CPUParticles3D` with `local_coords` off), a bigger war canoe for raids, or driftwood and wreckage left where a boat sank. Say so here, with a slot, and they will be wired in.
+- **Everything must work on the Compatibility renderer.**
 
 ### Coming later (not ready yet)
 Further miracle effects and the rest of the interface art (menus, panels, the end screen). Each gets a work item with a slot and specs once its system exists in code.

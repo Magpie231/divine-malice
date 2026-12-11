@@ -116,7 +116,7 @@ static func capture(main: Node) -> Dictionary:
 	var data := {
 		"version": VERSION,
 		"meta": {},
-		"terrain": {"seed": terrain.map_seed, "heights": terrain.heights, "wear": terrain.wear, "paths": terrain.paths, "corruption": terrain.corruption, "basalt": terrain.basalt},
+		"terrain": {"seed": terrain.map_seed, "cells": terrain.cells, "heights": terrain.heights, "wear": terrain.wear, "paths": terrain.paths, "corruption": terrain.corruption, "basalt": terrain.basalt},
 		"trees": [],
 		"boulders": [],
 		"villages": [],
@@ -231,6 +231,9 @@ static func _capture_village(village: Settlement, id: Callable) -> Dictionary:
 			entry["good"] = (building as Temple).good
 		if building is PestHouse:
 			entry["whitewashed"] = (building as PestHouse).whitewashed
+		if building is Shipyard and Fleet.current:
+			entry["boats"] = Fleet.current.boats_of(building as Shipyard).size()
+			entry["building_boat"] = (building as Shipyard).building_boat
 		var structure := Structure.of(building)
 		if structure:
 			entry["structure"] = structure.capture()
@@ -265,6 +268,8 @@ static func _type_of(building: Node3D) -> String:
 	if building is Watchtower: return "watchtower"
 	if building is Gibbet: return "gibbet"
 	if building is FishingHut: return "fishing_hut"
+	if building is Shipyard: return "shipyard"
+	if building is LandingCamp: return "landing"
 	return ""
 
 
@@ -280,7 +285,7 @@ static func _capture_people(village: Settlement, villages: Array, id: Callable) 
 		if not is_instance_valid(v) or v.is_queued_for_deletion() or seen.has(v):
 			continue
 		seen[v] = true
-		var p := v.global_position
+		var p := Fleet.ashore_point(v)
 		var entry := {
 			"id": id.call(v), "name": v.villager_name, "female": v.female, "child": v.is_child, "age": v.age, "lifespan": v.lifespan, "bereaved": v.bereaved.duplicate(),
 			"at": p, "yaw": v.rotation.y, "alive": v.is_alive(), "cause": v.cause_of_death, "dead_for": v.dead_for,
@@ -611,11 +616,15 @@ static func _make_building(village: Settlement, b: Dictionary) -> Node3D:
 			building = Gibbet.new()
 		"fishing_hut":
 			building = FishingHut.new()
+		"shipyard":
+			building = Shipyard.new()
+		"landing":
+			building = LandingCamp.new()
 		_:
 			return null
 	building.transform = village.global_transform.affine_inverse() * (b.at as Transform3D)
 	village.add_child(building)
-	var solid := not (building is Field or building is PestHouse or building is Quarry or building is GoatPen)
+	var solid := not (building is Field or building is PestHouse or building is Quarry or building is GoatPen or building is LandingCamp)
 	village._register(building, b.rect, solid)
 	if building is House:
 		(building as House).birth_timer = b.birth_timer
@@ -624,6 +633,11 @@ static func _make_building(village: Settlement, b: Dictionary) -> Node3D:
 	if building is Altar:
 		(building as Altar).glut = b.glut
 		(building as Altar).charge = float(b.get("charge", 0.0))
+	if building is Shipyard:
+		(building as Shipyard).building_boat = float(b.get("building_boat", Balance.BOAT_BUILD_TIME))
+		if Fleet.current:
+			for k: int in int(b.get("boats", 0)):
+				Fleet.current.launch(building as Shipyard)
 	if building is Morgue:
 		(building as Morgue).humans = int(b.get("humans", 0))
 		(building as Morgue).beasts = int(b.get("beasts", 0))

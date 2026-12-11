@@ -13,6 +13,10 @@ extends Node3D
 ## Drawn as square patches of PATCH metres, each a single multimesh, kept
 ## within reach of the camera's focus and built a few a frame, nearest
 ## first. The tuft is the artist's (WI-51) or a placeholder fan of blades.
+##
+## Each patch also carries the ground's clutter (roadmap 53): wildflowers
+## dotted through the lush grass and pebbles on stony ground, worn earth and
+## paths, each its own small multimesh under the patch (WI-62).
 
 const PATCH := 16.0
 ## Candidate tufts sit on a jittered grid this fine (metres).
@@ -30,6 +34,11 @@ const REACH_MAX := 110.0
 ## The drawn grass is centred this share of the reach ahead of the camera's
 ## focus, where most of the visible ground is.
 const AHEAD := 0.35
+## Clutter candidates sit on jittered grids this fine (metres).
+const FLOWER_SPACING := 1.7
+const PEBBLE_SPACING := 1.3
+## Wildflower colours (bible, "Wildflowers"): ochre, chalk, indigo, coral.
+const FLOWER_COLOURS: Array[Color] = [Color(0.85, 0.65, 0.2), Color(0.91, 0.89, 0.82), Color(0.42, 0.36, 0.65), Color(0.85, 0.35, 0.3)]
 
 static var current: Grass
 
@@ -43,6 +52,10 @@ var _patches := {}  # Vector2i -> MultiMeshInstance3D
 var _queue: Array[Vector2i] = []
 var _material: ShaderMaterial
 var _mesh: Mesh
+var _flower_material: ShaderMaterial
+var _flower_mesh: Mesh
+var _pebble_material: StandardMaterial3D
+var _pebble_mesh: Mesh
 var _review := 0.0
 var _reach := 80.0
 var _focus := Vector3.ZERO
@@ -74,6 +87,14 @@ func _ready() -> void:
 	if blades:
 		_material.set_shader_parameter("blades", blades)
 		_material.set_shader_parameter("has_blades", true)
+	_flower_mesh = flower_mesh()
+	_flower_material = _material.duplicate() as ShaderMaterial
+	_flower_material.set_shader_parameter("flowers", true)
+	_flower_material.set_shader_parameter("has_blades", false)
+	_pebble_mesh = pebble_mesh()
+	_pebble_material = StandardMaterial3D.new()
+	_pebble_material.vertex_color_use_as_albedo = true
+	_pebble_material.roughness = 0.85
 	if terrain:
 		terrain.ground_redrawn.connect(regrow)
 		terrain.reshaped.connect(regrow)
@@ -307,7 +328,113 @@ func _build(key: Vector2i) -> void:
 	for k: int in transforms.size():
 		spots[k] = Vector2(transforms[k].origin.x, transforms[k].origin.z)
 	node.set_meta(&"spots", spots)
+	_build_clutter(node, key, rects)
 	_patches[key] = node
+
+
+## Scatters the patch's wildflowers and pebbles, each a child multimesh
+## of [param node].
+func _build_clutter(node: MultiMeshInstance3D, key: Vector2i, rects: Array[Rect2]) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(key) ^ 0x5eed ^ (terrain.map_seed if terrain else 0)
+	var origin := Vector2(key) * PATCH
+	var flowers: Array[Transform3D] = []
+	var flower_colours: Array[Color] = []
+	var steps := ceili(PATCH / FLOWER_SPACING)
+	for sz: int in steps:
+		for sx: int in steps:
+			var x := origin.x + (sx + rng.randf()) * FLOWER_SPACING
+			var z := origin.y + (sz + rng.randf()) * FLOWER_SPACING
+			var keep := rng.randf()
+			if not terrain.is_inside(x, z):
+				continue
+			var y := terrain.height_at(x, z)
+			# Flowers like the lush grass, in drifts.
+			var lush := terrain.variation_at(x, z)
+			var chance := _weight(x, z, y, rects) * smoothstep(0.5, 0.8, lush) * 0.55 * density
+			if keep >= chance:
+				continue
+			var size := rng.randf_range(0.8, 1.25)
+			var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(size, size, size))
+			flowers.append(Transform3D(basis, Vector3(x, y - 0.03, z)))
+			# Neighbouring flowers share a colour, so they grow in drifts.
+			var pick := int(floor(x / 9.0) * 7.0 + floor(z / 9.0) * 3.0 + (1.0 if rng.randf() < 0.2 else 0.0)) % FLOWER_COLOURS.size()
+			flower_colours.append(FLOWER_COLOURS[absi(pick)] * rng.randf_range(0.9, 1.08))
+	var pebbles: Array[Transform3D] = []
+	var pebble_colours: Array[Color] = []
+	steps = ceili(PATCH / PEBBLE_SPACING)
+	for sz: int in steps:
+		for sx: int in steps:
+			var x := origin.x + (sx + rng.randf()) * PEBBLE_SPACING
+			var z := origin.y + (sz + rng.randf()) * PEBBLE_SPACING
+			var keep := rng.randf()
+			if not terrain.is_inside(x, z):
+				continue
+			var y := terrain.height_at(x, z)
+			if y < 0.6:
+				continue
+			var stone := terrain.stone_at(x, z)
+			var worn := maxf(terrain.wear_at(x, z), terrain.path_at(x, z))
+			# Stones at the foot of rock, along paths and on bare earth.
+			var chance := (smoothstep(0.1, 0.5, stone) * 0.7 + smoothstep(0.15, 0.6, worn) * 0.25 + 0.03) * density
+			if keep >= chance:
+				continue
+			var here := Vector2(x, z)
+			var built := false
+			for rect: Rect2 in rects:
+				if rect.has_point(here):
+					built = true
+					break
+			if built:
+				continue
+			var size := rng.randf_range(0.6, 1.6)
+			var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(size, size * rng.randf_range(0.7, 1.1), size))
+			pebbles.append(Transform3D(basis, Vector3(x, y - 0.02, z)))
+			var g := rng.randf_range(0.36, 0.52)
+			pebble_colours.append(Color(g * 1.04, g, g * 0.94))
+	_clutter_child(node, "Flowers", _flower_mesh, _flower_material, flowers, flower_colours, true)
+	_clutter_child(node, "Pebbles", _pebble_mesh, _pebble_material, pebbles, pebble_colours, false)
+
+
+func _clutter_child(node: MultiMeshInstance3D, child_name: String, mesh: Mesh, material: Material, transforms: Array[Transform3D], colours: Array[Color], custom: bool) -> void:
+	var child := node.get_node_or_null(child_name) as MultiMeshInstance3D
+	if child == null:
+		child = MultiMeshInstance3D.new()
+		child.name = child_name
+		child.material_override = material
+		child.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		child.extra_cull_margin = 1.0
+		node.add_child(child)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.use_custom_data = custom
+	mm.mesh = mesh
+	mm.instance_count = transforms.size()
+	for k: int in transforms.size():
+		mm.set_instance_transform(k, transforms[k])
+		mm.set_instance_color(k, colours[k])
+		if custom:
+			mm.set_instance_custom_data(k, Color(fposmod(transforms[k].origin.x * 0.37, 1.0), 0.4 * transforms[k].basis.get_scale().y, 0.0, 0.0))
+	child.multimesh = mm
+
+
+## How many flowers and pebbles lie in [param rect] of the built patches,
+## as {flowers, pebbles}.
+func clutter_in(rect: Rect2) -> Dictionary:
+	var out := {"flowers": 0, "pebbles": 0}
+	for node: MultiMeshInstance3D in _patches.values():
+		if not is_instance_valid(node):
+			continue
+		for child_name: String in ["Flowers", "Pebbles"]:
+			var child := node.get_node_or_null(child_name) as MultiMeshInstance3D
+			if child == null or child.multimesh == null:
+				continue
+			for k: int in child.multimesh.instance_count:
+				var p := child.multimesh.get_instance_transform(k).origin
+				if rect.has_point(Vector2(p.x, p.z)):
+					out[child_name.to_lower()] += 1
+	return out
 
 
 func _wanted(key: Vector2i) -> bool:
@@ -330,18 +457,25 @@ func _distance(key: Vector2i) -> float:
 func _update_uniforms() -> void:
 	var weather := Weather.current
 	if weather:
-		_material.set_shader_parameter("wind", weather.wind)
-		_material.set_shader_parameter("frost", clampf(inverse_lerp(Balance.COLD_BITES * 0.5, Balance.COLD_BITES, weather.cold), 0.0, 1.0))
-	_material.set_shader_parameter("centre", Vector2(_focus.x, _focus.z))
-	_material.set_shader_parameter("fade_near", _reach * 0.6)
-	_material.set_shader_parameter("fade_far", _reach * 0.97)
+		_uniform("wind", weather.wind)
+		_uniform("frost", clampf(inverse_lerp(Balance.COLD_BITES * 0.5, Balance.COLD_BITES, weather.cold), 0.0, 1.0))
+	_uniform("centre", Vector2(_focus.x, _focus.z))
+	_uniform("fade_near", _reach * 0.6)
+	_uniform("fade_far", _reach * 0.97)
 	var hand := get_tree().get_first_node_in_group("god_hand") as Node3D
 	if hand and hand.visible and terrain:
 		var p := hand.global_position
 		var above := p.y - terrain.height_at(p.x, p.z)
-		_material.set_shader_parameter("hand", Vector4(p.x, p.y, p.z, 1.0 - smoothstep(3.0, 14.0, above)))
+		_uniform("hand", Vector4(p.x, p.y, p.z, 1.0 - smoothstep(3.0, 14.0, above)))
 	else:
-		_material.set_shader_parameter("hand", Vector4(0.0, -1000.0, 0.0, 0.0))
+		_uniform("hand", Vector4(0.0, -1000.0, 0.0, 0.0))
+
+
+## Sets [param param] on the grass and the flowers alike.
+func _uniform(param: StringName, value: Variant) -> void:
+	_material.set_shader_parameter(param, value)
+	if _flower_material:
+		_flower_material.set_shader_parameter(param, value)
 
 
 func _refresh_footprints() -> void:
@@ -439,4 +573,81 @@ static func tuft_mesh() -> Mesh:
 				st.set_uv(Vector2(0.5, tri[k * 2 + 1]))
 				st.set_normal(Vector3.UP)
 				st.add_vertex(tri[k * 2])
+	return st.commit()
+
+
+## The artist's flowers (WI-62), or a placeholder: three thin stalks, each
+## topped with a cross of small petal cards. Drawn with the grass shader,
+## which colours the petals (UV.y near 0) by the instance's colour.
+static func flower_mesh() -> Mesh:
+	var custom := Assets.instance_or_null(Assets.FLOWER_TUFT)
+	if custom:
+		for node in custom.find_children("*", "MeshInstance3D", true, false):
+			var mesh := (node as MeshInstance3D).mesh
+			if mesh:
+				custom.free()
+				return mesh
+		custom.free()
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for s: int in 3:
+		var angle := s * TAU / 3.0 + 0.5
+		var out := Vector3(cos(angle), 0.0, sin(angle)) * (0.05 + 0.04 * s)
+		var height := 0.32 + 0.1 * s
+		var top := out * 1.6 + Vector3.UP * height
+		var side := Vector3(-out.z, 0.0, out.x).normalized() * 0.012
+		for tri: Array in [[out - side, 1.0, out + side, 1.0, top + side, 0.12], [out - side, 1.0, top + side, 0.12, top - side, 0.12]]:
+			for k: int in 3:
+				st.set_uv(Vector2(0.5, tri[k * 2 + 1]))
+				st.set_normal(Vector3.UP)
+				st.add_vertex(tri[k * 2])
+		# The head: two crossed petal cards, tipped a little to the sky.
+		var r := 0.07
+		for a: float in [0.0, PI * 0.5]:
+			var u := Vector3(cos(a + angle), 0.0, sin(a + angle)) * r
+			var v := Vector3(-u.z, 0.0, u.x) * 0.5 + Vector3.UP * r * 0.6
+			var quad := [top - u - v, top + u - v, top + u + v, top - u + v]
+			for idx: int in [0, 1, 2, 0, 2, 3]:
+				st.set_uv(Vector2(0.5, 0.0))
+				st.set_normal(Vector3.UP)
+				st.add_vertex(quad[idx])
+	return st.commit()
+
+
+## The artist's pebbles (WI-62), or a placeholder: three or four lumpy,
+## flattened stones in a little cluster about 0.4 m across.
+static func pebble_mesh() -> Mesh:
+	var custom := Assets.instance_or_null(Assets.PEBBLES)
+	if custom:
+		for node in custom.find_children("*", "MeshInstance3D", true, false):
+			var mesh := (node as MeshInstance3D).mesh
+			if mesh:
+				custom.free()
+				return mesh
+		custom.free()
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for s: int in 4:
+		var centre := Vector3(rng.randf_range(-0.15, 0.15), 0.0, rng.randf_range(-0.15, 0.15))
+		var radius := rng.randf_range(0.04, 0.09)
+		var squash := rng.randf_range(0.45, 0.7)
+		var ring := 6
+		var top := centre + Vector3.UP * radius * squash * 1.3
+		var points: Array[Vector3] = []
+		for k: int in ring:
+			var a := k * TAU / ring
+			var r := radius * rng.randf_range(0.8, 1.2)
+			points.append(centre + Vector3(cos(a) * r, radius * squash * 0.5, sin(a) * r))
+		for k: int in ring:
+			var a := points[k]
+			var b := points[(k + 1) % ring]
+			var n := (a - centre + b - centre).normalized() + Vector3.UP * 0.6
+			for p: Vector3 in [top, b, a]:
+				st.set_normal((p - centre).normalized() if p != top else Vector3.UP)
+				st.add_vertex(p)
+			for p: Vector3 in [a, b, b - Vector3.UP * radius * squash * 0.7, a, b - Vector3.UP * radius * squash * 0.7, a - Vector3.UP * radius * squash * 0.7]:
+				st.set_normal(n.normalized())
+				st.add_vertex(p)
 	return st.commit()

@@ -12,6 +12,18 @@ const GOOD_HAND := "res://assets/models/hand/good_hand.glb"
 ## blade texture whose alpha cuts the blades.
 const GRASS_TUFT := "res://assets/models/props/grass_tuft.glb"
 const GRASS_BLADES := "res://assets/textures/terrain/grass_blades.png"
+## Ground clutter (WI-62): wildflowers in the lush grass and pebbles on
+## stony ground, scattered with the grass.
+const FLOWER_TUFT := "res://assets/models/props/flower_tuft.glb"
+const PEBBLES := "res://assets/models/props/pebbles.glb"
+## The sea (WI-62): a tiling normal map of small ripples and a greyscale
+## foam pattern.
+const WATER_RIPPLES := "res://assets/textures/water/water_normal.png"
+const WATER_FOAM := "res://assets/textures/water/foam.png"
+## Thought bubbles (WI-63): the bubble, stretched round the words, and one
+## puff of its trail.
+const THOUGHT_BUBBLE := "res://assets/ui/thought_bubble.png"
+const THOUGHT_TAIL := "res://assets/ui/thought_puff.png"
 const TREE_PINE := "res://assets/models/props/tree_pine.glb"
 const TREE_BROADLEAF := "res://assets/models/props/tree_broadleaf.glb"
 const BOULDER := "res://assets/models/props/boulder_%d.glb"
@@ -47,6 +59,10 @@ const MORGUE := "res://assets/models/buildings/morgue.glb"
 const WATCHTOWER := "res://assets/models/buildings/watchtower.glb"
 const GIBBET := "res://assets/models/buildings/gibbet.glb"
 const FISHING_HUT := "res://assets/models/buildings/fishing_hut.glb"
+const SHIPYARD := "res://assets/models/buildings/shipyard.glb"
+const LANDING_CAMP := "res://assets/models/buildings/landing_camp.glb"
+const BOAT := "res://assets/models/boats/boat.glb"
+const BOAT_GOOD := "res://assets/models/boats/boat_good.glb"
 const ABOMINATION := "res://assets/models/monsters/abomination.glb"
 const BUCKET := "res://assets/models/props/bucket.glb"
 ## Effect scenes (.tscn): see AGENTS.md for how each is scaled.
@@ -77,7 +93,7 @@ const FISSURE_TEXTURE := "res://assets/textures/fx/fissure_earth.png"
 const FX_ASH_PLUME := "res://assets/effects/ash_plume.tscn"
 const FX_LAVA_SPLASH := "res://assets/effects/lava_splash.tscn"
 const FX_STEAM := "res://assets/effects/steam.tscn"
-const LAVA_BOMB := "res://assets/models/miracles/lava_bomb.glb"
+const LAVA_BOMB := "res://assets/effects/lava_bomb.tscn"
 const LAVA_TEXTURE := "res://assets/textures/fx/lava_crust.png"
 const SIGIL_TEXTURE := "res://assets/textures/fx/sigil.png"
 const FX_RITUAL_EMBERS := "res://assets/effects/ritual_embers.tscn"

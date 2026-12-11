@@ -123,6 +123,10 @@ var _dest := Vector3.ZERO
 var _path := PackedVector3Array()
 var _path_index := 0
 var _path_dest := Vector3.INF
+## The boat carrying them over the sea, if any (Fleet).
+var aboard: Boat
+## Where they're waiting on the shore for a boat, or INF.
+var _pickup := Vector3.INF
 var _path_version := -1
 var _fetch_kind := ""
 ## Where they are taking a load, or fetching materials from: a store, a
@@ -2437,6 +2441,13 @@ func tick(delta: float) -> void:
 	_model.set_mood(fear, despair, broken)
 	_model.set_hope(1.0 if missionary else hope)
 	_model.leisure = &""
+	if aboard != null:
+		if is_instance_valid(aboard) and aboard.passengers.has(self):
+			global_position = aboard.seat_of(self)
+			rotation.y = aboard.rotation.y
+			return
+		aboard = null
+		_path_dest = Vector3.INF
 	if leisure != Leisure.NONE and (state != State.IDLE or job != Jobs.Job.NONE or broken or burning or is_held):
 		end_leisure()  # Taken away from it: an order, a fire, the hand.
 	idle_for = idle_for + delta if state == State.IDLE and job == Jobs.Job.NONE else 0.0
@@ -2981,11 +2992,13 @@ func _walk(delta: float, speed: float) -> bool:
 		replan = _replan_wait <= 0.0
 	if replan:
 		_replan_wait = -1.0
-		_path = nav.find_path(pos, _dest)
+		# Over the sea: walk to the shore and wait for a boat instead.
+		_pickup = Fleet.current.crossing(self, pos, _dest) if Fleet.current else Vector3.INF
+		_path = nav.find_path(pos, _dest if _pickup == Vector3.INF else _pickup)
 		_path_index = 0
 		_path_dest = _dest
 		_path_version = nav.version
-	var target := _dest
+	var target := _dest if _pickup == Vector3.INF else _pickup
 	var last_leg := true
 	while _path_index < _path.size():
 		target = _path[_path_index]
@@ -2997,6 +3010,8 @@ func _walk(delta: float, speed: float) -> bool:
 	var dist := to.length()
 	if last_leg and dist <= ARRIVE_DISTANCE:
 		_stuck_time = 0.0
+		if _pickup != Vector3.INF:
+			return false  # On the shore, waiting for the boat.
 		_path_dest = Vector3.INF
 		return true
 	var dir := to / dist
@@ -3006,9 +3021,12 @@ func _walk(delta: float, speed: float) -> bool:
 		dir = _steer(dir, pos)
 	if dir == Vector2.ZERO:
 		_stuck_time += delta
-		if _stuck_time > 2.0:
+		if _stuck_time > (2.0 if _pickup == Vector3.INF else 10.0):
 			_stuck_time = 0.0
 			_path_dest = Vector3.INF
+			if _pickup != Vector3.INF and Fleet.current:
+				Fleet.current.cancel(self)  # Can't reach the shore: give up.
+			_pickup = Vector3.INF
 			return true
 		return false
 	_stuck_time = 0.0
@@ -3054,6 +3072,19 @@ func _steer(dir: Vector2, pos: Vector3) -> Vector2:
 		if terrain.height_at(probe.x, probe.y) > 0.1:
 			return d
 	return Vector2.ZERO
+
+
+## Set down on a far shore by a boat: they find their way on from here.
+func came_ashore() -> void:
+	aboard = null
+	_pickup = Vector3.INF
+	_path_dest = Vector3.INF
+	_path = PackedVector3Array()
+
+
+## Whether they're on the shore waiting for a boat.
+func waiting_for_boat() -> bool:
+	return _pickup != Vector3.INF and aboard == null and Fleet.current != null and not Fleet.current.request_of(self).is_empty()
 
 
 func _face(point: Vector3) -> void:
