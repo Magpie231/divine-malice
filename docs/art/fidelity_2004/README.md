@@ -40,3 +40,30 @@ The left column below shows the authored grass and the right shows the procedura
 ![Authored and procedural grass at two distances](grass-comparison.jpg)
 
 The [Compatibility render check](https://github.com/Magpie231/divine-malice/actions/runs/48845063931) measured 900, 549, 177 and zero covered pixels as a fixed test patch crossed the distance band. Returning through the same positions gave 177, 549 and 900 pixels. On arrival a new patch covered zero pixels initially, 450 halfway through its fade and 900 at 0.55 seconds.
+
+
+## Settlement art revision · 12 December 2026
+
+Magpie rejected the previous playable village at close range. The approved day and night frames above remain the visual target. WI-56 is open.
+
+The three family huts use layered grass thatch, worn plaster, a bound reed blind, and furnished rooms. The firelight socket now illuminates a hearth inside the house. Entrance blocker meshes were removed from the shrine, temple, storehouse, nursery, barracks and pest house. The field has green millet, grain-heavy ripe plants, and cut stubble on irregular furrows. The worn-soil terrain layer and pebbles share the field’s earthen palette. The broadleaf and pine crowns now consist of cutout branch clusters with open space between their limbs.
+
+| Family hut | Harvest millet |
+| --- | --- |
+| ![Family hut at close range](close-houses.jpg) | ![Ripe millet in a furrow](close-fields.jpg) |
+
+| Hut after roof loss | Shrine after roof loss |
+| --- | --- |
+| ![Hut interior and tied blind](close-house-room.jpg) | ![Open entrance to the furnished shrine](close-shrine-room.jpg) |
+
+These four images are Godot Compatibility captures from the settlement pass. They precede the subsequent woodland, public roof material and fire revisions.
+
+### Village wares
+
+![Model render of the grain basket, indigo jar, winnowing tray and carved mortar](village-wares.jpg)
+
+The individually placeable models are `assets/models/props/millet_basket.glb`, `indigo_water_jar.glb`, `winnowing_tray.glb` and `grain_mortar.glb`. Each origin sits at its base, with dimensions in metres. The basket handles and vessel openings are modelled. Placement is available to the integration pass.
+
+### Fire effects
+
+`assets/effects/fire.tscn` is a looping burn scaled to its host, with animated flame fronts, rising cinders and drifting soot. `assets/effects/explosion.tscn` contains the impact flash, expanding combustion and billowing smoke. The separate `assets/effects/fireball_wake.tscn` follows a moving projectile and leaves its particles behind in world space. Attach one wake to the fireball visual at its origin during integration. It does not require changes to miracle targeting, damage or ignition.
