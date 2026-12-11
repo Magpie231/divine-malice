@@ -34,6 +34,7 @@ const MIX := {
 	&"war_drum": [-4.0, 1.0, 1], &"click": [-14.0, 0.03, 2], &"message": [-20.0, 0.5, 1],
 	&"fire_loop": [-8.0, 0.0, 10], &"rain_loop": [-6.0, 0.0, 6], &"creak_loop": [-10.0, 0.0, 4],
 	&"wind_loop": [-14.0, 0.0, 1], &"sea_loop": [-16.0, 0.0, 1],
+	&"night_loop": [-16.0, 0.0, 1], &"sky_loop": [-6.0, 0.0, 1],
 }
 
 var muted := false

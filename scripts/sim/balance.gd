@@ -801,3 +801,15 @@ const IDOL_REACH := 30.0
 const IDOL_SPREAD_MIN := 0.35
 const IDOL_FALLOFF := 0.05
 const IDOL_SPREAD_RATE := 0.1
+
+
+# --- Day and night ----------------------------------------------------------
+## A whole day lasts DAY_LENGTH seconds; the sun is down for NIGHT_SHARE of
+## it. A new game starts at DAY_START_HOUR. Villagers go to bed (and get up)
+## up to SLEEP_STAGGER hours either side of nightfall (and daybreak). A
+## couple asleep at home make children NIGHT_BIRTHS times as often.
+const DAY_LENGTH := 720.0
+const NIGHT_SHARE := 0.25
+const DAY_START_HOUR := 8.0
+const SLEEP_STAGGER := 0.6
+const NIGHT_BIRTHS := 2.0

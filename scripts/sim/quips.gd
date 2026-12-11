@@ -499,6 +499,40 @@ static func fog_lifts() -> String:
 	return "The fog has lifted. Everything is where it was left, more or less."
 
 
+const NIGHTFALLS := [
+	"Night falls. Your people go to bed, except the dead, who have nowhere to be.",
+	"Night. The lamps are lit, and the soldiers stand watch over nothing much.",
+	"It's dark. Somewhere a house has started creaking, and everyone is pretending not to hear.",
+	"Night falls on the island. The good god's people say a prayer for everyone. Yours say nothing.",
+]
+
+const DAYBREAKS := [
+	"Morning. They get up, as if nothing happened.",
+	"The sun is up. So, reluctantly, is everyone else.",
+	"Dawn. The village yawns and goes back to work for you.",
+]
+
+
+## Night falling, for the [param count]th time.
+static func nightfall(count: int) -> String:
+	if count <= 1:
+		return NIGHTFALLS[0]
+	return NIGHTFALLS[randi() % NIGHTFALLS.size()]
+
+
+static func daybreak() -> String:
+	return DAYBREAKS[randi() % DAYBREAKS.size()]
+
+
+## The god dragged the sky [param hours] hours (negative: backwards).
+static func sky_moved(hours: float) -> String:
+	if hours < 0.0:
+		return "The sun went back the way it came. Nobody is mentioning it."
+	if hours >= 6.0:
+		return "The day is over early. Nobody had finished anything."
+	return "The sun has jumped ahead. Everyone checks the shadows, then gets on with it."
+
+
 static func cold_snap() -> String:
 	return "A hard frost has come down on the island. The shallows are freezing, the crops are blackening and the old are feeling it."
 

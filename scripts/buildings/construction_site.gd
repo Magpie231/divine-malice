@@ -260,6 +260,8 @@ func _build_visual(footprint: Vector2) -> void:
 	_rising = BuildingDefs.make_visual(kind, _whitewashed)
 	if _rising:
 		add_child(_rising)
+		if kind == BuildingDefs.Kind.HOUSE:
+			(func() -> void: House.pick_variant(_rising, global_position)).call_deferred()
 	var pile_colors := {"wood": Color(0.52, 0.34, 0.18), "stone": Color(0.55, 0.53, 0.50)}
 	var k := 0
 	for resource: String in cost:

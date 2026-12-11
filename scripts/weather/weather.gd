@@ -107,6 +107,8 @@ func _cast_cloud_shadows() -> void:
 			var p := cloud.global_position
 			discs.append(Vector4(p.x, p.z, cloud.radius, cloud.shadow_strength))
 	var toward_sun := sun.global_basis.z if sun else Vector3.UP
+	if DayNight.current:
+		toward_sun = DayNight.current.light_direction()
 	terrain.set_cloud_shadows(discs, toward_sun)
 
 
@@ -461,14 +463,19 @@ func _update_light(dt: float) -> void:
 	cover = clampf(cover * 4.0, 0.0, 1.0)
 	overcast = lerpf(overcast, cover, 1.0 - exp(-dt / 4.0))
 	var heat := 1.15 if _heat_time > 0.0 else 1.0
-	if sun:
-		sun.light_energy = _sun_energy * lerpf(1.0, 0.45, overcast) * heat * lerpf(1.0, 0.55, fog)
+	var dim := lerpf(1.0, 0.45, overcast) * heat * lerpf(1.0, 0.55, fog)
+	var sky := DayNight.current
+	if sky:
+		sky.apply_light(dim * _sun_energy, cold)  # The sun or moon, wherever it is.
+	elif sun:
+		sun.light_energy = _sun_energy * dim
 		sun.light_color = Color.WHITE.lerp(COLD_LIGHT, cold * 0.6)
 	if world_environment and world_environment.environment:
 		var env := world_environment.environment
 		env.ambient_light_energy = _ambient * lerpf(1.0, 0.8, overcast) * lerpf(1.0, 1.25, fog)
 		env.fog_density = _fog * lerpf(1.0, 2.2, overcast) * lerpf(1.0, Balance.FOG_DENSITY, fog)
-		env.fog_light_color = _fog_color.lerp(FOG_COLOR, fog).lerp(COLD_LIGHT, cold * 0.3)
+		var fog_color := _fog_color.lerp(FOG_COLOR, fog).lerp(COLD_LIGHT, cold * 0.3)
+		env.fog_light_color = sky.tint_fog(fog_color) if sky else fog_color
 
 
 static func _compass(v: Vector2) -> String:

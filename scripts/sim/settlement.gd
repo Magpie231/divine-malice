@@ -130,7 +130,8 @@ func simulate_life(delta: float) -> void:
 			if villager.undead_time <= 0.0:
 				villager.die("decayed")
 			continue
-		_feed(villager, delta)
+		if not villager.is_asleep():
+			_feed(villager, delta)  # Nobody gets hungry in their sleep.
 		_feel(villager, delta)
 		var was_elder: bool = villager.is_elder()
 		villager.age += delta
@@ -769,6 +770,8 @@ func birth_rate(house: House) -> float:
 			adults += 1
 	var despair := total / adults if adults > 0 else 0.0
 	var boost := Balance.NURSERY_BIRTH_BOOST if nursery_for(house) else 1.0
+	if DayNight.current and DayNight.current.is_night():
+		boost *= Balance.NIGHT_BIRTHS  # What else is there to do?
 	return boost * maxf(1.0 - despair * Balance.DESPAIR_BIRTH_PENALTY, 0.0)
 
 

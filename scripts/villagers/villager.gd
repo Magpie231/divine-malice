@@ -15,7 +15,7 @@ signal died(villager: Villager, cause: String)
 ## A corpse got up again (Raise the Dead).
 signal risen(villager: Villager)
 
-enum State { IDLE, TO_WORK, WORKING, TO_STORE, MOVING, FETCHING, DELIVERING, PLACING, HELD, AIRBORNE, OFFERED, RAIDING, FIREFIGHTING, BURYING, TRYST, DEAD, REPAIRING, MOURNING, RIOTING, VOLUNTEERING }
+enum State { IDLE, TO_WORK, WORKING, TO_STORE, MOVING, FETCHING, DELIVERING, PLACING, HELD, AIRBORNE, OFFERED, RAIDING, FIREFIGHTING, BURYING, TRYST, DEAD, REPAIRING, MOURNING, RIOTING, VOLUNTEERING, SLEEPING }
 
 ## Plague: well, carrying it unknowing, sick, or recovered for good.
 enum Health { WELL, INCUBATING, SICK, IMMUNE }
@@ -111,6 +111,11 @@ var _sheltering := false
 ## heavy rain.
 var rained_on_frame := -1000
 var _stuck_time := 0.0
+## Asleep outside (no home to go to): curled up by the store.
+var _sleeping_rough := false
+## Hours before or after nightfall (and daybreak) they go to bed (and get
+## up), so the village doesn't move as one.
+var _sleep_offset := 0.0
 var _rest_time := 0.0
 var _landed := false
 var _place_from := Vector3.ZERO
@@ -208,6 +213,7 @@ func _ready() -> void:
 	if not undead:
 		rations = _rng.randi_range(1, Balance.RATION_MEALS)  # Nobody arrives empty-handed.
 	_food_check = _rng.randf() * Balance.FOOD_CHECK_INTERVAL
+	_sleep_offset = _rng.randf_range(-Balance.SLEEP_STAGGER, Balance.SLEEP_STAGGER)
 	if is_child:
 		_apply_size()
 
@@ -239,20 +245,98 @@ func is_woman() -> bool:
 	return female and not is_child
 
 
+# --- Sleep --------------------------------------------------------------------
+
+## Whether it's their bedtime: night has fallen (give or take their own
+## habits) and nothing keeps them up. The undead and soldiers on watch
+## don't sleep, nor do missionaries, the burning, the bedridden sick, the
+## frenzied or anyone in the god's hand.
+func wants_sleep() -> bool:
+	var sky := DayNight.current
+	if sky == null or not sky.is_night(_sleep_offset):
+		return false
+	if not is_alive() or undead or missionary or burning or is_held or _bedridden() or is_frenzied():
+		return false
+	return job != Jobs.Job.SOLDIER
+
+
+func is_asleep() -> bool:
+	return state == State.SLEEPING and is_alive() and (indoors or _sleeping_rough)
+
+
+## Off to bed: home, or, with no home (or a burning one), to curl up by
+## the store.
+func _go_to_bed() -> void:
+	_release_site()
+	_wandering = false
+	if _sleeping_rough:
+		_rouse()
+	state = State.SLEEPING
+	_dest = _bed_spot()
+
+
+func _home_to_sleep_in() -> bool:
+	return has_home() and not (FireSystem.current != null and FireSystem.current.is_burning(home))
+
+
+func _bed_spot() -> Vector3:
+	if _home_to_sleep_in():
+		return home.door_point()
+	var store: Node3D = settlement.store_for(global_position) if settlement else null
+	if store and store.has_method("deposit_point"):
+		var p: Vector3 = store.deposit_point(global_position)
+		return p + Vector3(_rng.randf_range(-2.5, 2.5), 0.0, _rng.randf_range(-2.5, 2.5))
+	return global_position
+
+
+func _tick_sleeping(delta: float) -> void:
+	if not wants_sleep() or (indoors and not _home_to_sleep_in()):
+		wake()
+		return
+	if indoors or _sleeping_rough:
+		return
+	if _flat(global_position, _dest) < 1.0 or _walk(delta, Balance.WALK_SPEED):
+		if _home_to_sleep_in() and _flat(global_position, home.door_point()) < 2.5:
+			_go_inside()
+		else:
+			_sleeping_rough = true
+			_model.set_sleeping(true)
+
+
+## Up and about again (morning, a burning home, or a fire to fight).
+func wake() -> void:
+	_rouse()
+	if state == State.SLEEPING and is_alive():
+		state = State.IDLE
+		_timer = _rng.randf_range(0.5, 3.0)
+		_next_task()
+
+
+func _rouse() -> void:
+	_come_out()
+	if _sleeping_rough:
+		_sleeping_rough = false
+		_model.set_sleeping(false)
+
+
 # --- Making children -------------------------------------------------------
 
 ## Whether they can be called home to make a child: a healthy, living adult
 ## at home or at work, not busy with anything that can't wait.
 func can_tryst() -> bool:
-	if not is_alive() or is_child or undead or is_held or missionary or broken or indoors or is_elder():
+	if not is_alive() or is_child or undead or is_held or missionary or broken or is_elder():
 		return false
 	if health == Health.SICK or burning or carrying != "":
 		return false
+	if indoors:
+		return state == State.SLEEPING  # In bed at home already: no walk needed.
 	return state in [State.IDLE, State.TO_WORK, State.WORKING]
 
 
 ## Drops what they are doing and heads home to [param house].
 func go_tryst(house: House) -> void:
+	if _sleeping_rough:
+		_rouse()
 	_release_site()
 	_wandering = false
 	tryst_house = house
@@ -410,6 +494,8 @@ func describe() -> String:
 		text += ", sick"
 	if state == State.OFFERED:
 		text += ", on the altar"
+	elif state == State.SLEEPING:
+		text += ", asleep" if indoors or _sleeping_rough else ", off to bed"
 	if missionary:
 		text += ", a missionary"
 	if settlement and settlement.good:
@@ -931,8 +1017,10 @@ func is_defending() -> bool:
 ## Sends them to beat out the fire on [param target] (one of their
 ## village's buildings). Returns whether they went.
 func fight_fire(target: Node3D) -> bool:
-	if not is_alive() or burning or is_child or broken or _bedridden() or state not in [State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.FETCHING, State.DELIVERING, State.REPAIRING, State.MOURNING]:
+	if not is_alive() or burning or is_child or broken or _bedridden() or state not in [State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.FETCHING, State.DELIVERING, State.REPAIRING, State.MOURNING, State.SLEEPING]:
 		return false
+	if state == State.SLEEPING:
+		_rouse()  # Woken by the shouting.
 	_release_site()
 	repair_target = null
 	_wandering = false
@@ -1622,14 +1710,21 @@ func tick(delta: float) -> void:
 	_model.working = false
 	_model.work_animation = &"work"
 	_model.set_mood(fear, despair, broken)
+	if _sleeping_rough and (state != State.SLEEPING or burning):
+		_rouse()  # Grabbed, set alight, or sent off: up they get.
+	if burning and state == State.SLEEPING:
+		state = State.MOVING
 	if burning and _is_on_foot():
 		_tick_burning(delta)
 		return
 	_food_check -= delta
 	if _food_check <= 0.0:
 		_food_check = Balance.FOOD_CHECK_INTERVAL
-		if state in [State.IDLE, State.TO_WORK, State.WORKING] and needs_food():
-			_go_for_food()
+		if state in [State.IDLE, State.TO_WORK, State.WORKING]:
+			if needs_food():
+				_go_for_food()
+			elif wants_sleep():
+				_go_to_bed()
 	match state:
 		State.IDLE:
 			_tick_idle(delta)
@@ -1704,6 +1799,8 @@ func tick(delta: float) -> void:
 			_tick_raid(delta)
 		State.TRYST:
 			_tick_tryst(delta)
+		State.SLEEPING:
+			_tick_sleeping(delta)
 		State.OFFERED:
 			if not _altar_valid():
 				# The altar is gone (burned, demolished): climb down, and
@@ -1722,7 +1819,7 @@ func is_on_foot() -> bool:
 func _is_on_foot() -> bool:
 	if indoors:
 		return false
-	return state in [State.TRYST, State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.MOVING, State.FETCHING, State.DELIVERING, State.RAIDING, State.FIREFIGHTING, State.BURYING, State.REPAIRING, State.MOURNING, State.RIOTING, State.VOLUNTEERING]
+	return state in [State.TRYST, State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.MOVING, State.FETCHING, State.DELIVERING, State.RAIDING, State.FIREFIGHTING, State.BURYING, State.REPAIRING, State.MOURNING, State.RIOTING, State.VOLUNTEERING, State.SLEEPING]
 
 
 func _next_task() -> void:
@@ -1740,6 +1837,9 @@ func _next_task() -> void:
 		return
 	if needs_food():
 		_go_for_food()
+		return
+	if wants_sleep():
+		_go_to_bed()
 		return
 	if broken and carrying == "":
 		state = State.IDLE

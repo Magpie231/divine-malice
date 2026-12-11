@@ -141,7 +141,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (field row).
 
 ### WI-09 · House
-- **Status:** done (red-earth family home with curved woven roof)
+- **Status:** done (red-earth family home with curved woven roof); to be replaced by the redesign in WI-33
 - **Slot:** `assets/models/buildings/house.glb`
 - **What:** a family cottage for up to four villagers. Footprint 6 × 5 m (long side along X), about 5 m to the ridge, door on the +Z side. Origin at ground level in the centre. Hundreds may exist, so it should be cheap, and a couple of material or roof variations would help later.
 - **Construction:** while a house is being built, the game shows this same model squashed vertically from 0 to full height. If that looks bad with the real model, say so; a separate build-stage model or a `build` animation (0 s bare foundation to 1 s finished) can be added.
@@ -256,7 +256,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-26 · Sound effects
-- **Status:** done (41 mastered Ogg Vorbis cues, including five seamless loops); four new rows open (`crumble`, `splash`, `wail`, `freeze`, still synthesised placeholders)
+- **Status:** done (41 mastered Ogg Vorbis cues, including five seamless loops); six new rows open (`crumble`, `splash`, `wail`, `freeze`, `night_loop`, `sky_loop`, still synthesised placeholders)
 - **Slots:** `assets/audio/sfx/<name>.ogg` (or `.wav`), one file per name below. Every slot already has a synthesised placeholder, so they can be replaced one at a time, in any order.
 - **Direction:** follow the bible's "Sound" section: small, dry, handmade sounds for the mortals; enormous and slightly ridiculous for the god; real screams when villagers burn or fall; saccharine for the good god; wooden tines for the interface.
 - **Format:** Ogg Vorbis (quality 5 or better) or 16-bit WAV, mono, 44.1 or 48 kHz. Peaks at −1 dBFS at most. Trim silence at the start so sounds land on cue. Loops (`_loop`) must loop seamlessly with no click at the seam. One-shots don't loop.
@@ -311,6 +311,8 @@ Each item below has a slot path: when the file appears at that path, the game us
 | `wind_loop` | 4 s, seamless loop | The island's wind bed: low, breathy; the game raises its volume with wind speed. |
 | `sea_loop` | 6 s, seamless loop | Surf on the island's shores, slow swells. |
 | `creak_loop` | about 1.5 s, seamless loop | A house rocking on its posts: a wooden creak, a pause, a creak. Two creaks per loop. |
+| `night_loop` | about 4 s, seamless loop | The island after dark: insects trilling (two or three kinds, at their own rates), a low frog now and then, over a soft hush. Warm and a little eerie; the game fades it in as night falls. **Open.** |
+| `sky_loop` | about 3 s, seamless loop | The god dragging the sky round: the heavens grinding like a millstone the size of the world, a deep stony rumble with slow groans. Enormous and slightly ridiculous. The game raises its volume with how fast the sky is turned. **Open.** |
 
 **WI-06 work tools:** the `beat` loop equips a sack and the `dig` loop equips a spade. The tools are visible only during their matching clip. Saplings (WI-02) use the same trees scaled down to 15% before growing to full size.
 
@@ -381,6 +383,72 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Construction:** shown squashed from 0 to full height while being built, like the house.
 - **Damage:** keep to standard PBR materials (no custom shaders) so the damage and corruption stain show (see WI-28).
 - **Budget:** under 1,500 triangles. A player may build a dozen.
+
+### WI-33 · Hut redesign
+- **Status:** open
+- **Asked for by Magpie (2026-12-11):** the huts need a full redesign: new design, model, textures, shaders and effects. At night they must show life inside, with lamplight visible through windows and holes and smoke rising from chimneys (here, smoke holes or chimneys in the village's style). This replaces the WI-09 house.
+- **Slots:**
+  - Model: `assets/models/buildings/house.glb`, replacing the current one. Its textures sit beside it, named `house_<material>_<map>.png` (map: `albedo`, `normal`, `roughness`, plus `emission` where useful).
+  - Smoke effect: `assets/effects/chimney_smoke.tscn` (below).
+  - Concept frames for Magpie's approval: `docs/art/house_v2/`.
+- **Order of work:**
+  1. Concept frames in `docs/art/house_v2/`: the hut by day and by night, from the game's high three-quarter camera (about 50° down, 40 to 80 m away), plus a front, side and top view. Show a cluster of four or five huts at night with lamps lit and smoke rising, and two or three look variants side by side. Wait for Magpie's approval before modelling.
+  2. The model, with its variants and night hooks (below).
+  3. The smoke effect.
+  4. Check it in the game, by day and by night (the time can be dragged with the hand: tilt the view up and grab the sky), and update this item's status.
+- **Design brief:**
+  - A family hut of the island's invented, African-inspired culture (bible, "Visual style"; style frames WI-05). Keep the materials: red earth and clay walls on a dark basalt plinth, a woven reed or grass roof, cobalt jars, undyed fibre, bark posts.
+  - New is the life in it. There should be openings the light can get out of: small windows or vents high in the walls, the doorway, and gaps under the eaves where the roof meets the wall. There should also be a smoke hole or a short clay chimney at or near the roof's crown.
+  - The roof is what the player mostly sees from above, so it carries the hut's identity and silhouette. It should read clearly as a home (not a store, nursery or temple) from 60 m up. The smoke hole must be visible from above.
+  - The tone is lived-in and a little shabby: patched thatch, a tidemark of red dust, a pot by the door. Never quaint. It belongs to the god's frightened but busy people.
+- **Fixed by the game (don't change these):**
+  - Footprint 6 × 5 m (long side along X), with the door on the +Z side, centred.
+  - Origin at ground level in the centre, facing −Z. About 5 m to the top of the roof.
+  - The collision is a 6 × 3 × 5 m box, so keep the walls within the footprint; eaves may overhang by up to 0.6 m.
+  - The door's outside point is 1.2 m in front of the +Z wall: villagers stand there to go in and out, so keep it clear.
+  - The whole model must rock as one rigid piece about its origin (a couple making a child; WI-09).
+  - Construction shows the model squashed vertically from 0 to full height. Optionally propose a `build` animation (0 s bare plinth to 1 s finished) here, and it will be wired in.
+- **Night hooks** (the game looks these up by node name; use them exactly):
+  - **`window_glow…` meshes:** one or more `MeshInstance3D`s whose names start with `window_glow` (for example `window_glow_front`, `window_glow_door`, `window_glow_eaves`).
+    - What they are: flat cards set 3 to 5 cm inside each opening, facing out, covering the window, doorway and eave-gap openings.
+    - Material: a standard material with a dark albedo (the unlit interior seen by day) and emission enabled. Use a warm emission colour such as the bible's lamplight `#FF9E4D`; if the emission is left black, the game uses lamplight.
+    - What the game does: by day it sets their emission to 0; at night, when someone is asleep inside, it raises it to about 1.1. It also keeps these meshes out of the damage shader.
+    - Placement: put openings on at least two sides, so a lit hut reads from any camera angle, not only from the front.
+  - **`Lamp`:** an empty node (or `Marker3D`) at the hearth inside the hut, about 1 m up. The game puts a warm point light there (range 7.5 m, no shadows) that spills out onto the ground around the hut.
+  - **`Smoke`:** one empty node at the mouth of each smoke hole or chimney, pointing up. With several, name them `Smoke`, `Smoke2`, and so on. The game attaches the smoke effect to each.
+- **Variants:** two or three looks in the one `.glb`, as sibling nodes named `variant_0`, `variant_1`, `variant_2` under the root, each a complete hut. Vary the roof shape or patching, the wall paint (bands, handprints or patterns in ochre and white clay) and the props by the door. The game shows one per house, chosen by where it stands. Put the night hooks inside each variant, or once at the root if they suit all of them.
+- **Materials and shaders:**
+  - Use standard PBR materials only (albedo, normal, roughness, and emission for the glow cards); no custom shaders.
+  - The game swaps a damaged hut's materials for its own damage shader, which cracks, chars and burns it from the roof down and stains it with corruption from the footings up. It copies the albedo, normal and roughness textures, roughness, metallic and emission, so anything else is lost.
+  - Keep the roof a separate mesh named `roof`, so later work can let roofs fall in.
+- **Textures:** 512² to 1024² per material, painterly and faceted to match the approved frames. Shared trim sheets are welcome.
+- **Smoke effect (`chimney_smoke.tscn`):**
+  - What: thin hearth smoke rising from a smoke hole, looping. Built at 1 m scale with the origin at the mouth of the hole. It rises 6 to 8 m, widening and thinning as it goes, slow and lazy.
+  - When: it only runs at night. The game turns it on and off by setting `emitting` on every `CPUParticles3D` or `GPUParticles3D` in the scene, so build it to start in either state.
+  - Wind: use `CPUParticles3D` with `local_coords` off. The game bends the smoke downwind by setting the particles' `gravity` from the wind; GPU particles won't bend.
+  - Look: it has to read at night against dark ground and a dark sky, so make it pale and lit as if by moonlight (unshaded, or with a faint emission), warmer and a little brighter just above the hole.
+  - Budget: no more than about 20 particles, since every occupied hut smokes at once, which can be a hundred or more. It must work on the Compatibility renderer.
+  - Without the file, the game uses a placeholder (`Effects.chimney_smoke`).
+- **Rival village (proposal):** Olumbeni uses the same hut today. If you want a whitewashed, tidier variant for the good village (as the pest house has), add a `house_good.glb` with the same hooks, say so here, and it will be wired in.
+- **Budget:** the small-building row of the bible's budgets (1,000 to 3,000 triangles per variant), since hundreds of huts can stand at once. The glow cards and markers cost next to nothing.
+- **Done when:**
+  - The concept frames are approved.
+  - The model loads at the slot and rocks, rises, breaks, burns and stains as before.
+  - At night a hut with sleepers glows through at least two sides and smokes from its smoke hole, and an empty hut stays dark.
+  - The smoke bends with the wind.
+
+### WI-34 · The moon
+- **Status:** open (optional)
+- **Slot:** `assets/textures/sky/moon.png`
+- **What:** the face of the moon, which the sky shader (`shaders/sky.gdshader`) draws as a disc about 5° across on the night sky. The god can grab the sky and drag the moon round, so it will be looked at.
+- **Spec:**
+  - 512 × 512 RGBA, the disc filling the square, transparent outside it.
+  - Pale and cold (bible: moon `#D9E0FF`), pocked and scarred.
+  - A hint of something like a face, half-seen, is welcome if it stays subtle and unsettling.
+  - The shader tints and brightens it, so paint it at mid values.
+- **Without it:** the shader draws a procedural pocked disc.
+
+**Note on day and night:** the sky (its gradient, sun, moon and stars) is drawn by `shaders/sky.gdshader`, and the lighting by the game, so neither needs art beyond WI-34. The houses' lamps, glowing windows and smoke are WI-33. If other buildings (the nursery, the storehouse, the pest house) should light up at night too, propose it here; the same hooks can be added to them.
 
 ### Coming later (not ready yet)
 The quarry, the woodcutter's camp, animals, further miracle effects and interface art (including miracle icons for the bar). Each gets a work item with a slot and specs once its system exists in code.

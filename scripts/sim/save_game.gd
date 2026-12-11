@@ -158,6 +158,8 @@ static func capture(main: Node) -> Dictionary:
 		data["corruption"] = {"souls": Corruption.current.souls, "timer": Corruption.current._timer}
 	if LandShaper.current:
 		data["land_shapings"] = LandShaper.current.capture()
+	if DayNight.current:
+		data["day_night"] = DayNight.current.capture()
 	var woodland := Woodland.current
 	if woodland:
 		data["woodland"] = {"max": woodland.max_trees, "seed": woodland._seed_timer, "grow": woodland._grow_timer}
@@ -437,6 +439,8 @@ static func restore_late(data: Dictionary) -> void:
 		Corruption.current._timer = data.corruption.timer
 	if LandShaper.current and data.has("land_shapings"):
 		LandShaper.current.restore(data.land_shapings)
+	if DayNight.current and data.has("day_night"):
+		DayNight.current.restore(data.day_night)
 	var woodland := Woodland.current
 	if woodland and data.has("woodland"):
 		woodland.max_trees = data.woodland.max

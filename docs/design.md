@@ -122,6 +122,24 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - **Weather as a resource:** a good god's village in a drought is ripe for a fire. Your own fields need rain. Timing your weather is part of being a competent tyrant.
 - **Open questions for Magpie:** the first version makes moving clouds by hand free and charges belief for summoning weather. Is that the right split? How fast should weather change on its own (now: wind every minute or so, wet and dry spells every few minutes)? Are there seasons?
 
+### Day and night
+*Magpie's call (2026-12-11): a day and night cycle, with the hand able to grab the sky and drag the sun and moon.*
+- **The clock:** a day lasts 12 minutes, and the sun is down for a quarter of it (from about 9 in the evening to 3 in the morning). A new game starts at 8 in the morning. The HUD names the day and the time ("Day 3, evening").
+- **The sky:** the sun crosses from east to west by the south, high at noon (about 60°). The moon rides the same arc half a day behind, so it is high at midnight. The sky turns warm at sunrise and sunset and a deep indigo at night, with twinkling stars and a pale, pocked moon. The sun lights the day and the moon the night (cold blue, a little under half as bright), and both cast shadows. Fog darkens and cools at night and warms at dusk. Clouds still dim and tint whichever light is up, and their shadows fall along it.
+- **Night:**
+  - Villagers go to bed at nightfall and get up at daybreak, each up to about half an hour early or late, so the village doesn't move as one.
+  - Anyone with a home goes inside it: out of sight and out of the hand's reach.
+  - The homeless (or anyone whose home is burning) curl up on the ground by the store, where the hand can still pick them up.
+  - Nobody gets hungry asleep.
+  - Couples asleep at home make children twice as often, without leaving their beds, and the house rocks as it does by day.
+  - A fire in the village wakes the nearest sleepers to fight it. A burning house turns its sleepers out. A house knocked flat crushes them.
+  - Who stays up: the undead never sleep and work through the night. Soldiers keep watch. The good god's missionaries, the burning, the bedridden sick, the frenzied and anyone in the hand don't sleep either.
+  - Taken all together, a night costs a village about a quarter of its labour.
+- **Lamps:** a house with someone asleep in it lights its lamp after dark. The lamp is a warm light from inside that spills onto the ground around it, glowing windows and doorway, and thin smoke rising from the smoke hole and bending with the wind. Its hooks (`window_glow` meshes and `Lamp` and `Smoke` markers) are in the hut work item (WI-33). The current models get a glowing doorway and smoke from the top of the roof.
+- **Grabbing the sky:** tilt the view up until the sky shows, and grab it with the left mouse. Drag it, and the sky turns with the hand round the sun's arc: the sun or the moon follows the pointer, and the hour with it, forwards or back (never before the game began). The clock waits while the sky is held. Nothing else hurries along: crops don't grow faster and nobody ages, the sun is simply where the god put it. Letting go after moving it two hours or more gets a remark in the feed. A low grinding sound follows the drag. It is free.
+- **Sound:** insects and the odd frog after dark (`night_loop`), and the heavens grinding while the sky is dragged (`sky_loop`), both in WI-26.
+- **Saving:** the clock and the count of nights are saved. People asleep at the time wake on loading and go straight back to bed.
+
 ### The land moving
 *Magpie's call: low-resolution deformation, ready for extreme miracles such as a volcano.*
 - **The land** is a heightmap with one height every 2 m. `LandShaper.shape(center, radius, rise, seconds)` raises the ground in a smooth dome (or lowers it into a bowl, with a negative rise) and spreads it over the given seconds, moving the land ten times a second. It never digs below the sea floor; ground lowered below sea level is simply sea. Shapes narrower than a few metres come out blunt.
@@ -248,11 +266,11 @@ Weather is a major system. It is always there, the player shapes it directly, an
 
 **Weather**
 - Grab a cloud by its middle with the left mouse to drag it; let go with a flick to send it sailing.
+- Tilt the view up until the sky shows, then grab the sky with the left mouse and drag it to move the sun or moon, and the time of day.
 
 **Planned**
 - Extreme miracles that move the earth (Magpie's call: a volcano and the like), built on the land moving (see that section). Each needs its own design first.
 - Every binding can be remapped.
-- *Proposed, awaiting Magpie:* day and night. A short night (about a quarter of a 12-minute day) when villagers go home to sleep: lit doorways, the homeless curled up by the store, nobody hungry while asleep, and a darker, moonlit island. It would cost a quarter of the village's labour and change the look of the whole game, so it waits for a decision.
 
 ## Build order
 
@@ -281,6 +299,7 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - [x] **23. Music.** A mood-led score (calm, unease, war, and stings for winning and losing) with slots for recordings and synthesised placeholders.
 - [x] **24. The land moving.** Real-time raising and lowering of the low-resolution land, with everything on it following; Hellfire dents craters.
 - [x] **25. Idols.** A small, cheap building that seeps rot and makes it creep faster and further within 30 m, so the player can push corruption out across the island. The build menu's 8th and 9th entries (well, idol) now have number keys.
+- [x] **26. Day and night.** A 12-minute day with a quarter of it night, sun and moon, stars, lamps and hearth smoke; villagers sleep at home or by the store; the hand grabs the sky to move the hour.
 
 **Known gaps**
 - Buildings break and burn away as a whole: there are no separate walls and roofs to fall in, and nothing inside a house to see through a hole but darkness.
@@ -294,6 +313,8 @@ Weather is a major system. It is always there, the player shapes it directly, an
   - The game was hard to lose. Now (Magpie's call) the good god sends raiding parties from minute ten, each bigger than the last, and bigger, more frequent and more thorough as your village grows and arms (see The threat you pose). Ignored, a raid costs about a third of a small village; answered with the hand or a miracle, very little. Missionaries take at most two of the despairing every two and a half minutes, and spending or starving your own people still loses too (eight soldiers out of eleven starved a village in seven minutes).
 - **Generations** (step 16 soak tests, 90 game minutes, no player input): both villages now renew themselves as their founders die of old age. Before trades were inherited and the good god put idle hands to work, old age starved Olumbeni within an hour: its god had armed its farmers, and grown children stood idle. Trades waiting for an heir are not saved.
 - The land is coarse (one height every 2 m), so a crater or a hill is a smooth bump, never a cliff or an overhang, and the land under a building moves it as a whole: walls don't lean or split, they crack. Only Hellfire moves the land so far.
+- Night hides most of the village indoors, where the hand can't reach. Buildings have no interiors, so the current huts show light only at a doorway glow until the redesigned huts (WI-33) bring windows.
+- Dragging the sky is free, so a player can hold off the night (and its lost labour) or bring it on early (for its extra children) at will. That is Magpie's call to keep or to price.
 - Corruption is provisional (step 22): its sources, reach and effects are a first guess at the bible's open question, and haven't been tuned against a long game.
 - Wood no longer runs out: trees grow back, and in a 25-minute test the forest held at its starting size while two woodcutters worked.
 - Paths use a 2 m grid, so walkers keep a little more clearance from walls than they need. Walkers lean away from anyone within 1.5 m and keep to the right when they meet someone head-on, except in the last 2 m to where they are going, so crowds still bunch at a store door. People standing still don't make way.

@@ -73,6 +73,11 @@ func _start_systems(home: Vector3) -> void:
 	corruption.name = "Corruption"
 	corruption.terrain = terrain
 	add_child(corruption)
+	var sky := DayNight.new()
+	sky.name = "DayNight"
+	sky.sun = sun
+	sky.world_environment = $WorldEnvironment
+	add_child(sky)
 	var shaper := LandShaper.new()
 	shaper.name = "LandShaper"
 	shaper.terrain = terrain

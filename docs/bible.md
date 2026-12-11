@@ -35,7 +35,7 @@ The living reference for what this game *is*: its vision, tone, look and convent
 - **Voices fit the speaker.** Women's voices are higher than men's and children's higher still, and no two villagers sound quite alike.
 - **The good god is saccharine.** Bright little bell chimes for its blessings and a smug two-note call when its faithful set out. Nothing majestic.
 - **Interface sounds are wooden tines** (a kalimba-like plink), quiet and short.
-- **Ambience:** the sea, always; the wind as hard as it blows; rain under rain clouds; crackling fires. A rocking house creaks.
+- **Ambience:** the sea, always; the wind as hard as it blows; rain under rain clouds; crackling fires. A rocking house creaks. After dark, insects trill and a frog grumbles. When the god drags the sky, the heavens grind like a millstone the size of the world.
 - **Music** (built 2026-12-10, with synthesised placeholders until WI-27 is recorded) follows the island's mood: calm, unease or war, with a short sting for winning and losing. It should be sparse and percussive, built on the island's own instruments (invented, African-inspired: tuned wood, drums, tines, rattles), never borrowed from a real tradition's songs, and never a recognisable theme from another game.
 - **Originality:** recordings must be original or carry a licence that allows use in a commercial game (CC0 preferred); list the source and licence of anything not made for the game in `assets/audio/CREDITS.md`.
 
@@ -97,6 +97,10 @@ Budgets are targets, not hard limits. Go over them when it visibly improves some
 | Raising | `#73D98C` | Cold green sparks rising from the body as it gets up |
 | The good god | `#FFD161` | Gold: the shrine's dome and sun disc, and the shimmer when it heals. Anything that belongs to a good god glows gold, as the evil god's things glow red |
 | Good villagers | `#E6DEC7` | Bleached cloth, almost white, with the job colour washed out. They lose it the moment they become yours |
+| Moonlight | `#9EB8FF` | Cold blue light at night, with a blue-indigo ambient (`#3D4775`) so the island stays readable |
+| Lamplight | `#FF9E4D` | Warm hearth light from inside a hut at night; a doorway glows deeper (`#F26B24`), never white |
+| Night sky | `#04050E` to `#121424` | Deep indigo, top to horizon, with pale stars and a pocked moon (`#D9E0FF`) |
+| Dusk | `#C76638` | The horizon at sunrise and sunset, under a bruised violet top (`#291F36`) |
 | Altar slab | `#211F21` | Dark basalt, with a dried-blood stain (`#660A0F`) down its middle channel |
 | Fire | `#FF8C26` | Flames and the fireball. Hot and yellow at the base, red at the tips, with dark smoke |
 | Lightning | `#BFCCFF` | Cold blue-white. Miracles of the sky are cold, miracles of fire are warm |
@@ -158,6 +162,7 @@ Corruption uses purple-black scorch and mauve ash. Provisional values (2026-12-1
 - How should corruption spread through terrain and buildings, and how should it affect villagers? A provisional version is in the game (design, "Corruption (provisional)"): the temple and sacrifices rot the ground, it creeps only through the god's influence, and it unsettles people while strengthening the god's prayers. Magpie to confirm or redirect.
 - Villagers are hard to see from the default camera height. Check whether silhouettes, cloth accents and loads are clear in the approved style. Use the results to tune contrast or camera zoom.
 - Do the good gods have a visible avatar, or only their followers and glowing works?
+- Dragging the sky (day and night) is free. Should it cost belief, frighten the people who see the sun lurch, or stay free? Magpie to decide.
 - Music: the system and placeholders exist (moods: calm, unease, war; stings for the verdict). Should the calm music stay as sparse as it is (a phrase, then up to a minute of silence), and should anything else (corruption, a great miracle, the good god's village) get a mood of its own? Magpie to decide.
 
 ## Change log
@@ -214,3 +219,4 @@ Corruption uses purple-black scorch and mauve ash. Provisional values (2026-12-1
 - **2026-12-10:** Music (Magpie's list). The score follows the island's mood: a sparse calm (a phrase on tines and tuned wood, then silence), an uneasy heartbeat on the low drum when the village burns, sickens, riots or lives in fear, and driving drums for war. Winning gets a climbing run that is "pleased with itself, not noble"; losing, wood stumbling down the scale. All of it on invented instruments in an invented five-step scale, so nothing is borrowed. Placeholders are synthesised until Sol/Astra records WI-27.
 - **2026-12-10:** The land moving (Magpie's call). The ground can now rise and sink in real time, smoothly and coarsely (one height every two metres), and everything on it follows: houses ride an even swell unharmed but crack where the ground twists under them, and the sea takes what sinks into it. Hellfire's stones dent shallow craters. The look comes from the existing ground textures: new slopes turn to rock where they are steep, so it needs no art of its own.
 - **2026-12-11:** Idols (Magpie's call: "a small shrine that helps spread it faster and further"). Named *idol*, not shrine, because the shrine is the good god's temple (WI-20), and the two must never be confused. An idol is a squat, leaning basalt figure on a plinth with a crude carved face and one red eye (`#F2334D`), ringed by crooked stakes: made by followers who have only ever seen their god's hand, so the likeness is a guess and an unflattering one. The feed treats it as public art ("The likeness is unflattering, which is to say accurate. The grass around it has started to worry."). Rot now spreads in ragged blots rather than squares.
+- **2026-12-11:** Day and night (Magpie's call). Nights are short (a quarter of the day) and moonlit, never pitch black: a cold blue moonlight (`#9EB8FF`) and a blue-indigo ambient keep the island playable, under an indigo sky with pale stars and a pocked moon. Sunrise and sunset run warm (`#C76638`). Huts with sleepers in them glow from inside with warm lamplight (`#FF9E4D`) and send up thin, pale hearth smoke; doorways glow a deep orange, never white. The god can grab the sky and drag the sun or moon round with the hand; the feed is unimpressed ("The sun went back the way it came. Nobody is mentioning it."). The undead don't sleep. Magpie also asked for a full redesign of the huts with windows and smoke holes (WI-33), so that night shows a village alive inside.

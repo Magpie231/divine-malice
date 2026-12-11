@@ -18,6 +18,7 @@ const NAMES: Array[StringName] = [
 	&"strike", &"good_horn", &"war_drum",
 	&"click", &"message",
 	&"fire_loop", &"rain_loop", &"wind_loop", &"sea_loop", &"creak_loop",
+	&"night_loop", &"sky_loop",
 ]
 
 
@@ -246,6 +247,33 @@ static func make(sound: StringName) -> AudioStreamWAV:
 			_creak(b, rng, 0.02, 0.4, 0.45)
 			_creak(b, rng, 0.76, 0.4, 0.4)
 			return _stream(b, true)
+		&"night_loop":
+			# The island after dark: two insects trilling at their own pace,
+			# a low frog now and then, over a hush.
+			b = _buf(4.3)
+			_noise(b, rng, 0.0, 4.3, 0.06, 0.0, 300.0, 0.0, true)
+			var t := 0.0
+			while t < 4.0:
+				for k: int in 3:
+					_tone(b, t + k * 0.035, 0.022, 4300.0, 4250.0, 0.09, 60.0)
+				t += 0.42
+			t = 0.2
+			while t < 4.0:
+				for k: int in 5:
+					_tone(b, t + k * 0.028, 0.018, 5200.0, 5150.0, 0.05, 70.0)
+				t += 0.77
+			for at: float in [0.6, 2.4]:
+				_tone(b, at, 0.28, 190.0, 160.0, 0.18, 8.0, "tri", 0.02, 22.0)
+			return _stream(_loopify(b, 0.3), true)
+		&"sky_loop":
+			# The heavens turning under the god's hand: a vast stone grinding.
+			b = _buf(3.3)
+			_noise(b, rng, 0.0, 3.3, 0.55, 0.0, 110.0, 0.0, true)
+			_rumble(b, rng, 0.0, 3.3, 0.4)
+			for at: float in [0.3, 1.4, 2.3]:
+				_tone(b, at, 0.5, 70.0, 55.0, 0.25, 3.0, "tri", 0.05)
+			_modulate(b, 3.0, 0.35)
+			return _stream(_loopify(b, 0.3), true)
 		_:
 			return null
 	return _stream(b, false)
