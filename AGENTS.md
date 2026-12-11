@@ -615,7 +615,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-42 · Prophets
-- **Status:** open
+- **Status:** done (two mantles and staves, 14 m sermon rings and anointing light)
 - **Asked for by Magpie (2026-12-11):** prophets, the design left to Claude (design, "Prophets"; bible log and palette). The player anoints a follower (ceremony menu) who walks between pulpits preaching fear; the good god answers with a prophet of hope. Each needs regalia, a preaching aura and an anointing effect, plus sounds (WI-26 rows `anoint`, `sermon_loop`, `homily_loop`). Bible colours: the god's red `#F2334D`, the prophet's mantle `#5C0F17`; the good god's gold `#FFD161`, the good prophet's mantle `#F2EDDB`.
 - **What the game already does** (no art needed for these): the walking between pulpits, the preaching (the effects on fear, hope and prayer), the anointing's light, the HUD and feed lines.
 - **Slots** (all optional; each has a placeholder in `Effects`):
@@ -630,7 +630,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-43 · The Avatar
-- **Status:** open
+- **Status:** done (rigged basalt Avatar with six clips and three flipbook effects)
 - **Asked for by Magpie (2026-12-11):** an Avatar great miracle, the design left to Claude (design, "Miracles", Avatar; bible log and palette). The god's own body, built of banked souls, climbs out of the ground, hunts the good god's people for 70 seconds, stamping them flat, then burns away from the head down. Needs a full model and rig, rise, stamp and dissolve effects, and four sounds (WI-26 rows `avatar_rise`, `avatar_stomp`, `avatar_roar`, `avatar_dissolve`). Bible colours: the Avatar row (black stone `#121012`, veins of the god's red `#F2334D`, a rim of souls `#DBCCFF`).
 - **What the game already does** (no art needed for these): the body's look (`shaders/avatar.gdshader`: veins, rim and the ragged burning edge of the dissolve, all drawn over the model), climbing out (the game raises the whole body out of the ground over five seconds), the walking and hunting, the camera shake, the dust where each foot falls, the rot on the ground, the wrecked buildings and thrown villagers. Without the model the game uses the villager (WI-06) eight times its size.
 - **Slots** (all optional; each has a placeholder):
@@ -680,7 +680,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Curse and ceremony menus (proposal):** the curse menu (V) and the ceremony menu (C) are still text. If icons there would help, propose `assets/ui/curses/<name>.png` and `assets/ui/ceremonies/<name>.png` on the same spec, and they will be wired in.
 
 ### WI-45 · Roofs that fall in
-- **Status:** open
+- **Status:** done (six detachable roofs, closed wall ledges and furnished interiors)
 - **Asked for by Magpie (2026-12-11):** roofs that burn and fall in (design, "Buildings that break"). A building whose model has a separate roof loses it when fire or blows have taken enough of it: the game sinks the roof into the walls, hides it and throws out reed debris and dust; the walls stay standing, open to the sky, until the building is mended whole. The hut (WI-33) already works this way.
 - **What's needed** (each optional; without it the building just can't lose its roof):
   - **Separate roofs on the other buildings:** a mesh (or a node holding the roof's meshes) named `roof` in `nursery.glb`, `barracks.glb`, `pest_house.glb`, `storehouse.glb`, `temple.glb` and `shrine.glb`, like the hut's. Everything that belongs to the roof (thatch, ribs, a smoke hole, the temple's spires if they would fall with it) goes under it; what is left must read as roofless walls from above, so close the tops of the walls (a ledge of clay or stone) rather than leaving them paper-thin.
@@ -689,7 +689,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Keep to standard PBR materials** so the damage shader works on the walls.
 
 ### WI-46 · Woodcutter's camp and quarry
-- **Status:** open
+- **Status:** done (log yard with a removable shed roof and a stepped quarry with a sledge)
 - **Asked for by Magpie (2026-12-11):** work buildings that make gathering a choice about where to build (design, "Economy and city-building", Work buildings; bible log). Both have procedural placeholders in code (`LumberCamp.make_visual`, `Quarry.make_visual`).
 - **Slots:** `assets/models/buildings/lumber_camp.glb`, `assets/models/buildings/quarry.glb`.
 - **Woodcutter's camp (`lumber_camp.glb`):**
@@ -737,7 +737,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (god hand row).
 
 ### WI-49 · Archers and the archery range
-- **Status:** open
+- **Status:** done (three archery butts, a removable shade roof, and rigged bow and torch)
 - **Asked for by Magpie (2026-12-11):** more soldier types and more buildings (design, "Spending people", Archers; bible log). Archers train at an archery range, practise on its butts and shoot arrows at raiders and rivals. Everything has a procedural placeholder (`ArcheryRange.make_visual`, `VillagerModel._make_bow`, `Arrow._make_visual`). The sound is the WI-26 row `bow`.
 - **Slot:** `assets/models/buildings/archery_range.glb`
 - **The range (`archery_range.glb`):**
@@ -749,7 +749,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **The arrow (proposal):** the placeholder is a dark shaft with a pale flight, drawn about 1.3 m long so it reads from the high camera. If you want to model it, propose `assets/models/villagers/arrow.glb` here (origin at its middle, pointing along −Z) and it will be wired in.
 
 ### WI-50 · The brazier
-- **Status:** open
+- **Status:** done (clay coal bowl on a basalt plinth and six practice stakes)
 - **Asked for by Magpie (2026-12-11):** more soldier types and more buildings (design, "Spending people", Torchbearers; bible log). The brazier trains torchbearers, the evil god's own arsonists. It has a procedural placeholder (`Brazier.make_visual`). The torch the torchbearers carry is the `torch` mesh in WI-49.
 - **Slot:** `assets/models/buildings/brazier.glb`
 - **What:** a great fat clay bowl on a squat basalt plinth, blackened at the lip, full of glowing coals, about 2.2 m across and 1.5 m up to the rim, on a disc of scorched earth 5 m across. Round it a ring of six crooked, charred practice stakes about 2.2 m from the centre, some with scraps of burnt cloth. The god's red (`#F2334D`) somewhere, perhaps handprints on the bowl. Menacing and a little festive, like a party nobody was invited to.
@@ -778,7 +778,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** one at a time, under about 40 particles, no lights. It must work on the Compatibility renderer.
 
 ### WI-53 · Granary
-- **Status:** open
+- **Status:** done (two raised bins, ladders, hatch shutters, grain and detachable roofs)
 - **Asked for by Magpie (2026-12-11):** a granary to increase crop yields (design, "Economy and city-building", The granary; bible log). Fields of the village within 40 m of one yield 1.4 times as much. It has a procedural placeholder (`Granary.make_visual`).
 - **Slot:** `assets/models/buildings/granary.glb`
 - **What:** two (or three) round clay grain bins raised about 0.8 m off the ground on squat stone legs or a basalt platform, out of reach of rats and damp, each under a pointed reed roof, with a small hatch high on the bin and a notched-log ladder up to it, and a little spilled grain and a basket at the foot. The village's red clay with whitewashed bands or handprints, reed, bark posts. From the high camera it must read as a granary, not a house: the round bins and pointed roofs carry it.
@@ -786,7 +786,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-54 · Morgue
-- **Status:** open
+- **Status:** done (windowless clay room, shaded work slab and wrapped figure)
 - **Asked for by Magpie (2026-12-11):** a morgue where morticians sew Abominations together out of human and animal parts (design, "Spending people", The morgue; bible log and palette). It has a procedural placeholder (`Morgue.make_visual`). The sound at the slab is the WI-26 row `stitch`.
 - **Slot:** `assets/models/buildings/morgue.glb`
 - **What:** a low, windowless clay house with a dark, steep reed roof and a narrow dark doorway, and in front of it an awning of reed on four bark posts over a waist-high stone slab, stained, with a body wrapped in a mat on it. Goat skulls on the awning's posts; a rack of hooks, bone needles and coils of fibre thread against the wall; a basket of something better not looked into. The village's red clay, dark stone and reed, kept shabby and quiet: a place people walk round. From the high camera it must read as something other than a house: the awning, the slab and the pale skulls carry it.
@@ -795,7 +795,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-55 · Abomination
-- **Status:** open
+- **Status:** done (rigged two-bodied Abomination with six clips)
 - **Asked for by Magpie (2026-12-11):** abominations sewn together out of animal and human parts, sent to terrorise the good villagers (design, "Spending people", The morgue; bible log and palette row "Abomination"). The game has a procedural placeholder (`Abomination._build_visual`): a hunched, lopsided block figure with a goat's skull. Its roar is the WI-26 row `abomination_roar`.
 - **Slot:** `assets/models/monsters/abomination.glb`
 - **What:** two dead people and a goat sewn into one thing that walks. About 2.4 m tall, hunched and lopsided: a broad torso of patched grey-violet flesh with a second back humped on one shoulder, crossed with black stitching; a bleached goat's skull for a head, set crooked on a man's neck; one human arm too long (its hand nearly reaches the knee) and a goat's foreleg for the other, hoof and all; one man's leg and one goat's hind leg, bent backwards, so it limps. A rag of barkcloth round the middle. It should read from the high camera as a figure that is plainly wrong, a little taller than a villager, without gore: no exposed organs, no blood beyond dark stains at the seams. Grim and a little pathetic, not heroic; nothing borrowed from a famous patchwork monster.
@@ -806,7 +806,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Proposals welcome:** a `heap` model it leaves behind, or a one-shot effect for it falling apart (`assets/effects/abomination_collapse.tscn`), or a few variants (different parts sewn on) as `variant_0`… sibling nodes. Say so here and they will be wired in.
 
 ### WI-56 · Fidelity upgrade of the finished art
-- **Status:** in progress ([day and night review frames](docs/art/fidelity_2004/README.md) approved by Magpie. The god hand now has 17,286 triangles, a 2048² sculpt-baked atlas, packed occlusion and the original curl)
+- **Status:** in progress ([day and night review frames](docs/art/fidelity_2004/README.md) approved by Magpie. The god hand now has 17,286 triangles, a 2048² sculpt-baked atlas, packed occlusion and the original curl. The 2,657-triangle villager body has a 1024² sculpt bake, independent wrap and hem motion, and 20 clips. Six buildings have detachable roofs and furnished interiors)
 - **Asked for by Magpie (2026-12-11):** aim the art at the best PC games of 2003 and 2004, "so much improved over what we have right now" (bible, "Fidelity and budgets"; the general specs above). The finished items were made for the earlier, faceted target, so each is rebuilt to the new one at its existing slot. Slots, origins, sizes, node names, hooks and clip names stay exactly as their items specify, so the game picks up each replacement with no code change.
 - **Order of work** (concept frames first, then what the player looks at most; replace each file when it is ready, and note it here):
   1. Concept frames (WI-05): two new frames at the new fidelity in `docs/art/fidelity_2004/`: the village by day from the game's camera, and the hand over it by night. Wait for Magpie's approval before step 3 goes far. If the approved palette or tone should shift with the new detail, say so there.
@@ -822,7 +822,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Done when:** each item above loads at its slot and behaves as before (rocks, burns, breaks, tints, animates), and a screenshot of the village from the game's usual camera ("Running the project") reads as 2003–2004 PC art beside the approved frames.
 
 ### WI-57 · Watchtower
-- **Status:** open
+- **Status:** done (6 m lookout deck, ladder, detachable roof and pennant)
 - **Asked for by Magpie (2026-12-11):** a watchtower an archer is posted on (design, "War", Watchtowers; roadmap step 47; bible log). It has a procedural placeholder (`Watchtower.make_visual`). Its alarm uses the existing `war_drum` sound.
 - **Slot:** `assets/models/buildings/watchtower.glb`
 - **What:** a tall lookout of four leaning bark posts lashed with fibre and braced with crossed poles, a plank platform with a waist-high rail about 6 m up, a pointed reed roof over it, a ladder up the front, and a pennant in the god's red (`#F2334D`) on a pole above the roof. A stone footing round the post feet; perhaps a drum or a horn hanging from the rail, a water jar on the platform. The village's bark, fibre and reed, a little rickety and patched, the tallest thing in a young village. From the high camera it must read as a lookout, not a house or a granary: the height, the open platform and the pennant carry it.
@@ -832,7 +832,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-58 · Gibbet
-- **Status:** open
+- **Status:** done (braced gallows post and open hanging cage)
 - **Asked for by Magpie (2026-12-11):** a gibbet to hang followers or captives from (design, "Spending people", The gibbet; roadmap step 48; bible log). It has a procedural placeholder (`Gibbet.make_visual`). The sound is the WI-26 row `gibbet_creak`.
 - **Slot:** `assets/models/buildings/gibbet.glb`
 - **What:** a tall, blackened post of bark wood on a footing of rough stones, an arm braced out from its top along +X, a fibre rope from the arm's end, and an open cage of iron bands and wooden slats hanging from it, big enough for a standing villager. A scrap of the god's red (`#F2334D`) tied round the post; perhaps crows' droppings on the arm, a worn patch of earth beneath. Grim and simple; it should read from the high camera as a gallows-tree, not a well or a lamp post, by the arm and the cage.
@@ -842,7 +842,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-59 · Fishing hut
-- **Status:** open
+- **Status:** done (stilt hut, silver fish rack, drying net, dugout and water jar)
 - **Asked for by Magpie (2026-12-11):** a fishing hut where fishers drop their catch (design, "Economy and city-building", Work buildings; roadmap step 49; bible log). It has a procedural placeholder (`FishingHut.make_visual`).
 - **Slot:** `assets/models/buildings/fishing_hut.glb`
 - **What:** a small clay-and-reed hut raised on short bark stilts above the sand, a pointed reed roof, a plank platform round the door; at one end a drying rack hung with rows of silver fish; behind, a net hung out between two poles; in front, a dugout canoe drawn up with a paddle in it, a basket of the day's catch, a cobalt water jar. Practical and weathered by salt. From the high camera it must read as a fisher's place by the shore: the canoe, the racks and the net carry it.
@@ -870,7 +870,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-61 · Village life: shows, games and explorers
-- **Status:** open
+- **Status:** done (goblet drum and five 30 fps performance and play clips)
 - **Asked for by Magpie (2026-12-11):** livelier villagers who decide for themselves, wander off to explore, and gather round someone entertaining the rest (a drummer, a storyteller, children playing), with new animations, behaviours and sounds (design, "Village life"; roadmap step 52; bible log). The game already does the behaviour; the placeholders pose the villager's arms in code and build a little drum. The sounds are the WI-26 rows `laugh`, `hand_drum_loop`, `story_loop` and `children_loop`.
 - **Slot:** `assets/models/props/hand_drum.glb`, plus five new clips in `villager.glb` (WI-06).
 - **Villager clips (WI-06)** in the `AnimationPlayer`, played by these names; until each exists the game falls back to an older clip:

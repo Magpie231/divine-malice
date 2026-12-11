@@ -124,6 +124,8 @@ func _ready() -> void:
 			_staff.visible = _elder and not _hand_taken
 		_bind_custom_materials()
 		_bind_head_wrap()
+		_bow = _custom.find_child("bow", true, false) as Node3D
+		_torch = _custom.find_child("torch", true, false) as Node3D
 		_show_spear(false)
 		_bind_work_tool(&"beat", "FireSack")
 		_bind_work_tool(&"dig", "GraveSpade")
