@@ -1,0 +1,32 @@
+name: Settlement close-up review
+on:
+  push:
+    branches: [art/settlement-closeup-review]
+permissions:
+  contents: read
+jobs:
+  village:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare the project renderer
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xauth libgl1-mesa-dri
+          curl --fail --location --silent --show-error --output "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+      - name: Import artwork and capture the village
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          Godot_v4.5.1-stable_linux.x86_64 --headless --path . --import
+          mkdir -p screenshots
+          timeout 240 xvfb-run -a -s '-screen 0 1280x800x24' Godot_v4.5.1-stable_linux.x86_64 --resolution 1280x800 --path . --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 -s tools/settlement_closeups.gd
+      - uses: actions/upload-artifact@v4
+        with:
+          name: settlement-closeups
+          path: screenshots/*.png
