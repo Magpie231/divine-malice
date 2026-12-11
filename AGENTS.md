@@ -141,7 +141,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (field row).
 
 ### WI-09 · House
-- **Status:** done (red-earth family home with curved woven roof); to be replaced by the redesign in WI-33
+- **Status:** done (original red-earth family home, superseded by the approved WI-33 redesign)
 - **Slot:** `assets/models/buildings/house.glb`
 - **What:** a family cottage for up to four villagers. Footprint 6 × 5 m (long side along X), about 5 m to the ridge, door on the +Z side. Origin at ground level in the centre. Hundreds may exist, so it should be cheap, and a couple of material or roof variations would help later.
 - **Construction:** while a house is being built, the game shows this same model squashed vertically from 0 to full height. If that looks bad with the real model, say so; a separate build-stage model or a `build` animation (0 s bare foundation to 1 s finished) can be added.
