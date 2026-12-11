@@ -149,13 +149,15 @@ func _target_building(v: Villager, rival: Settlement) -> Node3D:
 
 
 ## One of [param rival]'s people who can be dragged off: not a defender,
-## a missionary or a prophet, and not held.
+## a missionary, a prophet or a spy, and not held.
 func _target_person(v: Villager, rival: Settlement) -> Villager:
 	var best: Villager
 	var best_d := INF
 	for other in rival.villagers:
 		if not other.is_alive() or other.is_held or other.undead or other.is_armed_soldier() or other.missionary or other.is_preacher() or other.confined():
 			continue  # A captive in your pit or ring is already yours to deal with.
+		if other.spy_for != null:
+			continue  # One of the god's spies, living among them: not to be given away.
 		var d := _flat(other.global_position, v.global_position)
 		if d < best_d:
 			best_d = d

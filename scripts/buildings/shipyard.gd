@@ -39,8 +39,11 @@ func footprint_radius() -> float:
 	return 3.6
 
 
+## The village it belongs to: whoever owns it now (an absorbed village's
+## yard works for its new owner), or the village it was built in.
 func village() -> Settlement:
-	return get_parent() as Settlement
+	var owner_village := Settlement.owner_of(self)
+	return owner_village if owner_village else get_parent() as Settlement
 
 
 ## Builds boats while the village can pay for them.

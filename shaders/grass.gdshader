@@ -5,9 +5,13 @@ shader_type spatial;
 // from the camera, so the edge of the drawn grass is never seen. The
 // lighting uses the ground's normal (straight up), so a tuft is lit like
 // the earth it stands on and the field reads as one surface from the sky.
+// With distance from the eye the tufts thin out one by one, each at its own
+// distance, and shrink into the ground as they go: a smooth gradient with
+// no edge, whatever the zoom.
 //
 // Per tuft (multimesh): COLOR tints it (the ground's own colour, varied),
-// INSTANCE_CUSTOM.r is its sway phase (0 to 1), .g its height in metres.
+// INSTANCE_CUSTOM.r is its sway phase (0 to 1), .g its height in metres,
+// .b where it falls in the thinning (0 kept furthest, 1 gone first).
 // The tuft mesh's UV.y runs from 1 at the base to 0 at the tips (WI-51).
 render_mode world_vertex_coords, cull_disabled, diffuse_burley, specular_schlick_ggx;
 
@@ -23,11 +27,10 @@ uniform float frost = 0.0;
 // The season's tint (roadmap 64): rgb, and how much.
 uniform vec4 season = vec4(1.0, 1.0, 1.0, 0.0);
 uniform vec3 frost_color : source_color = vec3(0.86, 0.89, 0.92);
-// Tufts shrink away, and take on the ground's colour, between these
-// distances from the middle of the drawn grass (metres, flat).
-uniform vec2 centre = vec2(0.0);
+// Tufts thin out, shrink away and take on the ground's colour between these
+// distances from the eye (metres).
 uniform float fade_near = 60.0;
-uniform float fade_far = 90.0;
+uniform float fade_far = 100.0;
 // The artist's blade texture (WI-51), if any: alpha cuts the blades.
 uniform sampler2D blades : source_color, filter_linear_mipmap, repeat_disable;
 uniform bool has_blades = false;
@@ -47,12 +50,15 @@ void vertex() {
 	tint = COLOR.rgb;
 	float height = max(INSTANCE_CUSTOM.g, 0.05);
 	float bend = tipness * tipness;
-	// Shrink into the ground towards the edge of the drawn grass, ragged so
-	// the edge is no circle.
-	float far = length(VERTEX.xz - centre) + sin(VERTEX.x * 0.21) * sin(VERTEX.z * 0.17) * (fade_far - fade_near) * 0.35;
-	float keep = 1.0 - smoothstep(fade_near, fade_far, far);
+	// Thin out with distance from the eye: the share of tufts kept falls
+	// smoothly from all to none, and each one shrinks away about its own
+	// root as its turn comes, so nothing pops and there is no edge.
+	vec3 root = MODEL_MATRIX[3].xyz;
+	float keep = 1.0 - smoothstep(fade_near, fade_far, distance(root, CAMERA_POSITION_WORLD));
+	float grow = clamp((keep * 1.25 - INSTANCE_CUSTOM.b) / 0.25, 0.0, 1.0);
 	faded = 1.0 - keep;
-	VERTEX.y -= tipness * height * (1.0 - keep);
+	VERTEX = root + (VERTEX - root) * grow;
+	height *= grow;
 	// Sway: a slow lean with the wind and a quicker flutter, in waves that
 	// roll across the field.
 	float phase = INSTANCE_CUSTOM.r * 6.2832;

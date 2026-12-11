@@ -101,8 +101,12 @@ func _grow(dt: float) -> void:
 			if tree_prop.snag_age >= Balance.SNAG_FALL_TIME:
 				var at := tree_prop.global_position
 				var kind := tree_prop.kind
+				tree_prop.remove_from_group("trees")  # Out of its own sapling's way.
 				tree_prop.queue_free()
-				plant(at + Vector3.UP * 0.2, kind)  # The ash is good for it.
+				# The ash is good for it, if the ground will take a sapling
+				# (not rotten with corruption) and the woods have room.
+				if get_tree().get_nodes_in_group("trees").size() < max_trees and can_grow_at(at):
+					plant(at + Vector3.UP * 0.2, kind)
 
 
 ## One seed from a random grown, living tree. Returns the sapling, or null

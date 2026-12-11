@@ -19,6 +19,9 @@ const TEXT_COLOR := Color(0.96, 0.92, 0.86)
 const COLUMNS := 6
 const THUMB := Vector2(64, 48)
 const DETAIL := Vector2(128, 96)
+## The menus that open over the miracle bar (build, ceremonies, curses):
+## only one is open at a time, so opening one puts the others away.
+const BAR_MENUS := &"bar_menus"
 
 @export var god_camera: GodCamera
 @export var settlement: Settlement
@@ -51,7 +54,13 @@ var _took_primary := false
 var _took_command := false
 
 
+## Puts away every menu over the miracle bar, before another opens.
+static func close_bar_menus(tree: SceneTree) -> void:
+	tree.call_group(BAR_MENUS, "close_menu")
+
+
 func _ready() -> void:
+	add_to_group(BAR_MENUS)
 	var layer := CanvasLayer.new()
 	layer.layer = 5  # Over the HUD.
 	add_child(layer)
@@ -87,7 +96,7 @@ func _ready() -> void:
 		button.add_theme_font_size_override("font_size", 12)
 		button.add_theme_constant_override("icon_max_width", int(THUMB.x))
 		button.focus_mode = Control.FOCUS_NONE
-		button.tooltip_text = "%s (%s): %s" % [BuildingDefs.display_name(choice), BuildingDefs.cost_text(choice), Quips.building_summary(choice)]
+		button.tooltip_text = "%s (%s): %s" % [BuildingDefs.display_name(choice), cost_text(choice), Quips.building_summary(choice)]
 		button.pressed.connect(start_placing.bind(choice))
 		button.mouse_entered.connect(show_detail.bind(choice))
 		grid.add_child(button)
@@ -144,6 +153,7 @@ func open_menu() -> void:
 	if menu_open:
 		return
 	stop_placing()
+	BuildPlacer.close_bar_menus(get_tree())
 	menu_open = true
 	_fill_portraits()
 	show_detail(BuildingDefs.MENU[0] if detail_kind < 0 else detail_kind)
@@ -166,12 +176,18 @@ func show_detail(choice: int) -> void:
 	_detail_picture.texture = _portraits.portrait(choice)
 	_detail_name.text = BuildingDefs.display_name(choice)
 	var k := BuildingDefs.MENU.find(choice)
-	_detail_cost.text = "%s   ·   key %s" % [BuildingDefs.cost_text(choice), BuildingDefs.MENU_KEYS[k] if k >= 0 else "?"]
+	_detail_cost.text = "%s   ·   key %s" % [cost_text(choice), BuildingDefs.MENU_KEYS[k] if k >= 0 else "?"]
 	_detail_text.text = Quips.building_summary(choice)
 
 
 ## Puts the thumbnails on the buttons, rendering them the first time the
 ## menu opens rather than at the start of the game.
+## What [param choice] costs, leaving out what it costs none of (the
+## fishing hut takes no stone).
+static func cost_text(choice: BuildingDefs.Kind) -> String:
+	return BuildingDefs.cost_text(choice)
+
+
 func _fill_portraits() -> void:
 	for k: int in _buttons.size():
 		if _buttons[k].icon == null:

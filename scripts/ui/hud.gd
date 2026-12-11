@@ -269,6 +269,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		show_help(not _help_panel.visible)
 
 
+## Whether the verdict is on screen (the game is over and it hasn't been put
+## away with Esc).
+func verdict_showing() -> bool:
+	return _verdict != null and _verdict.visible
+
+
 ## Opens or folds away the help.
 func show_help(open: bool) -> void:
 	_help_panel.visible = open

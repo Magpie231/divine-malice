@@ -323,6 +323,35 @@ func knock_down() -> void:
 	queue_free()
 
 
+# --- Fire ---------------------------------------------------------------
+# The stakes and the huts' thatch burn (design, The prison: "It burns").
+
+func flammability() -> float:
+	return 0.4
+
+
+func burn_duration() -> float:
+	return Balance.HOUSE_BURN_TIME * 0.7
+
+
+func fire_extent() -> Vector3:
+	return SIZE
+
+
+func on_ignite() -> void:
+	Events.terrify(global_position, Balance.FEAR_OF_FIRE, Balance.WITNESS_RADIUS)
+
+
+## Burned to the ground: everyone held walks out through the ashes.
+func burn_out() -> void:
+	Sound.play(&"collapse", global_position)
+	Settlement.tell_about(self, Quips.burned_down("Prison"))
+	Events.terrify(global_position, Balance.FEAR_OF_FIRE, Balance.WITNESS_RADIUS)
+	Effects.scorch(get_parent(), global_position, Vector2(SIZE.x + 2.0, SIZE.z + 2.0))
+	let_out()
+	queue_free()
+
+
 ## The first yard place nobody stands in.
 func _free_slot() -> int:
 	var taken := {}

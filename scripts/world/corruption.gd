@@ -117,7 +117,9 @@ func _wither_trees() -> int:
 func _touch_village(village: Settlement, dt: float) -> void:
 	var under := 0.0
 	var counted := 0
-	for building in village.buildings:
+	var standing: Array = village.buildings.duplicate()
+	standing.append_array(village.stores)  # The stores take the stain too.
+	for building in standing:
 		if not is_instance_valid(building):
 			continue
 		var c := at(building.global_position)

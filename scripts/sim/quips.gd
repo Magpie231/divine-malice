@@ -420,6 +420,8 @@ static func burned_down(building_name: String) -> String:
 			return "The fishing hut has burned down. The fish on the racks are now smoked, all at once."
 		"Gibbet":
 			return "The gibbet has burned down. Its tenant has been let go, after a fashion."
+		"Prison":
+			return "The prison has burned down. The prisoners are free, and slightly toasted."
 	return "%s has burned down." % building_name
 
 
@@ -1131,6 +1133,10 @@ static func blood_night_falls() -> String:
 
 static func blood_night_ends() -> String:
 	return "Dawn. The moon is only a moon again. The village counts its dead and is glad of the sun."
+
+
+static func blood_night_too_late() -> String:
+	return "The sun came up on the Blood Night. The ring died for a moon nobody could see. The god is fed, and not impressed."
 
 
 static func ceremony_broken(ceremony_name: String) -> String:

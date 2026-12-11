@@ -35,6 +35,9 @@ var heights := PackedFloat32Array()
 ## The next terrain made takes its island from here instead of generating
 ## one: a saved game's seed, heights and wear (see SaveGame).
 static var pending_load: Dictionary = {}
+## The seed the next new island is made from (-1: [member map_seed] as
+## set, so the first island is always the same one). See [method new_island].
+static var next_seed := -1
 var verts_per_side: int = 0
 var half_extent: float = 0.0
 ## The home island's radius in metres (its coast is ragged round it).
@@ -107,9 +110,20 @@ func _ready() -> void:
 		islets.clear()
 		if half_extent > HOME_RADIUS * 1.5:
 			islets = islet_layout()
+	if heights.is_empty() and next_seed >= 0:
+		map_seed = next_seed
+		next_seed = -1
 	if heights.is_empty():
 		generate()
 	build()
+
+
+## The next terrain made is a fresh island, not the one before: for "A new
+## island" and Enter on the verdict. A loaded game keeps its own seed.
+static func new_island() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	next_seed = rng.randi_range(0, 0x7FFFFFFF)
 
 
 ## Fills [member heights] with a procedural island for [member map_seed].

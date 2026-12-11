@@ -421,12 +421,13 @@ func _hand_over(trade: Jobs.Job, center: Vector3) -> Villager:
 
 
 ## Where defender number [param k] stands guard: on a ring around the
-## village's store.
+## village's store, five to a ring, each ring further out than the last.
 func guard_post(k: int) -> Vector3:
 	var store := settlement.storehouse
 	var centre := store.global_position if store else settlement.global_position
-	var a := k * TAU / 5.0 + 0.4
-	return centre + Vector3(cos(a), 0.0, sin(a)) * Balance.GOOD_GUARD_RADIUS
+	var ring := floori(k / 5.0)
+	var a := (k % 5) * TAU / 5.0 + 0.4 + ring * TAU / 10.0
+	return centre + Vector3(cos(a), 0.0, sin(a)) * (Balance.GOOD_GUARD_RADIUS + ring * Balance.GOOD_GUARD_RING_STEP)
 
 
 ## Sends every defender who isn't already fighting (or away raiding) after
@@ -916,7 +917,7 @@ func preach(dt: float) -> void:
 		if _flat_distance(villager.global_position, missionary.global_position) > Balance.MISSIONARY_RADIUS:
 			continue
 		villager.add_hope(Balance.HOPE_PREACH * dt)  # Talk of a kinder god.
-		if villager.is_child or villager.is_offered():
+		if villager.is_child or villager.is_offered() or not _can_be_turned(villager):
 			continue
 		var heard: bool = villager.hope >= Balance.HOPE_DEFECT and villager.despair >= Balance.HOPE_DEFECT_DESPAIR
 		if villager.despair < Balance.DEFECT_DESPAIR and not heard:
@@ -925,11 +926,26 @@ func preach(dt: float) -> void:
 			defect(villager)
 
 
+## Whether [param villager] is free to walk off with a missionary: not the
+## devout, the confined (prison, pit, arena) or marched in, a celebrant at
+## a ceremony or the ring, the champion, a raider or anyone off their feet
+## (the same people who never desert, Settlement._desertions).
+static func _can_be_turned(villager: Villager) -> bool:
+	if villager.is_devout() or villager.champion or villager.confined() or villager.is_marched():
+		return false
+	if villager.state in [Villager.State.CEREMONY, Villager.State.RAIDING] or villager.job == Jobs.Job.CELEBRANT:
+		return false
+	return villager.is_on_foot()
+
+
 ## [param villager] leaves the player for this village, and takes up their
 ## trade there (a farmer if their trade was the evil god's business).
 func defect(villager: Villager, announce := true) -> void:
 	var trade := villager.job
-	if trade in [Jobs.Job.WORSHIPPER, Jobs.Job.CELEBRANT, Jobs.Job.SOLDIER, Jobs.Job.BUILDER, Jobs.Job.NONE]:
+	# The evil god's business, or a trade the good village has no building
+	# for (no morgue, prison or monument there): they farm.
+	if trade in [Jobs.Job.WORSHIPPER, Jobs.Job.CELEBRANT, Jobs.Job.SOLDIER, Jobs.Job.BUILDER, Jobs.Job.NONE,
+			Jobs.Job.MASON, Jobs.Job.JAILER, Jobs.Job.MORTICIAN]:
 		trade = Jobs.Job.FARMER
 	settlement.adopt(villager)
 	_converts += 1

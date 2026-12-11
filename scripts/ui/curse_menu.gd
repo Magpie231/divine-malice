@@ -22,6 +22,7 @@ var _buttons: Array[Button] = []
 
 
 func _ready() -> void:
+	add_to_group(BuildPlacer.BAR_MENUS)
 	var layer := CanvasLayer.new()
 	layer.layer = 5  # Over the HUD.
 	add_child(layer)
@@ -55,6 +56,7 @@ func _ready() -> void:
 
 
 func open_menu() -> void:
+	BuildPlacer.close_bar_menus(get_tree())
 	menu_open = true
 	_menu.visible = true
 	_refresh()

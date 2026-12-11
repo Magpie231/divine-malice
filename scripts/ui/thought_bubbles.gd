@@ -60,6 +60,9 @@ func _exit_tree() -> void:
 
 func _ready() -> void:
 	_rng.randomize()
+	# Drawn while paused too, so the bubbles stay over their heads as the
+	# view moves; they don't age or come and go meanwhile.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	enabled = bool(Settings.get_value("thoughts"))
@@ -68,9 +71,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if get_tree().paused:
-		return
-	step(delta)
+	if not get_tree().paused:
+		step(delta)
 	queue_redraw()
 
 
@@ -128,8 +130,9 @@ func _follow_hand(dt: float) -> void:
 	if hand == null:
 		return  # No hand in this world (tests drive hover themselves).
 	var target: Villager = null
-	if hand and hand.get("hover_target") is Villager:
-		target = hand.get("hover_target")
+	var hovered: Variant = hand.get("hover_target")
+	if is_instance_valid(hovered) and hovered is Villager:
+		target = hovered
 	hover(target, dt)
 
 
@@ -185,11 +188,20 @@ func _think_someone() -> void:
 static func thought_of(v: Villager, rng: RandomNumberGenerator = null) -> Dictionary:
 	var key := _key_of(v)
 	var fill := ""
-	if key == "building" and v.work_target is ConstructionSite:
-		fill = BuildingDefs.display_name((v.work_target as ConstructionSite).kind).to_lower()
+	var site := site_of(v)
+	if key == "building" and site:
+		fill = BuildingDefs.display_name(site.kind).to_lower()
 	elif key == "mourning":
 		fill = v.bereaved[-1] if not v.bereaved.is_empty() else "them"
 	return {"key": key, "text": Quips.thought(key, fill, rng)}
+
+
+## The building site [param v] works on, or null: none, or it's gone (a
+## builder carrying back to the store after their site burned).
+static func site_of(v: Villager) -> ConstructionSite:
+	if not is_instance_valid(v.work_target):
+		return null
+	return v.work_target as ConstructionSite
 
 
 static func _key_of(v: Villager) -> String:
@@ -203,7 +215,7 @@ static func _key_of(v: Villager) -> String:
 	if v.state == Villager.State.IMPRISONED:
 		if v.labouring:
 			return "labour"
-		var jail := v.pen as Prison
+		var jail: Prison = v.pen as Prison if is_instance_valid(v.pen) else null
 		return "prisoner_own" if jail and jail.is_own(v) else "prisoner"
 	if v.state == Villager.State.FIGHTING:
 		return "fighting" if v.in_bout else "waiting_ring"
@@ -257,7 +269,7 @@ static func _key_of(v: Villager) -> String:
 			return "perform"
 		Villager.Leisure.WATCH:
 			if v.gathering and v.gathering.kind == VillageLife.Gathering.Kind.SPECTACLE:
-				return "watch_bout" if v.gathering.source is Arena else "watch_pit"
+				return "watch_bout" if is_instance_valid(v.gathering.source) and v.gathering.source is Arena else "watch_pit"
 			return "watch"
 		Villager.Leisure.PLAY:
 			return "play"
@@ -271,7 +283,7 @@ static func _key_of(v: Villager) -> String:
 		return "carrying"
 	match v.job:
 		Jobs.Job.BUILDER:
-			return "building" if v.work_target is ConstructionSite else "carrying"
+			return "building" if site_of(v) else "carrying"
 		Jobs.Job.WOODCUTTER:
 			return "woodcutter"
 		Jobs.Job.QUARRIER:

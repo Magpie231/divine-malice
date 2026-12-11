@@ -975,6 +975,9 @@ const GOOD_STOCK_ENOUGH := 150
 const GOOD_WORSHIPPERS := 3
 ## Defenders stand guard on a ring this far from the village's store.
 const GOOD_GUARD_RADIUS := 14.0
+## Every five defenders more stand on a ring this much further out, between
+## the posts of the ring inside.
+const GOOD_GUARD_RING_STEP := 3.0
 ## The good god's raiding parties: the first sets out this long into the
 ## game (seconds), then one every GOOD_RAID_INTERVAL. Each costs belief and
 ## needs a fed village with at least GOOD_RAID_MIN_ARMY defenders at home.

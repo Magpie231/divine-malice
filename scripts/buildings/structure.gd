@@ -97,6 +97,12 @@ static func of(node: Node) -> Structure:
 func _ready() -> void:
 	building = get_parent() as Node3D
 	_rng.randomize()
+	refit()
+
+
+## Takes the box its walls fill from the building's first box collision
+## shape (again, for a building that grows, such as the monument).
+func refit() -> void:
 	for child in building.get_children():
 		var shape := child as CollisionShape3D
 		if shape and shape.shape is BoxShape3D:
@@ -217,7 +223,9 @@ func set_burn(fraction: float, burning: bool) -> void:
 	var limit := 1.0 - burnt
 	if integrity > limit:
 		integrity = limit
-		_note_peak()
+	# Always: a building hit before it burned has its char faded by mending
+	# like anything else, not wiped at once.
+	_note_peak()
 	if burnt >= Balance.ROOF_FALLS_BURNT:
 		drop_roof()
 	_refresh()
@@ -245,8 +253,8 @@ func repair(amount: float) -> void:
 		burnt = 0.0
 		charred = 0.0
 		_peak = 0.0
-		_restore_materials()
 		raise_roof()
+		_refresh()  # Mending doesn't wash off the corruption stain.
 		return
 	var share := (1.0 - integrity) / maxf(_peak, 0.001)
 	for k: int in holes.size():
@@ -366,8 +374,9 @@ func has_roof() -> bool:
 
 ## The roof caves in: it sags, drops into the walls and is gone, in a burst
 ## of reed and dust (burning, if the building is). [param animate] false
-## takes it away at once (loading a save).
-func drop_roof(animate := true) -> void:
+## takes it away at once; [param quiet] says nothing about it (loading a
+## save).
+func drop_roof(animate := true, quiet := false) -> void:
 	if roof_fallen or _fallen:
 		return
 	var parts := roof_parts()
@@ -382,7 +391,7 @@ func drop_roof(animate := true) -> void:
 	if not animate or not building.is_inside_tree():
 		for part in parts:
 			part.visible = false
-		_roof_gone()
+		_roof_gone(quiet)
 		return
 	var drop := _box.size.y * 0.8
 	_roof_tween = create_tween().set_parallel(true)
@@ -397,7 +406,7 @@ func drop_roof(animate := true) -> void:
 				part.transform = _roof_rest.get(part, part.transform)
 		_roof_landed())
 	Sound.play(&"crumble", building.to_global(Vector3(0.0, _box.end.y, 0.0)))
-	_roof_gone()
+	_roof_gone(quiet)
 
 
 ## The roof hits the floor inside the walls.
@@ -412,9 +421,9 @@ func _roof_landed() -> void:
 
 
 ## What losing the roof means to whoever uses the building.
-func _roof_gone() -> void:
+func _roof_gone(quiet := false) -> void:
 	if building.has_method("on_roof_fallen"):
-		building.on_roof_fallen()
+		building.on_roof_fallen(quiet)
 
 
 ## The roof is back (the building has been mended whole).
@@ -616,9 +625,22 @@ func _restore_materials() -> void:
 	_shader_materials.clear()
 
 
-## The building's look was replaced (a converted temple): start again.
+## The building's look was replaced (a converted temple): start again. A
+## roof that had fallen in stays fallen on the new look.
 func visual_changed() -> void:
 	_restore_materials()
+	if roof_fallen:
+		if _roof_tween:
+			_roof_tween.kill()
+		for part in _roof_rest.keys():
+			if not is_instance_valid(part):
+				_roof_rest.erase(part)
+		for part in roof_parts():
+			if part.is_queued_for_deletion():
+				continue
+			if not _roof_rest.has(part):
+				_roof_rest[part] = part.transform
+			part.visible = false
 	_refresh()
 
 
@@ -639,5 +661,5 @@ func restore(data: Dictionary) -> void:
 	_burnt_at_peak = data.burnt_peak
 	_charred_at_peak = data.charred_peak
 	if data.get("roof_fallen", false):
-		drop_roof.call_deferred(false)
+		drop_roof.call_deferred(false, true)
 	_refresh.call_deferred()

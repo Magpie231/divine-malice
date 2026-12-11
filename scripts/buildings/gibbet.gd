@@ -19,6 +19,11 @@ const FEET := Vector3(1.25, 1.35, 0.0)
 var body: Villager
 var _sway := 0.0
 var _tick := 0.0
+## A body put back up by a loaded game, strung up again in the first
+## physics step: a body made and moved in the same frame, outside a
+## physics step, is put back where the physics server first saw it (on
+## the ground beneath).
+var _rehang: Villager
 
 
 func _ready() -> void:
@@ -45,6 +50,8 @@ func is_occupied() -> bool:
 	if body == null or not is_instance_valid(body) or body.is_queued_for_deletion():
 		body = null
 		return false
+	if _rehang == body and not body.is_held:
+		return true  # Not back up yet: see _rehang.
 	if body.is_held or body.is_alive() or body.global_position.distance_to(feet_point()) > 1.0:
 		body = null  # Taken down by the hand, or got up again.
 		return false
@@ -63,6 +70,27 @@ func hang(victim: Villager) -> bool:
 	var village := Settlement.owner_of(self)
 	var captive := victim.settlement != village
 	victim.die("hanged")
+	_string_up(victim)
+	Sound.play(&"gibbet_creak", global_position)
+	Events.terrify(global_position, Balance.GIBBET_HANG_FEAR, Balance.GIBBET_RADIUS)
+	if village:
+		Settlement.tell(village, Quips.hanged(victim.villager_name, captive))
+	return true
+
+
+## Hangs [param corpse] back up here without the fuss of dying again: a
+## loaded game putting the hanged where they were. Returns whether it was
+## done.
+func rehang(corpse: Villager) -> bool:
+	if is_occupied() or corpse == null or not is_instance_valid(corpse) or corpse.is_alive():
+		return false
+	_string_up(corpse)
+	_rehang = corpse
+	return true
+
+
+## Leaves the dead [param victim] dangling at the end of the rope.
+func _string_up(victim: Villager) -> void:
 	body = victim
 	victim.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 	victim.freeze = true
@@ -72,14 +100,14 @@ func hang(victim: Villager) -> bool:
 	victim.global_position = feet_point()
 	victim.rotation = Vector3(0.0, global_rotation.y + PI * 0.5, 0.0)
 	victim.hang()
-	Sound.play(&"gibbet_creak", global_position)
-	Events.terrify(global_position, Balance.GIBBET_HANG_FEAR, Balance.GIBBET_RADIUS)
-	if village:
-		Settlement.tell(village, Quips.hanged(victim.villager_name, captive))
-	return true
 
 
 func _physics_process(delta: float) -> void:
+	if _rehang != null:
+		var corpse := _rehang
+		_rehang = null
+		if is_instance_valid(corpse) and corpse == body and not corpse.is_held and not corpse.is_alive():
+			_string_up(corpse)
 	if not is_occupied():
 		return
 	# A slow swing on the rope.

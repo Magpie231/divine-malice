@@ -179,11 +179,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		var motion := event as InputEventMouseMotion
 		_goal_yaw -= motion.relative.x * orbit_degrees_per_pixel
 		_goal_pitch = clampf(_goal_pitch + motion.relative.y * orbit_degrees_per_pixel, min_pitch, max_pitch)
-	elif event.is_action_pressed("cam_home"):
+	elif event.is_action_pressed("cam_home") and not GameMenu.showing():
 		fly_to(home_focus)
 
 
 func _handle_keys(delta: float) -> void:
+	if GameMenu.showing():
+		return  # The arrows are the menu's while it's open.
 	var move := Input.get_vector("cam_left", "cam_right", "cam_forward", "cam_back")
 	if move != Vector2.ZERO and not _land_dragging:
 		var yr := deg_to_rad(_goal_yaw)

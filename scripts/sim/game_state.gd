@@ -6,7 +6,8 @@ extends Node
 ## and no more good gods are coming ([Succession]), or when the player's
 ## monument to the god is finished (roadmap 62);
 ## it is lost when the player's village has nobody left, living or undead.
-## Either way the game carries on behind the verdict; Enter starts again.
+## Either way the game carries on behind the verdict; Enter starts again
+## on a new island while the verdict is up, the menu once it is put away.
 
 signal ended(won: bool)
 signal speed_changed
@@ -63,13 +64,15 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if GameMenu.showing():
+		return  # The menu has the game paused; it lets go of it itself.
 	if event.is_action_pressed("pause"):
 		set_paused(not get_tree().paused)
 	elif event.is_action_pressed("speed_up"):
 		set_speed(speed_index + 1)
 	elif event.is_action_pressed("speed_down"):
 		set_speed(speed_index - 1)
-	elif event.is_action_pressed("restart") and outcome != Outcome.PLAYING:
+	elif event.is_action_pressed("restart") and verdict_showing():
 		restart()
 	else:
 		return
@@ -126,7 +129,21 @@ func speed() -> float:
 	return SPEEDS[speed_index]
 
 
+## Whether the verdict is on screen: the game is over and the HUD's verdict
+## hasn't been put away with Esc. Without a HUD (tests, tools), whether
+## the game is over.
+func verdict_showing() -> bool:
+	if outcome == Outcome.PLAYING:
+		return false
+	var hud := get_parent().get_node_or_null("HUD") if get_parent() else null
+	if hud == null:
+		return true
+	return hud.verdict_showing() if hud.has_method("verdict_showing") else true
+
+
+## Starts again on a new island.
 func restart() -> void:
+	Terrain.new_island()
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	get_tree().reload_current_scene()

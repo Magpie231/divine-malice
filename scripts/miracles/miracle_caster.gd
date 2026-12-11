@@ -293,7 +293,7 @@ func cast(point: Vector3) -> Variant:
 			Weather.current.fog_bank()
 			return true
 		MiracleDefs.Kind.COLD_SNAP:
-			Weather.current.cold_snap()
+			Weather.current.cold_snap(Balance.COLD_TIME, true)
 			Sound.play(&"freeze", point)
 			return true
 		MiracleDefs.Kind.PESTILENCE:
@@ -408,6 +408,8 @@ func _world() -> Node:
 
 func _process(delta: float) -> void:
 	_refresh_bar()
+	if (_took_primary or _striking or _dragging) and not Input.is_action_pressed("hand_primary"):
+		_lost_release()
 	if selected < 0:
 		return
 	if build_placer and (build_placer.placing or build_placer.menu_open):
@@ -432,6 +434,17 @@ func _process(delta: float) -> void:
 			_strike_timer = Balance.LIGHTNING_REPEAT
 			if cast(god_hand.pointer if god_hand else Vector3.ZERO) == null:
 				_striking = false
+
+
+## The button came up where the caster never heard it (released while the
+## game was paused or a menu was open, or the window lost focus): stop
+## striking, and drop a drag uncast rather than cast it somewhere unseen.
+func _lost_release() -> void:
+	_took_primary = false
+	_striking = false
+	if _dragging:
+		_dragging = false
+		_arrow.visible = false
 
 
 ## Shows the miracle in hand aimed at [param point]: its reach as a ring
@@ -482,6 +495,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("hand_primary"):
 		if god_hand and god_hand.held:
 			return  # Already holding something: let the hand deal with it.
+		if god_hand and god_hand.pointer_in_sky:
+			return  # Nowhere to cast: let the hand grab the sky instead.
 		var kind: MiracleDefs.Kind = MiracleDefs.PICK[selected]
 		var point: Vector3 = god_hand.pointer if god_hand else Vector3.ZERO
 		var style := MiracleDefs.cast_style(kind)

@@ -305,7 +305,7 @@ func _bind_work_tool(clip: StringName, node_name: String) -> void:
 		_work_tools[clip] = tool
 
 
-## Fear makes them tremble; despair drains the colour from their clothes
+## Fear hunches them; despair drains the colour from their clothes
 ## and, once broken, they slump.
 func set_mood(new_fear: float, new_despair: float, is_broken: bool) -> void:
 	fear = new_fear
@@ -332,6 +332,14 @@ func set_hope(value: float) -> void:
 
 
 ## How far despair bows their head as they go about (none below half).
+## How far fear hunches them: shoulders in and head down, held steady
+## rather than shaken (a fast side-to-side tremble read as a glitch).
+func _cringe() -> float:
+	if working or walking or sleeping or _undead or _spectral:
+		return 0.0
+	return 0.14 * smoothstep(0.55, 1.0, fear)
+
+
 func _slump() -> float:
 	if working or broken or sleeping or _undead or _spectral:
 		return 0.0
@@ -669,14 +677,23 @@ func set_undead() -> void:
 	_sick = false
 	_cough_pose = 0.0
 	pose = Pose.NORMAL
+	# Down off the gibbet: no longer held still in the dangle.
+	_hanging = false
 	if _custom:
 		_custom.rotation = Vector3.ZERO
 		_custom.position = Vector3.ZERO
+	if _anim:
+		_anim.speed_scale = 0.75 if _elder else 1.0
 	_skin_material.albedo_color = UNDEAD_SKIN
 	_cloth_material.albedo_color = CLOTH.darkened(0.45)
 	_apply_tunic()
 	_apply_wrap()
 	set_carry("")
+
+
+## What is held overhead now ("" for nothing).
+func carry_kind() -> String:
+	return _carrying_kind
 
 
 func set_carry(kind: String) -> void:
@@ -827,11 +844,10 @@ func _process(delta: float) -> void:
 				_cough_pose = _anim.get_animation("cough").length
 			else:
 				_flinch = 0.3
-	var tremble := sin(_time * 40.0) * 0.06 * maxf(fear - 0.5, 0.0)
 	if _anim:
-		_custom.position.x = tremble if pose == Pose.NORMAL else 0.0
+		_custom.position.x = 0.0
 		if pose == Pose.NORMAL and not _undead:
-			_custom.rotation.x = (-0.2 if _elder and not working else 0.0) - _slump()
+			_custom.rotation.x = (-0.2 if _elder and not working else 0.0) - _slump() - _cringe()
 		_play_custom()
 		return
 	if _rig == null:
@@ -850,7 +866,6 @@ func _process(delta: float) -> void:
 		_:
 			if _flinch > 0.0:
 				_rig.position.y = -sin(_flinch / 0.5 * PI) * 0.35
-			_rig.position.x = tremble
 			if sleeping and not walking:
 				_rig.rotation.x = -1.25  # Curled up on the ground.
 				_rig.position.y = -0.55
@@ -870,7 +885,7 @@ func _process(delta: float) -> void:
 				_rig.rotation.z = sin(_phase) * 0.06
 			if _elder and not working and not broken:
 				_rig.rotation.x -= 0.2  # A stoop.
-			_rig.rotation.x -= _slump()  # Despair bows the head.
+			_rig.rotation.x -= _slump() + _cringe()  # Despair bows the head; fear hunches.
 			if leisure != &"":
 				_leisure_rig()
 				_arms_posed = true
@@ -926,7 +941,7 @@ func _play_custom() -> void:
 					anim_name = "sneak"
 				else:
 					anim_name = "shamble" if _undead and _anim.has_animation("shamble") else "walk"
-			elif _zealot and _anim.has_animation("zealot_idle"):
+			elif _zealot and not _undead and _anim.has_animation("zealot_idle"):
 				anim_name = "zealot_idle"  # Standing too still, staring.
 	for clip: StringName in _work_tools:
 		_work_tools[clip].visible = clip == StringName(anim_name)

@@ -59,6 +59,7 @@ func _ready() -> void:
 		SaveGame.restore(self, data)
 		_start_systems(data.camera.home)
 		SaveGame.restore_late(data)
+		(get_node("GameMenu") as GameMenu).reset_autosave()
 		Events.say("The game is as you left it. So are they.")
 		return
 	var start := find_start_point()

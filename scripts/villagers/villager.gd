@@ -579,6 +579,7 @@ func set_job(new_job: Jobs.Job, center: Vector3, site: Node3D = null) -> void:
 	if not Jobs.can_take(self, new_job):
 		return  # No woman carries a spear, on either side.
 	_release_site()
+	_jail = null  # Given other work: the march to the prison is off.
 	var was_armed := job == Jobs.Job.SOLDIER and not recruit
 	var old_arms := arms
 	job = new_job
@@ -868,6 +869,11 @@ func knock(velocity: Vector3, harmless := false) -> void:
 		return
 	_release_site()
 	_wandering = false
+	_jail = null
+	# Blown out of the house (or out of bed), and out of any show or game.
+	_rouse()
+	tryst_house = null
+	end_leisure()
 	pen = null  # Blown out of the pit or the ring.
 	in_bout = false
 	release(velocity)
@@ -895,6 +901,7 @@ func fire_extent() -> Vector3:
 
 func on_ignite() -> void:
 	burning = true
+	_jail = null  # Nobody marches a burning man to prison.
 	_release_site()
 	carrying = ""  # Whatever they had, they drop.
 	carry_amount = 0
@@ -1159,6 +1166,7 @@ func rise_from_grave() -> void:
 	work_center = global_position
 	_model.set_undead()
 	_show_job()
+	refresh_look()
 	_next_task()
 
 
@@ -1177,6 +1185,8 @@ func _become_undead(lifetime: float) -> void:
 	home = null
 	job = Jobs.Job.NONE
 	work_target = null
+	_jail = null
+	end_leisure()
 
 
 ## Gets up again, undead: a worker who never eats, sleeps, fears or prays,
@@ -1201,6 +1211,7 @@ func rise() -> void:
 	work_center = global_position
 	_model.set_undead()
 	_show_job()
+	refresh_look()  # No elder's stoop or staff on the dead.
 	risen.emit(self)
 	_next_task()
 
@@ -1218,6 +1229,8 @@ func grab() -> void:
 		Chronicle.grant(self, "pit")  # Lifted out alive, after all that.
 	pen = null  # Lifted out of the pit or the ring.
 	in_bout = false
+	end_leisure()  # Picked up: out of the show, the audience or the game.
+	_drop_bucket()
 	var already_held := is_held
 	Sound.stop(_fall_voice)
 	if is_alive() and not already_held:
@@ -1240,6 +1253,7 @@ func grab() -> void:
 
 func release(velocity: Vector3) -> void:
 	_leave_altar()
+	_drop_bucket()
 	super(velocity)
 	if not is_alive():
 		return
@@ -1323,10 +1337,16 @@ func set_labouring(on: bool) -> void:
 
 
 ## Marched to [param prison] by the jailer (a deserter caught, a riot's
-## ringleader): they walk to its gate and are locked up there.
-func march_to(prison: Prison) -> void:
-	if not is_alive() or prison == null:
-		return
+## ringleader): they walk to its gate and are locked up there. Nobody in the
+## hand, in the air, on an altar or already shut away can be; anyone indoors
+## is fetched out first. Returns whether they were.
+func march_to(prison: Prison) -> bool:
+	if not is_alive() or prison == null or is_held or confined():
+		return false
+	if state in [State.HELD, State.AIRBORNE, State.PLACING, State.OFFERED]:
+		return false
+	_rouse()  # Hauled out of the house (or out of bed) first.
+	tryst_house = null
 	if is_rioting():
 		stop_rioting()
 	if state == State.DEED:
@@ -1337,7 +1357,9 @@ func march_to(prison: Prison) -> void:
 	_jail = prison
 	_dest = prison.gate_point()
 	_path_dest = Vector3.INF
+	_wandering = false
 	state = State.MOVING
+	return true
 
 
 ## Being marched to the prison.
@@ -1353,13 +1375,27 @@ func confine(where: Node3D, kind: State, at: Vector3) -> void:
 	if state == State.DEED:
 		end_deed()
 	_release_site()
+	_rouse()
+	tryst_house = null
+	_jail = null
 	fire_target = null
 	grave_target = null
 	_wandering = false
 	_path_dest = Vector3.INF
+	# Whatever they were carrying is taken off them (a body, it is lost).
+	_drop_body()
+	carrying = ""
+	carry_amount = 0
 	pen = where
 	state = kind
 	global_position = at
+	if _model:
+		_model.set_carry("")
+		# Out of the hand: the one in the pit writhes; in a cell or the
+		# ring they stand (and fight) on their own feet.
+		_model.pose = VillagerModel.Pose.HELD if kind == State.TORMENTED else VillagerModel.Pose.NORMAL
+		_model.walking = false
+		_model.working = false
 
 
 ## Let out of the pit or the ring, standing at [param at], and back to
@@ -1371,6 +1407,7 @@ func let_out_at(at: Vector3) -> void:
 	if not is_alive() or not confined() or not is_inside_tree():
 		return
 	global_position = at
+	_model.pose = VillagerModel.Pose.NORMAL  # On their own feet again.
 	state = State.IDLE
 	_timer = _rng.randf_range(1.0, 3.0)
 	_next_task()
@@ -1680,6 +1717,13 @@ func _stop_firefighting() -> void:
 	_next_task()
 
 
+## The fire bucket goes with the firefighting: thrown, knocked, called away
+## or sent off, they put it down.
+func _drop_bucket() -> void:
+	if _model and _model.carry_kind() == "water":
+		_model.set_carry(carrying)
+
+
 ## Sends an idle follower to bury [param body]. Returns whether they went.
 func bury(body: Villager) -> bool:
 	if not is_alive() or undead or burning or is_child or broken or state != State.IDLE:
@@ -1788,6 +1832,8 @@ func _tick_slaughtering(delta: float) -> void:
 ## reach and the morgue wants it, otherwise sewing at the slab while there
 ## are parts enough.
 func _tick_mortician(delta: float) -> void:
+	if not is_instance_valid(work_target):
+		return
 	var morgue := work_target as Morgue
 	if morgue == null:
 		return
@@ -1823,8 +1869,8 @@ func is_hauling() -> bool:
 ## Fetching a body: to it, a moment to wrap and lift it, then back to the
 ## morgue under it.
 func _tick_hauling(delta: float) -> void:
-	var morgue := work_target as Morgue
-	if morgue == null or not is_instance_valid(morgue) or morgue.is_queued_for_deletion():
+	var morgue: Morgue = work_target as Morgue if is_instance_valid(work_target) else null
+	if morgue == null or morgue.is_queued_for_deletion():
 		_drop_body()
 		_next_task()
 		return
@@ -1871,7 +1917,7 @@ func _tick_hauling(delta: float) -> void:
 ## Carrying a body and sent back to work: on to the morgue if it still
 ## stands and they still work it, otherwise the body is dumped and lost.
 func _carry_body_in() -> void:
-	if job == Jobs.Job.MORTICIAN and work_target is Morgue and is_instance_valid(work_target) and not work_target.is_queued_for_deletion() and haul_kind != "":
+	if job == Jobs.Job.MORTICIAN and is_instance_valid(work_target) and work_target is Morgue and not work_target.is_queued_for_deletion() and haul_kind != "":
 		_dest = (work_target as Morgue).deposit_point(global_position)
 		state = State.HAULING
 		return
@@ -1933,7 +1979,7 @@ func _tick_repairing(delta: float) -> void:
 	_model.working = true
 	if _mended >= Balance.REPAIR_STEP:
 		# Every piece of mending costs wood from the store.
-		if settlement.take_resource("wood", Balance.REPAIR_WOOD) < Balance.REPAIR_WOOD:
+		if not settlement.take_all("wood", Balance.REPAIR_WOOD):
 			_stop_repairing()
 			return
 		_mended = 0.0
@@ -2703,6 +2749,8 @@ func tick(delta: float) -> void:
 	_model.set_zeal(0.0 if spy_for else devotion, zealot and spy_for == null)  # A spy hides it.
 	_model.leisure = &""
 	_model.sneaking = state == State.DEED and deed in [Deed.ARSON, Deed.KIDNAP]
+	if state != State.FIREFIGHTING:
+		_drop_bucket()
 	if champion and champion_wounds > 0:
 		_champion_heal -= delta
 		if _champion_heal <= 0.0:
@@ -2825,7 +2873,9 @@ func tick(delta: float) -> void:
 				if _jail != null:
 					var jail := _jail
 					_jail = null
-					if is_instance_valid(jail) and not jail.is_queued_for_deletion() and jail.accept(self):
+					# Only at its gate: a march cut short (a flight from a
+					# raider, a shun) ends wherever they stopped, free.
+					if is_instance_valid(jail) and not jail.is_queued_for_deletion() and _flat(global_position, jail.gate_point()) < 3.0 and jail.accept(self):
 						return
 		State.FETCHING:
 			if not _site_valid() or settlement == null or not _drop_valid():
@@ -3426,7 +3476,7 @@ func _deed_valid() -> bool:
 			return goat.is_alive() and not goat.is_held
 		Deed.KIDNAP:
 			var victim := deed_target as Villager
-			return victim.is_alive() and not victim.is_held and not victim.confined() and victim.settlement != null and victim.settlement.good and not victim.settlement.is_converted
+			return victim.is_alive() and not victim.is_held and not victim.confined() and victim.spy_for == null and victim.settlement != null and victim.settlement.good and not victim.settlement.is_converted
 		Deed.ARSON:
 			var owner := Settlement.owner_of(deed_target)
 			if owner == null or not owner.good or owner.is_converted:
@@ -3441,16 +3491,20 @@ func _tick_deed(delta: float) -> void:
 		end_deed()
 		return
 	var at := deed_target.global_position
+	var near := 2.0
 	if deed == Deed.ARSON:
 		# Up to the wall on the near side.
 		var reach := 1.2 + (deed_target.call("footprint_radius") as float if deed_target.has_method("footprint_radius") else 2.5)
 		var off := Vector3(global_position.x - at.x, 0.0, global_position.z - at.z)
 		off = off.normalized() * reach if off.length() > 0.01 else Vector3(reach, 0.0, 0.0)
 		at += off
+		near = reach + 1.0
 	if _dest.distance_to(at) > 1.0:
 		_dest = at
-	var close := _flat(global_position, deed_target.global_position) <= (2.0 if deed != Deed.ARSON else 99.0)
-	if not close and not _walk(delta, Balance.WALK_SPEED * Balance.ZEALOT_SNEAK):
+	# Sneaking all the way there (over the sea by boat if they must): the
+	# deed is done only within arm's reach.
+	if _flat(global_position, deed_target.global_position) > near:
+		_walk(delta, Balance.WALK_SPEED * Balance.ZEALOT_SNEAK)
 		return
 	_face(deed_target.global_position)
 	_model.strike(&"cuff" if deed == Deed.CUFF else &"strike")

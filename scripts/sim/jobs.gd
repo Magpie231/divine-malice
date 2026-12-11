@@ -201,7 +201,8 @@ static func give_order(villager: Villager, target: Node, point: Vector3, on_wate
 	var job := job_for(target, point, on_water, villager.terrain)
 	if villager.undead and job in [Job.WORSHIPPER, Job.CELEBRANT]:
 		job = Job.NONE  # The undead have nothing left to pray with.
-	if not can_take(villager, job):
+	# A plain walk is no job: anyone may be sent somewhere, a champion too.
+	if job != Job.NONE and not can_take(villager, job):
 		# Turned away: they stay at whatever they were doing.
 		var now := Time.get_ticks_msec()
 		if villager.settlement == Settlement.player and now - _turned_away_at > 2000:

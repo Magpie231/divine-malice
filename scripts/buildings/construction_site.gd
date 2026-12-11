@@ -39,6 +39,9 @@ func _ready() -> void:
 	collision_layer = COLLISION_LAYER
 	collision_mask = 0
 	cost = BuildingDefs.cost(kind).duplicate()
+	for resource: String in cost.keys():
+		if int(cost[resource]) <= 0:
+			cost.erase(resource)  # Nothing owed: no "0/0 stone", no empty pile.
 	for resource: String in cost:
 		delivered[resource] = 0
 	work_needed = BuildingDefs.work(kind)
@@ -196,7 +199,7 @@ func fire_extent() -> Vector3:
 ## The scaffolding and everything delivered so far go up in smoke.
 func burn_out() -> void:
 	var footprint := BuildingDefs.size(kind)
-	Events.say(Quips.burned_down(display_name() + " site"))
+	Settlement.tell(settlement, Quips.burned_down(display_name() + " site"))
 	Effects.scorch(get_parent(), global_position, footprint + Vector2(1.0, 1.0))
 	queue_free()
 
@@ -244,7 +247,7 @@ func _absorb(prop: Grabbable, resource: String) -> void:
 		return
 	delivered[resource] += got
 	_update_visual()
-	Events.say(Quips.site_delivery(resource, got))
+	Settlement.tell(settlement, Quips.site_delivery(resource, got))
 
 
 # --- Looks --------------------------------------------------------------

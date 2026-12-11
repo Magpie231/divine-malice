@@ -273,11 +273,17 @@ func fog_bank(seconds := Balance.FOG_TIME, natural_fog := false) -> void:
 		Events.say(Quips.fog_rolls_in())
 
 
-## A cold snap for [param seconds]: frost, snow and frozen shallows.
-func cold_snap(seconds := Balance.COLD_TIME) -> void:
-	_cold_time = seconds
+## A cold snap for [param seconds]: frost, snow and frozen shallows. One
+## already on lasts as long as the longer of the two. Only the god's
+## ([param by_god]) drives out a heatwave; the season's waits for it.
+func cold_snap(seconds := Balance.COLD_TIME, by_god := false) -> void:
+	if _heat_time > 0.0 and not by_god:
+		return
+	var already := _cold_time > 0.0
+	_cold_time = maxf(_cold_time, seconds)
 	_heat_time = 0.0
-	Events.say(Quips.cold_snap())
+	if not already:
+		Events.say(Quips.cold_snap())
 
 
 # --- Inside -------------------------------------------------------------
@@ -337,8 +343,8 @@ func _update_fog_and_cold(dt: float) -> void:
 				fog_bank(Balance.FOG_TIME, true)
 	if _fog_time > 0.0:
 		_fog_time -= dt
-		if _heat_time > 0.0 or (_fog_natural and wind.length() > Balance.FOG_CLEAR_WIND):
-			_fog_time = 0.0  # Burned off, or blown away.
+		if _fog_natural and (_heat_time > 0.0 or wind.length() > Balance.FOG_CLEAR_WIND):
+			_fog_time = 0.0  # Burned off, or blown away; the god's fog holds.
 	fog = move_toward(fog, 1.0 if _fog_time > 0.0 else 0.0, dt / Balance.FOG_ROLL_TIME)
 	if fog <= 0.0 and _fog_announced:
 		_fog_announced = false

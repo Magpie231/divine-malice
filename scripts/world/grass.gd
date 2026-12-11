@@ -11,7 +11,7 @@ extends Node3D
 ## the patches there are grown again.
 ##
 ## Drawn as square patches of PATCH metres, each a single multimesh, kept
-## within reach of the camera's focus and built a few a frame, nearest
+## over the ground in front of the eye and built a few a frame, nearest
 ## first. The tuft is the artist's (WI-51) or a placeholder fan of blades.
 ##
 ## Each patch also carries the ground's clutter (roadmap 53): wildflowers
@@ -26,14 +26,20 @@ const SPACING := 0.62
 const BUILD_BUDGET_MS := 2.5
 ## The patches wanted are worked out this often (seconds).
 const REVIEW_EVERY := 0.2
-## How far from the camera's focus grass is drawn: the camera's distance
-## times REACH, within these bounds (metres).
-const REACH := 1.25
-const REACH_MIN := 40.0
-const REACH_MAX := 110.0
-## The drawn grass is centred this share of the reach ahead of the camera's
-## focus, where most of the visible ground is.
-const AHEAD := 0.35
+## How far from the eye the grass is drawn (metres). It is whole out to
+## the near distance and thins out to nothing by the far one, each tuft
+## going at its own distance, so it fades in a smooth gradient rather than
+## at an edge. The near distance follows the camera's distance (within
+## these bounds), so a close view keeps grass out towards the horizon and a
+## view from far up lets it go: it never grows as the camera pulls back.
+const FADE_NEAR_MIN := 55.0
+const FADE_NEAR_MAX := 115.0
+const FADE_SPAN := 1.7
+const FADE_FAR_MAX := 180.0
+## The drawn patches cover a circle this share of the grass's reach over the
+## ground, centred this share ahead of the eye: the wedge the camera sees.
+const COVER := 0.8
+const AHEAD := 0.45
 ## Clutter candidates sit on jittered grids this fine (metres).
 const FLOWER_SPACING := 1.7
 const PEBBLE_SPACING := 1.3
@@ -64,6 +70,8 @@ var _shrub_mesh: Mesh
 var _review := 0.0
 var _reach := 80.0
 var _focus := Vector3.ZERO
+var _fade_near := 60.0
+var _fade_far := 100.0
 var _footprints: Array[Rect2] = []
 var _footprints_stale := true
 var _base := Color(0.17, 0.19, 0.08)
@@ -105,6 +113,7 @@ func _ready() -> void:
 	_pebble_material = StandardMaterial3D.new()
 	_pebble_material.vertex_color_use_as_albedo = true
 	_pebble_material.roughness = 0.85
+	_pebble_material.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
 	if terrain:
 		terrain.ground_redrawn.connect(regrow)
 		terrain.reshaped.connect(regrow)
@@ -128,15 +137,21 @@ func _process(delta: float) -> void:
 			break
 
 
-## Works out which patches are wanted round the camera's focus: queues the
+## Works out which patches are wanted in front of the eye: queues the
 ## missing ones (nearest first) and drops those well out of reach.
 func review() -> void:
-	if god_camera:
-		_reach = clampf(god_camera.distance * REACH, REACH_MIN, REACH_MAX)
-		var ahead := -god_camera.camera.global_basis.z if god_camera.camera else Vector3.ZERO
+	if god_camera and god_camera.camera:
+		var eye := god_camera.camera.global_position
+		_fade_near = clampf(god_camera.distance, FADE_NEAR_MIN, FADE_NEAR_MAX)
+		_fade_far = minf(_fade_near * FADE_SPAN, FADE_FAR_MAX)
+		# How far over the ground the grass reaches before it is gone.
+		var high := maxf(eye.y - god_camera.focus.y, 0.0)
+		var across := sqrt(maxf(_fade_far * _fade_far - high * high, 0.0))
+		var ahead := -god_camera.camera.global_basis.z
 		ahead.y = 0.0
 		ahead = ahead.normalized() if ahead.length() > 0.01 else Vector3.ZERO
-		_focus = god_camera.focus + ahead * _reach * AHEAD
+		_reach = across * COVER
+		_focus = Vector3(eye.x, god_camera.focus.y, eye.z) + ahead * across * AHEAD
 	var lo := Vector2i(floori((_focus.x - _reach) / PATCH), floori((_focus.z - _reach) / PATCH))
 	var hi := Vector2i(floori((_focus.x + _reach) / PATCH), floori((_focus.z + _reach) / PATCH))
 	var missing: Array[Vector2i] = []
@@ -313,7 +328,7 @@ func _build(key: Vector2i) -> void:
 			var shade := rng.randf_range(0.88, 1.12)
 			var dry := 1.0 - smoothstep(0.25, 0.7, lush)
 			colours.append(Color(0.5 * shade * (1.0 + dry * 0.12), 0.5 * shade * (1.0 - dry * 0.04), 0.5 * shade * (1.0 - dry * 0.2)))
-			customs.append(Color(rng.randf(), 0.55 * basis.get_scale().y, 0.0, 0.0))
+			customs.append(Color(rng.randf(), 0.55 * basis.get_scale().y, rng.randf(), 0.0))
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
@@ -448,7 +463,8 @@ func _clutter_child(node: MultiMeshInstance3D, child_name: String, mesh: Mesh, m
 		mm.set_instance_transform(k, transforms[k])
 		mm.set_instance_color(k, colours[k])
 		if custom:
-			mm.set_instance_custom_data(k, Color(fposmod(transforms[k].origin.x * 0.37, 1.0), height * transforms[k].basis.get_scale().y, 0.0, 0.0))
+			var o := transforms[k].origin
+			mm.set_instance_custom_data(k, Color(fposmod(o.x * 0.37, 1.0), height * transforms[k].basis.get_scale().y, fposmod(sin(o.x * 12.9898 + o.z * 78.233) * 43758.5453, 1.0), 0.0))
 	child.multimesh = mm
 	# Kept beside the multimesh, which doesn't hand its transforms back on
 	# every renderer (the headless one returns none).
@@ -500,9 +516,11 @@ func _update_uniforms() -> void:
 		_uniform("frost", clampf(inverse_lerp(Balance.COLD_BITES * 0.5, Balance.COLD_BITES, weather.cold), 0.0, 1.0))
 	if Seasons.current:
 		_uniform("season", Seasons.current.tint())
-	_uniform("centre", Vector2(_focus.x, _focus.z))
-	_uniform("fade_near", _reach * 0.6)
-	_uniform("fade_far", _reach * 0.97)
+	_uniform("fade_near", _fade_near)
+	_uniform("fade_far", _fade_far)
+	# The pebbles dither away over the same stretch, a little sooner.
+	_pebble_material.distance_fade_max_distance = _fade_near * 0.8
+	_pebble_material.distance_fade_min_distance = _fade_far * 0.85
 	var hand := get_tree().get_first_node_in_group("god_hand") as Node3D
 	if hand and hand.visible and terrain:
 		var p := hand.global_position

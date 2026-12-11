@@ -178,8 +178,9 @@ func has_roof() -> bool:
 
 ## The roof caved in: a couple inside comes out (the settlement ends the
 ## tryst), and sleepers wake to the sky (Villager._tick_sleeping).
-func on_roof_fallen() -> void:
-	if is_inside_tree():
+## [param quiet]: a roof already gone in a loaded save, nothing to tell.
+func on_roof_fallen(quiet := false) -> void:
+	if is_inside_tree() and not quiet:
 		Settlement.tell_about(self, Quips.roof_fallen())
 	for s in _smoke:
 		_set_smoking(s, false)

@@ -20,6 +20,24 @@ var _was_paused := false
 var _autosave_at := Balance.AUTOSAVE_INTERVAL
 var _on_chronicle := false
 
+## The menu in the running game, if there is one.
+static var current: GameMenu
+
+
+## Whether the game menu is open, so keys meant for the game (the pause,
+## the speed, panning the view) leave the game alone behind it.
+static func showing() -> bool:
+	return current != null and is_instance_valid(current) and current.is_open()
+
+
+func _enter_tree() -> void:
+	current = self
+
+
+func _exit_tree() -> void:
+	if current == self:
+		current = null
+
 
 func _ready() -> void:
 	layer = 20
@@ -53,7 +71,7 @@ func _ready() -> void:
 
 
 func is_open() -> bool:
-	return _root.visible
+	return _root != null and _root.visible
 
 
 func open() -> void:
@@ -131,6 +149,13 @@ func _process(_delta: float) -> void:
 			Events.say("Saved (automatically). The god takes notes.")
 
 
+## Counts the next autosave from now: a loaded game has its clock put
+## forward to where it was saved, and shouldn't save over the autosave
+## the moment it starts.
+func reset_autosave() -> void:
+	_autosave_at = (GameState.current.elapsed if GameState.current else 0.0) + Balance.AUTOSAVE_INTERVAL
+
+
 func quick_save() -> void:
 	if SaveGame.save(get_parent(), SaveGame.QUICK_SLOT) == OK:
 		Events.say("Saved. F12 brings it all back.")
@@ -179,6 +204,7 @@ func _show_main() -> void:
 	_button("Options", _show_options)
 	_button("The chronicle", _show_chronicle)
 	_button("A new island", func() -> void:
+		Terrain.new_island()
 		get_tree().paused = false
 		Engine.time_scale = 1.0
 		get_tree().reload_current_scene())
