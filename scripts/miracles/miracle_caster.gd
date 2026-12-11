@@ -159,7 +159,18 @@ func cost_at(point: Vector3) -> float:
 		return 0.0
 	if MiracleDefs.casts_far(kind) and settlement and not settlement.in_influence(point):
 		return MiracleDefs.cost(kind) * Balance.FAR_CAST_COST
-	return MiracleDefs.cost(kind)
+	return MiracleDefs.cost(kind) * ring_discount(kind)
+
+
+## What share of its belief a great miracle [param kind] costs now: less
+## when the ring it would draw on has chanted itself to full power.
+func ring_discount(kind: MiracleDefs.Kind) -> float:
+	if MiracleDefs.souls(kind) <= 0 or settlement == null:
+		return 1.0
+	var altar := settlement.ritual_altar()
+	if altar and altar.is_charged() and altar.celebrants().size() >= MiracleDefs.souls(kind):
+		return 1.0 - Balance.RITUAL_CHARGED_DISCOUNT
+	return 1.0
 
 
 ## Why the selected miracle can't be cast at [param point] now, or "".
@@ -272,11 +283,13 @@ func cast(point: Vector3) -> Variant:
 ## check() has already made sure there are enough.
 func _consume_ring(kind: MiracleDefs.Kind) -> void:
 	var need := MiracleDefs.souls(kind)
-	var ring := settlement.ritual_altar().celebrants()
+	var altar := settlement.ritual_altar()
+	var ring := altar.celebrants()
 	for k: int in mini(need, ring.size()):
 		var v := ring[k]
 		Effects.sacrifice(_world(), v.global_position + Vector3.UP, 0.6)
 		v.die("ritual")
+	altar.discharge()
 	Events.say(Quips.ritual(need, MiracleDefs.display_name(kind)))
 	Events.feel_dread(Balance.MUSIC_DREAD_GREAT)
 
@@ -444,7 +457,7 @@ func _refresh_bar() -> void:
 	for k: int in _bar_labels.size():
 		var kind: MiracleDefs.Kind = MiracleDefs.BAR[k]
 		var label := _bar_labels[k]
-		var cost := MiracleDefs.cost(kind)
+		var cost := MiracleDefs.cost(kind) * ring_discount(kind)
 		if k == selected and god_hand:
 			cost = cost_at(god_hand.pointer)
 		var key := key_label(k)

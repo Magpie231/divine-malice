@@ -626,3 +626,63 @@ static func victory() -> String:
 
 static func defeat() -> String:
 	return "NOBODY IS LEFT TO WORSHIP YOU\nYou spent them all. It was fun while it lasted."
+
+
+# --- Rituals and ceremonies ---
+
+static func ring_charged() -> String:
+	return "The ring has chanted itself hoarse. The air over the altar is thick with something. A great miracle drawn from it now will come cheaper."
+
+
+static func no_altar_for_ceremony() -> String:
+	return "A ceremony needs an altar. Build one."
+
+
+static func ceremony_busy() -> String:
+	return "A ceremony is already under way. One at a time; the drummers have only so many hands."
+
+
+static func feast_no_food(need: int) -> String:
+	return "A Feast of Fear needs %d food in the store. A feast without food is just fear." % need
+
+
+static func feast_no_guests() -> String:
+	return "Nobody is free to come to the feast. Everyone is busy, asleep, sick or dead."
+
+
+static func blood_night_by_day() -> String:
+	return "A Blood Night needs a night. Wait for one, or drag one across the sky."
+
+
+static func blood_night_already() -> String:
+	return "The moon is already red. It can't get any redder."
+
+
+static func feast_begins(guests: int) -> String:
+	return "The drums have started. %d of your people gather round the altar for the Feast of Fear, eating with one eye on the slab." % guests
+
+
+static func feast_chosen(villager_name: String) -> String:
+	return ["The feast has chosen %s. %s puts down their bowl and walks to the altar.",
+		"%s has been picked for dessert. It isn't a good kind of dessert.",
+		"Everyone stops chewing and looks at %s. %s goes quietly."].pick_random().replace("%s", villager_name)
+
+
+static func feast_ends(guests: int) -> String:
+	return "The Feast of Fear is over. %d full bellies and racing hearts go home. Despair will come slowly to them for a while." % guests
+
+
+static func blood_night_begins() -> String:
+	return "The ring rises and begins to walk. The drums have changed. Nobody in the village is sleeping now."
+
+
+static func blood_night_falls() -> String:
+	return "The moon has turned red. Until dawn, every death is yours, and every soul on the island comes home to the temple."
+
+
+static func blood_night_ends() -> String:
+	return "Dawn. The moon is only a moon again. The village counts its dead and is glad of the sun."
+
+
+static func ceremony_broken(ceremony_name: String) -> String:
+	return "The %s has broken up before its end. The god is not fed, and remembers." % ceremony_name

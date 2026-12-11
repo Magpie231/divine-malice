@@ -95,6 +95,10 @@ func _start_systems(home: Vector3) -> void:
 	var menu := GameMenu.new()
 	menu.name = "GameMenu"
 	add_child(menu)
+	var ceremonies := CeremonyMenu.new()
+	ceremonies.name = "CeremonyMenu"
+	ceremonies.settlement = settlement
+	add_child(ceremonies)
 	god_camera.home_focus = home
 	if hide_os_cursor and DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_HIDDEN

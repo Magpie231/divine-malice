@@ -986,3 +986,43 @@ const LAVA_COOL_TIME := 75.0
 const LAVA_FADE := 20.0
 const LAVA_SEA_LAND := 3
 const LAVA_SEA_RISE := 1.6
+
+# --- Rituals and ceremonies ---
+## A full ring (RITUAL_SIZE or more) kneeling at an altar builds up power
+## over RITUAL_CHARGE_TIME seconds, and loses it over RITUAL_DISCHARGE_TIME
+## once the ring is broken. A great miracle drawn from a fully charged ring
+## costs RITUAL_CHARGED_DISCOUNT less belief.
+const RITUAL_CHARGE_TIME := 30.0
+const RITUAL_DISCHARGE_TIME := 8.0
+const RITUAL_CHARGED_DISCOUNT := 0.3
+## Followers within CEREMONY_REACH metres of the altar answer a ceremony's
+## call; they have CEREMONY_GATHER_TIME seconds to arrive. They walk round
+## it CEREMONY_RING_MIN to CEREMONY_RING_MAX metres out, a step of
+## CEREMONY_STEP_DEGREES at a time.
+const CEREMONY_REACH := 90.0
+const CEREMONY_GATHER_TIME := 25.0
+const CEREMONY_RING_MIN := 8.5
+const CEREMONY_RING_MAX := 12.0
+const CEREMONY_STEP_DEGREES := 24.0
+## The Feast of Fear: FEAST_BELIEF belief and FEAST_FOOD food, at least
+## FEAST_MIN at the feast. They walk round the altar for FEAST_TIME seconds,
+## then the god takes one of them on the slab. Everyone who was there loses
+## FEAST_RELIEF despair and takes FEAST_FEAR fear, and for FEAST_AFTER
+## seconds the village's fear turns to despair at FEAST_DESPAIR the rate.
+const FEAST_BELIEF := 20.0
+const FEAST_FOOD := 40
+const FEAST_MIN := 4
+const FEAST_TIME := 25.0
+const FEAST_RELIEF := 0.35
+const FEAST_FEAR := 0.15
+const FEAST_AFTER := 480.0
+const FEAST_DESPAIR := 0.4
+## Blood Night: BLOOD_NIGHT_BELIEF belief and a ring of RITUAL_SIZE, only at
+## night. The ring walks round the altar for BLOOD_RITE_TIME seconds, then
+## dies, one every BLOOD_KILL_EVERY seconds. Until dawn the moon is red,
+## every death inside the god's influence gives BLOOD_DEATH_BELIEF belief,
+## and every soul on the island is dragged to the temple.
+const BLOOD_NIGHT_BELIEF := 30.0
+const BLOOD_RITE_TIME := 20.0
+const BLOOD_KILL_EVERY := 0.8
+const BLOOD_DEATH_BELIEF := 6.0

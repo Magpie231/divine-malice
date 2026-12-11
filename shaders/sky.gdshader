@@ -68,7 +68,8 @@ void sky() {
 			vec3 face;
 			if (has_moon_texture) {
 				vec4 t = texture(moon_texture, uv * 0.5 + 0.5);
-				face = t.rgb;
+				// Tinted by the moon's colour (a Blood Night turns it red).
+				face = t.rgb * moon_color / vec3(0.85, 0.88, 1.0);
 				edge *= t.a;
 			} else {
 				float pocks = noise2(uv * 3.0 + 7.0) * 0.6 + noise2(uv * 9.0 + 3.0) * 0.4;

@@ -26,6 +26,7 @@ const DEFAULT_KEYS := {
 	"group_8": [KEY_F8],
 	"clear_selection": [KEY_ESCAPE],
 	"build_menu": [KEY_B],
+	"ceremony_menu": [KEY_C],
 	"build_rotate": [KEY_R],
 	"build_choice_1": [KEY_1],
 	"build_choice_2": [KEY_2],

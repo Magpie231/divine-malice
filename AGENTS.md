@@ -256,7 +256,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-26 · Sound effects
-- **Status:** done (41 mastered Ogg Vorbis cues, including five seamless loops); fourteen new rows open (`crumble`, `splash`, `wail`, `freeze`, `night_loop`, `sky_loop`, `soul`, `summon`, `banish`, `quake`, `fissure`, `eruption`, `bomb`, `steam`, still synthesised placeholders)
+- **Status:** done (41 mastered Ogg Vorbis cues, including five seamless loops); eighteen new rows open (`crumble`, `splash`, `wail`, `freeze`, `night_loop`, `sky_loop`, `soul`, `summon`, `banish`, `quake`, `fissure`, `eruption`, `bomb`, `steam`, `ritual_flare`, `blood_moon`, `chant_loop`, `drum_loop`, still synthesised placeholders)
 - **Slots:** `assets/audio/sfx/<name>.ogg` (or `.wav`), one file per name below. Every slot already has a synthesised placeholder, so they can be replaced one at a time, in any order.
 - **Direction:** follow the bible's "Sound" section: small, dry, handmade sounds for the mortals; enormous and slightly ridiculous for the god; real screams when villagers burn or fall; saccharine for the good god; wooden tines for the interface.
 - **Format:** Ogg Vorbis (quality 5 or better) or 16-bit WAV, mono, 44.1 or 48 kHz. Peaks at −1 dBFS at most. Trim silence at the start so sounds land on cue. Loops (`_loop`) must loop seamlessly with no click at the seam. One-shots don't loop.
@@ -299,6 +299,8 @@ Each item below has a slot path: when the file appears at that path, the game us
 | `eruption` | about 5 s | A volcano blowing: one enormous, deep blast, then a long roar of ash and stone rushing upward, with rocks clattering down in it. The biggest sound in the game; heard over the whole island. **Open.** |
 | `bomb` | about 0.8 s | A lava bomb landing: a heavy, wet thump and a sizzle. Dozens play during an eruption, so keep it short and let it vary. **Open.** |
 | `steam` | about 1.6 s | Lava running into the sea: a violent boiling hiss with spitting and popping. **Open.** |
+| `ritual_flare` | about 1.5 s | A ring's power let go: a deep thump and a roaring rush of fire upward. **Open.** |
+| `blood_moon` | about 3.5 s | The moon turning red on a Blood Night: a low, dissonant toll swelling and dying away, heard over the whole island. **Open.** |
 | `birth` | 0.6 s | A child arriving: a small pop and a bright tine. |
 | `fireball` | 0.7 s | A fireball igniting in the hand: a rising, roaring whoosh. |
 | `explosion` | 2.0 s | A fireball bursting: a heavy boom with a long tail. |
@@ -320,6 +322,8 @@ Each item below has a slot path: when the file appears at that path, the game us
 | `sea_loop` | 6 s, seamless loop | Surf on the island's shores, slow swells. |
 | `creak_loop` | about 1.5 s, seamless loop | A house rocking on its posts: a wooden creak, a pause, a creak. Two creaks per loop. |
 | `night_loop` | about 4 s, seamless loop | The island after dark: insects trilling (two or three kinds, at their own rates), a low frog now and then, over a soft hush. Warm and a little eerie; the game fades it in as night falls. **Open.** |
+| `chant_loop` | about 4 s, seamless loop | A ring of celebrants chanting round an altar: low voices droning on a note and its neighbour, no words (or invented ones), with breath in it. The game raises its volume as the ring's power builds. **Open.** |
+| `drum_loop` | about 2.4 s, seamless loop | A ceremony's drums: a slow, heavy beat and a quicker answer, for the procession round the altar. Island drums (bible, "Sound"). **Open.** |
 | `sky_loop` | about 3 s, seamless loop | The god dragging the sky round: the heavens grinding like a millstone the size of the world, a deep stony rumble with slow groans. Enormous and slightly ridiculous. The game raises its volume with how fast the sky is turned. **Open.** |
 
 **WI-06 work tools:** the `beat` loop equips a sack and the `dig` loop equips a spade. The tools are visible only during their matching clip. Saplings (WI-02) use the same trees scaled down to 15% before growing to full size.
@@ -535,6 +539,20 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **The steam (`steam.tscn`):** a one-shot, about 3.5 seconds, origin at sea level where a lava flow reaches the water: a thick boil of white steam rising and spreading, hissing up from the surface. The game frees it after 3.8 seconds and may scale it.
 - **The crust (`lava_crust.png`):** optional, 512 × 512, tiling, greyscale or colour: broken plates of cooled black-red crust with ropy wrinkles, painterly like the terrain textures (WI-04). The shader cuts the glowing cracks between plates itself and samples this for the plates' colour.
 - **Proposals welcome:** a basalt layer for the terrain textures (WI-04) to replace the tint the shader draws; a mesh of spatter cones or a lava levee the game could scatter along a flow; a crater rim of jagged rock to set on the cone's top. Say so here, with a slot, and it will be wired in.
+- **Everything must work on the Compatibility renderer.**
+
+### WI-39 · Rituals and ceremonies
+- **Status:** open
+- **Asked for by Magpie (2026-12-11):** rituals and ceremonies made visible, the design left to Claude (design, "Spending people", Rituals and Ceremonies; bible log). A full ring of celebrants chanting at an altar builds power, shown by a sigil burning into the ground, embers and a chant. The god can order ceremonies: a Feast of Fear (the village walks round the altar with a bonfire, and one of them climbs onto the slab) and a Blood Night (the ring walks, then dies, and the moon turns red until dawn).
+- **What the game already does** (no art needed for these): the sigil (`shaders/sigil.gdshader`, drawn on a flat square round the altar), the red moon and its light (the sky shader and the lighting), the bonfire (the fire effect, WI-12), the procession (villagers walking round the altar, kneeling at the end).
+- **Slots** (all optional; each has a placeholder):
+  - `assets/textures/fx/sigil.png`: the ring's sigil.
+  - `assets/effects/ritual_embers.tscn`: embers climbing from the slab.
+  - `assets/effects/ritual_flare.tscn`: the power let go.
+- **The sigil (`sigil.png`):** 1024 × 1024, white (or greyscale) marks on black, the sigil filling the square edge to edge, centred. The shader tints it the god's red, brightens it with the ring's power and turns it slowly, so paint it flat. The game draws it 15 m across round the altar, so the celebrants kneel at about 0.8 of its radius: eight kneeling places. The god's own mark: crooked, hand-scratched, a seven-pointed star at the heart, a band of invented glyphs; nothing borrowed from a real occult or religious tradition (bible).
+- **The embers (`ritual_embers.tscn`):** looping, origin just above the slab (1.55 m up). Sparks and embers of the god's red rising slowly in a loose spiral, 6 to 10 m. The game starts and stops it by setting `emitting` on every particle node in it, so build it to start either way. `CPUParticles3D` with `local_coords` off. Under about 50 particles; a few altars can chant at once.
+- **The flare (`ritual_flare.tscn`):** a one-shot, about 2 seconds, origin on the slab: a column of red fire shooting up out of the altar and a ring of it racing outward along the ground to the edge of the sigil. The game adds its own flash of light and frees it after 2 seconds. Under about 120 particles.
+- **Villager clips (proposal, WI-06):** the procession uses `walk`, waiting uses `beat` and the end uses `pray`. A `dance` clip (a stamping, swaying procession step, about 1 s, looping) and a `feast` clip (eating from a bowl, looping) would replace them; say so here if you add them to `villager.glb` and they will be wired in.
 - **Everything must work on the Compatibility renderer.**
 
 ### Coming later (not ready yet)

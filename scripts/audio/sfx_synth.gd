@@ -14,11 +14,11 @@ const NAMES: Array[StringName] = [
 	&"chop", &"quarry", &"dig", &"hammer", &"beat", &"deliver",
 	&"place", &"built", &"collapse", &"birth", &"crumble", &"splash",
 	&"fireball", &"explosion", &"thunder", &"cast", &"no_belief",
-	&"sacrifice", &"raise", &"blessing", &"miasma", &"freeze", &"soul", &"summon", &"banish", &"quake", &"fissure", &"eruption", &"bomb", &"steam",
+	&"sacrifice", &"raise", &"blessing", &"miasma", &"freeze", &"soul", &"summon", &"banish", &"quake", &"fissure", &"eruption", &"bomb", &"steam", &"ritual_flare", &"blood_moon",
 	&"strike", &"good_horn", &"war_drum",
 	&"click", &"message",
 	&"fire_loop", &"rain_loop", &"wind_loop", &"sea_loop", &"creak_loop",
-	&"night_loop", &"sky_loop",
+	&"night_loop", &"sky_loop", &"chant_loop", &"drum_loop",
 ]
 
 
@@ -240,6 +240,19 @@ static func make(sound: StringName) -> AudioStreamWAV:
 			_noise(b, rng, 0.0, 1.4, 0.2, 2.0, 500.0, 0.05, true)
 			for k: int in 10:
 				_click(b, rng, rng.randf_range(0.0, 1.2), 0.15, 3000.0)
+		&"ritual_flare":
+			# A ring's power let go: a deep thump and a roaring rush upward.
+			b = _buf(1.6)
+			_tone(b, 0.0, 0.6, 55.0, 35.0, 0.8, 5.0)
+			_sweep(b, rng, 0.0, 1.4, 200.0, 2600.0, 0.5)
+			_band(b, rng, 0.0, 1.4, 0.3, 2.0, 400.0, 3000.0)
+		&"blood_moon":
+			# The moon turning red: a low, dissonant toll swelling and dying.
+			b = _buf(3.5)
+			for f: float in [65.4, 69.3, 98.0]:
+				_tone(b, 0.0, 3.4, f, f, 0.3, 0.9, "tri", 0.6, 1.5)
+			_bell(b, 0.0, 130.8, 0.25)
+			_bell(b, 0.05, 138.6, 0.2)
 		&"blessing":
 			# Saccharine.
 			b = _buf(1.5)
@@ -328,6 +341,26 @@ static func make(sound: StringName) -> AudioStreamWAV:
 			for at: float in [0.6, 2.4]:
 				_tone(b, at, 0.28, 190.0, 160.0, 0.18, 8.0, "tri", 0.02, 22.0)
 			return _stream(_loopify(b, 0.3), true)
+		&"chant_loop":
+			# A ring chanting: low voices droning on one note and its
+			# neighbour, with a rasp of breath.
+			b = _buf(4.2)
+			for k: int in 4:
+				var f: float = [98.0, 110.0, 98.0, 147.0][k]
+				_voice(b, rng, k * 0.15, 4.0, [0.0, f, 0.5, f * 1.02, 1.0, f], AH if k % 2 == 0 else EH, 0.12, 0.05)
+			_noise(b, rng, 0.0, 4.2, 0.04, 0.0, 1200.0, 0.3)
+			_modulate(b, 4.0, 0.25)
+			return _stream(_loopify(b, 0.4), true)
+		&"drum_loop":
+			# A ceremony's drums: a slow, heavy beat and a quicker answer.
+			b = _buf(2.4)
+			for k: int in 4:
+				_tone(b, k * 0.6, 0.35, 70.0, 50.0, 0.7, 9.0, "sine", 0.002)
+				_noise(b, rng, k * 0.6, 0.05, 0.25, 50.0, 600.0)
+			for at: float in [0.3, 0.45, 1.5, 1.65, 1.95]:
+				_tone(b, at, 0.15, 160.0, 130.0, 0.35, 18.0, "sine", 0.002)
+				_click(b, rng, at, 0.15, 2500.0)
+			return _stream(_loopify(b, 0.05), true)
 		&"sky_loop":
 			# The heavens turning under the god's hand: a vast stone grinding.
 			b = _buf(3.3)

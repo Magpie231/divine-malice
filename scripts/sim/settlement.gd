@@ -65,6 +65,12 @@ var souls := 0
 ## The names of the last souls banked, newest last: the soul host's shades
 ## come back as them.
 var soul_names: Array[String] = []
+## Seconds left of a Feast of Fear's afterglow: fear turns to despair more
+## slowly (see Ceremony).
+var feast_time := 0.0
+## A Blood Night is on: until dawn every death inside the influence feeds
+## the god and every soul on the island is dragged to the temple.
+var blood_night := false
 
 var _footprints := {}  # building or site -> Rect2
 var _exit_callbacks := {}  # building or villager -> Callable on tree_exiting
@@ -100,6 +106,10 @@ func _physics_process(delta: float) -> void:
 
 ## Meals, growing up, homes and births, advanced by [param delta] seconds.
 func simulate_life(delta: float) -> void:
+	feast_time = maxf(feast_time - delta, 0.0)
+	if blood_night and DayNight.current and not DayNight.current.is_night():
+		blood_night = false
+		say(Quips.blood_night_ends())
 	_fire_timer -= delta
 	if _fire_timer <= 0.0:
 		_fire_timer = 1.0
@@ -292,7 +302,8 @@ func broken_count() -> int:
 func _feel(villager: Villager, delta: float) -> void:
 	var over := villager.fear - Balance.DESPAIR_THRESHOLD
 	if over > 0.0:
-		villager.despair = minf(villager.despair + over * Balance.DESPAIR_RATE * delta, 1.0)
+		var rate := Balance.DESPAIR_RATE * (Balance.FEAST_DESPAIR if feast_time > 0.0 else 1.0)
+		villager.despair = minf(villager.despair + over * rate * delta, 1.0)
 	else:
 		villager.despair = maxf(villager.despair - Balance.DESPAIR_RECOVERY * delta, 0.0)
 	villager.fear = maxf(villager.fear - Balance.FEAR_DECAY * delta, 0.0)
@@ -382,6 +393,21 @@ func altar_under(point: Vector3) -> Altar:
 		if altar.is_on_slab(point) and absf(point.y - altar.global_position.y) < 4.0:
 			return altar
 	return null
+
+
+## The moon turns red: a Blood Night begins (see Ceremony), until dawn.
+func begin_blood_night() -> void:
+	blood_night = true
+	Sound.play(&"blood_moon")
+	say(Quips.blood_night_falls())
+	Events.feel_dread(Balance.MUSIC_DREAD_GREAT)
+
+
+## A death at [param point] on a Blood Night: inside the influence, it
+## feeds the god.
+func feed_on_death(point: Vector3) -> void:
+	if blood_night and in_influence(point):
+		add_belief(Balance.BLOOD_DEATH_BELIEF)
 
 
 ## The altar with the most celebrants kneeling around it, or null if

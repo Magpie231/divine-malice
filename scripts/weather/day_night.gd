@@ -40,6 +40,10 @@ const SUN_LOW := Color(1.0, 0.56, 0.32)
 const SUN_HIGH := Color(1.0, 1.0, 1.0)
 const MOON_LIGHT := Color(0.62, 0.72, 1.0)
 const NIGHT_AMBIENT := Color(0.24, 0.28, 0.46)
+## A Blood Night's moon, its light, and the night it casts (bible: blood moon).
+const BLOOD_MOON := Color(0.95, 0.16, 0.12)
+const BLOOD_LIGHT := Color(1.0, 0.36, 0.30)
+const BLOOD_AMBIENT := Color(0.40, 0.14, 0.16)
 ## Sky palettes: top, horizon, ground.
 const DAY_SKY := [Color(0.17, 0.18, 0.22), Color(0.52, 0.45, 0.38), Color(0.10, 0.11, 0.14)]
 const DUSK_SKY := [Color(0.16, 0.12, 0.21), Color(0.78, 0.40, 0.22), Color(0.09, 0.07, 0.09)]
@@ -140,9 +144,15 @@ func step(dt: float) -> void:
 	_check_nightfall()
 
 
+## 0 to 1: how red the moon has turned (a Blood Night; see Ceremony).
+var blood := 0.0
+
+
 func _process(delta: float) -> void:
 	if not get_tree().paused:
 		step(delta)
+	var bleeding := Settlement.player != null and is_instance_valid(Settlement.player) and Settlement.player.blood_night
+	blood = move_toward(blood, 1.0 if bleeding else 0.0, delta / (6.0 if bleeding else 20.0))
 	_apply()
 	_lamp_timer -= delta
 	if _lamp_timer <= 0.0:
@@ -255,6 +265,7 @@ func _apply() -> void:
 		_sky.set_shader_parameter("sun_color", SUN_LOW.lerp(Color(1.0, 0.92, 0.78), smoothstep(0.0, 0.35, s.y)))
 		_sky.set_shader_parameter("sun_strength", smoothstep(-0.06, 0.02, s.y))
 		_sky.set_shader_parameter("moon_dir", m)
+		_sky.set_shader_parameter("moon_color", Color(0.85, 0.88, 1.0).lerp(BLOOD_MOON, blood))
 		_sky.set_shader_parameter("moon_strength", smoothstep(-0.03, 0.05, m.y) * lerpf(0.25, 1.0, darkness()))
 		_sky.set_shader_parameter("stars", smoothstep(0.55, 0.95, darkness()))
 
@@ -269,13 +280,13 @@ func apply_light(dim: float, cold: float) -> void:
 		sun.visible = sun.light_energy > 0.002
 	if moon:
 		moon.light_energy = float(l[2]) * lerpf(1.0, dim, 0.6)
-		moon.light_color = MOON_LIGHT.lerp(Weather.COLD_LIGHT, cold * 0.4)
+		moon.light_color = MOON_LIGHT.lerp(Weather.COLD_LIGHT, cold * 0.4).lerp(BLOOD_LIGHT, blood)
 		moon.visible = moon.light_energy > 0.002
 	if world_environment and world_environment.environment:
 		var env := world_environment.environment
 		var light := daylight()
 		# The sky lights the island by day; by night a cold blue does.
-		env.ambient_light_color = NIGHT_AMBIENT
+		env.ambient_light_color = NIGHT_AMBIENT.lerp(BLOOD_AMBIENT, blood)
 		env.ambient_light_sky_contribution = lerpf(0.3, 1.0, light)
 
 

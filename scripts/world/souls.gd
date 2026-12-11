@@ -52,7 +52,8 @@ static func catcher_for(point: Vector3) -> Dictionary:
 	if village == null or not is_instance_valid(village) or village.is_queued_for_deletion():
 		return {}
 	var temple := village.temple()
-	if temple and _flat_distance(temple.global_position, point) <= Balance.SOUL_REACH_TEMPLE:
+	# On a Blood Night the temple drags in every soul on the island.
+	if temple and (village.blood_night or _flat_distance(temple.global_position, point) <= Balance.SOUL_REACH_TEMPLE):
 		return {"village": village, "target": temple}
 	var best: Node3D = null
 	var best_d := INF
@@ -82,6 +83,8 @@ func release(villager: Villager, cause: String) -> bool:
 	if not is_inside_tree():
 		return false
 	var from := villager.global_position + Vector3.UP * 1.2
+	if Settlement.player and is_instance_valid(Settlement.player) and not cause in ["ritual", "decayed"]:
+		Settlement.player.feed_on_death(villager.global_position)
 	if cause == "saved" and not villager.undead:
 		_stray(from, Effects.BLESSING_COLOR)  # The good god's raiders saw to it.
 		return false

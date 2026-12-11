@@ -749,6 +749,120 @@ static func _bolt_mesh(top: Vector3, seed_value: int) -> ArrayMesh:
 	return st.commit()
 
 
+## The sigil a ring of celebrants burns into the ground, [param radius]
+## metres out, drawn by the sigil shader. Set its "charge" and "flare"
+## shader parameters to make it glow.
+static func ritual_sigil(radius: float) -> MeshInstance3D:
+	var mesh := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(radius * 2.0, radius * 2.0)
+	mesh.mesh = plane
+	var material := ShaderMaterial.new()
+	material.shader = load("res://shaders/sigil.gdshader")
+	material.set_shader_parameter("spokes", float(Balance.ALTAR_CELEBRANTS))
+	var painted := Assets.texture_or_null(Assets.SIGIL_TEXTURE)
+	if painted:
+		material.set_shader_parameter("has_texture", true)
+		material.set_shader_parameter("sigil_texture", painted)
+	mesh.material_override = material
+	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mesh.set_meta(&"fx", true)
+	return mesh
+
+
+## Embers and sparks of the god's red climbing from an altar while a ring
+## chants, looping. Toggle "emitting" on its particles to start and stop it.
+static func ritual_embers() -> Node3D:
+	var custom := Assets.instance_or_null(Assets.FX_RITUAL_EMBERS)
+	if custom:
+		custom.set_meta(&"fx", true)
+		return custom
+	var embers := CPUParticles3D.new()
+	embers.set_meta(&"fx", true)
+	embers.local_coords = false
+	embers.amount = 40
+	embers.lifetime = 3.0
+	embers.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	embers.emission_sphere_radius = 1.0
+	embers.direction = Vector3.UP
+	embers.spread = 8.0
+	embers.gravity = Vector3(0.0, 1.5, 0.0)
+	embers.initial_velocity_min = 2.0
+	embers.initial_velocity_max = 4.0
+	embers.tangential_accel_min = 1.0
+	embers.tangential_accel_max = 2.5
+	embers.scale_amount_curve = _shrink_curve()
+	embers.color_ramp = _gradient([Color(1.0, 0.6, 0.45), SACRIFICE_COLOR, Color(SACRIFICE_COLOR, 0.0)])
+	embers.mesh = _quad(0.35, true)
+	embers.emitting = false
+	return embers
+
+
+## A ring's power spent at once: a column of red fire bursting up from the
+## altar at [param point] and a ring of it racing out. Frees itself.
+static func ritual_flare(parent: Node, point: Vector3) -> Node3D:
+	Sound.play(&"ritual_flare", point)
+	var root := Node3D.new()
+	root.set_meta(&"fx", true)
+	parent.add_child(root)
+	root.global_position = point
+	var custom := Assets.instance_or_null(Assets.FX_RITUAL_FLARE)
+	if custom:
+		root.add_child(custom)
+	else:
+		var column := CPUParticles3D.new()
+		column.one_shot = true
+		column.explosiveness = 0.85
+		column.amount = 60
+		column.lifetime = 1.6
+		column.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+		column.emission_sphere_radius = 0.8
+		column.direction = Vector3.UP
+		column.spread = 6.0
+		column.gravity = Vector3.ZERO
+		column.initial_velocity_min = 14.0
+		column.initial_velocity_max = 26.0
+		column.damping_min = 4.0
+		column.damping_max = 8.0
+		column.scale_amount_curve = _shrink_curve()
+		column.color_ramp = _gradient([Color(1.0, 0.75, 0.6), SACRIFICE_COLOR, Color(SACRIFICE_COLOR, 0.0)])
+		column.mesh = _quad(1.0, true)
+		column.emitting = true
+		root.add_child(column)
+		var ring := CPUParticles3D.new()
+		ring.one_shot = true
+		ring.explosiveness = 1.0
+		ring.amount = 48
+		ring.lifetime = 1.0
+		ring.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+		ring.emission_ring_axis = Vector3.UP
+		ring.emission_ring_radius = 1.0
+		ring.emission_ring_inner_radius = 0.9
+		ring.emission_ring_height = 0.1
+		ring.direction = Vector3(1, 0, 0)
+		ring.spread = 180.0
+		ring.flatness = 1.0
+		ring.gravity = Vector3.ZERO
+		ring.initial_velocity_min = 9.0
+		ring.initial_velocity_max = 11.0
+		ring.scale_amount_curve = _shrink_curve()
+		ring.color_ramp = _gradient([SACRIFICE_COLOR, Color(SACRIFICE_COLOR, 0.0)])
+		ring.mesh = _quad(0.8, true)
+		ring.emitting = true
+		root.add_child(ring)
+	var light := OmniLight3D.new()
+	light.light_color = SACRIFICE_COLOR
+	light.omni_range = 18.0
+	light.light_energy = 5.0
+	root.add_child(light)
+	light.position.y = 2.0
+	var tween := root.create_tween()
+	tween.tween_property(light, "light_energy", 0.0, 1.2)
+	tween.tween_interval(0.8)
+	tween.tween_callback(root.queue_free)
+	return root
+
+
 ## A volcano's column of ash and embers over [param point] (the vent),
 ## looping until [method stop_looping]. It leans with the wind.
 static func ash_plume(parent: Node, point: Vector3) -> Node3D:
@@ -770,7 +884,7 @@ static func ash_plume(parent: Node, point: Vector3) -> Node3D:
 	ash.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
 	ash.emission_sphere_radius = 2.5
 	ash.direction = Vector3.UP
-	ash.spread = 8.0
+	ash.spread = 12.0
 	ash.gravity = drift
 	ash.initial_velocity_min = 9.0
 	ash.initial_velocity_max = 12.0
@@ -784,7 +898,7 @@ static func ash_plume(parent: Node, point: Vector3) -> Node3D:
 	grow.add_point(Vector2(1.0, 4.0))
 	ash.scale_amount_curve = grow
 	# Lit orange from below near the vent, then the dirty grey of ash.
-	ash.color_ramp = _gradient([Color(0.9, 0.42, 0.16, 0.95), Color(0.30, 0.24, 0.22, 0.95), Color(0.22, 0.20, 0.21, 0.85), Color(0.26, 0.24, 0.25, 0.0)])
+	ash.color_ramp = _gradient([Color(0.9, 0.42, 0.16, 0.95), Color(0.17, 0.13, 0.12, 0.95), Color(0.13, 0.11, 0.11, 0.9), Color(0.18, 0.16, 0.16, 0.0)])
 	ash.mesh = _quad(5.0, false)
 	ash.emitting = true
 	root.add_child(ash)

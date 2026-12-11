@@ -15,7 +15,7 @@ signal died(villager: Villager, cause: String)
 ## A corpse got up again (Raise the Dead).
 signal risen(villager: Villager)
 
-enum State { IDLE, TO_WORK, WORKING, TO_STORE, MOVING, FETCHING, DELIVERING, PLACING, HELD, AIRBORNE, OFFERED, RAIDING, FIREFIGHTING, BURYING, TRYST, DEAD, REPAIRING, MOURNING, RIOTING, VOLUNTEERING, SLEEPING }
+enum State { IDLE, TO_WORK, WORKING, TO_STORE, MOVING, FETCHING, DELIVERING, PLACING, HELD, AIRBORNE, OFFERED, RAIDING, FIREFIGHTING, BURYING, TRYST, DEAD, REPAIRING, MOURNING, RIOTING, VOLUNTEERING, SLEEPING, CEREMONY }
 
 ## Plague: well, carrying it unknowing, sick, or recovered for good.
 enum Health { WELL, INCUBATING, SICK, IMMUNE }
@@ -81,6 +81,11 @@ var _riot_spot := Vector3.INF
 var _riot_blow := 0.0
 ## The altar a broken villager is walking to, to lie down on of their own accord.
 var _volunteer_altar: Altar = null
+## Chosen by the god at a feast: they climb onto the altar whether broken
+## or not.
+var _chosen := false
+## The ceremony they are taking part in.
+var _rite: Ceremony = null
 ## Where they kneel while mourning, and what they kneel facing.
 var _mourn_at := Vector3.INF
 var _mourn_focus := Vector3.ZERO
@@ -1458,7 +1463,7 @@ func is_volunteering() -> bool:
 
 func _tick_volunteering(delta: float) -> void:
 	var altar := _volunteer_altar
-	if altar == null or not is_instance_valid(altar) or altar.is_queued_for_deletion() or not broken:
+	if altar == null or not is_instance_valid(altar) or altar.is_queued_for_deletion() or not (broken or _chosen):
 		_volunteer_altar = null
 		state = State.IDLE
 		_next_task()
@@ -1474,8 +1479,83 @@ func _tick_volunteering(delta: float) -> void:
 	_place_to = altar.to_global(Vector3(0.0, Altar.SLAB_TOP + 0.15, -0.95))
 	_timer = PLACE_TIME
 	state = State.PLACING
-	if settlement:
+	if settlement and not _chosen:
 		settlement.say(Quips.volunteered(villager_name))
+	_chosen = false
+
+
+## Chosen by the god at a feast: walks to [param altar] and climbs onto
+## the slab. Returns whether they went.
+func climb_onto(altar: Altar) -> bool:
+	if not is_alive() or undead or is_held or indoors or burning:
+		return false
+	_chosen = true
+	_volunteer_altar = altar
+	_dest = altar.global_position + (global_position - altar.global_position).normalized() * (altar.footprint_radius() + 0.8)
+	if terrain:
+		_dest.y = terrain.height_at(_dest.x, _dest.z)
+	state = State.VOLUNTEERING
+	return true
+
+
+# --- Ceremonies -------------------------------------------------------------
+
+## Whether they would answer a ceremony's call now.
+func can_attend() -> bool:
+	if not is_alive() or undead or spectral or is_child or missionary or is_held or indoors or burning:
+		return false
+	if is_bedridden() or is_quarantined():
+		return false
+	return state in [State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.MOVING, State.FETCHING, State.MOURNING]
+
+
+## Joins [param rite], walking to their place round its altar.
+func attend(rite: Ceremony) -> void:
+	if job != Jobs.Job.CELEBRANT:
+		_release_site()
+	_wandering = false
+	_mourn_at = Vector3.INF
+	_rite = rite
+	_dest = rite.place_for(self)
+	state = State.CEREMONY
+
+
+func is_attending(rite: Ceremony) -> bool:
+	return state == State.CEREMONY and _rite == rite and is_alive()
+
+
+## The ceremony is over for them (or they were taken out of it): back to
+## what they were doing.
+func leave_ceremony() -> void:
+	_rite = null
+	if state == State.CEREMONY and is_alive():
+		_model.working = false
+		state = State.IDLE
+		if job == Jobs.Job.CELEBRANT and work_target:
+			# Back to their place in the ring.
+			set_job(job, work_center, work_target)
+		else:
+			_next_task()
+
+
+func _tick_ceremony(delta: float) -> void:
+	if _rite == null or not is_instance_valid(_rite) or _rite.is_queued_for_deletion():
+		leave_ceremony()
+		return
+	var place := _rite.place_for(self)
+	if _flat(place, _dest) > 0.3:
+		_dest = place
+	if _flat(global_position, _dest) > 0.8 and not _walk(delta, Balance.WALK_SPEED * (0.6 if _rite.is_walking() else 1.0)):
+		return
+	_rite.arrived(self)
+	_face(_rite.global_position)
+	if _rite.is_kneeling():
+		_model.work_animation = &"pray"
+		_model.working = true
+	elif not _rite.is_walking():
+		# Waiting for the rest: swaying to the drums.
+		_model.work_animation = &"beat"
+		_model.working = true
 
 
 ## Buried by [param digger]: gone, with a grave where they lay.
@@ -1854,6 +1934,8 @@ func tick(delta: float) -> void:
 			_tick_riot(delta)
 		State.VOLUNTEERING:
 			_tick_volunteering(delta)
+		State.CEREMONY:
+			_tick_ceremony(delta)
 		State.MOVING:
 			if _walk(delta, Balance.WALK_SPEED):
 				state = State.IDLE
@@ -1894,7 +1976,7 @@ func is_on_foot() -> bool:
 func _is_on_foot() -> bool:
 	if indoors:
 		return false
-	return state in [State.TRYST, State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.MOVING, State.FETCHING, State.DELIVERING, State.RAIDING, State.FIREFIGHTING, State.BURYING, State.REPAIRING, State.MOURNING, State.RIOTING, State.VOLUNTEERING, State.SLEEPING]
+	return state in [State.TRYST, State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.MOVING, State.FETCHING, State.DELIVERING, State.RAIDING, State.FIREFIGHTING, State.BURYING, State.REPAIRING, State.MOURNING, State.RIOTING, State.VOLUNTEERING, State.SLEEPING, State.CEREMONY]
 
 
 func _next_task() -> void:

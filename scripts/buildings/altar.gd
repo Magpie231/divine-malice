@@ -7,7 +7,10 @@ extends StaticBody3D
 ## for a while, so offerings in quick succession are worth less.
 ##
 ## Followers ordered to the altar kneel in a ring around it as celebrants.
-## A great miracle consumes a ring of them at once (see MiracleCaster).
+## A full ring chanting builds up power ([member charge]): a sigil burns
+## into the ground round them, embers climb from the slab and the chant
+## swells. A great miracle consumes a ring of them at once (see
+## MiracleCaster), cheaper from a fully charged ring.
 
 const COLLISION_LAYER := 8
 const SIZE := Vector3(5.0, 1.4, 5.0)
@@ -23,9 +26,16 @@ const GLOW := Color(0.95, 0.20, 0.30)
 var work_slots := WorkSlots.new(Balance.ALTAR_CELEBRANTS)
 ## 0 to ALTAR_GLUT_MAX: how sated the god is with recent offerings here.
 var glut := 0.0
+## 0 to 1: the power a full ring has built up by chanting.
+var charge := 0.0
+## 0 to 1: the sigil blazing as the power is spent, dying away.
+var flare := 0.0
 
 var _victims := {}  # Villager -> seconds left in the ceremony
 var _ember: OmniLight3D
+var _sigil: MeshInstance3D
+var _embers: Node3D
+var _chant: AudioStreamPlayer3D
 
 
 func _ready() -> void:
@@ -47,6 +57,13 @@ func _ready() -> void:
 	_ember.position.y = SLAB_TOP + 1.0
 	_ember.shadow_enabled = false
 	add_child(_ember)
+	_sigil = Effects.ritual_sigil(RING_RADIUS + 1.5)
+	_sigil.position.y = 0.08
+	_sigil.visible = false
+	add_child(_sigil)
+	_embers = Effects.ritual_embers()
+	_embers.position.y = SLAB_TOP + 0.3
+	add_child(_embers)
 
 
 func footprint_radius() -> float:
@@ -161,7 +178,53 @@ func receive(villager: Villager, settlement: Settlement, crude: bool) -> float:
 	return value
 
 
+## Whether the ring here has chanted long enough to be at full power.
+func is_charged() -> bool:
+	return charge >= 1.0
+
+
+## The ring's power is spent (a great miracle or a Blood Night): the sigil
+## blazes and dies away.
+func discharge() -> void:
+	charge = 0.0
+	flare = 1.0
+	Effects.ritual_flare(get_parent(), global_position + Vector3.UP * SLAB_TOP)
+
+
+## The power builds while a full ring kneels, and drains when it is broken.
+func _charge_up(delta: float) -> void:
+	var was := charge
+	if celebrants().size() >= Balance.RITUAL_SIZE:
+		charge = minf(charge + delta / Balance.RITUAL_CHARGE_TIME, 1.0)
+	else:
+		charge = maxf(charge - delta / Balance.RITUAL_DISCHARGE_TIME, 0.0)
+	flare = maxf(flare - delta * 0.8, 0.0)
+	if was < 1.0 and charge >= 1.0 and Settlement.player and Settlement.player.altars().has(self):
+		Events.say(Quips.ring_charged())
+	var lit := charge > 0.0 or flare > 0.0
+	if _sigil:
+		_sigil.visible = lit
+		if lit:
+			var material := _sigil.material_override as ShaderMaterial
+			material.set_shader_parameter("charge", charge)
+			material.set_shader_parameter("flare", flare)
+	if _embers:
+		var on := charge > 0.15
+		for node in [_embers] + _embers.find_children("*", "", true, false):
+			if (node is CPUParticles3D or node is GPUParticles3D) and node.get("emitting") != on:
+				node.set("emitting", on)
+	if charge > 0.0 and (_chant == null or not is_instance_valid(_chant)) and is_inside_tree():
+		_chant = Sound.attach_loop(self, &"chant_loop")
+	if _chant and is_instance_valid(_chant):
+		if charge <= 0.0:
+			_chant.queue_free()
+			_chant = null
+		else:
+			_chant.volume_db = float(Sound.MIX[&"chant_loop"][0]) + linear_to_db(clampf(charge * 1.2, 0.05, 1.0))
+
+
 func _physics_process(delta: float) -> void:
+	_charge_up(delta)
 	glut = maxf(glut - Balance.ALTAR_GLUT_RECOVERY * delta, 0.0)
 	var done: Array[Villager] = []
 	# Untyped: a victim may have been freed since the last tick.
@@ -179,7 +242,7 @@ func _physics_process(delta: float) -> void:
 	for v in done:
 		_victims.erase(v)
 		v.die("sacrificed")  # The settlement hands the body to receive().
-	var target := 1.2 if not _victims.is_empty() else 0.4
+	var target := 1.2 if not _victims.is_empty() else 0.4 + charge * 1.6
 	_ember.light_energy = move_toward(_ember.light_energy, target, delta * 2.0)
 
 

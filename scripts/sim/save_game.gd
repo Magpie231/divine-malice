@@ -179,7 +179,7 @@ static func capture(main: Node) -> Dictionary:
 static func _capture_village(village: Settlement, id: Callable) -> Dictionary:
 	var out := {
 		"name": village.village_name, "good": village.good, "converted": village.is_converted,
-		"stock": village.stock.duplicate(), "belief": village.belief, "soul_names": village.soul_names.duplicate(), "souls": village.souls + (Souls.current.in_flight(village) if Souls.current else 0), "devotion": village.devotion, "awe": village.awe,
+		"stock": village.stock.duplicate(), "belief": village.belief, "soul_names": village.soul_names.duplicate(), "feast_time": village.feast_time, "blood_night": village.blood_night, "souls": village.souls + (Souls.current.in_flight(village) if Souls.current else 0), "devotion": village.devotion, "awe": village.awe,
 		"housing_timer": village._housing_timer,
 		"buildings": [], "sites": [],
 	}
@@ -204,6 +204,7 @@ static func _capture_village(village: Settlement, id: Callable) -> Dictionary:
 			entry["scorched"] = (building as Storehouse)._scorched
 		if building is Altar:
 			entry["glut"] = (building as Altar).glut
+			entry["charge"] = (building as Altar).charge
 		if building is Temple:
 			entry["good"] = (building as Temple).good
 		if building is PestHouse:
@@ -461,6 +462,8 @@ static func _restore_village(village: Settlement, v: Dictionary, nodes: Dictiona
 	village.belief = v.belief
 	village.souls = int(v.get("souls", 0))
 	village.soul_names.assign(v.get("soul_names", []))
+	village.feast_time = float(v.get("feast_time", 0.0))
+	village.blood_night = bool(v.get("blood_night", false))
 	village.devotion = v.devotion
 	village.awe = v.awe
 	village.is_converted = v.converted
@@ -530,6 +533,7 @@ static func _make_building(village: Settlement, b: Dictionary) -> Node3D:
 		(building as Storehouse)._scorched = b.scorched
 	if building is Altar:
 		(building as Altar).glut = b.glut
+		(building as Altar).charge = float(b.get("charge", 0.0))
 	if b.has("structure") and Structure.of(building):
 		Structure.of(building).restore(b.structure)
 	return building
