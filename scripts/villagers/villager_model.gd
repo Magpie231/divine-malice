@@ -17,6 +17,8 @@ const JOB_COLORS := {
 	Jobs.Job.SOLDIER: Color(0.14, 0.12, 0.13),
 	## Morticians: a stained, bloodless grey-green.
 	Jobs.Job.MORTICIAN: Color(0.36, 0.40, 0.33),
+	## Jailers: soot-dark, with a ring of keys they don't need.
+	Jobs.Job.JAILER: Color(0.30, 0.22, 0.18),
 }
 const SKIN := Color(0.22, 0.13, 0.09)
 ## Undyed barkcloth and plant fibre.
@@ -56,6 +58,8 @@ const LEISURE_CLIPS := {
 	&"play": [&"play", &"walk"],
 }
 var _drum: Node3D
+var _shackles: Node3D
+var _shackled := false
 var _arms_posed := false
 var _carrying_kind := ""
 var pose := Pose.NORMAL
@@ -699,6 +703,49 @@ func set_charred() -> void:
 	_wrap_material.albedo_color = soot
 
 
+## In chains (the prison): the artist's `shackles` mesh, or a placeholder
+## of wrist irons and a dragging chain. In the yard they mope, or break
+## stones with the `labour` clip while the jailer watches (WI-69).
+func set_shackled(on: bool) -> void:
+	if on == _shackled:
+		return
+	_shackled = on
+	if _shackles == null and on:
+		if _custom:
+			_shackles = _custom.find_child("shackles", true, false) as Node3D
+		if _shackles == null:
+			_shackles = _make_shackles()
+			add_child(_shackles)
+	if _shackles:
+		_shackles.visible = on
+
+
+func is_shackled() -> bool:
+	return _shackled
+
+
+static func _make_shackles() -> Node3D:
+	var root := Node3D.new()
+	root.name = "shackles"
+	var iron := VillageStyle.material(Color(0.12, 0.11, 0.11))
+	var irons := MeshInstance3D.new()
+	var bar := BoxMesh.new()
+	bar.size = Vector3(0.38, 0.09, 0.12)
+	irons.mesh = bar
+	irons.material_override = iron
+	irons.position = Vector3(0.0, 0.92, -0.22)
+	root.add_child(irons)
+	var chain := MeshInstance3D.new()
+	var links := BoxMesh.new()
+	links.size = Vector3(0.05, 0.05, 0.9)
+	chain.mesh = links
+	chain.material_override = iron
+	chain.position = Vector3(0.0, 0.5, 0.0)
+	chain.rotation.x = 1.0
+	root.add_child(chain)
+	return root
+
+
 ## Dead and hanging from a gibbet: upright, limp, head dropped.
 func set_hanging() -> void:
 	_hanging = true
@@ -857,6 +904,14 @@ func _play_custom() -> void:
 				anim_name = "mope"
 			elif leisure != &"" and (not walking or leisure == &"play"):
 				anim_name = String(_leisure_clip())
+			elif working and _shackled:
+				# Breaking stones in the prison yard.
+				for clip: StringName in [&"labour", &"dig", &"work"]:
+					if _anim.has_animation(clip):
+						anim_name = String(clip)
+						break
+			elif _shackled and not walking:
+				anim_name = "mope" if _anim.has_animation("mope") else "idle"
 			elif working:
 				var ritual := _job in [Jobs.Job.WORSHIPPER, Jobs.Job.CELEBRANT]
 				if work_animation != &"work" and _anim.has_animation(work_animation):

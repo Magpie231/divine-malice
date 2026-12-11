@@ -272,6 +272,7 @@ static func _type_of(building: Node3D) -> String:
 	if building is LandingCamp: return "landing"
 	if building is TorturePit: return "pit"
 	if building is Arena: return "arena"
+	if building is Prison: return "prison"
 	return ""
 
 
@@ -302,6 +303,9 @@ static func _capture_people(village: Settlement, villages: Array, id: Callable) 
 			"since_handled": v._since_handled if is_finite(v._since_handled) else -1.0,
 			"airborne": v.state in [Villager.State.AIRBORNE, Villager.State.HELD] or v.is_held,
 		}
+		if v.state == Villager.State.IMPRISONED and v.pen is Prison:
+			var jail := v.pen as Prison
+			entry["jailed"] = {"in": id.call(jail), "time": jail.time_held(v), "own": jail.is_own(v)}
 		if v.is_raiding():
 			entry["raid"] = {"point": v._raid_point, "against": villages.find(v._raid_target), "quota": v.raid_quota,
 				"limit": v.raid_time_limit, "age": v._raid_age, "kills": v._raid_kills}
@@ -628,11 +632,13 @@ static func _make_building(village: Settlement, b: Dictionary) -> Node3D:
 			building = TorturePit.new()
 		"arena":
 			building = Arena.new()
+		"prison":
+			building = Prison.new()
 		_:
 			return null
 	building.transform = village.global_transform.affine_inverse() * (b.at as Transform3D)
 	village.add_child(building)
-	var solid := not (building is Field or building is PestHouse or building is Quarry or building is GoatPen or building is LandingCamp or building is Arena)
+	var solid := not (building is Field or building is PestHouse or building is Quarry or building is GoatPen or building is LandingCamp or building is Arena or building is Prison)
 	village._register(building, b.rect, solid)
 	if building is House:
 		(building as House).birth_timer = b.birth_timer
@@ -741,6 +747,11 @@ static func _join_person(v: Villager, p: Dictionary, nodes: Dictionary) -> void:
 		v.champion_wounds = int(p.get("champion_wounds", 0))
 	if int(p.get("prophet", 0)) > 0:
 		Prophet.anoint(v, int(p.prophet) == 2, true)
+	if p.has("jailed"):
+		var jail: Prison = nodes.get(int(p.jailed.in)) as Prison
+		if jail:
+			jail.restore(v, float(p.jailed.time), bool(p.jailed.own))
+			return
 	if p.airborne:
 		# Put down where they were, on the ground beneath.
 		var at := v.global_position

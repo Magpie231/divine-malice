@@ -828,6 +828,37 @@ const CHAMPION_NERVE := 0.3
 ## soldiers turn out before they arrive, and cries out at most every
 ## WATCHTOWER_ALARM_GAP seconds. Its influence reaches
 ## WATCHTOWER_INFLUENCE_RADIUS.
+## The prison (roadmap step 59): a stockade of PRISON_CELLS places. With a
+## jailer at the gate the prisoners break stone in the yard, PRISON_LABOUR_STONE
+## stone each every PRISON_LABOUR_TIME seconds; without one, each tries the
+## gate with PRISON_ESCAPE_CHANCE a second. Prisoners are fed from the store
+## when their hunger reaches PRISON_FEED_AT of a meal. The village's own are
+## let out after PRISON_SENTENCE seconds, losing PRISON_CALM despair a second
+## inside. Captives from another village lose PRISON_HOPE_LOSS hope a second
+## and turn to you once it is gone and they have been held PRISON_TURN_TIME;
+## while held they drain their home's hope by PRISON_HOSTAGE_HOPE a second
+## each (at most PRISON_HOSTAGE_MAX of them count), and an armed defender of
+## theirs within PRISON_RESCUE_REACH of the gate frees them all. A good god
+## sends a rescue party at most every GOOD_RESCUE_INTERVAL seconds while any
+## of its people are held. A riot loses up to PRISON_RIOT_TAKEN ringleaders
+## to the jailer.
+const PRISON_WOOD := 90
+const PRISON_STONE := 60
+const PRISON_BUILD_TIME := 18.0
+const PRISON_CELLS := 8
+const PRISON_LABOUR_TIME := 20.0
+const PRISON_LABOUR_STONE := 1
+const PRISON_ESCAPE_CHANCE := 0.004
+const PRISON_FEED_AT := 0.9
+const PRISON_SENTENCE := 180.0
+const PRISON_CALM := 0.004
+const PRISON_HOPE_LOSS := 0.002
+const PRISON_TURN_TIME := 240.0
+const PRISON_HOSTAGE_HOPE := 0.0006
+const PRISON_HOSTAGE_MAX := 4
+const PRISON_RESCUE_REACH := 6.0
+const PRISON_RIOT_TAKEN := 2
+const GOOD_RESCUE_INTERVAL := 150.0
 const WATCHTOWER_WOOD := 70
 const WATCHTOWER_STONE := 30
 const WATCHTOWER_BUILD_TIME := 16.0
@@ -1011,7 +1042,7 @@ const LIGHTNING_STRUCTURE_DAMAGE := 0.15
 const MAX_DEBRIS := 220
 const DEBRIS_LIFETIME := 30.0
 ## Toughness of each building, relative to a house.
-const TOUGHNESS := {"house": 1.0, "nursery": 1.1, "pest_house": 0.8, "barracks": 1.6, "storehouse": 2.0, "altar": 3.0, "temple": 4.0, "well": 1.5, "idol": 2.0, "camp": 0.9, "quarry": 3.0, "range": 1.0, "brazier": 2.0, "granary": 1.2, "morgue": 1.4, "watchtower": 0.9, "gibbet": 1.0, "fishing_hut": 0.8, "shipyard": 1.0, "landing": 0.6, "pit": 2.5, "arena": 1.4}
+const TOUGHNESS := {"house": 1.0, "nursery": 1.1, "pest_house": 0.8, "barracks": 1.6, "storehouse": 2.0, "altar": 3.0, "temple": 4.0, "well": 1.5, "idol": 2.0, "camp": 0.9, "quarry": 3.0, "range": 1.0, "brazier": 2.0, "granary": 1.2, "morgue": 1.4, "watchtower": 0.9, "gibbet": 1.0, "fishing_hut": 0.8, "shipyard": 1.0, "landing": 0.6, "pit": 2.5, "arena": 1.4, "prison": 1.6}
 ## Mending: integrity restored per second of a builder's work, and the wood
 ## each tenth of a building's integrity costs.
 const REPAIR_RATE := 0.04

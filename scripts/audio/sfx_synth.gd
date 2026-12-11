@@ -15,7 +15,7 @@ const NAMES: Array[StringName] = [
 	&"place", &"built", &"collapse", &"birth", &"crumble", &"splash",
 	&"fireball", &"explosion", &"thunder", &"cast", &"no_belief",
 	&"sacrifice", &"raise", &"blessing", &"miasma", &"freeze", &"soul", &"summon", &"banish", &"quake", &"fissure", &"eruption", &"bomb", &"steam", &"ritual_flare", &"blood_moon", &"hope_breaks", &"curse_barren", &"curse_ill_luck", &"curse_madness", &"anoint", &"avatar_rise", &"avatar_stomp", &"avatar_roar", &"avatar_dissolve",
-	&"bleat", &"stampede", &"stitch", &"abomination_roar", &"gibbet_creak", &"bear_roar", &"whale_blow", &"wings", &"laugh", &"arena_cheer",
+	&"bleat", &"stampede", &"stitch", &"abomination_roar", &"gibbet_creak", &"bear_roar", &"whale_blow", &"wings", &"laugh", &"arena_cheer", &"prison_gate",
 	&"strike", &"good_horn", &"war_drum", &"slap", &"bow",
 	&"click", &"message",
 	&"fire_loop", &"rain_loop", &"wind_loop", &"sea_loop", &"creak_loop",
@@ -332,6 +332,15 @@ static func make(sound: StringName) -> AudioStreamWAV:
 			_click(b, rng, 0.16, 0.45, 2200.0)
 			_creak(b, rng, 0.35, 0.5, 0.35)
 			_creak(b, rng, 1.0, 0.45, 0.22)
+		&"prison_gate":
+			# A stockade gate: a heavy wooden creak, a slam and a bar
+			# dropped across it.
+			b = _buf(1.1)
+			_creak(b, rng, 0.0, 0.45, 0.3)
+			_tone(b, 0.45, 0.2, 110.0, 70.0, 0.5, 18.0, "sine", 0.001)
+			_noise(b, rng, 0.45, 0.15, 0.35, 12.0, 1400.0, 0.01)
+			_click(b, rng, 0.78, 0.4, 1800.0)
+			_tone(b, 0.78, 0.25, 160.0, 120.0, 0.25, 14.0, "sine", 0.001)
 		&"bear_roar":
 			# A bear rearing up: a deep, rough, rolling bellow with a growl
 			# under it.

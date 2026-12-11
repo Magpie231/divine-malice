@@ -308,6 +308,8 @@ static func knocked_down(building_word: String) -> String:
 			return "The woodcutter's camp has been knocked flat. The logs have gone back to the forest, roughly."
 		"quarry":
 			return "The quarry has been smashed. It was mostly broken rock to begin with, so it's hard to tell."
+		"prison":
+			return "The prison has been knocked flat. Its guests are free to go, those who still can."
 		"idol":
 			return "An idol of you has been knocked over. It landed face down, which is how it would have wanted it."
 	return "The %s has been knocked flat." % building_word
@@ -942,6 +944,57 @@ static func pit_turned(victim_name: String, village_name: String) -> String:
 
 
 ## A champion ordered to some other work.
+# --- The prison (roadmap 59) -------------------------------------------
+
+static func jailed(villager_name: String, captive: bool, village_name: String) -> String:
+	if captive:
+		return [
+			"%s of %s is a guest of the stockade now. Their god knows where to find them." % [villager_name, village_name],
+			"%s of %s has been locked up. %s will be worried sick, which is the point." % [villager_name, village_name, village_name],
+		].pick_random()
+	return [
+		"%s has been locked up to think about what they did." % villager_name,
+		"%s is in the stockade. It's for their own good, and everyone else's." % villager_name,
+	].pick_random()
+
+
+static func marched_in(villager_name: String, why: String) -> String:
+	if why == "desert":
+		return "%s tried to leave for the good village. The jailer had a word, and a rope." % villager_name
+	return "%s started the riot. The jailer has finished it for them." % villager_name
+
+
+static func sentence_served(villager_name: String) -> String:
+	return [
+		"%s has served their time. They seem quieter. They seem much quieter." % villager_name,
+		"%s is out of the stockade, and very keen to get back to work." % villager_name,
+	].pick_random()
+
+
+static func prison_turned(villager_name: String, village_name: String) -> String:
+	return [
+		"%s has given up waiting for the god of %s. They walk out of the stockade yours." % [villager_name, village_name],
+		"Nobody came for %s of %s. They have decided they never liked it there anyway." % [villager_name, village_name],
+	].pick_random()
+
+
+static func prison_rescue(count: int, village_name: String) -> String:
+	if count == 1:
+		return "%s's defenders have broken one of their own out of the stockade. Very brave. Very annoying." % village_name
+	return "%s's defenders have broken %d of their own out of the stockade. Very brave. Very annoying." % [village_name, count]
+
+
+static func prison_escape(villager_name: String) -> String:
+	return [
+		"%s has slipped out of the stockade. Nobody was watching the gate." % villager_name,
+		"%s has escaped. A jailer might have helped there." % villager_name,
+	].pick_random()
+
+
+static func good_rescue(count: int, village_name: String) -> String:
+	return "In %s: %d defenders march out to rescue their people from your stockade. With spears, and a hymn." % [village_name, count]
+
+
 static func champion_busy(champion_name: String) -> String:
 	return [
 		"%s is a champion. Champions don't fetch things." % champion_name,
@@ -1197,6 +1250,10 @@ static func avatar_gone(killed: int) -> String:
 ## sometimes smug; the joke is in the gap between them and the god. A %s
 ## is a building's name, or for "mourning" the one they lost.
 const THOUGHTS := {
+	"prisoner": ["Someone will come. Someone will come.", "I could dig out. With what?", "Three walls and a gate. I've counted.", "What did I do? Honestly."],
+	"prisoner_own": ["I'll be good. I'll be so good.", "I only said what everyone thinks.", "Let me out and I'll work twice as hard."],
+	"labour": ["Break the stone. Break the next stone.", "My hands. My poor hands.", "Is this for a wall? Is it for my wall?"],
+	"jailer": ["Nobody in, nobody out.", "Keys. Gate. Keys.", "I'm not cruel. I just like a quiet yard."],
 	"tormented": ["Please.", "I'll do anything.", "Why me? Why me?", "Make it stop.", "I'm sorry. For whatever it was."],
 	"watch_pit": ["Better them than me.", "I can't look. I'm looking.", "That's what happens.", "I'll work harder. I will."],
 	"fighting": ["Him or me.", "Don't fall. Don't fall.", "I'm sorry, brother.", "It's watching. It's watching me."],

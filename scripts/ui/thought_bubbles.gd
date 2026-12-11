@@ -200,6 +200,11 @@ static func _key_of(v: Villager) -> String:
 		return "burning"
 	if v.state == Villager.State.TORMENTED:
 		return "tormented"
+	if v.state == Villager.State.IMPRISONED:
+		if v.labouring:
+			return "labour"
+		var jail := v.pen as Prison
+		return "prisoner_own" if jail and jail.is_own(v) else "prisoner"
 	if v.state == Villager.State.FIGHTING:
 		return "fighting" if v.in_bout else "waiting_ring"
 	if v.undead:
@@ -276,6 +281,8 @@ static func _key_of(v: Villager) -> String:
 			return "celebrant"
 		Jobs.Job.MORTICIAN:
 			return "mortician"
+		Jobs.Job.JAILER:
+			return "jailer"
 	if good:
 		return "hopeful" if v.hope > 0.65 else "good"
 	if v.is_child:

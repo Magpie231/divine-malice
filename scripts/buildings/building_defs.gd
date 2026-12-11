@@ -3,7 +3,7 @@ class_name BuildingDefs
 ## work it takes. Construction sites, the build menu and the settlement's
 ## placement checks all read from here. Tuning numbers live in Balance.
 
-enum Kind { HOUSE, FIELD, TEMPLE, ALTAR, BARRACKS, NURSERY, PEST_HOUSE, WELL, IDOL, CAMP, QUARRY, PEN, RANGE, BRAZIER, GRANARY, MORGUE, WATCHTOWER, GIBBET, FISHING_HUT, SHIPYARD, LANDING, PIT, ARENA }
+enum Kind { HOUSE, FIELD, TEMPLE, ALTAR, BARRACKS, NURSERY, PEST_HOUSE, WELL, IDOL, CAMP, QUARRY, PEN, RANGE, BRAZIER, GRANARY, MORGUE, WATCHTOWER, GIBBET, FISHING_HUT, SHIPYARD, LANDING, PIT, ARENA, PRISON }
 
 const DEFS := {
 	Kind.HOUSE: {
@@ -184,6 +184,14 @@ const DEFS := {
 		"blocks": false,
 		"level": true,  # Walked into, but the ring wants a flat floor.
 	},
+	Kind.PRISON: {
+		"name": "Prison",
+		"size": Vector2(Prison.SIZE.x, Prison.SIZE.z),
+		"height": Prison.SIZE.y,
+		"cost": {"wood": Balance.PRISON_WOOD, "stone": Balance.PRISON_STONE},
+		"work": Balance.PRISON_BUILD_TIME,
+		"blocks": false,  # A yard to walk into; only the huts are solid.
+	},
 	# Not in the menu: a boat's landing plants it (Fleet.make_landing).
 	Kind.LANDING: {
 		"name": "Landing camp",
@@ -196,9 +204,9 @@ const DEFS := {
 }
 
 ## The order of the build menu.
-const MENU := [Kind.HOUSE, Kind.FIELD, Kind.TEMPLE, Kind.ALTAR, Kind.BARRACKS, Kind.NURSERY, Kind.PEST_HOUSE, Kind.WELL, Kind.IDOL, Kind.CAMP, Kind.QUARRY, Kind.PEN, Kind.RANGE, Kind.BRAZIER, Kind.GRANARY, Kind.MORGUE, Kind.WATCHTOWER, Kind.GIBBET, Kind.FISHING_HUT, Kind.SHIPYARD, Kind.PIT, Kind.ARENA]
+const MENU := [Kind.HOUSE, Kind.FIELD, Kind.TEMPLE, Kind.ALTAR, Kind.BARRACKS, Kind.NURSERY, Kind.PEST_HOUSE, Kind.WELL, Kind.IDOL, Kind.CAMP, Kind.QUARRY, Kind.PEN, Kind.RANGE, Kind.BRAZIER, Kind.GRANARY, Kind.MORGUE, Kind.WATCHTOWER, Kind.GIBBET, Kind.FISHING_HUT, Kind.SHIPYARD, Kind.PIT, Kind.ARENA, Kind.PRISON]
 ## The key shown beside each menu entry (actions build_choice_1 and on).
-const MENU_KEYS := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "`", "[", "]", "\\", ";", "'", "/", "G", "F", "Y", "T", "X"]
+const MENU_KEYS := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "`", "[", "]", "\\", ";", "'", "/", "G", "F", "Y", "T", "X", "J"]
 
 
 static func display_name(kind: Kind) -> String:
@@ -284,6 +292,8 @@ static func make_visual(kind: Kind, whitewashed := false) -> Node3D:
 			return TorturePit.make_visual()
 		Kind.ARENA:
 			return Arena.make_visual()
+		Kind.PRISON:
+			return Prison.make_visual()
 	return null
 
 
@@ -352,6 +362,8 @@ static func is_kind(building: Node, kind: Kind) -> bool:
 			return building is TorturePit
 		Kind.ARENA:
 			return building is Arena
+		Kind.PRISON:
+			return building is Prison
 	return false
 
 
@@ -407,4 +419,6 @@ static func create(kind: Kind, terrain: Terrain) -> Node3D:
 			return TorturePit.new()
 		Kind.ARENA:
 			return Arena.new()
+		Kind.PRISON:
+			return Prison.new()
 	return null

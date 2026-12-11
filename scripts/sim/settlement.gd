@@ -1279,6 +1279,8 @@ static func building_word(node: Node) -> String:
 		return "torture pit"
 	if node is Arena:
 		return "arena"
+	if node is Prison:
+		return "prison"
 	if node is Temple:
 		return "temple"
 	if node is Altar:
@@ -1947,7 +1949,7 @@ func _riot_check(dt: float) -> void:
 		return
 	var crowd: Array[Villager] = []
 	for villager in villagers:
-		if villager.despair >= Balance.RIOT_DESPAIR and not villager.broken and not villager.is_child and not villager.undead and not villager.is_devout():
+		if villager.despair >= Balance.RIOT_DESPAIR and not villager.broken and not villager.is_child and not villager.undead and not villager.is_devout() and not villager.confined() and not villager.is_marched():
 			crowd.append(villager)
 	if crowd.size() < Balance.RIOT_MIN_CROWD or crowd.size() < adult_count() * Balance.RIOT_SHARE:
 		return
@@ -1959,6 +1961,14 @@ func _riot_check(dt: float) -> void:
 		target = storehouse
 	if target == null:
 		return
+	# A jailer takes the loudest of them first.
+	var jail := prison_with_room()
+	if jail:
+		crowd.sort_custom(func(a: Villager, b: Villager) -> bool: return a.despair > b.despair)
+		for i in mini(Balance.PRISON_RIOT_TAKEN, crowd.size() - Balance.RIOT_MIN_CROWD + 1):
+			var ringleader: Villager = crowd.pop_front()
+			ringleader.march_to(jail)
+			say(Quips.marched_in(ringleader.villager_name, "riot"))
 	var joined := 0
 	for villager in crowd:
 		if villager.join_riot(target):
@@ -1967,6 +1977,16 @@ func _riot_check(dt: float) -> void:
 		_rioting = true
 		say(Quips.riot(joined, building_word(target)))
 		Sound.play(&"crowd_scream", target.global_position, -8.0)
+
+
+## One of this village's prisons with a jailer at the gate and a cell free,
+## or null.
+func prison_with_room() -> Prison:
+	for node in get_tree().get_nodes_in_group("prisons"):
+		var jail := node as Prison
+		if jail and owner_of(jail) == self and jail.has_jailer() and jail.has_room() and not jail.is_queued_for_deletion():
+			return jail
+	return null
 
 
 func _desertions(dt: float) -> void:
@@ -1984,10 +2004,16 @@ func _desertions(dt: float) -> void:
 	for villager in villagers.duplicate():
 		if villager.despair < Balance.DESERT_DESPAIR or villager.broken or villager.is_child or villager.undead or villager.is_devout():
 			continue
-		if not villager.is_on_foot() or villager.is_rioting() or villager.state == Villager.State.RAIDING or villager.is_held:
+		if not villager.is_on_foot() or villager.is_rioting() or villager.state == Villager.State.RAIDING or villager.is_held or villager.confined() or villager.is_marched():
 			continue
 		var chance: float = Balance.DESERT_CHANCE * (villager.despair - Balance.DESERT_DESPAIR) / (1.0 - Balance.DESERT_DESPAIR)
 		if _rng.randf() < chance * dt:
+			# A village with a jailer catches its deserters at the edge of town.
+			var jail := prison_with_room()
+			if jail:
+				say(Quips.marched_in(villager.villager_name, "desert"))
+				villager.march_to(jail)
+				continue
 			say(Quips.deserted(villager.villager_name, refuge.village_name))
 			refuge.guardian.defect(villager, false)
 

@@ -22,6 +22,8 @@ var _idle_timer := 0.0
 var _plan_timer := Balance.GOOD_PLAN_INTERVAL
 var _out_of_cures := false  # Said once, until it can pay again.
 var _raid_timer := Balance.GOOD_RAID_FIRST
+## Seconds until it will next send a party to break its people out of a prison.
+var _rescue_timer := 20.0
 var _prophet_timer := Balance.GOOD_PROPHET_CHECK
 ## Seconds before it will raise another prophet after losing one.
 var _prophet_cooldown := 0.0
@@ -105,6 +107,9 @@ func step(dt: float) -> void:
 	if _raid_timer <= 0.0:
 		# If it can't go now (no army, no belief, no food), it tries again soon.
 		_raid_timer = raid_interval() if not send_raid().is_empty() else 20.0
+	_rescue_timer -= dt
+	if _rescue_timer <= 0.0:
+		_rescue_timer = Balance.GOOD_RESCUE_INTERVAL if not send_rescue().is_empty() else 20.0
 	_alarm_quiet += dt
 	_flee_timer -= dt
 	if _flee_timer <= 0.0:
@@ -492,6 +497,43 @@ func send_raid() -> Array[Villager]:
 		return party
 	raids_sent += 1
 	Events.say(Quips.good_raid(party.size(), settlement.village_name))
+	Sound.play(&"good_horn")
+	return party
+
+
+## Sends defenders to break this village's people out of an enemy prison,
+## if any are held and it has the men to spare. Returns the party.
+func send_rescue() -> Array[Villager]:
+	var party: Array[Villager] = []
+	if settlement.is_converted or not settlement.armed_intruders().is_empty():
+		return party
+	var jail: Prison = null
+	var held := 0
+	for node in get_tree().get_nodes_in_group("prisons"):
+		var p := node as Prison
+		if p == null or Settlement.owner_of(p) == settlement:
+			continue
+		var n := p.captives_of(settlement).size()
+		if n > held:
+			held = n
+			jail = p
+	if jail == null:
+		return party
+	var keeper := Settlement.owner_of(jail)
+	var at_home := defenders_at_home()
+	if at_home.size() < 2:
+		return party
+	var target := jail.gate_point()
+	at_home.sort_custom(func(a: Villager, b: Villager) -> bool:
+		return _flat_distance(a.global_position, target) < _flat_distance(b.global_position, target))
+	for v in at_home.slice(0, clampi(held + 1, 2, 5)):
+		if v.raid(target, keeper):
+			v.raid_quota = 1
+			v.raid_time_limit = Balance.GOOD_RAID_TIME
+			party.append(v)
+	if party.is_empty():
+		return party
+	Events.say(Quips.good_rescue(party.size(), settlement.village_name))
 	Sound.play(&"good_horn")
 	return party
 

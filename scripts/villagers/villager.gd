@@ -15,7 +15,7 @@ signal died(villager: Villager, cause: String)
 ## A corpse got up again (Raise the Dead).
 signal risen(villager: Villager)
 
-enum State { IDLE, TO_WORK, WORKING, TO_STORE, MOVING, FETCHING, DELIVERING, PLACING, HELD, AIRBORNE, OFFERED, RAIDING, FIREFIGHTING, BURYING, TRYST, DEAD, REPAIRING, MOURNING, RIOTING, VOLUNTEERING, SLEEPING, CEREMONY, SHELTERING, SLAUGHTERING, HAULING, DEED, TORMENTED, FIGHTING }
+enum State { IDLE, TO_WORK, WORKING, TO_STORE, MOVING, FETCHING, DELIVERING, PLACING, HELD, AIRBORNE, OFFERED, RAIDING, FIREFIGHTING, BURYING, TRYST, DEAD, REPAIRING, MOURNING, RIOTING, VOLUNTEERING, SLEEPING, CEREMONY, SHELTERING, SLAUGHTERING, HAULING, DEED, TORMENTED, FIGHTING, IMPRISONED }
 
 ## What an idle villager is doing for themselves (VillageLife): nothing,
 ## off exploring, performing a show, watching one, or (children) playing.
@@ -145,6 +145,10 @@ var bout_wounds := 0
 var in_bout := false
 ## The pit or arena the next gentle drop puts them in.
 var _send_to: Node3D
+## The prison they are being marched to, if any.
+var _jail: Prison
+## Breaking stones in the prison yard (the prison sets it).
+var labouring := false
 ## The boat carrying them over the sea, if any (Fleet).
 var aboard: Boat
 ## Where they're waiting on the shore for a boat, or INF.
@@ -586,6 +590,7 @@ func set_job(new_job: Jobs.Job, center: Vector3, site: Node3D = null) -> void:
 func order_move(point: Vector3) -> void:
 	if not is_alive():
 		return
+	_jail = null
 	_release_site()
 	if not champion:  # A champion goes where he's sent, and stays a soldier.
 		job = Jobs.Job.NONE
@@ -687,6 +692,8 @@ func describe() -> String:
 		text += ", in the pit"
 	elif state == State.FIGHTING:
 		text += ", fighting in the arena" if in_bout else ", waiting in the arena"
+	elif state == State.IMPRISONED:
+		text += ", in prison"
 	elif champion and champion_wounds > 0:
 		text += ", wounded"
 	elif state == State.SLEEPING:
@@ -1232,6 +1239,7 @@ func release(velocity: Vector3) -> void:
 
 ## Set down gently by the hand: float to the ground, then get on with it.
 func drop_at(point: Vector3) -> void:
+	_jail = null
 	if not is_alive():
 		super(point)
 		return
@@ -1282,9 +1290,43 @@ func _send_valid() -> bool:
 	return _send_to != null and is_instance_valid(_send_to) and not _send_to.is_queued_for_deletion() and _send_to.call("can_take", self)
 
 
-## Held in the pit or the arena.
+## Held in the pit, the arena or the prison.
 func confined() -> bool:
-	return state == State.TORMENTED or state == State.FIGHTING
+	return state == State.TORMENTED or state == State.FIGHTING or state == State.IMPRISONED
+
+
+## In chains (the prison): shown on the model.
+func set_shackled(on: bool) -> void:
+	if _model:
+		_model.set_shackled(on)
+
+
+## Breaking stones in the prison yard under the jailer's eye.
+func set_labouring(on: bool) -> void:
+	labouring = on and state == State.IMPRISONED
+
+
+## Marched to [param prison] by the jailer (a deserter caught, a riot's
+## ringleader): they walk to its gate and are locked up there.
+func march_to(prison: Prison) -> void:
+	if not is_alive() or prison == null:
+		return
+	if is_rioting():
+		stop_rioting()
+	if state == State.DEED:
+		end_deed()
+	if leisure != Leisure.NONE:
+		end_leisure()
+	_release_site()
+	_jail = prison
+	_dest = prison.gate_point()
+	_path_dest = Vector3.INF
+	state = State.MOVING
+
+
+## Being marched to the prison.
+func is_marched() -> bool:
+	return _jail != null and is_instance_valid(_jail) and state == State.MOVING
 
 
 ## Shut in [param where] in [param kind] (TORMENTED or FIGHTING), standing
@@ -1325,6 +1367,8 @@ func _tick_confined(_delta: float) -> void:
 	if state == State.FIGHTING:
 		_model.walking = in_bout
 		_model.working = false
+	elif state == State.IMPRISONED:
+		_model.working = labouring
 
 
 ## In a crowd at the pit or the arena, on their feet and looking on (not
@@ -1997,6 +2041,12 @@ func _tick_riot(delta: float) -> void:
 	despair = maxf(despair - Balance.RIOT_RELIEF, 0.0)  # It helps, a little.
 	if FireSystem.current and _rng.randf() < Balance.RIOT_TORCH_CHANCE:
 		FireSystem.current.ignite(riot_target)
+
+
+## Out of the riot, and back to whatever they were doing.
+func stop_rioting() -> void:
+	if is_rioting():
+		_stop_rioting()
 
 
 func _stop_rioting() -> void:
@@ -2746,6 +2796,11 @@ func tick(delta: float) -> void:
 			if _walk(delta, Balance.WALK_SPEED):
 				state = State.IDLE
 				_timer = _rng.randf_range(2.0, 5.0)
+				if _jail != null:
+					var jail := _jail
+					_jail = null
+					if is_instance_valid(jail) and not jail.is_queued_for_deletion() and jail.accept(self):
+						return
 		State.FETCHING:
 			if not _site_valid() or settlement == null or not _drop_valid():
 				_next_task()
@@ -2762,7 +2817,7 @@ func tick(delta: float) -> void:
 			_tick_raid(delta)
 		State.DEED:
 			_tick_deed(delta)
-		State.TORMENTED, State.FIGHTING:
+		State.TORMENTED, State.FIGHTING, State.IMPRISONED:
 			_tick_confined(delta)
 		State.TRYST:
 			_tick_tryst(delta)

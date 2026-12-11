@@ -3,7 +3,7 @@ class_name Jobs
 ## orders (a right-click command or a villager dropped by the hand) become
 ## a job.
 
-enum Job { NONE, WOODCUTTER, QUARRIER, FARMER, FISHER, BUILDER, WORSHIPPER, CELEBRANT, SOLDIER, MORTICIAN }
+enum Job { NONE, WOODCUTTER, QUARRIER, FARMER, FISHER, BUILDER, WORSHIPPER, CELEBRANT, SOLDIER, MORTICIAN, JAILER }
 ## What a soldier fights with, which says how they fight: a spear up close
 ## (the barracks), a bow from a distance (the archery range), or a torch for
 ## setting buildings alight (the brazier).
@@ -26,6 +26,7 @@ const NAMES := {
 	Job.CELEBRANT: "Celebrant",
 	Job.SOLDIER: "Soldier",
 	Job.MORTICIAN: "Mortician",
+	Job.JAILER: "Jailer",
 }
 
 ## Groups whose members can be worked, by job.
@@ -38,6 +39,7 @@ const SITE_GROUPS := {
 	Job.CELEBRANT: "altars",
 	Job.SOLDIER: ["barracks", "ranges", "braziers", "watchtowers"],
 	Job.MORTICIAN: "morgues",
+	Job.JAILER: "prisons",
 }
 
 ## How close to a work site a dropped villager must land to take that job.
@@ -159,6 +161,8 @@ static func job_for(target: Node, point: Vector3, on_water: bool, terrain: Terra
 		return Job.SOLDIER
 	if target is Morgue:
 		return Job.MORTICIAN
+	if target is Prison:
+		return Job.JAILER
 	if target == null and (on_water or (terrain and terrain.is_shore(point))):
 		return Job.FISHER
 	return Job.NONE
@@ -278,12 +282,12 @@ static func nearest_gibbet(tree: SceneTree, point: Vector3) -> Gibbet:
 	return best
 
 
-## The player's torture pit or arena near [param point] that will take
+## The player's torture pit, arena or prison near [param point] that will take
 ## [param villager] (DROP_SNAP_RADIUS from its edge), or null.
 static func nearest_pen(villager: Villager, point: Vector3) -> Node3D:
 	var best: Node3D = null
 	var best_d := DROP_SNAP_RADIUS
-	for group: String in ["pits", "arenas"]:
+	for group: String in ["pits", "arenas", "prisons"]:
 		for node in villager.get_tree().get_nodes_in_group(group):
 			var pen := node as Node3D
 			if pen == null or pen.is_queued_for_deletion() or Settlement.owner_of(pen) != Settlement.player:
@@ -302,7 +306,7 @@ static func nearest_pen(villager: Villager, point: Vector3) -> Node3D:
 static func nearest_site(tree: SceneTree, point: Vector3, radius: float, settlement: Settlement = null) -> Node3D:
 	var best: Node3D = null
 	var best_d := radius
-	for group: String in ["trees", "boulders", "fields", "sites", "temples", "altars", "barracks", "storehouses", "camps", "quarries", "ranges", "braziers", "morgues", "watchtowers", "gibbets", "fishing_huts"]:
+	for group: String in ["trees", "boulders", "fields", "sites", "temples", "altars", "barracks", "storehouses", "camps", "quarries", "ranges", "braziers", "morgues", "watchtowers", "gibbets", "fishing_huts", "prisons"]:
 		for node in tree.get_nodes_in_group(group):
 			var site := node as Node3D
 			if site.get("is_held") == true:

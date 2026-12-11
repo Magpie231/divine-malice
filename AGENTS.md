@@ -265,7 +265,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-26 · Sound effects
-- **Status:** done (84 mastered 48 kHz mono cues, including the 37 miracle, creature and village-life additions); one new row open (`arena_cheer`, still a synthesised placeholder)
+- **Status:** done (84 mastered 48 kHz mono cues, including the 37 miracle, creature and village-life additions); new rows open (`arena_cheer`, `prison_gate`; still synthesised placeholders)
 - **Slots:** `assets/audio/sfx/<name>.ogg` (or `.wav`), one file per name below. Every slot already has a synthesised placeholder, so they can be replaced one at a time, in any order.
 - **Direction:** follow the bible's "Sound" section: small, dry, handmade sounds for the mortals; enormous and slightly ridiculous for the god; real screams when villagers burn or fall; saccharine for the good god; wooden tines for the interface.
 - **Format:** Ogg Vorbis (quality 5 or better) or 16-bit WAV, mono, 44.1 or 48 kHz. Peaks at −1 dBFS at most. Trim silence at the start so sounds land on cue. Loops (`_loop`) must loop seamlessly with no click at the seam. One-shots don't loop.
@@ -331,6 +331,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 | `wings` | about 1.5 s | A flock of birds taking off in fright: a burst of many wings flapping that thins as they rise, with two or three harsh calls. |
 | `laugh` | about 1.2 s | A small crowd laughing at a story: three or four voices, men and women, "ha-ha-ha" out of step with each other. Warm, a little silly, quiet; it plays at a show every ten seconds or so, so it must not tire. |
 | `arena_cheer` | about 1.8 s | The crowd round the arena roaring at a blow landed: a dozen voices, men and women, a ragged "hey!" or "ha!" out of step over a rush of shouting, swelling and falling away. Played at every hit and louder at the kill, so it must not tire; bloodthirsty fairground, not a stadium. **Open.** |
+| `prison_gate` | about 1.1 s | The prison's stockade gate: a heavy wooden creak as it swings, a slam, and a bar dropped across it. Played as someone is locked up, let out or broken out; quiet, grim and a little final. **Open.** |
 | `birth` | 0.6 s | A child arriving: a small pop and a bright tine. |
 | `fireball` | 0.7 s | A fireball igniting in the hand: a rising, roaring whoosh. |
 | `explosion` | 2.0 s | A fireball bursting: a heavy boom with a long tail. |
@@ -973,6 +974,21 @@ Each item below has a slot path: when the file appears at that path, the game us
   - **Spec:** footprint 14 × 12 m (long side along X), origin at ground level in the centre of the ring, facing −Z. The two fighters circle within 1.5 m of the centre; the first waits at (−2.2, 0, 0) and the second at (+2.2, 0, 0); the winner walks out at (+8, 0, 0), so keep the gate on the +X side. Only the benches are solid (two 14 × 0.8 × 0.9 m boxes along z = ±5.55 m); the ring and the gate are walked through. The crowd stands in rings from 7.6 m out round the centre. The benches burn: standard PBR materials only.
   - **Budget:** see the bible (small building row).
 - **Fidelity:** the 2003–2004 target in the general specs: sculpted horn, fur in clumps and scarred skin on the champion; split logs, lashings and trampled sand baked to normal and AO maps on the arena.
+- **Everything must work on the Compatibility renderer.**
+
+### WI-69 · Prison
+- **Status:** open
+- **Asked for by Magpie (2026-12-11):** a prison where captives are held as hostages and the village's own serve sentences, kept by a jailer (roadmap step 59; design, "Spending people", The prison; bible log and palette rows "Prison" and "Jailer"). It has procedural placeholders (`Prison.make_visual`, `VillagerModel._make_shackles`). The gate's sound is the WI-26 row `prison_gate`; the stone-breaking reuses `quarry`.
+- **Slots:** `assets/models/buildings/prison.glb`, plus a mesh and a clip in `villager.glb` (WI-06).
+- **The prison (`prison.glb`):**
+  - What: a stockade of sharpened bark stakes lashed together, about 2.2 m tall, round a yard of trodden red earth, with a gate of lashed poles in the middle of the **+Z** side hung with a scrap of the god's red (`#F2334D`). Along the back (−Z) two low clay huts with barred openings (stout poles lashed across the doorways and windows) under reed roofs. In the yard a heap of broken stone, a few hammer-stones and a basket. Perhaps a water jar by the gate and a stake with a coil of fibre rope. Grim, practical, a little shabby; a stockade and not a dungeon or a castle. From the high camera it must read as a pen for people: the ring of stakes, the barred huts and the gate carry it.
+  - Spec: footprint 10 × 8 m (long side along X), origin at ground level in the centre, facing −Z, about 2.6 m to the huts' ridges. Only the huts are solid: a 9 × 2.6 × 2.6 m box centred 2.4 m behind the origin. Prisoners stand in two rows of four in the yard, at x = −3, −1, +1, +3 m and z = −0.4 and +1.6 m, so keep those clear. The jailer stands just outside the gate at (1.4, 0, 4.9) and people pass in and out at (0, 0, 4.9), so keep the gate open enough to walk through. Keep the huts' roofs under a node named `roof` (WI-45). It burns and breaks: standard PBR materials only.
+  - Budget: see the bible (small building row).
+- **Villager (WI-06):**
+  - **`shackles`:** a mesh named `shackles` rigged to the villager's skeleton (like the head wrap): a dark iron bar across the back of the shoulders with the wrists chained to it, or wrist irons on a short chain, in the bible's bars colour (`#0D0A0A`, a little worn to grey at the edges). The game hides it and shows it on prisoners. It must read from the high camera: the bar across the shoulders is what shows.
+  - **`labour` clip:** a prisoner breaking stone: kneeling or squatting over a rock, both hands bringing a hammer-stone down, about 1.2 s, looping. Fallback `dig`, then `work`. Shackled prisoners who are not labouring use `mope`.
+  - **Proposal welcome:** a `shackled` walk (shuffling, arms held in) for the marched-in, in place of `walk`; say so here if you add it.
+- **Fidelity:** the 2003–2004 target in the general specs: lashed stakes with frayed fibre and split bark baked to normal and AO maps, trodden earth that reads as trodden.
 - **Everything must work on the Compatibility renderer.**
 
 ### Coming later (not ready yet)
