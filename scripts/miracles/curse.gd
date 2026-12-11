@@ -114,8 +114,8 @@ func _ready() -> void:
 	_icon.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_icon.shaded = false
 	_icon.no_depth_test = false
-	_icon.modulate = COLORS[kind]
-	_icon.pixel_size = 0.9 / 128.0 if get_parent() is Villager else 2.6 / 128.0
+	_icon.modulate = (COLORS[kind] as Color).lightened(0.25)
+	_icon.pixel_size = 1.3 / 128.0 if get_parent() is Villager else 4.0 / 128.0
 	_icon.position.y = 2.7 if get_parent() is Villager else 7.0
 	_icon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_icon)
@@ -132,7 +132,7 @@ func step(delta: float) -> void:
 	time_left -= delta
 	if _icon:
 		# A slow, sickly pulse; the last ten seconds flicker out.
-		var pulse := 0.7 + 0.3 * sin(_age * 2.2)
+		var pulse := 0.85 + 0.15 * sin(_age * 2.2)
 		if time_left < 10.0:
 			pulse *= 0.5 + 0.5 * sin(_age * 14.0)
 		_icon.modulate.a = clampf(pulse, 0.1, 1.0)

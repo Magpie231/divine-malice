@@ -1228,14 +1228,11 @@ static func curse_icon(kind: int) -> Texture2D:
 	var image := Image.create(size, size, false, Image.FORMAT_RGBA8)
 	image.fill(Color(1, 1, 1, 0))
 	var c := Vector2(64, 64)
+	# Drawn twice: a dark outline (so the mark reads on any ground), then the
+	# white stroke the game tints.
+	var strokes: Array = []  # [point, radius]
 	var pen := func(p: Vector2, r: float) -> void:
-		for y: int in range(int(p.y - r) - 1, int(p.y + r) + 2):
-			for x: int in range(int(p.x - r) - 1, int(p.x + r) + 2):
-				if x < 0 or y < 0 or x >= size or y >= size:
-					continue
-				var a := clampf(r + 0.5 - Vector2(x, y).distance_to(p), 0.0, 1.0)
-				if a > image.get_pixel(x, y).a:
-					image.set_pixel(x, y, Color(1, 1, 1, a))
+		strokes.append([p, r])
 	match kind:
 		Curse.Kind.BARREN:
 			# A seed husk, split and empty.
@@ -1261,7 +1258,24 @@ static func curse_icon(kind: int) -> Texture2D:
 			for k: int in 260:
 				var t := k / 260.0
 				var angle := t * TAU * 3.2
-				pen.call(c + Vector2(cos(angle), sin(angle)) * (48.0 * (1.0 - t) + 3.0), 4.5 - t * 1.5)
+				pen.call(c + Vector2(cos(angle), sin(angle)) * (44.0 * (1.0 - t) + 3.0), 4.5 - t * 1.5)
+	for pass_k: int in 2:
+		var ink := Color(0.04, 0.02, 0.05) if pass_k == 0 else Color(1, 1, 1)
+		var grow := 3.5 if pass_k == 0 else 0.0
+		for stroke: Array in strokes:
+			var p: Vector2 = stroke[0]
+			var r: float = stroke[1] + grow
+			for y: int in range(int(p.y - r) - 1, int(p.y + r) + 2):
+				for x: int in range(int(p.x - r) - 1, int(p.x + r) + 2):
+					if x < 0 or y < 0 or x >= size or y >= size:
+						continue
+					var a := clampf(r + 0.5 - Vector2(x, y).distance_to(p), 0.0, 1.0)
+					var old := image.get_pixel(x, y)
+					if pass_k == 1:
+						if a > 0.0:
+							image.set_pixel(x, y, Color(old.lerp(ink, a), maxf(old.a, a)))
+					elif a > old.a:
+						image.set_pixel(x, y, Color(ink, a * 0.85))
 	var texture := ImageTexture.create_from_image(image)
 	_curse_icons[kind] = texture
 	return texture
