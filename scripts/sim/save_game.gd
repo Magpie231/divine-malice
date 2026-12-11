@@ -149,8 +149,15 @@ static func capture(main: Node) -> Dictionary:
 	data["curses"] = _capture_curses(main.get_tree(), id)
 	data["plague"] = _capture_plague(id)
 	data["weather"] = _capture_weather()
-	if main.good_god:
-		data["good_god"] = _capture_good_god(main.good_god, id)
+	var gods: Array = []
+	for god: GoodGod in main.good_gods:
+		if is_instance_valid(god) and villages.has(god.settlement):
+			var g := _capture_good_god(god, id)
+			g["village"] = villages.find(god.settlement)
+			gods.append(g)
+	data["good_gods"] = gods
+	if Succession.current:
+		data["succession"] = Succession.current.capture()
 	var game := GameState.current
 	if game:
 		data["game"] = {"outcome": game.outcome, "elapsed": game.elapsed, "deaths": game.deaths.duplicate(),
@@ -413,13 +420,23 @@ static func restore(main: Node, data: Dictionary) -> void:
 			v.raid_time_limit = raid.limit
 			v._raid_age = raid.age
 			v._raid_kills = raid.kills
-	if data.has("good_god") and main.rival:
+	# Older saves kept one good god, Olumbeni's.
+	var gods: Array = data.get("good_gods", [])
+	if not data.has("good_gods") and data.has("good_god") and villages.size() > 1:
+		var g: Dictionary = data.good_god.duplicate()
+		g["village"] = 1
+		gods = [g]
+	for g: Dictionary in gods:
+		var k := int(g.get("village", -1))
+		if k < 1 or k >= villages.size():
+			continue
 		var god := GoodGod.new()
-		god.name = "GoodGod"
-		god.settlement = main.rival
+		god.name = "GoodGod" if main.good_gods.is_empty() else "GoodGod%d" % (main.good_gods.size() + 1)
+		god.settlement = villages[k]
 		main.add_child(god)
-		main.good_god = god
-		var g: Dictionary = data.good_god
+		main.good_gods.append(god)
+		if main.good_god == null:
+			main.good_god = god
 		god._heal_timer = g.heal
 		god._rain_timer = g.rain
 		god._mission_timer = g.mission
@@ -464,6 +481,16 @@ static func restore_late(data: Dictionary) -> void:
 			LandShaper.current.get_parent().add_child(Fissure.restore(entry, LandShaper.current.terrain))
 	if Herds.current and data.has("animals"):
 		Herds.current.restore(data.animals)
+	if Succession.current:
+		if data.has("succession"):
+			Succession.current.restore(data.succession)
+		else:
+			# Older saves: every good god there was has landed.
+			var landed := 0
+			for v: Dictionary in data.get("villages", []):
+				if v.get("good", false):
+					landed += 1
+			Succession.current.arrivals = landed
 	var woodland := Woodland.current
 	if woodland and data.has("woodland"):
 		woodland.max_trees = data.woodland.max

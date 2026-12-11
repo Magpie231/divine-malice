@@ -2,7 +2,8 @@ class_name GameState
 extends Node
 ## The game as a whole: whether it is won or lost, the pause and the game
 ## speed, and a tally of what the god spent on the way. The island is won
-## when every good village is the player's (converted by awe, or emptied);
+## when every good village is the player's (converted by awe, or emptied)
+## and no more good gods are coming ([Succession]);
 ## it is lost when the player's village has nobody left, living or undead.
 ## Either way the game carries on behind the verdict; Enter starts again.
 
@@ -83,6 +84,8 @@ func check() -> Outcome:
 	var rivals := get_tree().get_nodes_in_group("rivals")
 	if rivals.is_empty():
 		return outcome  # Nobody to beat.
+	if Succession.current and Succession.current.remaining() > 0:
+		return outcome  # More good gods are coming.
 	for node in rivals:
 		if not (node as Settlement).is_converted:
 			return outcome

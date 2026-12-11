@@ -464,6 +464,28 @@ const RIVAL_VILLAGERS := 9
 const RIVAL_WORSHIPPERS := 2
 const RIVAL_STARTING_FOOD := 60
 const RIVAL_STARTING_BELIEF := 40.0
+## A longer game: GOOD_GODS good gods come to the island one after another.
+## When every good village on it is the player's, the next lands
+## SUCCESSION_LULL seconds later, on the flattest low plain at least
+## SUCCESSION_CLEARANCE beyond the edge of anyone's influence (less on a
+## crowded island, never under a fifth of it). If there's no room at all
+## it tries again SUCCESSION_RETRY later, and gives up after
+## SUCCESSION_TRIES, leaving the island won.
+const GOOD_GODS := 3
+const SUCCESSION_LULL := 120.0
+const SUCCESSION_CLEARANCE := 60.0
+const SUCCESSION_RETRY := 30.0
+const SUCCESSION_TRIES := 4
+## Each later arrival (the k-th after Olumbeni) is stronger: k ×
+## SUCCESSOR_PEOPLE more founders, k × SUCCESSOR_DEFENDERS of them already
+## armed, k more houses, k × SUCCESSOR_BELIEF more belief, k ×
+## SUCCESSOR_FOOD more food, k × SUCCESSOR_DEVOTION more devotion, and its
+## first raid comes GOOD_RAID_FIRST / (1 + k) after it lands.
+const SUCCESSOR_PEOPLE := 3
+const SUCCESSOR_DEFENDERS := 2
+const SUCCESSOR_BELIEF := 60.0
+const SUCCESSOR_FOOD := 40
+const SUCCESSOR_DEVOTION := 0.08
 ## The most belief a good god hoards: enough for about twenty shields.
 const GOOD_BELIEF_MAX := 200.0
 ## A good village's devotion to start with, and how much each praying

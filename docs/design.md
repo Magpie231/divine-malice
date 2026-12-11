@@ -300,7 +300,7 @@ Goats, the island's one beast for now (more kinds can follow on the same rules).
 - **Saving:** the rot on every vertex of the land, withered trees, and the souls that widen the temple's seep are all saved.
 
 ### Rival good gods
-- **Olumbeni** is founded at the start, at least 150 m from your village on the flattest open plain: a store, a field, three houses, a shrine, and nine people in bleached cloth, two of them at prayer. It lives by the same rules as your village (work, meals, births, fear) but its news only reaches you marked with its name, and only when it's yours to care about.
+- **Olumbeni**, the first good village, is founded at the start, at least 150 m from your village on the flattest open plain: a store, a field, three houses, a shrine, and nine people in bleached cloth, two of them at prayer. It lives by the same rules as your village (work, meals, births, fear) but its news only reaches you marked with its name, and only when it's yours to care about.
 - **Ownership:** each village works only its own buildings, plus whatever belongs to nobody (trees, rocks, the sea). An order on another village's building just walks your people there. Nobody can build on another village's footprint, but you may build as close to theirs as to your own (the usual 1.5 m gap).
 - **Devotion** (60% at the start) grows while their worshippers pray, to at most 90%.
 - **Awe:** fear felt by their people builds awe of you, but only for terrors inside your influence: out beyond it, a storm or a death is just a bad day. A miracle that frightens the whole village adds about a tenth. Deaths, crashes, fires, plague and grabs all count, as anywhere. Only the fear actually added counts, so the already terrified add little. Awe fades by about 9% a minute. In practice your influence has to reach their village (a house or temple built towards it) before awe can win it.
@@ -316,10 +316,23 @@ Goats, the island's one beast for now (more kinds can follow on the same rules).
   - **The threat you pose:** the good god sizes up your village: each adult counts one, each soldier two (Magpie's call: raids get worse as you grow). Past 12, every 10 more is a threat level, up to three, and it says so when you cross one ("Your village has been noticed. The faithful are praying for you, and sharpening things."). Each level, it raises a new whitewashed house in its village and two volunteer men move in; it arms men half again as fast, keeps two more defenders (and a larger share of its adults is armed anyway as it grows); raids come sooner (five minutes at level 0, about two and a half at level 3), each party is two raiders bigger and takes 15% more of the guard at home (up to 95%), and each raider stays to save one more soul and 30 seconds longer. A village of a dozen is no threat; a busy town with a barracks is.
   - **What that means for war:** soldiers alone lose. In a test, five and then eight soldiers sent into Olumbeni five minutes in, against four defenders and 145 belief, all died without a kill. Bleed the god first, and the same five soldiers win, losing two: a plague or a fire drains its belief through healing and rain, and a fireball or lightning thins the guard. If the village converts, its defenders become your soldiers.
 - Raise the Dead on their corpses and the undead serve you. Their people dying on your altar feed you.
-- *Later:* more than one rival, and rivals that build and grow.
+- **A longer game** (roadmap 43, designed by Claude): good gods come to the island one after another, three in all.
+  - **Olumbeni** is there from the start.
+  - **Word crosses the sea:** once every good village on the island is yours (turned or emptied), the feed says so ("Word of Olumbeni's fall has crossed the sea. Somewhere, another kind god is packing."). The interface counts down the lull ("Sails on the horizon: another good god lands in 1:30").
+  - **The landing:** two minutes later the next good god's faithful come over the sea and found their village. It goes on the flattest low plain at least 60 m beyond the edge of anyone's influence, nearer on a crowded island (down to 12 m). The trees and rocks there are cleared, and its god's smug horn sounds over the island.
+  - **Who comes:** **Ademora** second, then **Kesuwe**, the last, which says so.
+  - **Each arrival is stronger than the one before.** The k-th after Olumbeni brings:
+    - three more founders per step (farmers and woodcutters), two of them per step already carrying spears;
+    - another house per step;
+    - 60 more belief and 40 more food per step;
+    - 8% more devotion per step.
+  - **Its first raid comes sooner:** five minutes after it lands, then three and a third.
+  - So Ademora is twelve people with two defenders, and Kesuwe fifteen with four. Each lives by the good god's usual rules (growth, defenders, raids, missionaries, the threat you pose) from then on.
+  - **No room:** if the island has no room at all, it tries again every 30 seconds. After four tries nobody else comes, and the island is won when the rest are.
+  - **Saves** keep every good god, how many have landed and how long is left of the lull. A save from before the longer game counts its one good god as the first to land, and the others follow.
 
 ### Winning and losing
-- **Win** by turning every good village: by awe, by emptying it, or both. With no rival on the island there is nothing to win, and the game simply goes on.
+- **Win** by turning every good village (by awe, by emptying it, or both) once the last good god has landed: the third, Kesuwe (see A longer game). With no good village on the island there is nothing to win, and the game simply goes on.
 - **Lose** when your village has nobody left in it, living or undead.
 - Either way a verdict and a short tally (minutes played, followers sacrificed, others lost, enemies speared) cover the screen. Enter starts a new island; Esc dismisses it and the game carries on.
 
@@ -425,7 +438,7 @@ Goats, the island's one beast for now (more kinds can follow on the same rules).
 - [x] **40. Shelter.** Villagers go inside their huts in heavy rain, so rain costs labour.
 - [x] **41. Quarry and woodcutter's camp.** Work buildings that make gathering a choice about where to build: a camp takes wood at the forest's edge and replants round it; a quarry works stone for ever, richer the rockier the ground.
 - [x] **42. Animals.** Wild and herded animals to eat, frighten, sacrifice, stampede with miracles and spread plague through (design pass first): goats, in wild herds and in the village's pens (see Animals).
-- [ ] **43. A longer game.** More than one good god, or islands one after another, so the game doesn't end with Olumbeni.
+- [x] **43. A longer game.** Good gods land one after another, three in all, each stronger than the last, so the game doesn't end with Olumbeni.
 
 **Known gaps**
 - Only a house's roof can fall in on its own (Sol/Astra's other buildings have no separate roof yet, WI-45); walls still break as a whole, and there is nothing inside a house to see through a hole or an open roof but darkness.
@@ -442,5 +455,6 @@ Goats, the island's one beast for now (more kinds can follow on the same rules).
 - A player with belief to spare can still hold off the night (and its lost labour) or bring it on early (for its extra children), at 2 belief an hour and a frightened village.
 - Corruption is provisional (step 22): its sources, reach and effects are a first guess at the bible's open question, and haven't been tuned against a long game.
 - Wood no longer runs out: trees grow back, and in a 25-minute test the forest held at its starting size while two woodcutters worked.
+- The good gods arrive one at a time and never together, and they don't help each other. Later villages haven't been played through to the end: how long the three-god game takes, and whether Kesuwe is too strong to awe, are untested.
 - The good god doesn't build woodcutter's camps or quarries yet: Olumbeni still walks everything home. The quarry's face doesn't dig into the land as it is worked; the land stays as it was.
 - Paths use a 2 m grid, so walkers keep a little more clearance from walls than they need. Walkers lean away from anyone within 1.5 m and keep to the right when they meet someone head-on, except in the last 2 m to where they are going, so crowds still bunch at a store door. People standing still don't make way.

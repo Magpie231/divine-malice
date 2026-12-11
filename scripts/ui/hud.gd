@@ -163,6 +163,10 @@ func _process(delta: float) -> void:
 				var rival_sick: int = rival.sick_count()
 				if rival_sick > 0:
 					text += ", %d sick" % rival_sick
+		var succession := Succession.current
+		if succession and succession.waiting():
+			var left := ceili(succession.lull)
+			text += "\nSails on the horizon: another good god lands in %d:%02d" % [left / 60, left % 60]
 		_resources.text = text
 		_resources.size.x = 0  # Let it re-fit, then re-centre.
 		_resources.position.x = (get_viewport().get_visible_rect().size.x - _resources.size.x) * 0.5
@@ -197,7 +201,7 @@ func _connect_game() -> void:
 
 func _on_game_ended(won: bool) -> void:
 	var game := GameState.current
-	var title := Quips.victory() if won else Quips.defeat()
+	var title := Quips.victory(get_tree().get_nodes_in_group("rivals").size()) if won else Quips.defeat()
 	_verdict_text.text = "%s\n\n%s\n\nEnter: start again     Esc: keep playing" % [
 		title, game.summary()]
 	_verdict.visible = true

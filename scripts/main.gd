@@ -27,11 +27,17 @@ const RIVAL_JOBS := [
 	Jobs.Job.FARMER, Jobs.Job.FARMER, Jobs.Job.FISHER, Jobs.Job.WOODCUTTER, Jobs.Job.QUARRIER,
 	Jobs.Job.WORSHIPPER, Jobs.Job.WORSHIPPER, Jobs.Job.NONE, Jobs.Job.NONE,
 ]
-const RIVAL_NAME := "Olumbeni"
+## The good villages in the order their gods land (see [Succession]).
+const GOOD_VILLAGE_NAMES := ["Olumbeni", "Ademora", "Kesuwe"]
+## The trades of the extra founders a later good village brings.
+const SUCCESSOR_JOBS := [Jobs.Job.FARMER, Jobs.Job.WOODCUTTER, Jobs.Job.NONE]
 
-## The good god's village, and the good god looking after it.
+## The first good god's village (Olumbeni), and the good god looking
+## after it. Later good gods are in [member good_gods].
 var rival: Settlement
 var good_god: GoodGod
+## Every good god that has landed, in order.
+var good_gods: Array[GoodGod] = []
 var _clearings: Array[Vector3] = []
 
 
@@ -61,6 +67,7 @@ func _ready() -> void:
 	god_camera.snap(start, 35.0, 50.0, 75.0)
 	_start_systems(start)
 	(get_node("Herds") as Herds).populate(_clearings)
+	Succession.current.arrivals = good_gods.size()
 
 
 ## The woodland, the game's rules and the menu, for a new game or a loaded one.
@@ -95,6 +102,10 @@ func _start_systems(home: Vector3) -> void:
 	shaper.name = "LandShaper"
 	shaper.terrain = terrain
 	add_child(shaper)
+	var succession := Succession.new()
+	succession.name = "Succession"
+	succession.founder = found_good_village
+	add_child(succession)
 	var game := GameState.new()
 	game.name = "GameState"
 	game.settlement = settlement
@@ -141,11 +152,17 @@ func find_start_point() -> Vector3:
 			z += step
 		x += step
 	return best
-## The flattest low plain at least [param min_distance]
 
 ## The flattest low plain at least [constant Balance.RIVAL_MIN_DISTANCE]
 ## from [param start], preferring the nearer ones; INF if there is none.
 func find_rival_point(start: Vector3, min_distance := Balance.RIVAL_MIN_DISTANCE) -> Vector3:
+	return find_clear_point([Vector3(start.x, start.z, 0.0)], min_distance)
+
+
+## The flattest low plain at least [param clearance] beyond the edge of
+## every circle in [param avoid] (each x, z and radius), preferring the
+## nearer ones; INF if there is none.
+func find_clear_point(avoid: Array[Vector3], clearance: float) -> Vector3:
 	var best := Vector3.INF
 	var best_score := INF
 	var step := terrain.cell_size * 4.0
@@ -154,14 +171,16 @@ func find_rival_point(start: Vector3, min_distance := Balance.RIVAL_MIN_DISTANCE
 	while x <= r:
 		var z := -r
 		while z <= r:
-			var d := Vector2(x - start.x, z - start.z).length()
+			var d := INF
+			for c in avoid:
+				d = minf(d, Vector2(x - c.x, z - c.y).length() - c.z)
 			var h := terrain.height_at(x, z)
-			if d >= min_distance and h > 2.5 and h < 12.0:
+			if d >= clearance and h > 2.5 and h < 12.0:
 				var roughness := 0.0
 				for o: Vector2 in [Vector2(12, 0), Vector2(-12, 0), Vector2(0, 12), Vector2(0, -12), Vector2(20, 20), Vector2(-20, -20)]:
 					var oh := terrain.height_at(x + o.x, z + o.y)
 					roughness += absf(oh - h) + (20.0 if oh < 1.0 else 0.0)
-				var score := roughness + (d - min_distance) * 0.05
+				var score := roughness + minf(d - clearance, 200.0) * 0.05
 				if score < best_score:
 					best_score = score
 					best = Vector3(x, h, z)
@@ -178,36 +197,86 @@ func _found_village(start: Vector3) -> void:
 	settlement.add_belief(Balance.STARTING_BELIEF)
 
 
-## The good god's village: a store, a field, three houses, a shrine and
-## nine devoted people in bleached cloth.
-func _found_rival(start: Vector3) -> void:
-	rival = Settlement.new()
-	rival.name = "Rival"
-	rival.good = true
-	rival.village_name = RIVAL_NAME
-	rival.terrain = terrain
-	add_child(rival)
-	_lay_out(rival, start, RIVAL_JOBS, 3, 606)
+## Good village number [param index] (0 is Olumbeni), landed by
+## [Succession]: on clear ground far from everyone's influence, stronger
+## for each good god before it. Returns it, or null if there's no room.
+func found_good_village(index: int) -> Settlement:
+	var avoid: Array[Vector3] = []
+	for node in get_tree().get_nodes_in_group("settlements"):
+		var village := node as Settlement
+		if village and not village.is_queued_for_deletion():
+			avoid.append_array(village.influence_circles())
+	if avoid.is_empty():
+		return null
+	for share: float in [1.0, 0.6, 0.3, 0.2]:
+		var at := find_clear_point(avoid, Balance.SUCCESSION_CLEARANCE * share)
+		if at != Vector3.INF:
+			_clear_ground(at, village_clearing_radius)
+			return _found_rival(at, index)
+	return null
+
+
+## Takes the trees and rocks off the ground a new village is laid out on.
+func _clear_ground(at: Vector3, radius: float) -> void:
+	for group: String in ["trees", "boulders"]:
+		for node in get_tree().get_nodes_in_group(group):
+			var prop := node as Node3D
+			if prop and Vector2(prop.global_position.x - at.x, prop.global_position.z - at.z).length() < radius:
+				prop.queue_free()
+
+
+## A good god's village: a store, a field, houses, a shrine and devoted
+## people in bleached cloth. Olumbeni ([param index] 0) has three houses
+## and nine people, two at prayer; each later village brings more people,
+## some already armed, another house, more belief, food and devotion, and
+## raids sooner (Balance, "A longer game").
+func _found_rival(start: Vector3, index := 0) -> Settlement:
+	var village := Settlement.new()
+	village.name = "Rival" if index == 0 else "Rival%d" % (index + 1)
+	village.good = true
+	village.village_name = GOOD_VILLAGE_NAMES[index] if index < GOOD_VILLAGE_NAMES.size() else "%s %d" % [GOOD_VILLAGE_NAMES[-1], index]
+	village.devotion = minf(Balance.DEVOTION_START + index * Balance.SUCCESSOR_DEVOTION, Balance.DEVOTION_MAX)
+	village.terrain = terrain
+	add_child(village)
+	var jobs := RIVAL_JOBS.duplicate()
+	for k: int in index * Balance.SUCCESSOR_PEOPLE:
+		jobs.append(SUCCESSOR_JOBS[k % SUCCESSOR_JOBS.size()])
+	_lay_out(village, start, jobs, 3 + index, 606 + 101 * index)
 	# The shrine faces the store across a forecourt.
 	for k: int in 8:
 		var a := k * TAU / 8.0 + PI * 0.25
 		var p := start + Vector3(cos(a), 0.0, sin(a)) * 20.0
 		p.y = terrain.height_at(p.x, p.z)
-		if rival.can_place(BuildingDefs.Kind.TEMPLE, p) == "":
-			rival.build_temple(p)
+		if village.can_place(BuildingDefs.Kind.TEMPLE, p) == "":
+			village.build_temple(p)
 			break
-	rival.add_resource("food", Balance.RIVAL_STARTING_FOOD)
-	rival.add_resource("wood", Balance.STARTING_WOOD)
-	rival.add_belief(Balance.RIVAL_STARTING_BELIEF)
+	village.add_resource("food", Balance.RIVAL_STARTING_FOOD + index * Balance.SUCCESSOR_FOOD)
+	village.add_resource("wood", Balance.STARTING_WOOD)
+	village.add_belief(Balance.RIVAL_STARTING_BELIEF + index * Balance.SUCCESSOR_BELIEF)
 	# The worshippers go to the shrine now that it stands.
-	var shrine := rival.temple()
-	for villager in rival.villagers:
+	var shrine := village.temple()
+	for villager in village.villagers:
 		if villager.job == Jobs.Job.WORSHIPPER and shrine:
 			villager.set_job(Jobs.Job.WORSHIPPER, shrine.global_position, shrine)
-	good_god = GoodGod.new()
-	good_god.name = "GoodGod"
-	good_god.settlement = rival
-	add_child(good_god)
+	var god := GoodGod.new()
+	god.name = "GoodGod" if index == 0 else "GoodGod%d" % (index + 1)
+	god.settlement = village
+	god._raid_timer = Balance.GOOD_RAID_FIRST / (1.0 + index)
+	add_child(god)
+	# Later gods come armed: men who aren't praying take up spears at once.
+	var armed := 0
+	for villager in village.villagers:
+		if armed >= index * Balance.SUCCESSOR_DEFENDERS:
+			break
+		if villager.female or villager.is_child or villager.is_elder() or villager.job == Jobs.Job.WORSHIPPER:
+			continue
+		villager.set_job(Jobs.Job.SOLDIER, god.guard_post(armed))
+		armed += 1
+	good_gods.append(god)
+	if index == 0:
+		rival = village
+		good_god = god
+	return village
 
 
 ## A store at [param start], a field beside it, [param house_count]

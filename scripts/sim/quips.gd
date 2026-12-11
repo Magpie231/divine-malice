@@ -500,6 +500,25 @@ static func village_converted(village: String) -> String:
 	return "%s has seen enough. Their god has gone quiet, and they are yours now." % village
 
 
+## Every good village is the player's, but another good god has heard.
+static func good_god_coming(fallen: String) -> String:
+	if fallen == "":
+		return "Word of you has crossed the sea. Somewhere, a kind god is packing."
+	return "Word of %s's fall has crossed the sea. Somewhere, another kind god is packing." % fallen
+
+
+## A new good god's faithful have landed and founded [param village].
+static func good_god_landed(village: String, last: bool) -> String:
+	if last:
+		return "The faithful of one more good god have come over the sea and founded %s. They say theirs is the last kind god left, and the strongest." % village
+	return "The faithful of another good god have come over the sea and founded %s. They brought spears this time." % village
+
+
+## The next good god found no room on the island and isn't coming.
+static func good_gods_gave_up() -> String:
+	return "The sea stays empty. There's no room left on the island for anyone else's god."
+
+
 static func village_emptied(village: String) -> String:
 	return "Nobody is left in %s to object. Its houses and stores are yours." % village
 
@@ -687,7 +706,9 @@ static func raid_home(count: int) -> String:
 
 # --- The end ------------------------------------------------------------
 
-static func victory() -> String:
+static func victory(gods := 1) -> String:
+	if gods > 1:
+		return "THE ISLAND IS YOURS\nThe good gods have packed up and left, all %d of them. Nobody waved." % gods
 	return "THE ISLAND IS YOURS\nThe good god has packed up and left. Nobody waved."
 
 
