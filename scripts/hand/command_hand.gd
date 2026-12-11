@@ -6,6 +6,7 @@ extends Node
 ## or open ground to walk there. Escape clears the selection.
 ## Control groups (F1 to F8): Ctrl and the key stores the selection, the key
 ## recalls it, and a second press flies the camera to the group.
+## The idle button (and .) picks out followers with nothing to do.
 
 signal selection_changed
 
@@ -26,6 +27,8 @@ var groups := {}
 
 var _last_group := 0
 var _last_group_time := -10.0
+## The last idle follower picked out, so the next press moves on.
+var _idle_cursor := -1
 
 var _pressed := false
 var _press_pos := Vector2.ZERO
@@ -74,6 +77,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			click(pos, additive)
 	elif event.is_action_pressed("clear_selection"):
 		set_selection([])
+	elif event.is_action_pressed("next_idle"):
+		select_idle(Input.is_key_pressed(KEY_SHIFT))
+		get_viewport().set_input_as_handled()
 	else:
 		for k: int in range(1, GROUP_COUNT + 1):
 			if event.is_action_pressed("group_%d" % k):
@@ -83,6 +89,43 @@ func _unhandled_input(event: InputEvent) -> void:
 					recall_group(k)
 				get_viewport().set_input_as_handled()
 				return
+
+
+## The god's followers with nothing to do: grown, alive, on their feet
+## and out of doors, with no job.
+func idle_followers() -> Array[Villager]:
+	var out: Array[Villager] = []
+	for villager in _own_villagers():
+		if villager.is_idle_follower():
+			out.append(villager)
+	return out
+
+
+## Selects the next idle follower in turn and flies the camera to them, or
+## with [param all] every idle follower at once. Returns how many were
+## selected (none: the feed says so).
+func select_idle(all := false) -> int:
+	var idle := idle_followers()
+	if idle.is_empty():
+		Events.say(Quips.nobody_idle())
+		return 0
+	if all:
+		set_selection(idle)
+		var middle := Vector3.ZERO
+		for villager in idle:
+			middle += villager.global_position
+		_fly(middle / idle.size())
+		return idle.size()
+	_idle_cursor = (_idle_cursor + 1) % idle.size()
+	var chosen := idle[_idle_cursor]
+	set_selection([chosen])
+	_fly(chosen.global_position)
+	return 1
+
+
+func _fly(point: Vector3) -> void:
+	if god_camera:
+		god_camera.fly_to(point)
 
 
 ## Stores the selection as control group [param number].

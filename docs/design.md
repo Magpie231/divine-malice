@@ -392,6 +392,7 @@ Goats, the island's one beast for now (more kinds can follow on the same rules).
 - P pauses (the camera still moves). = and - change the game speed: normal, double, triple. M mutes the sound.
 - The miracle bar's entries can also be clicked.
 - F1 to F8 are control groups: Ctrl and the key stores the selection, the key alone selects that group again, and pressing it twice flies the camera to them.
+- **The idle button** (top left, or the . key; Magpie's call) shows how many of your followers have nothing to do: grown, alive, jobless, on their feet and out of doors. Each press selects the next of them and flies the camera there; with Shift it selects them all. With nobody idle it says so ("Nobody is idle. Everyone is busy, or pretending to be.").
 - H hides the help.
 - Esc opens the game menu when nothing is selected, in hand or being placed; F10 always opens it. F9 saves quickly, F12 loads the quick save.
 

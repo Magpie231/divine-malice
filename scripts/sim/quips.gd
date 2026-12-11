@@ -400,6 +400,11 @@ static func delivery(kind: String, amount: int) -> String:
 	return "+%d %s." % [amount, kind]
 
 
+## The idle button pressed with everyone busy.
+static func nobody_idle() -> String:
+	return "Nobody is idle. Everyone is busy, or pretending to be."
+
+
 static func group_stored(number: int, count: int) -> String:
 	var who := "1 follower" if count == 1 else "%d followers" % count
 	return "%s remembered as group F%d. They have been noted." % [who, number]

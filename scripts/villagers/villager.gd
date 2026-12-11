@@ -536,6 +536,14 @@ func is_preacher() -> bool:
 	return missionary or prophet
 
 
+## Whether they are doing nothing the god could use: a grown, living,
+## jobless follower on their feet and out of doors (the idle button).
+func is_idle_follower() -> bool:
+	if not is_alive() or is_child or is_held or indoors or prophet or job != Jobs.Job.NONE:
+		return false
+	return state == State.IDLE or state == State.MOVING
+
+
 func set_selected(on: bool) -> void:
 	selected = on and is_alive()
 	if _model:

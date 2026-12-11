@@ -9,6 +9,7 @@ Right mouse: select a follower · drag a box to select many (Shift adds)
   Then right-click a tree, rock, field, building site, the sea or the ground to give orders · Esc clears
   Right-click the temple for worshippers (belief), an altar for celebrants, the barracks for soldiers
   Ctrl+F1 … F8: remember the selection as a group · F1 … F8: select it again (twice: fly there)
+  . or the Idle button (top left): the next follower with nothing to do · Shift: all of them
 B: build menu (then 1, 2 … to choose, R to rotate, left click to plan it)
 C: ceremonies (then 1, 2 … to hold one): the Feast of Fear, the Blood Night,
   Anoint a Prophet (your most frightened follower preaches fear at home and among rivals)
@@ -53,6 +54,8 @@ var _messages: Array[Dictionary] = []  # {label, age}
 var _clock: Label
 var _verdict: ColorRect
 var _verdict_text: Label
+var _idle: Button
+var _idle_count := -1
 
 
 func _ready() -> void:
@@ -79,6 +82,29 @@ func _ready() -> void:
 	_feed.position += Vector2(-16, -132)  # Above the miracle bar and its hint.
 	_feed.alignment = BoxContainer.ALIGNMENT_END
 	add_child(_feed)
+
+	_idle = Button.new()
+	_idle.name = "IdleButton"
+	_idle.focus_mode = Control.FOCUS_NONE
+	_idle.position = Vector2(16, 12)
+	_idle.tooltip_text = "Followers with nothing to do (.): each press picks out the next. Shift picks them all."
+	_idle.add_theme_font_size_override("font_size", 16)
+	for state: String in ["normal", "hover", "pressed", "disabled"]:
+		var box := StyleBoxFlat.new()
+		box.bg_color = Color(0.07, 0.05, 0.06, 0.82 if state != "hover" else 0.95)
+		box.border_color = Color(0.95, 0.20, 0.30, 0.9 if state != "disabled" else 0.3)
+		box.set_border_width_all(2)
+		box.set_corner_radius_all(14)
+		box.content_margin_left = 12
+		box.content_margin_right = 12
+		box.content_margin_top = 4
+		box.content_margin_bottom = 4
+		_idle.add_theme_stylebox_override(state, box)
+	_idle.add_theme_color_override("font_color", TEXT_COLOR)
+	_idle.add_theme_color_override("font_hover_color", Color(1, 1, 1))
+	_idle.add_theme_color_override("font_disabled_color", Color(0.6, 0.57, 0.53))
+	_idle.pressed.connect(_on_idle_pressed)
+	add_child(_idle)
 
 	_clock = _label("", 18)
 	_clock.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
@@ -171,6 +197,7 @@ func _process(delta: float) -> void:
 		_resources.size.x = 0  # Let it re-fit, then re-centre.
 		_resources.position.x = (get_viewport().get_visible_rect().size.x - _resources.size.x) * 0.5
 	_selection.text = _selection_text()
+	_update_idle()
 	_clock.text = _clock_text()
 	for k: int in range(_messages.size() - 1, -1, -1):
 		var m := _messages[k]
@@ -217,6 +244,25 @@ func _clock_text() -> String:
 	if game.speed() > 1.0:
 		return "Speed ×%d" % roundi(game.speed())
 	return ""
+
+
+## Keeps the idle button's count up to date.
+func _update_idle() -> void:
+	if command_hand == null:
+		_idle.visible = false
+		return
+	var count := command_hand.idle_followers().size()
+	if count == _idle_count:
+		return
+	_idle_count = count
+	_idle.text = "Idle: %d  (.)" % count if count > 0 else "Nobody idle"
+	_idle.disabled = count == 0
+
+
+func _on_idle_pressed() -> void:
+	if command_hand:
+		Sound.play(&"click")
+		command_hand.select_idle(Input.is_key_pressed(KEY_SHIFT))
 
 
 func _selection_text() -> String:
