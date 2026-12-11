@@ -806,7 +806,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Proposals welcome:** a `heap` model it leaves behind, or a one-shot effect for it falling apart (`assets/effects/abomination_collapse.tscn`), or a few variants (different parts sewn on) as `variant_0`… sibling nodes. Say so here and they will be wired in.
 
 ### WI-56 · Fidelity upgrade of the finished art
-- **Status:** in progress ([day and night review frames](docs/art/fidelity_2004/README.md) approved by Magpie. The god hand now has 17,286 triangles, a 2048² sculpt-baked atlas, packed occlusion and the original curl. The 2,657-triangle villager body has a 1024² sculpt bake, independent wrap and hem motion, and 20 clips. Six buildings have detachable roofs and furnished interiors)
+- **Status:** in progress (approved day and night frames. Rebuilt hands, villagers, three huts, both tree crowns, all six terrain sets, temple, shrine, village buildings and props. Updated miracle and weather flipbooks. Gameplay camera comparison remains pending)
 - **Asked for by Magpie (2026-12-11):** aim the art at the best PC games of 2003 and 2004, "so much improved over what we have right now" (bible, "Fidelity and budgets"; the general specs above). The finished items were made for the earlier, faceted target, so each is rebuilt to the new one at its existing slot. Slots, origins, sizes, node names, hooks and clip names stay exactly as their items specify, so the game picks up each replacement with no code change.
 - **Order of work** (concept frames first, then what the player looks at most; replace each file when it is ready, and note it here):
   1. Concept frames (WI-05): two new frames at the new fidelity in `docs/art/fidelity_2004/`: the village by day from the game's camera, and the hand over it by night. Wait for Magpie's approval before step 3 goes far. If the approved palette or tone should shift with the new detail, say so there.
@@ -927,7 +927,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-65 · Zealots
-- **Status:** open
+- **Status:** done (rigged zealot_paint, cuff, sneak and zealot_idle in villager.glb)
 - **Asked for by Magpie (2026-12-11):** the most devoted followers turn malevolent in look and deed: they hit children, kill animals and sneak to the good villages to start fires or kidnap (design, "Awe and devotion"; roadmap step 56; bible log and palette row "Zealots"). The game already darkens a zealot's tunic towards dried blood (`#4D0F14`) and makes it smoulder faintly with the god's red (`#F2334D`); the deeds reuse the `strike` clip and existing sounds. Everything below is optional, in `villager.glb` (WI-06).
 - **Body paint (`zealot_paint`):** a mesh named `zealot_paint`, rigged to the villager's skeleton like the head wrap, holding the zealot's marks: smeared handprints and stripes of red-black clay on the face, chest and forearms, a strip of red cloth tied round the brow or upper arm, maybe a necklace of goat teeth. The game hides it and shows it only on zealots. Paint, not scars: crude, done by their own hands for the god, in the same scratchy family as the sigil (WI-39). Standard PBR material, a faint emission on the red welcome. It must read from the high camera on a walking villager, so put the boldest marks on the shoulders and the top of the head.
 - **Clips** (proposals; say so here when added and they will be wired in): `cuff` (a quick backhand swing at child height, about 0.6 s), `sneak` (a crouched, quick, looking-about walk, made for about 1.2 m/s, looping), `zealot_idle` (standing too still, staring, a twitch of the head now and then; looping).
@@ -935,7 +935,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-66 · Targeting ring and blast scorch
-- **Status:** open
+- **Status:** done (256 × 64 repeating hand-drawn band and 512 × 512 soot impact)
 - **Asked for by Magpie (2026-12-11):** a quality pass on the miracles (design, "Controls", the targeting ring; design, "Miracles (first set)", Fireball; bible log). While a miracle is in hand, a ring on the ground under the hand shows its reach; fireballs and lightning leave a round burn. Both are drawn in code (`TargetRing`, `Effects.blast_scorch`) and work without art; the textures below make them hand-made.
 - **Slots** (both optional; each replaces its placeholder on its own):
   - `assets/textures/fx/target_ring.png`: the ring's band.

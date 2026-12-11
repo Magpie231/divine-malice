@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/effects/textures/spark.png" id="1_bhu5j"]
-[ext_resource type="Texture2D" path="res://assets/effects/textures/haze.png" id="2_gjcbp"]
+[ext_resource type="Texture2D" path="res://assets/textures/fx/ember_glints.png" id="1_bhu5j"]
+[ext_resource type="Texture2D" path="res://assets/textures/fx/volcanic_ash.png" id="2_gjcbp"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pl73n"]
 transparency = 1
@@ -10,8 +10,8 @@ shading_mode = 0
 vertex_color_use_as_albedo = true
 albedo_texture = ExtResource("1_bhu5j")
 billboard_mode = 3
-particles_anim_h_frames = 1
-particles_anim_v_frames = 1
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
 particles_anim_loop = false
 
 [sub_resource type="QuadMesh" id="QuadMesh_o05av"]
@@ -34,8 +34,8 @@ shading_mode = 0
 vertex_color_use_as_albedo = true
 albedo_texture = ExtResource("2_gjcbp")
 billboard_mode = 3
-particles_anim_h_frames = 1
-particles_anim_v_frames = 1
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
 particles_anim_loop = false
 
 [sub_resource type="QuadMesh" id="QuadMesh_fi2oo"]
@@ -54,6 +54,8 @@ colors = PackedColorArray(0.4509804, 0.8509804, 0.54901963, 0, 0.4509804, 0.8509
 [node name="Raising" type="Node3D" unique_id=867110348]
 
 [node name="RisingMotes" type="CPUParticles3D" parent="." unique_id=1913653298]
+anim_speed_min = 0.85
+anim_speed_max = 1.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.31, 0)
 cast_shadow = 0
 amount = 25
@@ -75,6 +77,8 @@ scale_amount_curve = SubResource("Curve_nb366")
 color_ramp = SubResource("Gradient_045ic")
 
 [node name="FadingWake" type="CPUParticles3D" parent="." unique_id=1940722723]
+anim_speed_min = 0.85
+anim_speed_max = 1.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.44, 0)
 cast_shadow = 0
 amount = 10

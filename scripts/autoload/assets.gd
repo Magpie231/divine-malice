@@ -93,7 +93,7 @@ const FISSURE_TEXTURE := "res://assets/textures/fx/fissure_earth.png"
 const FX_ASH_PLUME := "res://assets/effects/ash_plume.tscn"
 const FX_LAVA_SPLASH := "res://assets/effects/lava_splash.tscn"
 const FX_STEAM := "res://assets/effects/steam.tscn"
-const LAVA_BOMB := "res://assets/models/miracles/lava_bomb.glb"
+const LAVA_BOMB := "res://assets/effects/lava_bomb.tscn"
 const LAVA_TEXTURE := "res://assets/textures/fx/lava_crust.png"
 const SIGIL_TEXTURE := "res://assets/textures/fx/sigil.png"
 ## The targeting ring's band and the burn left by fireballs and lightning

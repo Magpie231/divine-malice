@@ -1,6 +1,6 @@
 [gd_scene load_steps=10 format=3]
 
-[ext_resource type="Texture2D" path="res://assets/effects/textures/haze.png" id="1_steam"]
+[ext_resource type="Texture2D" path="res://assets/textures/fx/volcanic_ash.png" id="1_steam"]
 
 [sub_resource type="StandardMaterial3D" id="Material_drops"]
 transparency = 1
@@ -28,6 +28,8 @@ shading_mode = 0
 vertex_color_use_as_albedo = true
 albedo_texture = ExtResource("1_steam")
 billboard_mode = 3
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
 
 [sub_resource type="QuadMesh" id="Mesh_steam"]
 material = SubResource("Material_steam")
@@ -45,6 +47,8 @@ point_count = 3
 [node name="Splash" type="Node3D"]
 
 [node name="WaterArcs" type="CPUParticles3D" parent="."]
+anim_speed_min = 0.85
+anim_speed_max = 1.0
 cast_shadow = 0
 emitting = true
 amount = 20
@@ -68,6 +72,8 @@ scale_amount_max = 0.85
 color_ramp = SubResource("Gradient_drops")
 
 [node name="FineSpray" type="CPUParticles3D" parent="."]
+anim_speed_min = 0.85
+anim_speed_max = 1.0
 cast_shadow = 0
 emitting = true
 amount = 13
@@ -91,6 +97,8 @@ scale_amount_max = 0.37
 color_ramp = SubResource("Gradient_spray")
 
 [node name="SteamPuff" type="CPUParticles3D" parent="."]
+anim_speed_min = 0.85
+anim_speed_max = 1.0
 position = Vector3(0, 0.07, 0)
 cast_shadow = 0
 emitting = true

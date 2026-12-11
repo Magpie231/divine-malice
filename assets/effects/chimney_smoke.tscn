@@ -1,6 +1,6 @@
 [gd_scene load_steps=7 format=3]
 
-[ext_resource type="Texture2D" path="res://assets/effects/textures/haze.png" id="1_smoke"]
+[ext_resource type="Texture2D" path="res://assets/textures/fx/volcanic_ash.png" id="1_smoke"]
 
 [sub_resource type="Curve" id="Curve_spread"]
 max_value = 3.0
@@ -17,6 +17,8 @@ shading_mode = 0
 vertex_color_use_as_albedo = true
 albedo_texture = ExtResource("1_smoke")
 billboard_mode = 3
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
 
 [sub_resource type="QuadMesh" id="Mesh_smoke"]
 material = SubResource("Material_smoke")
@@ -29,6 +31,8 @@ _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.33, 10), 0.0, 0.0, 0, 0, Vecto
 point_count = 3
 
 [node name="ChimneySmoke" type="CPUParticles3D"]
+anim_speed_min = 0.85
+anim_speed_max = 1.0
 cast_shadow = 0
 emitting = false
 amount = 10
