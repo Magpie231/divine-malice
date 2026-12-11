@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/fx/ember_glints.png" id="ember_glints"]
+
+[sub_resource type="StandardMaterial3D" id="MatInrush"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+albedo_texture = ExtResource("ember_glints")
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+proximity_fade_enabled = true
+proximity_fade_distance = 0.25
+
+[sub_resource type="QuadMesh" id="QuadInrush"]
+material = SubResource("MatInrush")
+size = Vector2(0.27, 0.36)
+
+[sub_resource type="Gradient" id="FadeInrush"]
+offsets = PackedFloat32Array(0, 0.12, 0.65, 1)
+colors = PackedColorArray(0.8588, 0.8000, 1.0000, 0, 0.8588, 0.8000, 1.0000, 1, 0.8588, 0.8000, 1.0000, 0.76, 0.8588, 0.8000, 1.0000, 0)
+
+[node name="SoulGulp" type="Node3D"]
+
+[node name="Inrush" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+amount = 21
+lifetime = 0.56
+one_shot = true
+explosiveness = 0.92
+preprocess = 0
+local_coords = false
+mesh = SubResource("QuadInrush")
+emission_shape = 1
+emission_sphere_radius = 1
+direction = Vector3(0, 1, 0)
+spread = 30
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0
+initial_velocity_max = 0
+anim_speed_min = 0.85
+anim_speed_max = 1.0
+scale_amount_min = 0.7
+scale_amount_max = 1.2
+color_ramp = SubResource("FadeInrush")
+radial_accel_min = -7.0
+radial_accel_max = -6.0
+

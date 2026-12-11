@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/fx/soul_faces.png" id="soul_faces"]
+[ext_resource type="Texture2D" path="res://assets/textures/fx/ember_glints.png" id="ember_glints"]
+
+[sub_resource type="StandardMaterial3D" id="MatTornMist"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+albedo_texture = ExtResource("soul_faces")
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+proximity_fade_enabled = true
+proximity_fade_distance = 0.25
+
+[sub_resource type="QuadMesh" id="QuadTornMist"]
+material = SubResource("MatTornMist")
+size = Vector2(0.8, 1.12)
+
+[sub_resource type="Gradient" id="FadeTornMist"]
+offsets = PackedFloat32Array(0, 0.12, 0.65, 1)
+colors = PackedColorArray(0.8588, 0.8000, 1.0000, 0, 0.8588, 0.8000, 1.0000, 1, 0.8588, 0.8000, 1.0000, 0.76, 0.8588, 0.8000, 1.0000, 0)
+
+[sub_resource type="StandardMaterial3D" id="MatLostLight"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+albedo_texture = ExtResource("ember_glints")
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+proximity_fade_enabled = true
+proximity_fade_distance = 0.25
+
+[sub_resource type="QuadMesh" id="QuadLostLight"]
+material = SubResource("MatLostLight")
+size = Vector2(0.16, 0.2)
+
+[sub_resource type="Gradient" id="FadeLostLight"]
+offsets = PackedFloat32Array(0, 0.12, 0.65, 1)
+colors = PackedColorArray(0.7412, 0.6784, 1.0000, 0, 0.7412, 0.6784, 1.0000, 1, 0.7412, 0.6784, 1.0000, 0.76, 0.7412, 0.6784, 1.0000, 0)
+
+[node name="Banish" type="Node3D"]
+
+[node name="TornMist" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+amount = 18
+lifetime = 1.35
+one_shot = true
+explosiveness = 0.92
+preprocess = 0
+local_coords = false
+mesh = SubResource("QuadTornMist")
+emission_shape = 1
+emission_sphere_radius = 0.3
+direction = Vector3(0, 1, 0)
+spread = 150
+gravity = Vector3(0, 0.32, 0)
+initial_velocity_min = 0.8
+initial_velocity_max = 2.8
+anim_speed_min = 0.85
+anim_speed_max = 1.0
+scale_amount_min = 0.7
+scale_amount_max = 1.2
+color_ramp = SubResource("FadeTornMist")
+
+
+[node name="LostLight" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+amount = 11
+lifetime = 1.1
+one_shot = true
+explosiveness = 0.92
+preprocess = 0
+local_coords = false
+mesh = SubResource("QuadLostLight")
+emission_shape = 1
+emission_sphere_radius = 0.25
+direction = Vector3(0, 1, 0)
+spread = 160
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 1
+initial_velocity_max = 2.6
+anim_speed_min = 0.85
+anim_speed_max = 1.0
+scale_amount_min = 0.7
+scale_amount_max = 1.2
+color_ramp = SubResource("FadeLostLight")
+
+

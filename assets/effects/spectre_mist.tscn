@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/fx/soul_faces.png" id="soul_faces"]
+
+[sub_resource type="StandardMaterial3D" id="MatTrailingMist"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+albedo_texture = ExtResource("soul_faces")
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+proximity_fade_enabled = true
+proximity_fade_distance = 0.25
+
+[sub_resource type="QuadMesh" id="QuadTrailingMist"]
+material = SubResource("MatTrailingMist")
+size = Vector2(0.38, 0.55)
+
+[sub_resource type="Gradient" id="FadeTrailingMist"]
+offsets = PackedFloat32Array(0, 0.12, 0.65, 1)
+colors = PackedColorArray(0.6784, 0.6235, 0.8118, 0, 0.6784, 0.6235, 0.8118, 0.42, 0.6784, 0.6235, 0.8118, 0.3192, 0.6784, 0.6235, 0.8118, 0)
+
+[node name="SpectreMist" type="Node3D"]
+
+[node name="TrailingMist" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+amount = 8
+lifetime = 0.85
+one_shot = false
+explosiveness = 0
+preprocess = 0.85
+local_coords = false
+mesh = SubResource("QuadTrailingMist")
+emission_shape = 1
+emission_sphere_radius = 0.14
+direction = Vector3(0, 1, 0)
+spread = 30
+gravity = Vector3(0, 0.08, 0)
+initial_velocity_min = 0.05
+initial_velocity_max = 0.23
+anim_speed_min = 0.85
+anim_speed_max = 1.0
+scale_amount_min = 0.7
+scale_amount_max = 1.2
+color_ramp = SubResource("FadeTrailingMist")
+
+

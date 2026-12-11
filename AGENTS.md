@@ -510,7 +510,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 **Note on day and night:** the sky (its gradient, sun, moon and stars) is drawn by `shaders/sky.gdshader`, and the lighting by the game, so neither needs art beyond WI-34. The houses' lamps, glowing windows and smoke are WI-33. If other buildings (the nursery, the storehouse, the pest house) should light up at night too, propose it here; the same hooks can be added to them.
 
 ### WI-35 · Souls
-- **Status:** open
+- **Status:** done (five soul scenes with painted faces, a world-space trail, inward gulp and circling hoard)
 - **Asked for by Magpie (2026-12-11):** harvesting souls. Every death gives up a soul; the god's temple, altars and idols drag in the ones they reach (design, "Spending people", Souls). Bible colours: souls `#DBCCFF`, lost souls `#9EA3AD`, saved souls the good god's gold `#FFD161`.
 - **Slots** (all Godot scenes, all optional: each has a placeholder in `Effects`):
   - `assets/effects/soul.tscn`: a harvested soul in flight. The most important of the five.
@@ -528,7 +528,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-36 · The Soul Host
-- **Status:** open
+- **Status:** done (summoning ring, banishment, trailing mist and seamless spectre noise)
 - **Asked for by Magpie (2026-12-11):** a soul army. The Soul Host spends banked souls (WI-35) on shades: dead villagers given a body again for four minutes to fight for the god (design, "Miracles", Soul Host; bible log). Bible colours: souls `#DBCCFF`, with the god's red `#F2334D` at the core.
 - **What the game already does:** a shade uses the villager model (WI-06) with the soldier's spear, drawn by `shaders/spectre.gdshader`: see-through and additive, brightest at its silhouette, with bands of light climbing through it and a flicker; pale violet-white with red at the core. The game floats it 0.3 m off the ground and fades it out over its last 15 seconds. No model is needed.
 - **Slots** (all optional; each has a placeholder):
@@ -591,7 +591,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-40 · Hope and despair
-- **Status:** open
+- **Status:** done (six world-space gold motes per hopeful villager)
 - **Asked for by Magpie (2026-12-11):** hope against despair, the design left to Claude (design, "Hope"; bible log). Hope is the good god's lever: blessings, prayer and missionaries raise it, terror and grief crush it, and a good village can't be converted until its hope is broken. Bible colours: hope `#FFD161` (the good god's gold), despair `#E0E0ED`.
 - **What the game already does** (no art needed for these): the land's mood (the terrain shader warms the ground within 55 m of a village's store towards gold with hope and drains it grey with despair, `moods` in `shaders/terrain.gdshader`), the shrine's glow (a gold light the game sets over the shrine's door, as bright as the village's hope), the blessing itself (the blessing effect, WI-21), the despairing's bowed heads (the game tips the model forward, up to about 14°, when despair is above half and they aren't working).
 - **Slot** (optional; it has a placeholder):
@@ -806,7 +806,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Proposals welcome:** a `heap` model it leaves behind, or a one-shot effect for it falling apart (`assets/effects/abomination_collapse.tscn`), or a few variants (different parts sewn on) as `variant_0`… sibling nodes. Say so here and they will be wired in.
 
 ### WI-56 · Fidelity upgrade of the finished art
-- **Status:** open
+- **Status:** in progress ([day and night review frames](docs/art/fidelity_2004/README.md) submitted for approval)
 - **Asked for by Magpie (2026-12-11):** aim the art at the best PC games of 2003 and 2004, "so much improved over what we have right now" (bible, "Fidelity and budgets"; the general specs above). The finished items were made for the earlier, faceted target, so each is rebuilt to the new one at its existing slot. Slots, origins, sizes, node names, hooks and clip names stay exactly as their items specify, so the game picks up each replacement with no code change.
 - **Order of work** (concept frames first, then what the player looks at most; replace each file when it is ready, and note it here):
   1. Concept frames (WI-05): two new frames at the new fidelity in `docs/art/fidelity_2004/`: the village by day from the game's camera, and the hand over it by night. Wait for Magpie's approval before step 3 goes far. If the approved palette or tone should shift with the new detail, say so there.
