@@ -3,7 +3,7 @@ class_name BuildingDefs
 ## work it takes. Construction sites, the build menu and the settlement's
 ## placement checks all read from here. Tuning numbers live in Balance.
 
-enum Kind { HOUSE, FIELD, TEMPLE, ALTAR, BARRACKS, NURSERY, PEST_HOUSE, WELL, IDOL, CAMP, QUARRY, PEN, RANGE, BRAZIER }
+enum Kind { HOUSE, FIELD, TEMPLE, ALTAR, BARRACKS, NURSERY, PEST_HOUSE, WELL, IDOL, CAMP, QUARRY, PEN, RANGE, BRAZIER, GRANARY }
 
 const DEFS := {
 	Kind.HOUSE: {
@@ -119,12 +119,20 @@ const DEFS := {
 		"work": Balance.BRAZIER_BUILD_TIME,
 		"blocks": true,
 	},
+	Kind.GRANARY: {
+		"name": "Granary",
+		"size": Vector2(Granary.SIZE.x, Granary.SIZE.z),
+		"height": Granary.SIZE.y,
+		"cost": {"wood": Balance.GRANARY_WOOD, "stone": Balance.GRANARY_STONE},
+		"work": Balance.GRANARY_BUILD_TIME,
+		"blocks": true,
+	},
 }
 
 ## The order of the build menu.
-const MENU := [Kind.HOUSE, Kind.FIELD, Kind.TEMPLE, Kind.ALTAR, Kind.BARRACKS, Kind.NURSERY, Kind.PEST_HOUSE, Kind.WELL, Kind.IDOL, Kind.CAMP, Kind.QUARRY, Kind.PEN, Kind.RANGE, Kind.BRAZIER]
+const MENU := [Kind.HOUSE, Kind.FIELD, Kind.TEMPLE, Kind.ALTAR, Kind.BARRACKS, Kind.NURSERY, Kind.PEST_HOUSE, Kind.WELL, Kind.IDOL, Kind.CAMP, Kind.QUARRY, Kind.PEN, Kind.RANGE, Kind.BRAZIER, Kind.GRANARY]
 ## The key shown beside each menu entry (actions build_choice_1 and on).
-const MENU_KEYS := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "`", "[", "]", "\\"]
+const MENU_KEYS := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "`", "[", "]", "\\", ";"]
 
 
 static func display_name(kind: Kind) -> String:
@@ -186,6 +194,8 @@ static func make_visual(kind: Kind, whitewashed := false) -> Node3D:
 			return ArcheryRange.make_visual()
 		Kind.BRAZIER:
 			return Brazier.make_visual()
+		Kind.GRANARY:
+			return Granary.make_visual()
 	return null
 
 
@@ -236,6 +246,8 @@ static func is_kind(building: Node, kind: Kind) -> bool:
 			return building is ArcheryRange
 		Kind.BRAZIER:
 			return building is Brazier
+		Kind.GRANARY:
+			return building is Granary
 	return false
 
 
@@ -273,4 +285,6 @@ static func create(kind: Kind, terrain: Terrain) -> Node3D:
 			return ArcheryRange.new()
 		Kind.BRAZIER:
 			return Brazier.new()
+		Kind.GRANARY:
+			return Granary.new()
 	return null

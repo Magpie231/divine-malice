@@ -67,7 +67,7 @@ func trample() -> bool:
 func yield_factor() -> float:
 	var blight := 1.0 - (Corruption.current.at(global_position) * Balance.CORRUPT_FIELD_CUT if Corruption.current else 0.0)
 	var barren := Balance.CURSE_BARREN_YIELD if Curse.of(self, Curse.Kind.BARREN) else 1.0
-	return _weather_yield() * blight * barren
+	return _weather_yield() * blight * barren * Granary.yield_for(self)
 
 
 ## The weather's part of the harvest: frost, drought and rain.

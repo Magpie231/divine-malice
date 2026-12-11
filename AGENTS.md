@@ -758,5 +758,13 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Hooks:** if the scene holds a `MeshInstance3D` named `Ring` with a `ShaderMaterial` that has an `active` parameter (0 to 1), the game sets it: 1 over something the hand can grab and while it holds something. If it holds a `CPUParticles3D` named `Sparks`, the game doubles its `speed_scale` at full `active`. Use `local_coords` off, so sparks trail as the hand moves.
 - **Budget:** one at a time, under about 40 particles, no lights. It must work on the Compatibility renderer.
 
+### WI-53 · Granary
+- **Status:** open
+- **Asked for by Magpie (2026-12-11):** a granary to increase crop yields (design, "Economy and city-building", The granary; bible log). Fields of the village within 40 m of one yield 1.4 times as much. It has a procedural placeholder (`Granary.make_visual`).
+- **Slot:** `assets/models/buildings/granary.glb`
+- **What:** two (or three) round clay grain bins raised about 0.8 m off the ground on squat stone legs or a basalt platform, out of reach of rats and damp, each under a pointed reed roof, with a small hatch high on the bin and a notched-log ladder up to it, and a little spilled grain and a basket at the foot. The village's red clay with whitewashed bands or handprints, reed, bark posts. From the high camera it must read as a granary, not a house: the round bins and pointed roofs carry it.
+- **Spec:** footprint 6 × 6 m, origin at ground level in the centre, facing −Z, about 5.2 m to the top of the tallest roof. The collision is a 5.4 × 5.2 × 5.4 m box. Keep the roofs under a node named `roof` (they can fall in, WI-45). It burns and breaks: standard PBR materials only.
+- **Budget:** see the bible (small building row).
+
 ### Coming later (not ready yet)
 Further miracle effects and the rest of the interface art (menus, panels, the end screen). Each gets a work item with a slot and specs once its system exists in code.

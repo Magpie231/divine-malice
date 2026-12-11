@@ -45,6 +45,7 @@ const DEFAULT_KEYS := {
 	"build_choice_12": [KEY_BRACKETLEFT],
 	"build_choice_13": [KEY_BRACKETRIGHT],
 	"build_choice_14": [KEY_BACKSLASH],
+	"build_choice_15": [KEY_SEMICOLON],
 	"miracle_1": [KEY_1],
 	"miracle_2": [KEY_2],
 	"miracle_3": [KEY_3],

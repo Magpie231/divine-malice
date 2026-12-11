@@ -663,6 +663,13 @@ const TORCH_MELEE := 0.5
 const TORCH_NEWS_GAP := 25.0
 ## Seconds between feed lines about recruits taking up their arms.
 const ARMED_NEWS_GAP := 20.0
+## The granary (Magpie's call): fields of its village within GRANARY_REACH
+## metres of one yield GRANARY_YIELD times as much (several don't stack).
+const GRANARY_WOOD := 60
+const GRANARY_STONE := 40
+const GRANARY_BUILD_TIME := 14.0
+const GRANARY_REACH := 40.0
+const GRANARY_YIELD := 1.4
 const RANGE_WOOD := 90
 const RANGE_STONE := 30
 const RANGE_BUILD_TIME := 24.0
@@ -783,7 +790,7 @@ const LIGHTNING_STRUCTURE_DAMAGE := 0.15
 const MAX_DEBRIS := 220
 const DEBRIS_LIFETIME := 30.0
 ## Toughness of each building, relative to a house.
-const TOUGHNESS := {"house": 1.0, "nursery": 1.1, "pest_house": 0.8, "barracks": 1.6, "storehouse": 2.0, "altar": 3.0, "temple": 4.0, "well": 1.5, "idol": 2.0, "camp": 0.9, "quarry": 3.0, "range": 1.0, "brazier": 2.0}
+const TOUGHNESS := {"house": 1.0, "nursery": 1.1, "pest_house": 0.8, "barracks": 1.6, "storehouse": 2.0, "altar": 3.0, "temple": 4.0, "well": 1.5, "idol": 2.0, "camp": 0.9, "quarry": 3.0, "range": 1.0, "brazier": 2.0, "granary": 1.2}
 ## Mending: integrity restored per second of a builder's work, and the wood
 ## each tenth of a building's integrity costs.
 const REPAIR_RATE := 0.04
