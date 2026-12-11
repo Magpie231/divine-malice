@@ -12,6 +12,14 @@ const GOOD_HAND := "res://assets/models/hand/good_hand.glb"
 ## blade texture whose alpha cuts the blades.
 const GRASS_TUFT := "res://assets/models/props/grass_tuft.glb"
 const GRASS_BLADES := "res://assets/textures/terrain/grass_blades.png"
+## Ground clutter (WI-62): wildflowers in the lush grass and pebbles on
+## stony ground, scattered with the grass.
+const FLOWER_TUFT := "res://assets/models/props/flower_tuft.glb"
+const PEBBLES := "res://assets/models/props/pebbles.glb"
+## The sea (WI-62): a tiling normal map of small ripples and a greyscale
+## foam pattern.
+const WATER_RIPPLES := "res://assets/textures/water/water_normal.png"
+const WATER_FOAM := "res://assets/textures/water/foam.png"
 const TREE_PINE := "res://assets/models/props/tree_pine.glb"
 const TREE_BROADLEAF := "res://assets/models/props/tree_broadleaf.glb"
 const BOULDER := "res://assets/models/props/boulder_%d.glb"

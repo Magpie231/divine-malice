@@ -96,8 +96,11 @@ Budgets are targets, not hard limits. Go over them when it visibly improves some
 | Grass | `#4D5229` to `#666130` | Olive, dulled to match the storm-lit style frames |
 | Sand | `#B8A680` | |
 | Rock | `#666166` to `#807A7A` | Steep slopes and peaks |
-| Shallow sea | `#2E7A80` | Dark teal |
+| Shallow sea | `#2E7A80` | Dark teal; clear turquoise `#298080` over the sand |
+| Mid sea | `#124557` | Sea-green between the shallows and the deep |
 | Deep sea | `#0D2138` | |
+| Surf and whitecaps | `#EDF5F2` | Foam lapping at the shore in bands, and on the crests in a wind |
+| Wet sand | the sand at 60% | Darker and glossy where the surf runs up |
 | Hand skin | `#765F80` | Grey-violet |
 | Claws | `#380A12` | Dried-blood dark |
 | Selection ring | `#F2334D` | The god's red |
@@ -120,6 +123,8 @@ Budgets are targets, not hard limits. Go over them when it visibly improves some
 | Avatar | `#121012` with veins of `#F2334D` | The god's body: black stone split into plates by glowing cracks of the god's red, a cold rim of souls (`#DBCCFF`) at its edges, burning white-gold where it comes apart |
 | Bear | fur `#3B291C`, muzzle `#6B5238`, claws `#D9CCB3` | A heavy, dark-brown bear with a paler muzzle and pale claws; its cave is grey rock `#5C544F` round a black mouth `#080608`, old bones in front |
 | Sea life | whale `#3B4252`, dolphin `#7A8596`, bellies `#C7CCD1` | Slate whales and grey dolphins with pale bellies; the spout and splashes are white sea spray |
+| Wildflowers | ochre `#D9A633`, chalk `#E8E3D1`, indigo `#6B5BA6`, coral `#D9594C` | Small heads on thin stalks, in drifts of one colour through the lush grass; never a carpet |
+| Pebbles | `#5C5A55` to `#857F78` | Grey island stone, scattered on stony ground, paths and bare earth |
 | Birds | `#1F1A1F` | Dark birds, nearly black, with greyer wing tips: specks wheeling over the island from the god's height |
 | Abomination | `#8A7A78`, patches `#61545C`, stitching `#290F12` | Sewn-together dead flesh: a bloodless grey-violet, darker patches where the parts don't match, black thread; a bleached goat skull (`#DBD1B3`) for a head and a black goat's coat on the borrowed limbs |
 | Mortician | `#5C6654` | The mortician's wrap: a stained, bloodless grey-green |
@@ -292,3 +297,4 @@ Corruption uses purple-black scorch and mauve ash. Provisional values (2026-12-1
 - **2026-12-11:** Good gods build like you (roadmap step 50). Their camps, fishing huts, quarries, ranges and watchtowers use the same models as yours for now, so no new art is needed. A whitewashed set for the good village, with gold in place of the god's red on the watchtower's pennant, is a proposal for Sol/Astra (WI-57).
 - **2026-12-11:** Wildlife (roadmap step 51; designed by Claude). Bears are heavy and dark, with pale muzzles and claws, living in grey rock caves with old bones at the mouth: dangerous, and funny when the god sets one down where it isn't wanted. The feed is dry about it. Whales and dolphins are slate and grey with pale bellies, shown from the god's height by their backs, their leaps, their spouts and their splashes. Birds are dark specks that wheel, settle and scatter. None of it is cute and none of it is gory: a bear's kill is a death in the feed, not a scene.
 - **2026-12-11:** Livelier villagers (roadmap step 52; designed by Claude). The idle drum on hand drums and tell stories to a ring of listeners, children play chase, and now and then someone walks off to look at the view. It is the one warm thing about the village, and it should look it: shabby, cheerful, unimpressive, the people making their own small fun under the god's eye. Their sounds are dry and small (a hand drum, an invented-language story, giggles, a few laughs). The feed reports it flatly: the god doesn't care, and the jokes are on the people, never cruel to them.
+- **2026-12-11:** The graphics pass, continued (roadmap step 53; designed by Claude). The sea is now clear turquoise over the sand, sea-green, then slate in the deep, with a swell that runs with the wind, ripples scrolling over it, surf lapping at the shore in moving bands of foam, whitecaps in a wind, and a darker, rougher sea under storm clouds; the sand is dark and glossy where the surf reaches, and the sun's light ripples over the sea bed in the shallows. The ground gets clutter: wildflowers in drifts of one colour through the lush grass, pebbles on stony ground and paths. Dawn and dusk are warmer: softer, longer shadows, a warm ambient, and a haze that glows towards a low sun. Everything keeps the approved frames' palette and storm-lit grade.

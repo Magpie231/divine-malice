@@ -67,3 +67,26 @@ func test_thinner_grass_for_slow_machines() -> void:
 	grass.regrow(Rect2(-64, -64, 128, 128))
 	grass.build_all()
 	check(grass.tuft_count() == 0 and full > 0, "with the grass turned off, none is drawn")
+
+
+func test_wildflowers_and_pebbles_dot_the_ground() -> void:
+	var w := _world()
+	var grass: Grass = w.grass
+	var settlement: Settlement = w.settlement
+	await tree.process_frame
+	grass.build_all()
+	var land := grass.clutter_in(Rect2(-10, -64, 74, 128))
+	check(land.flowers > 20, "wildflowers in the grass (%d)" % land.flowers)
+	check(land.pebbles > 20, "pebbles about (%d)" % land.pebbles)
+	var sea := grass.clutter_in(Rect2(-64, -64, 44, 128))
+	check(sea.flowers == 0 and sea.pebbles == 0, "none in the sea (%d flowers, %d pebbles)" % [sea.flowers, sea.pebbles])
+	check(grass.clutter_in(Rect2(-20, -64, 10, 128)).flowers == 0, "and no flowers on the beach")
+	settlement.build_house(Vector3(20, 5, 20))
+	await tree.process_frame
+	grass.build_all()
+	var under := grass.clutter_in(Rect2(17.5, 17.5, 5, 4))
+	check(under.flowers == 0 and under.pebbles == 0, "nothing under a house")
+	grass.set_density(0.0)
+	grass.build_all()
+	var none := grass.clutter_in(Rect2(-64, -64, 128, 128))
+	check(none.flowers == 0 and none.pebbles == 0, "and none at all with the grass turned off")
