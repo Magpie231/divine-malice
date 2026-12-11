@@ -14,7 +14,7 @@ const NAMES: Array[StringName] = [
 	&"chop", &"quarry", &"dig", &"hammer", &"beat", &"deliver",
 	&"place", &"built", &"collapse", &"birth", &"crumble", &"splash",
 	&"fireball", &"explosion", &"thunder", &"cast", &"no_belief",
-	&"sacrifice", &"raise", &"blessing", &"miasma", &"freeze", &"soul", &"summon", &"banish",
+	&"sacrifice", &"raise", &"blessing", &"miasma", &"freeze", &"soul", &"summon", &"banish", &"quake", &"fissure",
 	&"strike", &"good_horn", &"war_drum",
 	&"click", &"message",
 	&"fire_loop", &"rain_loop", &"wind_loop", &"sea_loop", &"creak_loop",
@@ -198,6 +198,24 @@ static func make(sound: StringName) -> AudioStreamWAV:
 			b = _buf(1.1)
 			_band(b, rng, 0.0, 1.0, 0.3, 2.5, 900.0, 4200.0)
 			_tone(b, 0.0, 0.9, 520.0, 180.0, 0.12, 2.5, "sine", 0.1, 3.0)
+		&"quake":
+			# The ground shaking: a long, deep, uneven rumble with stones
+			# cracking and clattering in it.
+			b = _buf(5.0)
+			_band(b, rng, 0.0, 4.9, 0.5, 0.4, 30.0, 180.0, true)
+			_tone(b, 0.0, 4.8, 34.0, 28.0, 0.4, 0.6, "tri", 0.2, 2.0)
+			for k: int in 22:
+				var at := rng.randf_range(0.1, 4.4)
+				_click(b, rng, at, rng.randf_range(0.15, 0.45), 2500.0)
+				_tone(b, at, 0.12, rng.randf_range(90.0, 220.0), 60.0, 0.2, 25.0)
+		&"fissure":
+			# The ground tearing open: a long splintering crack and a groan.
+			b = _buf(1.6)
+			for k: int in 16:
+				var at := k * 0.07 + rng.randf_range(0.0, 0.03)
+				_click(b, rng, at, 0.6 * (1.0 - k / 20.0), 4000.0)
+			_band(b, rng, 0.0, 1.4, 0.4, 2.0, 200.0, 1800.0)
+			_tone(b, 0.2, 1.3, 70.0, 45.0, 0.4, 2.0, "tri", 0.1)
 		&"blessing":
 			# Saccharine.
 			b = _buf(1.5)

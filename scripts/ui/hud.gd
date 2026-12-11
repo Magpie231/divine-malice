@@ -10,12 +10,13 @@ Right mouse: select a follower · drag a box to select many (Shift adds)
   Right-click the temple for worshippers (belief), an altar for celebrants, the barracks for soldiers
   Ctrl+F1 … F8: remember the selection as a group · F1 … F8: select it again (twice: fly there)
 B: build menu (then 1, 2 … to choose, R to rotate, left click to plan it)
-1 to 9, 0, `, [, ] and \\: miracles; left click to cast (right click or Esc puts it away)
+1 to 9, 0, `, [, ], \\ and ;: miracles; left click to cast (right click or Esc puts it away)
   Great miracles (Hellfire, Open the Graves, Bloodlust) also need 6 celebrants
   kneeling at an altar: right-click an altar to send them
   Pestilence reaches anywhere: beyond your influence it costs twice as much
   Fog hides your cruelty (less fear, less awe); a Cold Snap freezes the island
   The Soul Host spends banked souls (5 a shade) on shades that fight for you
+  Earthquake: drag across the land where it should split (belief and 12 souls)
 Souls: the dead near your temple, altars and idols are yours to bank
 Set a follower down on an altar to sacrifice them for belief
 Grab a good villager where your influence reaches, set them down in it: they are yours

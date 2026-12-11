@@ -95,6 +95,17 @@ Things the player can see the village doing without being told.
   - Everyone near a shade is frightened of it, a little every two and a half seconds within 9 m, the god's own people too, and a good village that sees it on your land is awed.
   - Nothing comes back: an undone shade blows away in a puff of cold mist, leaving no body and no soul.
   - Shades aren't men or women: the rule that armies are men only is about the living (Magpie's call on armies stands).
+- **Earthquake (great miracle: 45 belief and 12 banked souls)** (Magpie's call, designed by Claude): drag across the land where it should split, as with the wind. The fault runs from where the drag began, 14 to 60 m long whatever the drag (only its start needs to be inside your influence).
+  - **The shaking:** nine seconds of it, a sudden onset and a slow dying away, then two aftershocks at four tenths of the strength, 14 and 23 seconds in. The view shakes with it (less the further the camera looks from it), and a deep rumble covers the island. Everything within 30 m of the fault is jolted every three quarters of a second, harder the nearer it is:
+    - people take fear and are thrown off their feet now and then (harmlessly: they tumble and get up);
+    - buildings crack near their footings (up to 9% of their strength a jolt at the fault, divided by their toughness), so a house beside the fault ends badly holed and one 20 m off a little cracked;
+    - trees topple out of the ground and fall over (woodcutters will thank you);
+    - boulders and rubble are tossed about.
+  - **The tear:** a fissure tears along the fault from where the drag began at 9 m/s, with a splintering crack, dust and clods of red earth bursting out of it every 5 m. It is drawn over the ground as a ragged crack about 2.6 m across, torn red earth at the lips, black below, and the god's red breathing far down in it. As it passes, the land along it sinks 1.6 m into a trench and heaves up 0.9 m 6 m to one side, so the fault leaves a scarp. The ground along it rots.
+  - **What it takes:** a building standing on the line as it tears comes down whole. Anyone standing on the line falls in ("The ground opened under Kofi and closed its mouth."); their souls come out as anyone's do.
+  - Everyone who sees it is frightened as by a great miracle (up to 0.45 within 75 m), a good village inside your influence is awed, and the music turns to dread.
+  - The fissure stays open for ten minutes, then closes over half a minute. Fissures are saved.
+  - Its purpose: a great miracle that hurts buildings more than people, for breaking a rival's village or clearing a forest; it doesn't burn, so rain can't save anyone from it.
 - **Pestilence (35):** releases a miasma over the hand (see Plague and undeath). The only miracle that reaches beyond your influence, for 70 out there.
 - **Raise the Dead (30):** every body within 15 m of the hand gets up again as an undead labourer. Burned bodies, children and the already-decayed stay down. Graves less than three minutes old break open too: their occupants climb out undead, but with half the usual time before they fall apart, so a body is worth more raised before the diggers reach it. With no bodies or fresh graves in reach it can't be cast.
 
@@ -166,7 +177,7 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - **The land** is a heightmap with one height every 2 m. `LandShaper.shape(center, radius, rise, seconds)` raises the ground in a smooth dome (or lowers it into a bowl, with a negative rise) and spreads it over the given seconds, moving the land ten times a second. It never digs below the sea floor; ground lowered below sea level is simply sea. Shapes narrower than a few metres come out blunt.
 - **Everything follows it:** the drawn ground (a few chunks redrawn a frame), the collider (moved in place, so nothing resting on it falls through), the paths (walkable land, slopes and new sea), the shore and the water's view of the sea bed. People, corpses, trees, saplings and graves ride the ground; boulders and rubble wake and settle on it, lifted rather than swallowed; fields are laid over the new ground.
 - **Buildings** rise and sink with the ground under them. Where it twists their footings (one corner rising more than another), the walls crack near the base each time it has twisted another 15 cm, for 80% of their integrity per metre of twist; an even swell carries a house up unharmed. A building whose ground sinks half a metre below the sea goes under.
-- **Uses so far:** Hellfire's stones dent craters. Shapings under way are saved and carry on after a load.
+- **Uses so far:** Hellfire's stones dent craters; the Earthquake sinks a trench along its fault and heaves up a scarp beside it. Shapings under way are saved and carry on after a load.
 
 ### Buildings that break
 - **Every building has a structure** (`Structure`): integrity from 1 (sound) down to 0, the holes knocked in it, how much of it fire has eaten and how charred it is.
@@ -279,11 +290,11 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - WASD or arrow keys pan. Q/E rotate. Home returns home.
 
 **Miracles**
-- The miracle bar sits at the bottom centre. 1 to 9, 0 and ` (the key left of 1) take up Fireball, Lightning, Rain, Storm, Wind, Heatwave, Pestilence, Raise the Dead, Hellfire, Open the Graves and Bloodlust, then [ and ] Fog and Cold Snap, and \ the Soul Host; the bar shows each key, and shrinks its text to fit a narrow window; pressing the same key again puts it away, as do right-click and Esc. While a miracle is in hand the hand glows its colour and the influence edge is shown.
+- The miracle bar sits at the bottom centre. 1 to 9, 0 and ` (the key left of 1) take up Fireball, Lightning, Rain, Storm, Wind, Heatwave, Pestilence, Raise the Dead, Hellfire, Open the Graves and Bloodlust, then [ and ] Fog and Cold Snap, \ the Soul Host and ; the Earthquake; the bar shows each key, and shrinks its text to fit a narrow window; pressing the same key again puts it away, as do right-click and Esc. While a miracle is in hand the hand glows its colour and the influence edge is shown.
 - Fireball: left-click to make one in the hand, then throw it (or let go to drop it).
 - Lightning: left-click to strike under the hand; hold to keep striking.
 - Rain, Storm, Heatwave, Pestilence, Raise the Dead and the great miracles: left-click to cast where the hand is (Pestilence anywhere on the island). A great miracle's bar entry is dimmed until a ring of six celebrants kneels at an altar, and the Soul Host's until five souls are banked.
-- Wind: hold the left button and drag across the land the way the wind should blow; an arrow shows it.
+- Wind and the Earthquake: hold the left button and drag across the land, the way the wind should blow or where the land should split; an arrow shows it.
 - The build menu's number keys take priority while it is open.
 
 **Game**
@@ -332,6 +343,7 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - [x] **27. More music moods.** Night, dread (great miracles and the turning sky), plague, the rival's own tune and the menu, with placeholders and WI-27 slots.
 - [x] **28. Souls.** The dead give up their souls; the temple, altars and idols drag in those they reach as wisps, and the village banks them as a second currency, shown as a hoard of souls wheeling over the temple.
 - [x] **29. The Soul Host.** A miracle paid in banked souls: up to eight shades, named for the dead, that fight as soldiers, take two blows to undo, frighten everyone near them and fade after four minutes.
+- [x] **30. Earthquake.** A great miracle paid in belief and souls: drag the fault, and the land shakes (with the view), tears open in a glowing fissure, sinks along it and heaves up beside it, cracking or felling buildings, toppling trees and swallowing whoever stood on the line.
 
 **Known gaps**
 - Buildings break and burn away as a whole: there are no separate walls and roofs to fall in, and nothing inside a house to see through a hole but darkness.

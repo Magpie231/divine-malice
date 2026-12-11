@@ -883,3 +883,57 @@ const SPECTRE_DREAD := 0.04
 const SPECTRE_DREAD_EVERY := 2.5
 const SPECTRE_DREAD_RADIUS := 9.0
 const SPECTRE_HOVER := 0.3
+
+
+# --- The earthquake ---------------------------------------------------------
+## The Earthquake costs QUAKE_COST belief and QUAKE_SOULS banked souls. The
+## god drags the fault: QUAKE_MIN_LENGTH to QUAKE_MAX_LENGTH metres.
+const QUAKE_COST := 45.0
+const QUAKE_SOULS := 12
+const QUAKE_MIN_LENGTH := 14.0
+const QUAKE_MAX_LENGTH := 60.0
+## The main shock lasts QUAKE_TIME seconds; QUAKE_AFTERSHOCKS follow at
+## QUAKE_AFTERSHOCK of its strength. Every QUAKE_JOLT_EVERY seconds of
+## shaking, everything within QUAKE_REACH metres of the fault is jolted,
+## harder the nearer it is: people take QUAKE_FEAR fear and may be thrown
+## off their feet (QUAKE_TOPPLE_PEOPLE), buildings crack for up to
+## QUAKE_JOLT_DAMAGE, and trees may topple (QUAKE_TOPPLE_TREES).
+const QUAKE_TIME := 9.0
+const QUAKE_AFTERSHOCKS := 2
+const QUAKE_AFTERSHOCK := 0.4
+const QUAKE_JOLT_EVERY := 0.75
+const QUAKE_REACH := 30.0
+const QUAKE_FEAR := 0.06
+const QUAKE_TOPPLE_PEOPLE := 0.18
+const QUAKE_JOLT_DAMAGE := 0.09
+const QUAKE_TOPPLE_TREES := 0.08
+## The tear runs along the fault at QUAKE_TEAR_SPEED m/s. Every
+## QUAKE_SHAPE_STEP metres the land sinks QUAKE_TRENCH_DEPTH into a trench
+## QUAKE_TRENCH_RADIUS wide and heaves up QUAKE_UPLIFT, QUAKE_UPLIFT_OFFSET
+## to one side (QUAKE_UPLIFT_RADIUS wide), over QUAKE_LAND_TIME seconds,
+## and rots (QUAKE_ROT within QUAKE_ROT_RADIUS). Dust bursts every
+## QUAKE_DUST_STEP metres. A building within QUAKE_SPLIT_WIDTH of the line
+## (plus half its size) comes down; anyone within QUAKE_SWALLOW_WIDTH falls in.
+const QUAKE_TEAR_SPEED := 9.0
+const QUAKE_SHAPE_STEP := 4.0
+const QUAKE_TRENCH_RADIUS := 4.0
+const QUAKE_TRENCH_DEPTH := 1.6
+const QUAKE_UPLIFT_OFFSET := 6.0
+const QUAKE_UPLIFT_RADIUS := 6.0
+const QUAKE_UPLIFT := 0.9
+const QUAKE_LAND_TIME := 2.5
+const QUAKE_ROT := 0.5
+const QUAKE_ROT_RADIUS := 4.0
+const QUAKE_DUST_STEP := 5.0
+const QUAKE_SPLIT_WIDTH := 1.5
+const QUAKE_SWALLOW_WIDTH := 1.1
+## The fissure is QUAKE_FISSURE_WIDTH metres across at its widest, stays
+## open QUAKE_FISSURE_LIFETIME seconds and closes over the last
+## QUAKE_FISSURE_CLOSE.
+const QUAKE_FISSURE_WIDTH := 2.6
+const QUAKE_FISSURE_LIFETIME := 600.0
+const QUAKE_FISSURE_CLOSE := 30.0
+## The view shakes by up to SHAKE_METRES, less the further the camera looks
+## from the quake (nothing beyond SHAKE_REACH).
+const SHAKE_METRES := 0.9
+const SHAKE_REACH := 220.0

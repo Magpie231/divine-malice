@@ -11,6 +11,10 @@ signal terror(point: Vector3, amount: float, radius: float, signed: bool)
 ## The god is doing something vast and terrible (a great miracle, the sky
 ## turning): the music turns to dread for at least [param seconds].
 signal dread(seconds: float)
+## The ground shakes at [param point] with [param strength] (1 is a great
+## earthquake at its heart) for [param seconds]: the camera shakes with it,
+## less the further it looks from there.
+signal shake(point: Vector3, strength: float, seconds: float)
 
 
 func say(text: String) -> void:
@@ -23,3 +27,7 @@ func terrify(point: Vector3, amount: float, radius: float, signed := false) -> v
 
 func feel_dread(seconds: float) -> void:
 	dread.emit(seconds)
+
+
+func shake_ground(point: Vector3, strength: float, seconds: float) -> void:
+	shake.emit(point, strength, seconds)

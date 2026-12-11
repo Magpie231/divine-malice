@@ -11,6 +11,10 @@ const DEATHS := {
 		"%s has gone for a swim. Permanently.",
 		"%s could not swim. Now we know.",
 	],
+	"swallowed": [
+		"The ground opened under %s and closed its mouth.",
+		"%s fell into the earth. The earth did not give them back.",
+	],
 	"crushed": [
 		"%s was flattened. The others pretend not to notice.",
 		"%s has been rearranged by a falling object.",
@@ -304,6 +308,16 @@ static func blown_over(villager_name: String) -> String:
 
 static func crops_failed() -> String:
 	return "The crops are failing in the drought. The farmers are watering them with their tears, which is not enough."
+
+
+static func quake_needs_drag() -> String:
+	return "Drag across the land where it should split."
+
+
+static func earthquake(swallowed: int) -> String:
+	if swallowed > 0:
+		return "The ground has split open, and swallowed %d. Everyone is praying very hard, mostly about the ground." % swallowed
+	return "The ground has split open. Everyone is praying very hard, mostly about the ground."
 
 
 static func wind_needs_drag() -> String:

@@ -122,7 +122,7 @@ func select(index: int) -> void:
 		MiracleDefs.Cast.AIMED:
 			verb = "strike (hold to keep striking; free under a storm cloud)"
 		MiracleDefs.Cast.DRAG:
-			verb = "drag across the land the way the wind should blow"
+			verb = "drag across the land where it should split" if kind == MiracleDefs.Kind.EARTHQUAKE else "drag across the land the way the wind should blow"
 		_:
 			verb = "cast it here"
 	_hint.text = "%s   ·   Left click: %s   ·   Right click / Esc: put it away" % [MiracleDefs.display_name(kind), verb]
@@ -204,8 +204,8 @@ func cast(point: Vector3) -> Variant:
 		Sound.play(&"no_belief")
 		return null
 	var kind: MiracleDefs.Kind = MiracleDefs.BAR[selected]
-	if kind == MiracleDefs.Kind.WIND:
-		return null  # Wind needs a direction: see cast_wind.
+	if MiracleDefs.cast_style(kind) == MiracleDefs.Cast.DRAG:
+		return null  # Wind and earthquakes need a direction: see cast_drag.
 	settlement.spend_belief(cost_at(point))
 	match kind:
 		MiracleDefs.Kind.FIREBALL:
@@ -274,6 +274,34 @@ func _consume_ring(kind: MiracleDefs.Kind) -> void:
 	Events.feel_dread(Balance.MUSIC_DREAD_GREAT)
 
 
+## Casts the selected drag miracle from [param from] to [param to]: a
+## wind, or an earthquake's fault. Returns whether it worked.
+func cast_drag(from: Vector3, to: Vector3) -> bool:
+	if selected >= 0 and MiracleDefs.BAR[selected] == MiracleDefs.Kind.EARTHQUAKE:
+		return cast_quake(from, to) != null
+	return cast_wind(from, to)
+
+
+## Splits the land along the drag from [param from] to [param to]. Returns
+## the earthquake, or null if it couldn't be cast.
+func cast_quake(from: Vector3, to: Vector3) -> Earthquake:
+	var reason := check(from)
+	if reason != "":
+		Events.say(reason)
+		Sound.play(&"no_belief")
+		return null
+	if Vector2(to.x - from.x, to.z - from.z).length() < 3.0:
+		Events.say(Quips.quake_needs_drag())
+		return null
+	settlement.spend_belief(cost_at(from))
+	settlement.spend_souls(MiracleDefs.harvest(MiracleDefs.Kind.EARTHQUAKE))
+	_refresh_bar()
+	var quake := Earthquake.create(from, to, settlement.terrain, _rng.randi())
+	_world().add_child(quake)
+	quake.tree_exiting.connect(func() -> void: Events.say(Quips.earthquake(quake._swallowed.size())))
+	return quake
+
+
 ## Summons a wind blowing from [param from] towards [param to]: the longer
 ## the drag, the stronger the wind. Returns whether it worked.
 func cast_wind(from: Vector3, to: Vector3) -> bool:
@@ -331,7 +359,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _dragging:
 			_dragging = false
 			_arrow.visible = false
-			cast_wind(_drag_from, god_hand.pointer if god_hand else _drag_from)
+			cast_drag(_drag_from, god_hand.pointer if god_hand else _drag_from)
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_released("hand_command") and _took_command:
@@ -383,7 +411,7 @@ func _on_bar_input(event: InputEvent, k: int) -> void:
 
 
 ## Keys whose names read badly on the bar, as the player sees them.
-const KEY_NAMES := {KEY_QUOTELEFT: "`", KEY_BRACKETLEFT: "[", KEY_BRACKETRIGHT: "]", KEY_BACKSLASH: "\\"}
+const KEY_NAMES := {KEY_QUOTELEFT: "`", KEY_BRACKETLEFT: "[", KEY_BRACKETRIGHT: "]", KEY_BACKSLASH: "\\", KEY_SEMICOLON: ";"}
 
 
 ## The key that takes up miracle [param k] on the bar, as the player sees it.
@@ -418,8 +446,10 @@ func _refresh_bar() -> void:
 		var harvest := MiracleDefs.harvest(kind)
 		if souls > 0:
 			text = "%s  %s  (%d + %d)" % [key, MiracleDefs.display_name(kind), roundi(cost), souls]
-		elif harvest > 0:
+		elif harvest > 0 and MiracleDefs.harvest_each(kind):
 			text = "%s  %s  (%d, %d souls each)" % [key, MiracleDefs.display_name(kind), roundi(cost), harvest]
+		elif harvest > 0:
+			text = "%s  %s  (%d + %d souls)" % [key, MiracleDefs.display_name(kind), roundi(cost), harvest]
 		label.text = "[ %s ]" % text if k == selected else text
 		var color := MiracleDefs.color(kind) if k == selected else TEXT_COLOR
 		var banked := settlement.souls if settlement else 0

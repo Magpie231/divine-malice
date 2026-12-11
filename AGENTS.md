@@ -256,7 +256,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-26 · Sound effects
-- **Status:** done (41 mastered Ogg Vorbis cues, including five seamless loops); nine new rows open (`crumble`, `splash`, `wail`, `freeze`, `night_loop`, `sky_loop`, `soul`, `summon`, `banish`, still synthesised placeholders)
+- **Status:** done (41 mastered Ogg Vorbis cues, including five seamless loops); eleven new rows open (`crumble`, `splash`, `wail`, `freeze`, `night_loop`, `sky_loop`, `soul`, `summon`, `banish`, `quake`, `fissure`, still synthesised placeholders)
 - **Slots:** `assets/audio/sfx/<name>.ogg` (or `.wav`), one file per name below. Every slot already has a synthesised placeholder, so they can be replaced one at a time, in any order.
 - **Direction:** follow the bible's "Sound" section: small, dry, handmade sounds for the mortals; enormous and slightly ridiculous for the god; real screams when villagers burn or fall; saccharine for the good god; wooden tines for the interface.
 - **Format:** Ogg Vorbis (quality 5 or better) or 16-bit WAV, mono, 44.1 or 48 kHz. Peaks at −1 dBFS at most. Trim silence at the start so sounds land on cue. Loops (`_loop`) must loop seamlessly with no click at the seam. One-shots don't loop.
@@ -294,6 +294,8 @@ Each item below has a slot path: when the file appears at that path, the game us
 | `soul` | about 0.9 s | A harvested soul swallowed by the temple, an altar or an idol: a breathy, whispering rush that ends in a soft, hollow gulp. Uncanny and a little greedy. Played every time a soul arrives, so it must not tire. **Open.** |
 | `summon` | about 2.4 s | The Soul Host called up: a deep thud, then hollow voices moaning upward out of the ground, swelling and ending in a thin shriek. The village's dead, back and unhappy about it. **Open.** |
 | `banish` | about 1.1 s | A shade coming apart: a long, cold sigh blown away into nothing. **Open.** |
+| `quake` | about 5 s | An earthquake: a long, deep, uneven rumble with the land groaning and stones cracking and clattering in it, heard over the whole island (also played quieter for each aftershock). Keep the low end: it should be felt as much as heard. **Open.** |
+| `fissure` | about 1.6 s | The ground tearing open along the fault: a long splintering crack running away from the listener, and a deep groan. **Open.** |
 | `birth` | 0.6 s | A child arriving: a small pop and a bright tine. |
 | `fireball` | 0.7 s | A fireball igniting in the hand: a rising, roaring whoosh. |
 | `explosion` | 2.0 s | A fireball bursting: a heavy boom with a long tail. |
@@ -498,6 +500,17 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **The noise (`spectre_noise.png`):** optional, 256 × 256 greyscale, tiling, soft wisps and streaks. The shader scrolls it up through the body to break up the glow (`has_noise`). Mid-grey on average.
 - **Proposals welcome:** if a shade should look more unlike a living villager (torn edges, a hollow face, no feet), propose a `spectre` clip or mesh for the villager model here, or a separate `assets/models/villagers/shade.glb` with the same rig and clips.
 - **Everything must work on the Compatibility renderer.**
+
+### WI-37 · Earthquake
+- **Status:** open
+- **Asked for by Magpie (2026-12-11):** an earthquake great miracle with bespoke animation, effects and shaders, the design left to Claude (design, "Miracles", Earthquake; bible log). The god drags across the land; the ground shakes, tears open in a glowing fissure along the drag, sinks along it and heaves up beside it.
+- **What the game already does** (no art needed for these): the camera shake, the land sinking and heaving (the terrain), the crack itself (`shaders/fissure.gdshader` on a ragged strip the game lays over the ground, torn red earth at its lips, black below, the god's red breathing far down), toppling trees, cracked and fallen buildings (the building damage shader and rubble), the rot along the fault (the terrain's corruption).
+- **Slots** (both optional; each has a placeholder):
+  - `assets/effects/quake_dust.tscn`: the burst where the ground tears.
+  - `assets/textures/fx/fissure_earth.png`: the crack's lips.
+- **The tear's burst (`quake_dust.tscn`):** a one-shot, about 3 seconds, origin on the ground on the fault line; the game places one every 5 m as the tear runs past (so up to a dozen at once) and doesn't scale it. A thick, low burst of red-brown dust and grit thrown up and out of a crack about 4 m long, settling slowly, with a few sparks of the god's red (`#F2334D`) spat up from far below. The game throws its own clods of earth (rubble). Under about 40 particles. It must work on the Compatibility renderer.
+- **The crack's lips (`fissure_earth.png`):** optional, 512 × 256, tiling along U (the crack's length, about 2 m a tile), V across the crack from one lip to the other. Torn red earth and broken rock, painterly like the terrain textures (WI-04). Only the outer part shows; the shader darkens the middle to black and adds the glow. Bible colour: fissure `#66301C`.
+- **Proposals welcome:** rocks or slabs tipped up along the lips (a mesh the game can scatter along the fault), a ground-crack decal for the lesser cracks spreading from it, or anything that makes the tear itself read better as it runs. Say so here, with a slot, and it will be wired in.
 
 ### Coming later (not ready yet)
 The quarry, the woodcutter's camp, animals, further miracle effects and interface art (including miracle icons for the bar). Each gets a work item with a slot and specs once its system exists in code.

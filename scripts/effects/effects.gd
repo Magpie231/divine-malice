@@ -484,6 +484,58 @@ static func banish(parent: Node, point: Vector3) -> Node3D:
 	return _soul_burst(parent, point, 0.6, SOUL_COLOR, Assets.FX_BANISH)
 
 
+## A burst of dust and grit thrown up where an earthquake tears the ground
+## open at [param point]. Frees itself.
+static func quake_dust(parent: Node, point: Vector3) -> Node3D:
+	var root := Node3D.new()
+	root.set_meta(&"fx", true)
+	parent.add_child(root)
+	root.global_position = point
+	var custom := Assets.instance_or_null(Assets.FX_QUAKE_DUST)
+	if custom:
+		root.add_child(custom)
+	else:
+		var puff := CPUParticles3D.new()
+		puff.one_shot = true
+		puff.explosiveness = 0.75
+		puff.amount = 24
+		puff.lifetime = 3.0
+		puff.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+		puff.emission_box_extents = Vector3(2.0, 0.3, 2.0)
+		puff.direction = Vector3.UP
+		puff.spread = 35.0
+		puff.gravity = Vector3(0.0, -1.0, 0.0)
+		puff.damping_min = 1.0
+		puff.damping_max = 2.5
+		puff.initial_velocity_min = 3.0
+		puff.initial_velocity_max = 8.0
+		puff.scale_amount_min = 1.5
+		puff.scale_amount_max = 3.5
+		puff.color_ramp = _gradient([Color(0.50, 0.30, 0.20, 0.8), Color(0.55, 0.42, 0.33, 0.5), Color(0.55, 0.45, 0.38, 0.0)])
+		puff.mesh = _quad(2.2, false)
+		puff.emitting = true
+		root.add_child(puff)
+		var glow := CPUParticles3D.new()
+		glow.one_shot = true
+		glow.explosiveness = 0.9
+		glow.amount = 10
+		glow.lifetime = 1.0
+		glow.direction = Vector3.UP
+		glow.spread = 20.0
+		glow.gravity = Vector3(0.0, -6.0, 0.0)
+		glow.initial_velocity_min = 4.0
+		glow.initial_velocity_max = 9.0
+		glow.scale_amount_curve = _shrink_curve()
+		glow.color_ramp = _gradient([Color(1.0, 0.6, 0.4), SACRIFICE_COLOR, Color(SACRIFICE_COLOR, 0.0)])
+		glow.mesh = _quad(0.35, true)
+		glow.emitting = true
+		root.add_child(glow)
+	var tween := root.create_tween()
+	tween.tween_interval(3.2)
+	tween.tween_callback(root.queue_free)
+	return root
+
+
 ## The cold mist a shade trails behind it, looping. Its particles stay in
 ## the world as the shade moves.
 static func spectre_mist() -> Node3D:

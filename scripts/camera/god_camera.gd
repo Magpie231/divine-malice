@@ -33,6 +33,11 @@ var _goal_distance := 130.0
 var _land_dragging := false
 var _drag_anchor := Vector3.ZERO
 var _orbiting := false
+## A shaking ground: how hard (metres of jolt at the camera) and for how
+## much longer.
+var _shake := 0.0
+var _shake_time := 0.0
+var _shake_clock := 0.0
 
 @onready var camera: Camera3D = $Camera3D
 
@@ -42,7 +47,24 @@ func _ready() -> void:
 	camera.near = 0.3
 	camera.far = 5000.0
 	camera.fov = 55.0
+	Events.shake.connect(_on_shake)
 	_apply_transform()
+
+
+## The ground is shaking at [param point]: the view shakes with it, less
+## the further away it looks.
+func _on_shake(point: Vector3, strength: float, seconds: float) -> void:
+	var away := Vector2(point.x - focus.x, point.z - focus.z).length()
+	var felt := strength * clampf(1.0 - away / Balance.SHAKE_REACH, 0.0, 1.0)
+	if felt <= 0.0:
+		return
+	_shake = maxf(_shake * clampf(_shake_time, 0.0, 1.0), felt * Balance.SHAKE_METRES)
+	_shake_time = maxf(_shake_time, seconds)
+
+
+## Whether the view is shaking (for tests).
+func is_shaking() -> bool:
+	return _shake_time > 0.0 and _shake > 0.0
 
 
 ## Jumps straight to a view with no easing.
@@ -128,6 +150,20 @@ func _process(delta: float) -> void:
 	_apply_transform()
 	if _land_dragging:
 		drag_land_to(get_viewport().get_mouse_position())
+	_shake_view(delta)
+
+
+## Jolts the view about while the ground shakes, easing off at the end.
+func _shake_view(delta: float) -> void:
+	if _shake_time <= 0.0:
+		camera.h_offset = 0.0
+		camera.v_offset = 0.0
+		return
+	_shake_time -= delta
+	_shake_clock += delta
+	var amount := _shake * clampf(_shake_time, 0.0, 1.0) * clampf(distance / 80.0, 0.4, 1.5)
+	camera.h_offset = (sin(_shake_clock * 37.0) * 0.6 + sin(_shake_clock * 61.0) * 0.4) * amount
+	camera.v_offset = (sin(_shake_clock * 43.0 + 1.3) * 0.6 + sin(_shake_clock * 29.0) * 0.4) * amount
 
 
 func _unhandled_input(event: InputEvent) -> void:

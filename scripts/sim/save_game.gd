@@ -158,6 +158,11 @@ static func capture(main: Node) -> Dictionary:
 		data["corruption"] = {"souls": Corruption.current.souls, "timer": Corruption.current._timer}
 	if LandShaper.current:
 		data["land_shapings"] = LandShaper.current.capture()
+	var fissures: Array = []
+	for node in main.get_tree().get_nodes_in_group("fissures"):
+		if is_instance_valid(node) and not node.is_queued_for_deletion():
+			fissures.append(node.capture())
+	data["fissures"] = fissures
 	if DayNight.current:
 		data["day_night"] = DayNight.current.capture()
 	var woodland := Woodland.current
@@ -441,6 +446,9 @@ static func restore_late(data: Dictionary) -> void:
 		LandShaper.current.restore(data.land_shapings)
 	if DayNight.current and data.has("day_night"):
 		DayNight.current.restore(data.day_night)
+	if LandShaper.current:
+		for entry: Dictionary in data.get("fissures", []):
+			LandShaper.current.get_parent().add_child(Fissure.restore(entry, LandShaper.current.terrain))
 	var woodland := Woodland.current
 	if woodland and data.has("woodland"):
 		woodland.max_trees = data.woodland.max

@@ -47,6 +47,8 @@ const FX_SUMMON := "res://assets/effects/summon.tscn"
 const FX_BANISH := "res://assets/effects/banish.tscn"
 const FX_SPECTRE_MIST := "res://assets/effects/spectre_mist.tscn"
 const SPECTRE_NOISE := "res://assets/textures/fx/spectre_noise.png"
+const FX_QUAKE_DUST := "res://assets/effects/quake_dust.tscn"
+const FISSURE_TEXTURE := "res://assets/textures/fx/fissure_earth.png"
 const CLOUD := "res://assets/models/weather/cloud.glb"
 ## Ground texture sets (WI-04): "%s_%s.png" % [layer, map], where map is
 ## albedo, normal or roughness. Used together, or not at all.
