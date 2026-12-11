@@ -884,7 +884,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Proposals welcome:** a storyteller's prop (a fly-whisk or a carved stick), a mat or a log for the audience to sit on, or toys for the children (a hoop, a rag ball), each with a slot. Say so here and they will be wired in.
 
 ### WI-62 · The sea and the ground's clutter
-- **Status:** open
+- **Status:** done (two seamless 1024² sea textures, a three-stalk wildflower and four tintable pebbles)
 - **Asked for by Magpie (2026-12-11):** the graphics pass towards the best PC games of 2003 and 2004 (roadmap step 53; design, "The island's look"; bible log and palette rows "Mid sea", "Surf and whitecaps", "Wildflowers", "Pebbles"). The sea, the wet sand, the caustics and the dusk light are drawn by the game's shaders; the textures and two small models below replace procedural placeholders, each on its own.
 - **Slots:** `assets/textures/water/water_normal.png`, `assets/textures/water/foam.png`, `assets/models/props/flower_tuft.glb`, `assets/models/props/pebbles.glb`.
 - **Ripples (`water_normal.png`):** a tiling normal map (OpenGL convention, Y up) of small wind ripples and wavelets, 1024², seamless on both axes. The shader scrolls two copies of it across each other with the wind, one at about 11 m a tile and one turned and at about 21 m, so paint detail that reads at both: no single obvious wave, no directional streaks that show the tiling. Keep it gentle: the swell is drawn by the shader.
@@ -895,7 +895,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-63 · Thought bubbles
-- **Status:** open
+- **Status:** done (ink-rimmed 512 × 256 thought cloud and matching 64 × 64 puff)
 - **Asked for by Magpie (2026-12-11):** cartoon thought bubbles over villagers' heads saying what they mean to do or how they feel, drawn in the bible's style (design, "Village life", Thought bubbles; roadmap step 54; bible log and palette row "Thought bubbles"). The game draws a placeholder cloud in code (`ThoughtBubbles._draw_cloud`) and writes the words over it.
 - **Slots:** `assets/ui/thought_bubble.png`, `assets/ui/thought_puff.png`.
 - **The bubble (`thought_bubble.png`):** a lumpy, hand-drawn thought cloud of warm paper (`#F2EBD9`) with a scratchy dark ink rim (`#291F24`), on a transparent background, 512 × 256. The game stretches it round the words (from about 90 × 50 px to 250 × 110 px on screen, plus 10 px all round), so keep the lumps small and even round the edge and the middle plain paper, with the rim about 6 px wide at full size: it must still look hand-drawn when squashed or stretched. A faint paper grain is welcome; no text, no tail. Same scratchy family as the sigil (WI-39) and the curse marks (WI-41); nothing from a comic's or another game's speech bubbles.
@@ -904,7 +904,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-64 · Shipyard, boats and landing camps
-- **Status:** open
+- **Status:** done (two outrigger boats, a boatwright yard with detachable roof and a landing camp with a tintable pennant)
 - **Asked for by Magpie (2026-12-11):** a shipyard that builds boats to carry villagers over the sea to other islands (design, "Islands and boats"; roadmap step 55; bible log and palette row "Boats and shipyard"). Everything has a procedural placeholder in code (`Shipyard.make_visual`, `Boat.make_visual`, `LandingCamp.make_visual`). Launching a boat and a boat sinking use the existing `splash` sound.
 - **Slots:** `assets/models/buildings/shipyard.glb`, `assets/models/boats/boat.glb`, `assets/models/boats/boat_good.glb` (optional), `assets/models/buildings/landing_camp.glb`. Each replaces its placeholder on its own.
 - **Order of work:** the boat first (it is seen moving across open water at every zoom), then the shipyard, then the landing camp.
