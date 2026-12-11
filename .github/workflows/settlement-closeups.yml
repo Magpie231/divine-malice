@@ -25,7 +25,7 @@ jobs:
         run: |
           Godot_v4.5.1-stable_linux.x86_64 --headless --path . --import
           mkdir -p screenshots
-          timeout 240 xvfb-run -a -s '-screen 0 1280x800x24' Godot_v4.5.1-stable_linux.x86_64 --resolution 1280x800 --path . --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 -s tools/settlement_closeups.gd
+          timeout 360 xvfb-run -a -s '-screen 0 1280x800x24' Godot_v4.5.1-stable_linux.x86_64 --fixed-fps 16 --resolution 960x600 --path . --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 -s tools/settlement_closeups.gd
       - uses: actions/upload-artifact@v4
         with:
           name: settlement-closeups

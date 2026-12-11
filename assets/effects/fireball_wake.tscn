@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/fx/combustion_burst.png" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="Plasma"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("1")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 4
+particles_anim_v_frames = 2
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="WakeMesh"]
+size = Vector2(1.4, 1.45)
+material = SubResource("Plasma")
+
+[sub_resource type="Gradient" id="Cooling"]
+offsets = PackedFloat32Array(0, 0.25, 0.7, 1)
+colors = PackedColorArray(1,1,0.93,0.92, 1,0.93,0.8,0.9, 0.8,0.7,0.6,0.58, 0.65,0.60,0.55,0)
+
+[node name="FireballWake" type="CPUParticles3D"]
+amount = 15
+lifetime = 0.46
+local_coords = false
+cast_shadow = 0
+draw_order = 2
+direction = Vector3(0, 1, 0)
+spread = 32.0
+gravity = Vector3(0, 1.2, 0)
+initial_velocity_min = 0.6
+initial_velocity_max = 1.35
+scale_amount_min = 0.72
+scale_amount_max = 1.18
+anim_speed_min = 0.92
+anim_speed_max = 1.0
+color_ramp = SubResource("Cooling")
+mesh = SubResource("WakeMesh")

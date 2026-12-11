@@ -2,22 +2,23 @@
 
 [ext_resource type="Texture2D" path="res://assets/textures/fx/flame_frames.png" id="1_53qph"]
 [ext_resource type="Texture2D" path="res://assets/textures/fx/ember_glints.png" id="2_ltg42"]
-[ext_resource type="Texture2D" path="res://assets/textures/fx/volcanic_ash.png" id="3_vhgta"]
+[ext_resource type="Texture2D" path="res://assets/textures/fx/combustion_smoke.png" id="3_vhgta"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8e60j"]
 transparency = 1
-blend_mode = 1
+blend_mode = 0
 shading_mode = 0
 vertex_color_use_as_albedo = true
 albedo_texture = ExtResource("1_53qph")
 billboard_mode = 3
+billboard_keep_scale = true
 particles_anim_h_frames = 4
 particles_anim_v_frames = 4
 particles_anim_loop = false
 
 [sub_resource type="QuadMesh" id="QuadMesh_ykw25"]
 material = SubResource("StandardMaterial3D_8e60j")
-size = Vector2(0.37, 0.65)
+size = Vector2(0.53, 0.86)
 
 [sub_resource type="Curve" id="Curve_a2jlq"]
 _limits = [0.0, 2.0, 0.0, 1.0]
@@ -26,7 +27,7 @@ point_count = 4
 
 [sub_resource type="Gradient" id="Gradient_m7bxw"]
 offsets = PackedFloat32Array(0, 0.33333334, 0.6666667, 1)
-colors = PackedColorArray(1, 0.78, 0.31, 0.82, 1, 0.44, 0.13, 0.9, 0.82, 0.15, 0.09, 0.67, 0.44, 0.07, 0.05, 0)
+colors = PackedColorArray(1, 0.92, 0.79, 0.82, 1, 0.97, 0.9, 0.95, 1, 0.80, 0.61, 0.78, 0.95, 0.47, 0.29, 0)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jet8s"]
 transparency = 1
@@ -35,6 +36,7 @@ shading_mode = 0
 vertex_color_use_as_albedo = true
 albedo_texture = ExtResource("2_ltg42")
 billboard_mode = 3
+billboard_keep_scale = true
 particles_anim_h_frames = 4
 particles_anim_v_frames = 4
 particles_anim_loop = false
@@ -53,13 +55,14 @@ shading_mode = 0
 vertex_color_use_as_albedo = true
 albedo_texture = ExtResource("3_vhgta")
 billboard_mode = 3
+billboard_keep_scale = true
 particles_anim_h_frames = 4
-particles_anim_v_frames = 4
+particles_anim_v_frames = 2
 particles_anim_loop = false
 
 [sub_resource type="QuadMesh" id="QuadMesh_78xfd"]
 material = SubResource("StandardMaterial3D_yn6jb")
-size = Vector2(0.54, 0.46)
+size = Vector2(0.82, 0.77)
 
 [sub_resource type="Curve" id="Curve_bjkvu"]
 _limits = [0.0, 2.0, 0.0, 1.0]
@@ -68,22 +71,23 @@ point_count = 4
 
 [sub_resource type="Gradient" id="Gradient_0etrb"]
 offsets = PackedFloat32Array(0, 0.33333334, 0.6666667, 1)
-colors = PackedColorArray(0.25, 0.17, 0.18, 0, 0.19, 0.15, 0.19, 0.58, 0.23, 0.2, 0.25, 0.37, 0.28, 0.25, 0.31, 0)
+colors = PackedColorArray(0.78, 0.56, 0.42, 0, 0.81, 0.74, 0.68, 0.72, 0.86, 0.83, 0.80, 0.48, 1, 1, 1, 0)
 
 [node name="Fire" type="Node3D" unique_id=1326423246]
 
 [node name="Tongues" type="CPUParticles3D" parent="." unique_id=386112340]
+draw_order = 2
 anim_speed_min = 0.85
 anim_speed_max = 1.0
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
 cast_shadow = 0
-amount = 19
+amount = 24
 lifetime = 0.72
 preprocess = 0.52
 local_coords = true
 mesh = SubResource("QuadMesh_ykw25")
 emission_shape = 3
-emission_box_extents = Vector3(0.42, 0.056, 0.42)
+emission_box_extents = Vector3(0.44, 0.25, 0.44)
 direction = Vector3(0, 1, 0)
 spread = 12.0
 gravity = Vector3(0, 0.2, 0)
@@ -95,11 +99,12 @@ scale_amount_curve = SubResource("Curve_a2jlq")
 color_ramp = SubResource("Gradient_m7bxw")
 
 [node name="Embers" type="CPUParticles3D" parent="." unique_id=788003698]
+draw_order = 2
 anim_speed_min = 0.85
 anim_speed_max = 1.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.32, 0)
 cast_shadow = 0
-amount = 7
+amount = 13
 lifetime = 1.07
 local_coords = true
 mesh = SubResource("QuadMesh_etmpp")
@@ -115,12 +120,13 @@ scale_amount_max = 1.1
 color_ramp = SubResource("Gradient_mqkjf")
 
 [node name="Soot" type="CPUParticles3D" parent="." unique_id=1635754985]
+draw_order = 2
 anim_speed_min = 0.85
 anim_speed_max = 1.0
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.86, 0)
 cast_shadow = 0
 amount = 9
-lifetime = 1.95
+lifetime = 2.25
 preprocess = 0.75
 local_coords = true
 mesh = SubResource("QuadMesh_78xfd")
@@ -130,7 +136,7 @@ direction = Vector3(0, 1, 0)
 spread = 22.0
 gravity = Vector3(0.11, 0.12, -0.06)
 initial_velocity_min = 0.23
-initial_velocity_max = 0.42
+initial_velocity_max = 0.68
 scale_amount_min = 0.62
 scale_amount_max = 1.21
 scale_amount_curve = SubResource("Curve_bjkvu")
