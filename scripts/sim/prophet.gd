@@ -99,6 +99,7 @@ static func anoint(v: Villager, is_good: bool, quiet := false) -> Prophet:
 		v.set_job(Jobs.Job.NONE, v.global_position)
 	v.add_child(p)
 	if not quiet:
+		Chronicle.grant(v, "prophet")
 		Effects.anoint(v.get_parent(), v.global_position, is_good)
 		if is_good:
 			Events.say(Quips.good_prophet_anointed(v.villager_name, v.settlement.village_name))

@@ -160,6 +160,8 @@ func _advance_illness(v: Villager, dt: float) -> void:
 	else:
 		v.health = Villager.Health.IMMUNE
 		v.on_recover()
+		if Chronicle.current and int(Chronicle.current.tallies.get("plague", 0)) >= Balance.TITLE_PLAGUE_DEATHS:
+			Chronicle.grant(v, "plague")
 
 
 ## The sick, the incubating and fresh plague corpses pass it on to those

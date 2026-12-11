@@ -145,6 +145,11 @@ var pen: Node3D
 ## A champion of the arena (roadmap 58): three times a soldier, and nothing
 ## else ever again. Blows he has shrugged off, not yet healed.
 var champion := false
+## A title the island gave them for what they lived through, as a key of
+## Chronicle.TITLES ("" for none): see Chronicle.grant.
+var title_key := ""
+## Hard landings they have walked away from (three make a title).
+var throws_survived := 0
 var champion_wounds := 0
 var _champion_heal := 0.0
 ## Blows taken in the arena's current bout, and whether it is running.
@@ -684,9 +689,9 @@ func _show_job() -> void:
 
 func describe() -> String:
 	if not is_alive():
-		return "%s (dead)" % villager_name
+		return "%s (dead)" % Chronicle.full_name(self)
 	var role := "child" if is_child else trade_name().to_lower()
-	var text := "%s, %s" % [villager_name, role]
+	var text := "%s, %s" % [Chronicle.full_name(self), role]
 	if spectral:
 		text = "%s (a shade, %d min left), %s" % [villager_name, ceili(undead_time / 60.0), role]
 	elif undead:
@@ -1209,6 +1214,8 @@ func grab() -> void:
 	_pending_raid = Vector3.INF
 	_wandering = false
 	_leave_altar()
+	if state == State.TORMENTED and pen is TorturePit and float(pen.get("suffered")) >= Balance.TITLE_PIT_TIME:
+		Chronicle.grant(self, "pit")  # Lifted out alive, after all that.
 	pen = null  # Lifted out of the pit or the ring.
 	in_bout = false
 	var already_held := is_held
@@ -1423,6 +1430,8 @@ func make_champion(crowned := true) -> void:
 	arms = Jobs.Arms.SPEAR
 	recruit = false
 	_rebuild_model()
+	if crowned:
+		Chronicle.grant(self, "champion")
 
 
 ## Swaps the look for a fresh one (a champion's own model).
@@ -3533,6 +3542,10 @@ func _on_body_entered(body: Node) -> void:
 		_fall_voice = []
 	if not _landed and _last_speed > 4.0 and _last_speed <= Balance.LETHAL_IMPACT_SPEED:
 		Sound.play(&"thud", global_position, linear_to_db(clampf(_last_speed / Balance.LETHAL_IMPACT_SPEED, 0.3, 1.0)))
+		if _last_speed >= Balance.TITLE_THROW_SPEED and is_alive():
+			throws_survived += 1
+			if throws_survived >= Balance.TITLE_THROWS:
+				Chronicle.grant(self, "thrown")
 	_landed = true
 	if body is Villager and (body as Villager).is_alive() and _last_speed > Balance.CRUSH_SPEED and not _harmless_flight:
 		(body as Villager).die("bowled")

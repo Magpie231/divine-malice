@@ -15,7 +15,7 @@ const NAMES: Array[StringName] = [
 	&"place", &"built", &"collapse", &"birth", &"crumble", &"splash",
 	&"fireball", &"explosion", &"thunder", &"cast", &"no_belief",
 	&"sacrifice", &"raise", &"blessing", &"miasma", &"freeze", &"soul", &"summon", &"banish", &"quake", &"fissure", &"eruption", &"bomb", &"steam", &"ritual_flare", &"blood_moon", &"hope_breaks", &"curse_barren", &"curse_ill_luck", &"curse_madness", &"anoint", &"avatar_rise", &"avatar_stomp", &"avatar_roar", &"avatar_dissolve",
-	&"bleat", &"stampede", &"stitch", &"abomination_roar", &"gibbet_creak", &"bear_roar", &"whale_blow", &"wings", &"laugh", &"arena_cheer", &"prison_gate", &"smack", &"flick", &"point", &"monument_stage", &"immure", &"spy_caught", &"poison", &"season_turn",
+	&"bleat", &"stampede", &"stitch", &"abomination_roar", &"gibbet_creak", &"bear_roar", &"whale_blow", &"wings", &"laugh", &"arena_cheer", &"prison_gate", &"smack", &"flick", &"point", &"monument_stage", &"immure", &"spy_caught", &"poison", &"season_turn", &"scroll", &"title",
 	&"strike", &"good_horn", &"war_drum", &"slap", &"bow",
 	&"click", &"message",
 	&"fire_loop", &"rain_loop", &"wind_loop", &"sea_loop", &"creak_loop",
@@ -535,6 +535,23 @@ static func make(sound: StringName) -> AudioStreamWAV:
 			_band(b, rng, 0.0, 2.4, 0.12, 1.2, 300.0, 1400.0, true)
 			for k: int in 4:
 				_kalimba(b, 0.3 + k * 0.38, [523.0, 440.0, 392.0, 330.0][k], 0.3)
+		&"scroll":
+			# The chronicle unrolled: a dry rustle of barkcloth sliding out
+			# and two soft wooden knocks of its rollers.
+			b = _buf(1.1)
+			_band(b, rng, 0.0, 0.8, 0.22, 2.5, 1800.0, 6500.0, true)
+			_sweep(b, rng, 0.05, 0.6, 2500.0, 900.0, 0.12)
+			for at: float in [0.0, 0.78]:
+				_tone(b, at, 0.12, 420.0, 380.0, 0.35, 40.0)
+		&"title":
+			# A title earned: a quick flourish on the skin drum and one bright
+			# tine left ringing.
+			b = _buf(1.2)
+			for k: int in 4:
+				_tone(b, k * 0.07, 0.18, 210.0 - k * 12.0, 110.0, 0.45, 22.0)
+				_noise(b, rng, k * 0.07, 0.06, 0.18, 40.0, 900.0, 0.0, true)
+			_tone(b, 0.38, 0.35, 150.0, 70.0, 0.8, 9.0)
+			_kalimba(b, 0.4, 880.0, 0.22)
 		&"war_drum":
 			b = _buf(0.95)
 			for at: float in [0.0, 0.25, 0.5]:

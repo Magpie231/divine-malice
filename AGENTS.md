@@ -270,7 +270,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-26 · Sound effects
-- **Status:** done (84 mastered 48 kHz mono cues, including the 37 miracle, creature and village-life additions); new rows open (`arena_cheer`, `prison_gate`, `smack`, `flick`, `point`, `monument_stage`, `immure`, `spy_caught`, `poison`, `season_turn`; still synthesised placeholders)
+- **Status:** done (84 mastered 48 kHz mono cues, including the 37 miracle, creature and village-life additions); new rows open (`arena_cheer`, `prison_gate`, `smack`, `flick`, `point`, `monument_stage`, `immure`, `spy_caught`, `poison`, `season_turn`, `scroll`, `title`; still synthesised placeholders)
 - **Slots:** `assets/audio/sfx/<name>.ogg` (or `.wav`), one file per name below. Every slot already has a synthesised placeholder, so they can be replaced one at a time, in any order.
 - **Direction:** follow the bible's "Sound" section: small, dry, handmade sounds for the mortals; enormous and slightly ridiculous for the god; real screams when villagers burn or fall; saccharine for the good god; wooden tines for the interface.
 - **Format:** Ogg Vorbis (quality 5 or better) or 16-bit WAV, mono, 44.1 or 48 kHz. Peaks at −1 dBFS at most. Trim silence at the start so sounds land on cue. Loops (`_loop`) must loop seamlessly with no click at the seam. One-shots don't loop.
@@ -344,6 +344,8 @@ Each item below has a slot path: when the file appears at that path, the game us
 | `spy_caught` | about 1.6 s | A spy found out: one sharp voice crying "there!" (a woman's, an invented word) and an angry crowd's shout rising over it. Played once, where it happens; not a scream. **Open.** |
 | `poison` | about 1.4 s | Poison into a well: a slow drip or two, a hollow plop deep in a stone shaft, and a faint, sickly fizz. Quiet and furtive. **Open.** |
 | `season_turn` | about 2.6 s | The season turning: a soft swell of wind through dry grass and a slow fall of four tuned-wood notes. Gentle and a little ominous; played once at each turn, heard everywhere, under the feed's own tine. **Open.** |
+| `scroll` | about 1.1 s | The chronicle unrolled: a dry rustle of barkcloth sliding off its roller and two soft wooden knocks. Interface, so quiet and wooden like `click`; played each time the chronicle opens. **Open.** |
+| `title` | about 1.2 s | A villager earning a title: a quick flourish on a skin drum (four light strokes and a deep one) and one bright tine left ringing. Island drums (bible, "Sound"); proud and a little mocking. Played where they stand. **Open.** |
 | `prison_gate` | about 1.1 s | The prison's stockade gate: a heavy wooden creak as it swings, a slam, and a bar dropped across it. Played as someone is locked up, let out or broken out; quiet, grim and a little final. **Open.** |
 | `birth` | 0.6 s | A child arriving: a small pop and a bright tine. |
 | `fireball` | 0.7 s | A fireball igniting in the hand: a rising, roaring whoosh. |
@@ -1086,6 +1088,17 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Dry grass layer (proposal, WI-04):** a seventh terrain set, `assets/textures/terrain/dry_grass_albedo.png` with its `_normal`, `_roughness` and `_ao` maps (same size and painting as the grass set): sun-bleached savanna grass, straw and dust, bare patches. The game would blend it over the grass layers by the season instead of tinting them. Say so here when it exists and it will be wired in.
 - **Trees through the year (proposal, WI-02):** the broadleaf could drop some leaves in the dry and the hungry months. A `leaves_dry…` set of meshes in `tree_broadleaf.glb` (thinner, browner crowns, named like the `leaves…` meshes so fire still finds them) would be shown in those seasons in place of the green crown; or a `tree_broadleaf_dry.glb`. The pines stay as they are. Say so here and it will be wired in.
 - **Season marks (proposal, WI-70):** four small glyphs for the HUD's season, `assets/ui/seasons/rains.png`, `harvest.png`, `dry.png`, `hungry.png`, 64 × 64 white on transparent with a dark outline, in the scratchy family of the curse marks (WI-41): rain falling on a sprout; a bowed head of millet; a cracked sun; an empty bowl. The interface pass (roadmap 66) will set them beside the day and the year.
+- **Fidelity:** the 2003–2004 target in the general specs.
+
+### WI-75 · The chronicle's scroll and title badges
+- **Status:** open
+- **Asked for by Magpie (2026-12-11):** the island remembers (roadmap step 65; design, "Village life", The chronicle and Titles; bible log and palette row "Chronicle"). The game menu shows the chronicle as a scroll of the god's worst deeds (K opens it), and villagers earn six titles. The game draws a flat barkcloth panel in code (`GameMenu.scroll_style`), so nothing here is required. The sounds are the WI-26 rows `scroll` and `title`.
+- **Order of work:** the scroll first (the player reads it), then the title badges.
+- **The scroll (`assets/ui/chronicle_scroll.png`):**
+  - A length of beaten barkcloth seen flat from above, used as a **nine-slice** panel: the game keeps 48 px at each edge as they are and stretches the middle to fit the text (about 620 × 430 px at 1600 × 900, larger with the window), so paint it at **1024 × 768** with the edges carrying all the character: dark wooden rollers along the top and bottom (carved ends a little proud of the cloth), ragged, slightly curling side edges, and a plain, even middle of pale barkcloth (`#D9C7A3`) with a faint beaten grain and a few old stains that won't fight the text. Keep the middle 40 px inside the edges free of strong marks: the text sits there in dark ink (`#291F24`).
+  - Bible "Visual style" and the scratchy family of the sigil (WI-39) and the thought bubble (WI-63): hand-made, a little worn, nothing that reads as parchment from a European manuscript or a fantasy map.
+  - RGBA, transparent outside the cloth and rollers.
+- **Title badges (proposal, for WI-70):** six small glyphs for the titles, `assets/ui/titles/<key>.png` with keys `thrown`, `plague`, `last`, `pit`, `champion`, `prophet`, 64 × 64 white on transparent with a dark outline, in the curse marks' family (WI-41): a figure tumbling through three arcs; a cracked bowl with a sprout through it; a house with one lit doorway; a hand reaching out of a black hole; a spear crossed over a ring; a staff with an eye. The interface pass (roadmap 66) will show them beside a titled villager's name in the inspector and in the chronicle.
 - **Fidelity:** the 2003–2004 target in the general specs.
 
 ### Coming later (not ready yet)

@@ -138,6 +138,9 @@ func _start_systems(home: Vector3) -> void:
 	sky.sun = sun
 	sky.world_environment = $WorldEnvironment
 	add_child(sky)
+	var chronicle := Chronicle.new()
+	chronicle.name = "Chronicle"
+	add_child(chronicle)
 	var seasons := Seasons.new()
 	seasons.name = "Seasons"
 	seasons.terrain = terrain

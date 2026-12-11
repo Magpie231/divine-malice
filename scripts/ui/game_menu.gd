@@ -2,13 +2,17 @@ class_name GameMenu
 extends CanvasLayer
 ## The pause menu: carry on, save, load, options, a new island, or quit.
 ## Esc opens it when nothing else wants Esc (a selection, a miracle in
-## hand, a building being placed); F10 always does. F9 saves to the quick
+## hand, a building being placed); F10 always does. K opens it at the
+## chronicle (roadmap 65), the scroll of the god's worst deeds. F9 saves to the quick
 ## slot and F12 loads it. The game also saves itself every few minutes.
 ## Placeholder look, like the rest of the interface.
 
 const TEXT_COLOR := Color(0.96, 0.92, 0.86)
 const PANEL_COLOR := Color(0.07, 0.06, 0.08, 0.92)
 const ACCENT := Color(0.95, 0.2, 0.3)
+## The chronicle's barkcloth and ink (bible palette row "Chronicle").
+const BARKCLOTH := Color("#D9C7A3")
+const INK := Color("#291F24")
 
 var _root: Control
 var _panel: PanelContainer
@@ -16,6 +20,7 @@ var _box: VBoxContainer
 var _title: Label
 var _was_paused := false
 var _autosave_at := Balance.AUTOSAVE_INTERVAL
+var _on_chronicle := false
 
 
 func _ready() -> void:
@@ -95,6 +100,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			open()
 		else:
 			return
+	elif event.is_action_pressed("chronicle"):
+		if is_open() and _on_chronicle:
+			close()
+		else:
+			open()
+			_show_chronicle()
 	elif is_open() and event.is_action_pressed("clear_selection"):
 		close()
 	else:
@@ -140,6 +151,8 @@ func quick_save() -> void:
 func _clear() -> void:
 	for child in _box.get_children():
 		child.queue_free()
+	_on_chronicle = false
+	_panel.custom_minimum_size = Vector2(420, 0)
 
 
 func _button(text: String, action: Callable, enabled := true) -> Button:
@@ -172,6 +185,7 @@ func _show_main() -> void:
 	_button("Save the game", _show_save)
 	_button("Load a game", _show_load)
 	_button("Options", _show_options)
+	_button("The chronicle", _show_chronicle)
 	_button("A new island", func() -> void:
 		get_tree().paused = false
 		Engine.time_scale = 1.0
@@ -261,3 +275,67 @@ func _slider(text: String, key: String) -> void:
 	s.value_changed.connect(func(v: float) -> void: Settings.set_value(key, v))
 	row.add_child(s)
 	_box.add_child(row)
+
+
+## The chronicle as a scroll: the worst of it, then everything, the
+## newest first.
+func _show_chronicle() -> void:
+	_clear()
+	_on_chronicle = true
+	_panel.custom_minimum_size = Vector2(660, 0)
+	_title.text = "The chronicle"
+	Sound.play(&"scroll")
+	var scroll := RichTextLabel.new()
+	scroll.name = "Scroll"
+	scroll.bbcode_enabled = true
+	scroll.scroll_active = true
+	scroll.custom_minimum_size = Vector2(620, 430)
+	scroll.add_theme_font_size_override("normal_font_size", 15)
+	scroll.add_theme_font_size_override("bold_font_size", 17)
+	scroll.add_theme_color_override("default_color", INK)
+	scroll.add_theme_stylebox_override("normal", scroll_style())
+	scroll.text = chronicle_text(Chronicle.current)
+	_box.add_child(scroll)
+	_button("Back", _show_main).grab_focus.call_deferred()
+	_note("K opens the chronicle at any time.", 13)
+
+
+## The chronicle written out for the scroll (BBCode).
+static func chronicle_text(chronicle: Chronicle) -> String:
+	if chronicle == null or chronicle.entries.is_empty():
+		return "[i]%s[/i]" % Quips.chronicle_empty()
+	var out := "[b]The worst of it[/b]\n"
+	for e in chronicle.worst(5):
+		out += _entry_line(e)
+	out += "\n[b]Everything, the latest first[/b]\n"
+	for e in chronicle.newest_first():
+		out += _entry_line(e)
+	return out
+
+
+static func _entry_line(e: Dictionary) -> String:
+	var when := str(e.get("when", "")).replace("[", "[lb]")
+	var text := str(e.get("text", "")).replace("[", "[lb]")
+	var mark := "[color=#c41f38]•[/color] " if float(e.get("weight", 0.0)) >= 5.0 else "• "
+	return "%s[color=#7d6b57]%s.[/color] %s\n" % [mark, when, text]
+
+
+## The barkcloth behind the chronicle: the artist's nine-slice panel
+## (WI-75), or a flat placeholder of the same colours.
+static func scroll_style() -> StyleBox:
+	var painted := Assets.texture_or_null(Assets.UI_CHRONICLE_SCROLL)
+	if painted:
+		var box := StyleBoxTexture.new()
+		box.texture = painted
+		box.set_texture_margin_all(48.0)
+		box.set_content_margin_all(40.0)
+		return box
+	var flat := StyleBoxFlat.new()
+	flat.bg_color = BARKCLOTH
+	flat.border_color = INK.lightened(0.2)
+	flat.set_border_width_all(3)
+	flat.border_width_top = 10
+	flat.border_width_bottom = 10
+	flat.set_corner_radius_all(3)
+	flat.set_content_margin_all(22.0)
+	return flat

@@ -181,6 +181,8 @@ static func capture(main: Node) -> Dictionary:
 		data["day_night"] = DayNight.current.capture()
 	if Seasons.current:
 		data["seasons"] = Seasons.current.capture()
+	if Chronicle.current:
+		data["chronicle"] = Chronicle.current.capture()
 	if Herds.current:
 		data["animals"] = Herds.current.capture()
 	if Wildlife.current:
@@ -317,6 +319,8 @@ static func _capture_people(village: Settlement, villages: Array, id: Callable) 
 			entry["jailed"] = {"in": id.call(jail), "time": jail.time_held(v), "own": jail.is_own(v)}
 		if v.spy_for:
 			entry["spy"] = {"for": villages.find(v.spy_for), "suspicion": v.suspicion}
+		if v.title_key != "" or v.throws_survived > 0:
+			entry["title"] = {"key": v.title_key, "throws": v.throws_survived}
 		if v.is_raiding():
 			entry["raid"] = {"point": v._raid_point, "against": villages.find(v._raid_target), "quota": v.raid_quota,
 				"limit": v.raid_time_limit, "age": v._raid_age, "kills": v._raid_kills}
@@ -453,6 +457,9 @@ static func restore(main: Node, data: Dictionary) -> void:
 			if p.has("spy") and int(p.spy["for"]) >= 0 and int(p.spy["for"]) < villages.size():
 				v.spy_for = villages[int(p.spy["for"])]
 				v.suspicion = float(p.spy.suspicion)
+			if p.has("title"):
+				v.title_key = str(p.title.get("key", ""))
+				v.throws_survived = int(p.title.get("throws", 0))
 	for k: int in data.villages.size():
 		for p: Dictionary in data.villages[k].get("people", []):
 			_join_person(nodes[int(p.id)], p, nodes)
@@ -528,6 +535,8 @@ static func restore_late(data: Dictionary) -> void:
 		DayNight.current.restore(data.day_night)
 	if Seasons.current and data.has("seasons"):
 		Seasons.current.restore(data.seasons)
+	if Chronicle.current and data.has("chronicle"):
+		Chronicle.current.restore(data.chronicle)
 	if LandShaper.current:
 		for entry: Dictionary in data.get("fissures", []):
 			LandShaper.current.get_parent().add_child(Fissure.restore(entry, LandShaper.current.terrain))

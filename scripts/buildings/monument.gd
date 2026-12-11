@@ -180,6 +180,8 @@ func _stage_done() -> void:
 	if village:
 		village.mark_influence_changed()
 	Events.say(Quips.monument_stage(stage, STAGES))
+	if is_finished():
+		Chronicle.note(Quips.chronicle_monument(), 6.0)
 
 
 ## Shows the stone as far as it has risen, with scaffolding round the top

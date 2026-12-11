@@ -321,6 +321,7 @@ func catch(spy: Villager) -> bool:
 				spy.order_move(master.storehouse.deposit_point(spy.global_position))
 		spy.hope = Balance.SPY_CHANGED_HOPE
 		Events.say(Quips.spy_sent_home(spy.villager_name, village.village_name))
+		Chronicle.note(Quips.chronicle_spy_home(Chronicle.full_name(spy), village.village_name), 2.0)
 		return false
 	var gibbet := _gibbet_for(village)
 	Events.say(Quips.spy_hanged(spy.villager_name, village.village_name, gibbet != null and gibbet.body == null))

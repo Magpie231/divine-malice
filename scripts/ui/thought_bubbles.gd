@@ -235,6 +235,9 @@ static func _key_of(v: Villager) -> String:
 				return "deed_kidnap"
 	if v.champion:
 		return "champion"
+	# The titled think about it now and then (a third of the time).
+	if v.title_key in ["thrown", "plague", "last", "pit"] and (v.get_instance_id() / 7 + Time.get_ticks_msec() / 9000) % 3 == 0:
+		return "title_" + v.title_key
 	if v.zealot:
 		return "zealot"
 	if v.is_devout() and not good and v.fear > 0.3:

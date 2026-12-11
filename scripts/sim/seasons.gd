@@ -192,6 +192,7 @@ func _watch_for_famine() -> void:
 	if adults >= 3 and hungry * 3 >= adults and int(player.stock.get("food", 0)) < adults * Balance.FOOD_PER_MEAL:
 		_famine_said = int(season())
 		player.say(Quips.famine(NAMES[season()]))
+		Chronicle.note(Quips.chronicle_famine(NAMES[season()], player.village_name), 3.0)
 
 
 func capture() -> Dictionary:

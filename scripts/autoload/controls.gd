@@ -81,6 +81,7 @@ const DEFAULT_KEYS := {
 	"speed_down": [KEY_MINUS, KEY_KP_SUBTRACT],
 	"restart": [KEY_ENTER, KEY_KP_ENTER],
 	"mute_sound": [KEY_M],
+	"chronicle": [KEY_K],
 	# Esc opens the menu when nothing else needs it; F10 always does.
 	"game_menu": [KEY_ESCAPE, KEY_F10],
 	"game_menu_always": [KEY_F10],

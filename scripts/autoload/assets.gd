@@ -127,6 +127,9 @@ const FX_AVATAR_DISSOLVE := "res://assets/effects/avatar_dissolve.tscn"
 const CURSE_ICON_DIR := "res://assets/textures/fx/curse_"
 ## The eye over the god's spies (roadmap 63, WI-73).
 const UI_SPY_MARK := "res://assets/ui/spy_mark.png"
+## The chronicle's barkcloth scroll (roadmap 65, WI-75), a nine-slice
+## panel behind its text.
+const UI_CHRONICLE_SCROLL := "res://assets/ui/chronicle_scroll.png"
 const CLOUD := "res://assets/models/weather/cloud.glb"
 ## Ground texture sets (WI-04): "%s_%s.png" % [layer, map], where map is
 ## albedo, normal or roughness. Used together, or not at all.

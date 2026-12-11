@@ -338,6 +338,11 @@ func _consume_ring(kind: MiracleDefs.Kind) -> void:
 	var need := MiracleDefs.souls(kind)
 	var altar := settlement.ritual_altar()
 	var ring := altar.celebrants()
+	var spent: Array = []
+	for k: int in mini(need, ring.size()):
+		spent.append(Chronicle.full_name(ring[k]))
+	Chronicle.note(Quips.chronicle_great(MiracleDefs.display_name(kind), spent), 5.0)
+	Chronicle.hush("ritual")
 	for k: int in mini(need, ring.size()):
 		var v := ring[k]
 		Effects.sacrifice(_world(), v.global_position + Vector3.UP, 0.6)

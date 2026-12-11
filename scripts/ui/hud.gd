@@ -37,7 +37,7 @@ Grab the sky (tilt the view up until you see it) and drag to move the sun or moo
 Middle mouse: rotate and tilt · Wheel: zoom
 WASD / arrows: pan · Q / E: rotate · Home: return home
 P: pause · = and -: game speed · M: mute · H: hide this help
-Esc or F10: menu (save, load, options) · F9: quick save · F12: quick load
+Esc or F10: menu (save, load, options) · K: the chronicle · F9: quick save · F12: quick load
 To win, turn every good village: frighten its people until their awe of you
   outweighs their devotion and their hope is broken, or leave nobody in it
   Hope (the good god's blessings, prayers and missionaries) holds off despair;

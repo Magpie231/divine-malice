@@ -1855,3 +1855,25 @@ const GRANARY_KEEPS := 150
 ## famine (half in the dry, all of it in the hungry months).
 const FAMINE_DESPAIR := 0.003
 
+
+# --- The chronicle and titles (roadmap 65) ---------------------------------
+## Hard landings (from a throw or a high drop) a villager walks away from
+## before they are the Thrice-Thrown, and the speed that counts as hard.
+const TITLE_THROWS := 3
+const TITLE_THROW_SPEED := 8.0
+## Seconds in the torture pit that make a captive let out alive the
+## Pit-Spared.
+const TITLE_PIT_TIME := 30.0
+## Survivors of the plague are the Plague-Spared once it has killed this
+## many on the island.
+const TITLE_PLAGUE_DEATHS := 5
+## A house that has buried this many makes its last living resident the
+## Last of the House.
+const TITLE_LAST_LOSSES := 2
+## The feed hears of one new title of each kind every this many seconds;
+## the chronicle notes them all.
+const TITLE_REPORT_GAP := 45.0
+## This many deaths in one village within this many seconds are a black
+## hour in the chronicle.
+const BLACK_HOUR_DEATHS := 10
+const BLACK_HOUR_TIME := 60.0

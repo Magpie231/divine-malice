@@ -185,6 +185,7 @@ func _turned() -> bool:
 	_clear()
 	village.adopt(who)
 	who.let_out_at(release_point(who))
+	Chronicle.grant(who, "pit")
 	who.fear = 1.0
 	who.despair = maxf(who.despair, 0.7)
 	who.awe = 1.0
@@ -202,8 +203,11 @@ func _cheer_crowd() -> void:
 func let_out() -> void:
 	if is_occupied():
 		var who := victim
+		var held_for := suffered
 		_clear()
 		who.let_out_at(release_point(who))
+		if held_for >= Balance.TITLE_PIT_TIME:
+			Chronicle.grant(who, "pit")
 	_clear()
 
 

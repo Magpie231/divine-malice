@@ -1263,6 +1263,10 @@ const THOUGHTS := {
 	"fighting": ["Him or me.", "Don't fall. Don't fall.", "I'm sorry, brother.", "It's watching. It's watching me."],
 	"waiting_ring": ["Who's it going to be?", "I didn't volunteer.", "I'm not afraid. I'm not afraid."],
 	"watch_bout": ["Hit him!", "My money's on the big one.", "Get up! Get up!", "Ooh."],
+	"title_thrown": ["Three times through the air. Three times I got up. Don't make it four.", "I know which way to land now. Knees first.", "They call me Thrice-Thrown. I'd rather they didn't."],
+	"title_plague": ["It took everyone round me. It didn't want me.", "I coughed for a week and lived. Nobody will sit near me still.", "Spared. For what, I wonder."],
+	"title_last": ["Three mats in the house. Only one slept in.", "I cook for one now. It's quicker.", "Everyone I lived with is under the ground. I keep the door swept."],
+	"title_pit": ["I came out of the pit. Part of me is still in it.", "I don't go near holes now.", "They cheered while I screamed. I remember every face."],
 	"champion": ["I am the god's own spear.", "Who's next?", "I don't carry wood any more.", "They step aside for me now."],
 	"zealot": ["It sees everything. Good.", "The others don't pray hard enough.", "I would do anything for it. Anything.", "Someone should be punished. Who's nearest?"],
 	"devout": ["It is terrible. It is wonderful.", "I saw what it did. I'll pray harder.", "Fear is a kind of love, isn't it?"],
@@ -1524,3 +1528,154 @@ static func good_harvest(village_name: String) -> String:
 static func famine(season_name: String) -> String:
 	return "Famine. The store is empty in %s, and your people are going hungry. Hunger breeds despair." % season_name
 
+
+
+# --- The chronicle and titles (roadmap 65) ---------------------------------
+
+## "Ama", "Ama and Kofi", "Ama, Kofi and Esi", "Ama, Kofi and 4 others".
+static func list_names(names: Array) -> String:
+	if names.is_empty():
+		return "someone"
+	if names.size() == 1:
+		return str(names[0])
+	if names.size() <= 3:
+		return "%s and %s" % [", ".join(PackedStringArray(names.slice(0, names.size() - 1))), names[-1]]
+	return "%s, %s and %d others" % [names[0], names[1], names.size() - 2]
+
+
+## A chronicle entry for named deaths of one kind together.
+static func chronicle_deaths(cause: String, names: Array, village: String) -> String:
+	var who := list_names(names)
+	var many := names.size() > 1
+	var place := " of %s" % village if village != "" else ""
+	match cause:
+		"sacrificed":
+			return "%s%s %s laid on the altar and given to the god." % [who, place, "were" if many else "was"]
+		"ritual":
+			return "%s%s knelt in the ring at the altar and did not get up." % [who, place]
+		"hanged":
+			return "%s%s %s hanged from the gibbet. The crows were grateful." % [who, place, "were" if many else "was"]
+		"immured":
+			return "%s%s %s walled into the god's monument, alive, for luck." % [who, place, "were" if many else "was"]
+		"tormented":
+			return "%s%s died in the torture pit. The crowd stayed to the end." % [who, place]
+		"arena":
+			return "%s%s fell in the arena. Somebody won a bet." % [who, place]
+		"caught":
+			return "%s%s %s caught spying and killed on the spot." % [who, place, "were" if many else "was"]
+	return "%s%s died." % [who, place]
+
+
+## What each cause of death is called when the chronicle counts it.
+const TALLY_WORDS := {
+	"plague": "The plague has taken %d.",
+	"starved": "%d have starved to death.",
+	"splat": "%d have been thrown, or dropped, to their deaths.",
+	"bowled": "%d have been knocked flat by other people flying past.",
+	"crushed": "%d have been crushed.",
+	"burned": "%d have burned to death.",
+	"drowned": "%d have drowned.",
+	"lightning": "Lightning has struck down %d.",
+	"lava": "The lava has taken %d.",
+	"swallowed": "The ground has swallowed %d.",
+	"trampled": "%d have been trampled.",
+	"mauled": "%d have been mauled to death.",
+	"bear": "Bears have eaten %d.",
+	"madness": "Madness has killed %d.",
+	"cold": "%d have frozen to death.",
+	"slain": "%d have been killed in fighting.",
+	"slaughtered": "%d have been slaughtered.",
+	"butchered": "%d have been butchered.",
+	"old age": "%d have died of old age, against all expectations.",
+	"ritual": "%d have been spent in the ring at the altar.",
+	"sacrificed": "%d have died on the altar.",
+}
+
+
+## A chronicle entry as a cause of death passes [param count].
+static func chronicle_tally(cause: String, count: int) -> String:
+	return (TALLY_WORDS.get(cause, "%d have died of " + cause + ".") as String) % count
+
+
+## A titled villager has died.
+static func titled_died(full_name: String, cause: String, village: String) -> String:
+	var how: String = {
+		"sacrificed": "on the altar", "ritual": "in the ring at the altar", "hanged": "on the gibbet", "immured": "inside the monument",
+		"tormented": "in the torture pit", "arena": "in the arena", "plague": "of the plague, after all", "starved": "of hunger",
+		"splat": "from a fall, finally", "burned": "in a fire", "drowned": "in the sea", "old age": "of old age, somehow",
+		"slain": "in a fight", "lightning": "under the lightning", "cold": "of the cold",
+	}.get(cause, "")
+	var place := " of %s" % village if village != "" else ""
+	return "%s%s is dead%s. The island will remember for about a week." % [full_name, place, (" " + how) if how != "" else ""]
+
+
+## The feed hears that someone has earned a title.
+static func title_earned(key: String, plain_name: String, full_name: String) -> String:
+	match key:
+		"thrown":
+			return "%s has been thrown three times and keeps getting up. They're calling them %s." % [plain_name, full_name]
+		"plague":
+			return "The plague went through and left %s standing. %s, they say, and stand well back." % [plain_name, full_name]
+		"last":
+			return "%s has buried their whole house. %s eats alone now." % [plain_name, full_name]
+		"pit":
+			return "%s came out of the torture pit alive. %s doesn't talk about it. Everyone else does." % [plain_name, full_name]
+		"champion":
+			return "%s is %s now. People get out of the way." % [plain_name, full_name]
+		"prophet":
+			return "%s will be remembered as %s, whatever happens." % [plain_name, full_name]
+	return "%s is %s now." % [plain_name, full_name]
+
+
+## A chronicle entry for titles earned (several of a kind together).
+static func chronicle_titles(key: String, names: Array, village: String) -> String:
+	var who := list_names(names)
+	var place := " of %s" % village if village != "" else ""
+	var title: String = Chronicle.TITLES.get(key, "")
+	match key:
+		"thrown":
+			return "%s%s, thrown three times and still walking: %s." % [who, place, title]
+		"plague":
+			return "%s%s lived through the plague: %s." % [who, place, title]
+		"last":
+			return "%s%s buried the rest of the house: %s." % [who, place, title]
+		"pit":
+			return "%s%s came out of the torture pit alive: %s." % [who, place, title]
+		"champion":
+			return "%s%s walked out of the arena %s." % [who, place, title]
+		"prophet":
+			return "%s%s was raised up as %s." % [who, place, title]
+	return "%s%s: %s." % [who, place, title]
+
+
+## Many dead in one village in a short time.
+static func black_hour(village: String, dead: int, yours: bool) -> String:
+	if yours:
+		return "A black hour at home: %d of your own people dead in a minute. Nobody has said whose fault it was." % dead
+	return "A black hour in %s: %d of them dead in a minute. Their god did not come." % [village, dead]
+
+
+static func chronicle_converted(village: String, to_you: bool) -> String:
+	if to_you:
+		return "%s gave up its god and knelt to you. They took down the sun over the shrine and found it was only painted wood." % village
+	return "%s was lost to the good gods." % village
+
+
+static func chronicle_great(miracle: String, names: Array) -> String:
+	return "The god worked %s. It cost %s, spent in the ring at the altar." % [miracle, list_names(names)]
+
+
+static func chronicle_monument() -> String:
+	return "The god's monument was finished: a stone hand raised over the island. Nobody could look at anything else."
+
+
+static func chronicle_famine(season_name: String, village: String) -> String:
+	return "Famine in %s in %s. The store stood empty." % [village, season_name]
+
+
+static func chronicle_spy_home(villager_name: String, village: String) -> String:
+	return "%s was found out spying in %s and sent home forgiven, which was worse." % [villager_name, village]
+
+
+static func chronicle_empty() -> String:
+	return "Nothing worth writing down has happened yet. Give it time."
