@@ -231,6 +231,12 @@ static func _capture_village(village: Settlement, id: Callable) -> Dictionary:
 			entry["good"] = (building as Temple).good
 		if building is PestHouse:
 			entry["whitewashed"] = (building as PestHouse).whitewashed
+		if building is Monument:
+			var m := building as Monument
+			entry["stage"] = m.stage
+			entry["progress"] = m.progress
+			entry["immured"] = m.immured
+			entry["fallen"] = m.fallen
 		if building is Shipyard and Fleet.current:
 			entry["boats"] = Fleet.current.boats_of(building as Shipyard).size()
 			entry["building_boat"] = (building as Shipyard).building_boat
@@ -273,6 +279,7 @@ static func _type_of(building: Node3D) -> String:
 	if building is TorturePit: return "pit"
 	if building is Arena: return "arena"
 	if building is Prison: return "prison"
+	if building is Monument: return "monument"
 	return ""
 
 
@@ -634,6 +641,8 @@ static func _make_building(village: Settlement, b: Dictionary) -> Node3D:
 			building = Arena.new()
 		"prison":
 			building = Prison.new()
+		"monument":
+			building = Monument.new()
 		_:
 			return null
 	building.transform = village.global_transform.affine_inverse() * (b.at as Transform3D)
@@ -652,6 +661,8 @@ static func _make_building(village: Settlement, b: Dictionary) -> Node3D:
 		if Fleet.current:
 			for k: int in int(b.get("boats", 0)):
 				Fleet.current.launch(building as Shipyard)
+	if building is Monument:
+		(building as Monument).restore(int(b.get("stage", 0)), float(b.get("progress", 0.0)), int(b.get("immured", 0)), int(b.get("fallen", 0)))
 	if building is Morgue:
 		(building as Morgue).humans = int(b.get("humans", 0))
 		(building as Morgue).beasts = int(b.get("beasts", 0))

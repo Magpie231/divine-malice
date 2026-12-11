@@ -3,7 +3,7 @@ class_name Jobs
 ## orders (a right-click command or a villager dropped by the hand) become
 ## a job.
 
-enum Job { NONE, WOODCUTTER, QUARRIER, FARMER, FISHER, BUILDER, WORSHIPPER, CELEBRANT, SOLDIER, MORTICIAN, JAILER }
+enum Job { NONE, WOODCUTTER, QUARRIER, FARMER, FISHER, BUILDER, WORSHIPPER, CELEBRANT, SOLDIER, MORTICIAN, JAILER, MASON }
 ## What a soldier fights with, which says how they fight: a spear up close
 ## (the barracks), a bow from a distance (the archery range), or a torch for
 ## setting buildings alight (the brazier).
@@ -27,6 +27,7 @@ const NAMES := {
 	Job.SOLDIER: "Soldier",
 	Job.MORTICIAN: "Mortician",
 	Job.JAILER: "Jailer",
+	Job.MASON: "Mason",
 }
 
 ## Groups whose members can be worked, by job.
@@ -40,6 +41,7 @@ const SITE_GROUPS := {
 	Job.SOLDIER: ["barracks", "ranges", "braziers", "watchtowers"],
 	Job.MORTICIAN: "morgues",
 	Job.JAILER: "prisons",
+	Job.MASON: "monuments",
 }
 
 ## How close to a work site a dropped villager must land to take that job.
@@ -163,6 +165,8 @@ static func job_for(target: Node, point: Vector3, on_water: bool, terrain: Terra
 		return Job.MORTICIAN
 	if target is Prison:
 		return Job.JAILER
+	if target is Monument:
+		return Job.MASON
 	if target == null and (on_water or (terrain and terrain.is_shore(point))):
 		return Job.FISHER
 	return Job.NONE
@@ -232,6 +236,9 @@ static func assign_from_drop(villager: Villager, point: Vector3, on_water := fal
 		villager.send_to(pen)  # Into the pit or the ring, captive or not.
 		return villager.job
 	_kidnap(villager, point)
+	var monument := monument_at(villager.get_tree(), point, villager.settlement)
+	if monument and not villager.is_child and monument.immure(villager):
+		return Job.NONE  # Set down on the stone: walled into it.
 	if villager.job == Job.SOLDIER and Settlement.hostile_at(villager.get_tree(), point):
 		villager.raid(point)  # Set down among the enemy: get on with it.
 		return Job.SOLDIER
@@ -252,6 +259,18 @@ static func assign_from_drop(villager: Villager, point: Vector3, on_water := fal
 		return job
 	villager.set_job(villager.job, point)
 	return villager.job
+
+
+## The unfinished monument of [param settlement] whose stone [param point]
+## is on (within its core), or null.
+static func monument_at(tree: SceneTree, point: Vector3, settlement: Settlement) -> Monument:
+	for node in tree.get_nodes_in_group("monuments"):
+		var m := node as Monument
+		if m == null or m.is_finished() or (settlement and not belongs_to(m, settlement)):
+			continue
+		if _flat_distance(m.global_position, point) <= Monument.CORE:
+			return m
+	return null
 
 
 ## A good god's villager set down inside the player's influence, and
@@ -306,7 +325,7 @@ static func nearest_pen(villager: Villager, point: Vector3) -> Node3D:
 static func nearest_site(tree: SceneTree, point: Vector3, radius: float, settlement: Settlement = null) -> Node3D:
 	var best: Node3D = null
 	var best_d := radius
-	for group: String in ["trees", "boulders", "fields", "sites", "temples", "altars", "barracks", "storehouses", "camps", "quarries", "ranges", "braziers", "morgues", "watchtowers", "gibbets", "fishing_huts", "prisons"]:
+	for group: String in ["trees", "boulders", "fields", "sites", "temples", "altars", "barracks", "storehouses", "camps", "quarries", "ranges", "braziers", "morgues", "watchtowers", "gibbets", "fishing_huts", "prisons", "monuments"]:
 		for node in tree.get_nodes_in_group(group):
 			var site := node as Node3D
 			if site.get("is_held") == true:

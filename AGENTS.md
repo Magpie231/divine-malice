@@ -270,7 +270,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-26 · Sound effects
-- **Status:** done (84 mastered 48 kHz mono cues, including the 37 miracle, creature and village-life additions); new rows open (`arena_cheer`, `prison_gate`, `smack`, `flick`, `point`; still synthesised placeholders)
+- **Status:** done (84 mastered 48 kHz mono cues, including the 37 miracle, creature and village-life additions); new rows open (`arena_cheer`, `prison_gate`, `smack`, `flick`, `point`, `monument_stage`, `immure`; still synthesised placeholders)
 - **Slots:** `assets/audio/sfx/<name>.ogg` (or `.wav`), one file per name below. Every slot already has a synthesised placeholder, so they can be replaced one at a time, in any order.
 - **Direction:** follow the bible's "Sound" section: small, dry, handmade sounds for the mortals; enormous and slightly ridiculous for the god; real screams when villagers burn or fall; saccharine for the good god; wooden tines for the interface.
 - **Format:** Ogg Vorbis (quality 5 or better) or 16-bit WAV, mono, 44.1 or 48 kHz. Peaks at −1 dBFS at most. Trim silence at the start so sounds land on cue. Loops (`_loop`) must loop seamlessly with no click at the seam. One-shots don't loop.
@@ -339,6 +339,8 @@ Each item below has a slot path: when the file appears at that path, the game us
 | `smack` | about 0.5 s | The god slapping a follower: a big, flat, fleshy crack and a small thud of them going over. Smaller and drier than `slap` (the swat of the good hand); comic, never painful-sounding. Played often, so it must not tire. **Open.** |
 | `flick` | about 0.45 s | A vast fingernail flicked: a sharp snap and a short whoosh as someone goes tumbling. Quick and contemptuous. **Open.** |
 | `point` | about 1.2 s | The god singling something out: the sky leaning in, a low hum rising, and a soft, ominous knock at the end. Heard where it points; quiet, unsettling. **Open.** |
+| `monument_stage` | about 3 s | A stage of the monument finished: great blocks grinding into place, a deep stony boom, and a crowd's ragged cheer that dies uneasily as they look up at it. Heard over the village. **Open.** |
+| `immure` | about 1.8 s | A follower walled into the monument: a stone block scraped into place and set with a dull thud, a muffled cry cut off behind it, a trickle of grit. Grim and quiet, never gory. **Open.** |
 | `prison_gate` | about 1.1 s | The prison's stockade gate: a heavy wooden creak as it swings, a slam, and a bar dropped across it. Played as someone is locked up, let out or broken out; quiet, grim and a little final. **Open.** |
 | `birth` | 0.6 s | A child arriving: a small pop and a bright tine. |
 | `fireball` | 0.7 s | A fireball igniting in the hand: a rising, roaring whoosh. |
@@ -1039,6 +1041,25 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **The heat-haze noise (`heat_haze.png`):** 256 × 256, seamless, a soft noise in the red and green channels (mid-grey on average) that the heat-shimmer shader scrolls to bend the view in a heatwave. Smooth and blobby rather than sharp.
 - **Proposals welcome:** a fern or a dead-tree variant for the undergrowth, a few rock-scree models (a heap of small rocks, `assets/models/props/scree.glb`, origin at its middle on the ground, about 4 m across) to replace the game's heaps of little boulders, or fallen logs in the woods. Say so here, with a slot, and they will be wired in.
 - **Everything must work on the Compatibility renderer.**
+
+### WI-72 · The monument
+- **Status:** open
+- **Asked for by Magpie (2026-12-11):** a monument to the god, built in stages over a long time from stone, wood and lives (roadmap step 62; design, "Spending people", The monument; bible log and palette rows "Monument" and "Mason"). The followers have only ever seen the god's hand, so the likeness they build is a hand. It has a procedural placeholder (`Monument.make_visual`). The sounds are the WI-26 rows `monument_stage` and `immure`; masons work to the existing `quarry` sound.
+- **Slot:** `assets/models/buildings/monument.glb`
+- **What:** a colossal left hand of grey stone (`#5C5452`) rising out of a stepped basalt plinth (`#211F21`), the forearm standing straight up and the palm turned out towards the village (**+Z**), the fingers a little spread and the black-red claws (`#38121F`) curled over at the top. A handprint in the god's red (`#F2334D`, emissive) daubed across the palm, and smaller red handprints on the plinth where the masons left theirs. Crude in the cutting, huge in scale: chisel marks, blocks that don't quite meet, a stone or two patched in a different grey, offerings and a few wrapped bundles heaped at the plinth's foot. It is the followers' best guess at their god, so it should look like the god hand (WI-01) as remembered by frightened people: right in its menace, slightly wrong in its proportions. From the high camera it must read at once as a hand, and as the tallest thing in the village.
+- **Spec:** footprint 12 × 12 m, origin at ground level in the centre, about **26 m** to the claw tips, facing −Z with the palm on the +Z side. The collision is the game's own (a box that grows with the stages). Masons stand in a ring about 7.2 m from the centre, so keep the ground from 6 to 8 m out clear of anything tall.
+- **Stages:** the game shows one stage at a time, by node name. Put six sibling nodes under the root:
+  - `stage_0`: the footings: the plinth laid, about 1.4 m tall, blocks stacked ready.
+  - `stage_1` to `stage_4`: the hand risen to about 6, 11, 16.5 and 21.5 m (plinth and forearm; the wrist; the palm with its handprint; the fingers), each complete up to its height, with the top roughly cut and a **scaffold** of lashed bark poles (`#4D331F`), ramps and ladders round it.
+  - `stage_5`: the finished monument, 26 m, no scaffold.
+  - Each stage is a whole model, not an addition to the last, so the game can show it on its own. Shared meshes are fine.
+  - Optional: a top-level `scaffold` node the game hides once it is finished, if one scaffold serves every stage.
+- **Construction:** before stage 0 it is a construction site like any building, shown squashed from 0 to full height of `stage_0`.
+- **Damage:** it can be knocked about (it is the toughest building) but doesn't burn: standard PBR materials only (the damage shader copies them).
+- **Mason (proposal, WI-06):** masons use the `work` clip. A `chisel` clip (kneeling or standing at a block, a mallet driving a chisel, about 1 s, looping) would replace it; say so here if you add it to `villager.glb`.
+- **Proposals welcome:** a one-shot effect for a stage finished (`assets/effects/monument_stage.tscn`: dust pouring off the new stone and red sparks from the handprint) or for someone walled in (`assets/effects/immure.tscn`). Say so here, with a slot, and they will be wired in.
+- **Fidelity:** the 2003–2004 target in the general specs: sculpted chisel marks and block seams baked to normal and AO maps, curves that read as curves at the closest zoom, dust gathered in the creases.
+- **Budget:** the large-building row of the bible's budgets per stage; one to a village, so up to about 25,000 triangles for the finished stage and a 2048² set.
 
 ### Coming later (not ready yet)
 Further miracle effects and the rest of the interface art (menus, panels, the end screen). Each gets a work item with a slot and specs once its system exists in code.

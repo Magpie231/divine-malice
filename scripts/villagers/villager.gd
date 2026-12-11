@@ -2645,6 +2645,8 @@ func _make_noise(delta: float) -> void:
 		match job:
 			Jobs.Job.MORTICIAN:
 				noise = &"stitch"
+			Jobs.Job.MASON:
+				noise = &"quarry"
 			Jobs.Job.WOODCUTTER:
 				noise = &"chop"
 			Jobs.Job.QUARRIER:
@@ -2762,6 +2764,11 @@ func tick(delta: float) -> void:
 				return  # Drilling.
 			if job == Jobs.Job.MORTICIAN:
 				_tick_mortician(delta)
+				return
+			if job == Jobs.Job.MASON:
+				var monument := work_target as Monument
+				_face(monument.global_position)
+				monument.labour(self, delta * _work_rate())
 				return
 			if job == Jobs.Job.WORSHIPPER or job == Jobs.Job.CELEBRANT:
 				_face(work_target.global_position)

@@ -576,8 +576,24 @@ func influence_circles() -> Array[Vector3]:
 			r = Balance.WATCHTOWER_INFLUENCE_RADIUS
 		elif building is LandingCamp:
 			r = Balance.LANDING_RADIUS
+		elif building is Monument:
+			r = (building as Monument).influence_radius()
 		circles.append(Vector3(building.global_position.x, building.global_position.z, r))
 	return circles
+
+
+## Tells those watching the influence that it has changed (a monument
+## risen a stage).
+func mark_influence_changed() -> void:
+	influence_changed.emit()
+
+
+## This village's monument, if it has one.
+func monument() -> Monument:
+	for building in buildings:
+		if building is Monument and is_instance_valid(building) and not building.is_queued_for_deletion():
+			return building
+	return null
 
 
 ## Whether the god's influence reaches [param point].
@@ -1282,6 +1298,8 @@ static func building_word(node: Node) -> String:
 		return "arena"
 	if node is Prison:
 		return "prison"
+	if node is Monument:
+		return "monument"
 	if node is Temple:
 		return "temple"
 	if node is Altar:
@@ -1829,7 +1847,7 @@ func _on_villager_died(villager: Villager, cause: String) -> void:
 		var taker := owner_of(altar)
 		altar.receive(villager, taker if taker else self, cause != "sacrificed")
 	else:
-		if cause not in ["hanged", "tormented", "arena"]:
+		if cause not in ["hanged", "tormented", "arena", "immured"]:
 			say(Quips.death(villager.villager_name, cause))  # The gibbet, the pit and the arena tell of their own.
 		_mourn(villager, cause)
 	if villager.job in INHERITED_TRADES and not villager.undead:

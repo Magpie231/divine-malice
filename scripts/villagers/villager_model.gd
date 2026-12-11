@@ -19,6 +19,7 @@ const JOB_COLORS := {
 	Jobs.Job.MORTICIAN: Color(0.36, 0.40, 0.33),
 	## Jailers: soot-dark, with a ring of keys they don't need.
 	Jobs.Job.JAILER: Color(0.30, 0.22, 0.18),
+	Jobs.Job.MASON: Color(0.55, 0.52, 0.48),
 }
 const SKIN := Color(0.22, 0.13, 0.09)
 ## Undyed barkcloth and plant fibre.

@@ -63,6 +63,7 @@ const SHIPYARD := "res://assets/models/buildings/shipyard.glb"
 const TORTURE_PIT := "res://assets/models/buildings/torture_pit.glb"
 const ARENA := "res://assets/models/buildings/arena.glb"
 const PRISON := "res://assets/models/buildings/prison.glb"
+const MONUMENT := "res://assets/models/buildings/monument.glb"
 ## The champion: his own model, with the villager's rig and clips (WI-68).
 const CHAMPION := "res://assets/models/villagers/champion.glb"
 const LANDING_CAMP := "res://assets/models/buildings/landing_camp.glb"

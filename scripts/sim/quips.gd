@@ -1254,6 +1254,8 @@ const THOUGHTS := {
 	"prisoner_own": ["I'll be good. I'll be so good.", "I only said what everyone thinks.", "Let me out and I'll work twice as hard."],
 	"labour": ["Break the stone. Break the next stone.", "My hands. My poor hands.", "Is this for a wall? Is it for my wall?"],
 	"jailer": ["Nobody in, nobody out.", "Keys. Gate. Keys.", "I'm not cruel. I just like a quiet yard."],
+	"mason": ["Don't look down.", "Higher. Always higher.", "It has more fingers than I'd like.", "My grandchildren will finish it. Or be in it.", "It's watching the village. Good."],
+	"smarting": ["Working. Working very hard.", "That stung.", "I wasn't resting. I was thinking.", "Nobody saw that. Everybody saw that."],
 	"tormented": ["Please.", "I'll do anything.", "Why me? Why me?", "Make it stop.", "I'm sorry. For whatever it was."],
 	"watch_pit": ["Better them than me.", "I can't look. I'm looking.", "That's what happens.", "I'll work harder. I will."],
 	"fighting": ["Him or me.", "Don't fall. Don't fall.", "I'm sorry, brother.", "It's watching. It's watching me."],
@@ -1375,3 +1377,43 @@ static func pointed_nobody() -> String:
 		"You point. Nobody comes. Zealots and soldiers have places to be, apparently.",
 		"Your finger hangs over the island. There is nobody to send there.",
 	].pick_random()
+
+
+# --- The monument (roadmap 62) ---------------------------------------------
+
+## The monument has risen to [param stage] of [param stages].
+static func monument_stage(stage: int, stages: int) -> String:
+	if stage >= stages:
+		return "The monument is finished: your hand, in stone, reaching out over the island. Everyone can see it. That was the idea."
+	match stage:
+		1:
+			return "The monument's arm rises out of its plinth. The masons say it's an arm. It's an arm."
+		2:
+			return "The monument's arm is taller than anything else in the village. Several people have stopped looking at it."
+		3:
+			return "The monument has a palm now, with your handprint on it in red. The good villages have noticed."
+		_:
+			return "The monument's fingers reach for the sky. One more stage. The masons have started drawing straws for the top."
+
+
+## A mason fell from the monument.
+static func monument_fall(villager_name: String) -> String:
+	return [
+		"%s fell from the monument. The others carried on; the stone won't lift itself." % villager_name,
+		"%s has come down from the monument the quick way." % villager_name,
+		"The monument has taken %s. It's that kind of monument." % villager_name,
+	].pick_random()
+
+
+## [param villager_name] walled into the monument.
+static func immured(villager_name: String) -> String:
+	return [
+		"%s has been walled into the monument. They're part of something bigger now." % villager_name,
+		"%s is in the monument. The masons say it's going much faster." % villager_name,
+		"You set %s down on the monument, and the masons understood. It's a very solid monument." % villager_name,
+	].pick_random()
+
+
+## The island won by finishing the monument.
+static func monument_victory() -> String:
+	return "THE ISLAND IS YOURS\nYour monument stands over all of it, and nobody can look anywhere else. The good gods have taken the hint."

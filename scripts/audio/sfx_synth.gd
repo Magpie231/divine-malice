@@ -15,7 +15,7 @@ const NAMES: Array[StringName] = [
 	&"place", &"built", &"collapse", &"birth", &"crumble", &"splash",
 	&"fireball", &"explosion", &"thunder", &"cast", &"no_belief",
 	&"sacrifice", &"raise", &"blessing", &"miasma", &"freeze", &"soul", &"summon", &"banish", &"quake", &"fissure", &"eruption", &"bomb", &"steam", &"ritual_flare", &"blood_moon", &"hope_breaks", &"curse_barren", &"curse_ill_luck", &"curse_madness", &"anoint", &"avatar_rise", &"avatar_stomp", &"avatar_roar", &"avatar_dissolve",
-	&"bleat", &"stampede", &"stitch", &"abomination_roar", &"gibbet_creak", &"bear_roar", &"whale_blow", &"wings", &"laugh", &"arena_cheer", &"prison_gate", &"smack", &"flick", &"point",
+	&"bleat", &"stampede", &"stitch", &"abomination_roar", &"gibbet_creak", &"bear_roar", &"whale_blow", &"wings", &"laugh", &"arena_cheer", &"prison_gate", &"smack", &"flick", &"point", &"monument_stage", &"immure",
 	&"strike", &"good_horn", &"war_drum", &"slap", &"bow",
 	&"click", &"message",
 	&"fire_loop", &"rain_loop", &"wind_loop", &"sea_loop", &"creak_loop",
@@ -495,6 +495,22 @@ static func make(sound: StringName) -> AudioStreamWAV:
 			_tone(b, 0.0, 1.1, 110.5, 164.0, 0.18, 1.6, "tri", 0.3)
 			_band(b, rng, 0.0, 1.0, 0.12, 1.5, 200.0, 1200.0, true)
 			_tone(b, 0.95, 0.25, 98.0, 70.0, 0.5, 16.0, "sine", 0.001)
+		&"monument_stage":
+			# A stage of the monument finished: a vast block of stone
+			# grinding into place, a deep thud, and a crowd's gasp.
+			b = _buf(2.6)
+			_rumble(b, rng, 0.0, 1.3, 0.45)
+			_tone(b, 1.2, 0.9, 62.0, 40.0, 0.8, 4.0, "sine", 0.002)
+			_noise(b, rng, 1.2, 0.3, 0.4, 16.0, 700.0, 0.0, true)
+			_band(b, rng, 1.35, 1.1, 0.22, 2.2, 300.0, 2400.0)
+		&"immure":
+			# Someone walled into the monument: mortar slapped on, a stone
+			# scraped into place, a muffled cry cut off by a knock.
+			b = _buf(1.5)
+			_noise(b, rng, 0.0, 0.12, 0.6, 28.0, 2000.0, 0.0, true)
+			_sweep(b, rng, 0.2, 0.55, 900.0, 300.0, 0.3)
+			_voice(b, rng, 0.45, 0.6, [0.0, 230.0, 0.5, 280.0, 1.0, 200.0], AH, 0.18, 0.6)
+			_tone(b, 1.05, 0.3, 120.0, 80.0, 0.6, 18.0, "sine", 0.001)
 		&"war_drum":
 			b = _buf(0.95)
 			for at: float in [0.0, 0.25, 0.5]:

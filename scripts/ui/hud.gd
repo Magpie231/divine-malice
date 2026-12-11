@@ -226,6 +226,8 @@ func _connect_game() -> void:
 func _on_game_ended(won: bool) -> void:
 	var game := GameState.current
 	var title := Quips.victory(get_tree().get_nodes_in_group("rivals").size()) if won else Quips.defeat()
+	if won and game.won_by == "monument":
+		title = Quips.monument_victory()
 	_verdict_text.text = "%s\n\n%s\n\nEnter: start again     Esc: keep playing" % [
 		title, game.summary()]
 	_verdict.visible = true

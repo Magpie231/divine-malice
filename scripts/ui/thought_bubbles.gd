@@ -239,6 +239,8 @@ static func _key_of(v: Villager) -> String:
 		return "devout"
 	if v.fear > 0.6 and not good:
 		return "terrified"
+	if v.smarting > 0.0 and not good:
+		return "smarting"
 	if v.state == Villager.State.FIREFIGHTING:
 		return "firefighting"
 	if v.aboard:
@@ -283,6 +285,8 @@ static func _key_of(v: Villager) -> String:
 			return "mortician"
 		Jobs.Job.JAILER:
 			return "jailer"
+		Jobs.Job.MASON:
+			return "mason"
 	if good:
 		return "hopeful" if v.hope > 0.65 else "good"
 	if v.is_child:

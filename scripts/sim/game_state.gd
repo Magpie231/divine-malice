@@ -3,7 +3,8 @@ extends Node
 ## The game as a whole: whether it is won or lost, the pause and the game
 ## speed, and a tally of what the god spent on the way. The island is won
 ## when every good village is the player's (converted by awe, or emptied)
-## and no more good gods are coming ([Succession]);
+## and no more good gods are coming ([Succession]), or when the player's
+## monument to the god is finished (roadmap 62);
 ## it is lost when the player's village has nobody left, living or undead.
 ## Either way the game carries on behind the verdict; Enter starts again.
 
@@ -21,6 +22,8 @@ static var current: GameState
 @export var settlement: Settlement
 
 var outcome := Outcome.PLAYING
+## How it was won: "" (the good villages all yours) or "monument".
+var won_by := ""
 var speed_index := 0
 ## Game seconds played.
 var elapsed := 0.0
@@ -80,6 +83,12 @@ func check() -> Outcome:
 	if settlement.villagers.is_empty():
 		outcome = Outcome.LOST
 		ended.emit(false)
+		return outcome
+	var monument := settlement.monument()
+	if monument and monument.is_finished():
+		won_by = "monument"  # A slow way to win, beside war and awe.
+		outcome = Outcome.WON
+		ended.emit(true)
 		return outcome
 	var rivals := get_tree().get_nodes_in_group("rivals")
 	if rivals.is_empty():
@@ -144,6 +153,9 @@ func summary() -> String:
 			other += deaths[cause]
 	if other > 0:
 		lines.append("%d more lost along the way." % other)
+	var immured := int(deaths.get("immured", 0))
+	if immured > 0:
+		lines.append("%d walled into your monument." % immured)
 	if enemies_slain > 0:
 		lines.append("%d of the good god's people put to the spear." % enemies_slain)
 	return "\n".join(lines)

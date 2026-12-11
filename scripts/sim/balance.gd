@@ -1042,7 +1042,7 @@ const LIGHTNING_STRUCTURE_DAMAGE := 0.15
 const MAX_DEBRIS := 220
 const DEBRIS_LIFETIME := 30.0
 ## Toughness of each building, relative to a house.
-const TOUGHNESS := {"house": 1.0, "nursery": 1.1, "pest_house": 0.8, "barracks": 1.6, "storehouse": 2.0, "altar": 3.0, "temple": 4.0, "well": 1.5, "idol": 2.0, "camp": 0.9, "quarry": 3.0, "range": 1.0, "brazier": 2.0, "granary": 1.2, "morgue": 1.4, "watchtower": 0.9, "gibbet": 1.0, "fishing_hut": 0.8, "shipyard": 1.0, "landing": 0.6, "pit": 2.5, "arena": 1.4, "prison": 1.6}
+const TOUGHNESS := {"house": 1.0, "nursery": 1.1, "pest_house": 0.8, "barracks": 1.6, "storehouse": 2.0, "altar": 3.0, "temple": 4.0, "well": 1.5, "idol": 2.0, "camp": 0.9, "quarry": 3.0, "range": 1.0, "brazier": 2.0, "granary": 1.2, "morgue": 1.4, "watchtower": 0.9, "gibbet": 1.0, "fishing_hut": 0.8, "shipyard": 1.0, "landing": 0.6, "pit": 2.5, "arena": 1.4, "prison": 1.6, "monument": 6.0}
 ## Mending: integrity restored per second of a builder's work, and the wood
 ## each tenth of a building's integrity costs.
 const REPAIR_RATE := 0.04
@@ -1761,3 +1761,36 @@ const POINT_REACH := 5.0
 const POINT_FEAR := 0.2
 const POINT_WITNESS_FEAR := 0.03
 const POINT_WITNESS_RADIUS := 10.0
+
+
+# --- The monument (roadmap 62) ---------------------------------------------
+
+## The footings: what the builders need to lay the plinth, and how long.
+const MONUMENT_WOOD := 80
+const MONUMENT_STONE := 120
+const MONUMENT_BUILD_TIME := 60.0
+## How many masons can work on it at once.
+const MONUMENT_MASONS := 8
+## Each of its five stages takes this many seconds of a mason's work (four
+## masons: two minutes a stage), and this much stone and wood from the
+## store, drawn as the work goes.
+const MONUMENT_STAGE_WORK := 480.0
+const MONUMENT_STAGE_STONE := 60
+const MONUMENT_STAGE_WOOD := 30
+## The chance a second that a mason falls, times the stage it has reached:
+## about one fall a stage with four masons near the top. Below about 9 m
+## they land alive.
+const MONUMENT_FALL_CHANCE := 0.0006
+## A follower walled into it is worth this many seconds of work (a quarter
+## of a stage), and this much belief; those who see it are frightened.
+const MONUMENT_IMMURE_WORK := 120.0
+const MONUMENT_IMMURE_BELIEF := 10.0
+const MONUMENT_IMMURE_FEAR := 0.15
+## Each stage finished: the influence round it (metres, at the footings and
+## added a stage), the fear in the god's own round it, and the awe of you in
+## every good village.
+const MONUMENT_INFLUENCE := 26.0
+const MONUMENT_INFLUENCE_STAGE := 8.0
+const MONUMENT_STAGE_FEAR := 0.06
+const MONUMENT_STAGE_RADIUS := 60.0
+const MONUMENT_STAGE_AWE := 0.06
