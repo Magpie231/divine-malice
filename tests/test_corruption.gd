@@ -174,3 +174,31 @@ func test_corruption_survives_a_save() -> void:
 	add(again)
 	check_near(again.corruption_at(0, 0), terrain.corruption_at(0, 0), 0.001, "a loaded island keeps its corruption")
 	check(again.corrupted_vertex_count() == terrain.corrupted_vertex_count(), "and knows where it is")
+
+
+func test_an_idol_rots_the_ground_further_and_faster() -> void:
+	var w := _world()
+	var player: Settlement = w.player
+	var corruption: Corruption = w.corruption
+	var idol := player.build_idol(Vector3(10, 5, -20))
+	await tree.process_frame
+	check(idol in player.idols(), "the village knows its idol")
+	for _k: int in 150:  # Five minutes.
+		corruption.tick(Balance.CORRUPT_TICK)
+	var at_idol := corruption.at(idol.global_position)
+	check(at_idol > 0.9, "the ground at an idol rots through (%.2f)" % at_idol)
+	var far := corruption.at(idol.global_position + Vector3(Balance.IDOL_RADIUS + 6.0, 0, 0))
+	check(far > 0.0, "and creeps well past its seep (%.2f at %.0f m)" % [far, Balance.IDOL_RADIUS + 6.0])
+	var beyond := corruption.at(idol.global_position + Vector3(Balance.IDOL_REACH + 4.0, 0, 0))
+	check(beyond == 0.0, "but no further than its reach")
+
+
+func test_an_idol_is_on_the_build_menu_and_survives_a_save() -> void:
+	check(BuildingDefs.Kind.IDOL in BuildingDefs.MENU, "it can be built")
+	check(InputMap.has_action("build_choice_%d" % BuildingDefs.MENU.size()), "every menu entry has a key")
+	var w := _world()
+	var player: Settlement = w.player
+	var idol := player.build_idol(Vector3(10, 5, -20))
+	await tree.process_frame
+	check(BuildingDefs.is_kind(idol, BuildingDefs.Kind.IDOL), "it is an idol")
+	check(load("res://scripts/sim/save_game.gd")._type_of(idol) == "idol", "saves know its type")

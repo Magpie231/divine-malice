@@ -55,6 +55,7 @@ var _redraw_timer := 0.0
 var _regrow_timer := 0.0
 var _regrow_chunk := 0
 var _tint_noise := FastNoiseLite.new()
+const SPREAD_NEIGHBOURS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]
 var _shore_points := PackedVector3Array()
 var _nav: NavGrid
 var _collider_data := PackedFloat32Array()
@@ -484,30 +485,46 @@ func add_corruption(center: Vector3, radius: float, amount: float, ceiling := 1.
 ## each [param falloff] less, but only inside [param circles] (x, z,
 ## radius: the god's influence). Outside them it fades by [param fade] a
 ## second.
-func spread_corruption(dt: float, circles: Array[Vector3], spread_min: float, falloff: float, rate: float, fade: float) -> void:
+##
+## Within the [param boosts] circles (idols) it creeps even outside the
+## influence, by [param boost]'s own (spread_min, falloff, rate).
+func spread_corruption(dt: float, circles: Array[Vector3], spread_min: float, falloff: float, rate: float, fade: float, boosts: Array[Vector3] = [], boost := Vector3.ZERO) -> void:
 	var changes := {}
 	for key: int in _corrupt.keys():
 		var c := corruption[key]
 		var i := key % verts_per_side
 		var j := key / verts_per_side
-		if not _in_circles(i, j, circles):
+		var boosted := not boosts.is_empty() and _in_circles(i, j, boosts)
+		if not boosted and not _in_circles(i, j, circles):
 			changes[key] = maxf(0.0, c - fade * dt)
 			continue
-		if c < spread_min:
+		if c < (boost.x if boosted else spread_min):
 			continue
-		var target := c - falloff
-		for o: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		var fall := boost.y if boosted else falloff
+		var step := minf((boost.z if boosted else rate) * dt, 1.0)
+		for o: Vector2i in SPREAD_NEIGHBOURS:
 			var ii := i + o.x
 			var jj := j + o.y
 			if ii < 0 or jj < 0 or ii > cells or jj > cells:
 				continue
 			var nk := jj * verts_per_side + ii
+			# Diagonals are further away, and some ground gives way more
+			# easily than other ground, so the rot spreads in a ragged
+			# blot rather than a square.
+			var target := c - fall * (1.414 if o.x != 0 and o.y != 0 else 1.0) * _rot_grain(ii, jj)
 			var n: float = changes.get(nk, corruption[nk])
-			if n < target and _in_circles(ii, jj, circles):
-				changes[nk] = n + (target - n) * minf(rate * dt, 1.0)
+			if n < target and (_in_circles(ii, jj, circles) or (boosted and _in_circles(ii, jj, boosts))):
+				changes[nk] = n + (target - n) * step
 	for key: int in changes:
 		corruption[key] = changes[key]
 		_touch_corruption(key)
+
+
+## How easily the ground at vertex ([param i], [param j]) gives way to
+## the rot: a multiplier on the falloff, 0.55 (gives way) to 1.65 (holds).
+func _rot_grain(i: int, j: int) -> float:
+	var n := _tint_noise.get_noise_2d(i * 7.3, j * 7.3) * 0.5 + 0.5
+	return 0.55 + 1.1 * n
 
 
 ## How many vertices carry any corruption.

@@ -224,6 +224,7 @@ static func _type_of(building: Node3D) -> String:
 	if building is Temple: return "temple"
 	if building is Barracks: return "barracks"
 	if building is Well: return "well"
+	if building is Idol: return "idol"
 	return ""
 
 
@@ -501,6 +502,8 @@ static func _make_building(village: Settlement, b: Dictionary) -> Node3D:
 			building = Barracks.new()
 		"well":
 			building = Well.new()
+		"idol":
+			building = Idol.new()
 		_:
 			return null
 	building.transform = village.global_transform.affine_inverse() * (b.at as Transform3D)

@@ -24,6 +24,7 @@ const PEST_HOUSE := "res://assets/models/buildings/pest_house.glb"
 const FIREBALL := "res://assets/models/miracles/fireball.glb"
 const GRAVE := "res://assets/models/props/grave.glb"
 const WELL := "res://assets/models/buildings/well.glb"
+const IDOL := "res://assets/models/buildings/idol.glb"
 const BUCKET := "res://assets/models/props/bucket.glb"
 ## Effect scenes (.tscn): see AGENTS.md for how each is scaled.
 const FX_FIRE := "res://assets/effects/fire.tscn"

@@ -265,6 +265,8 @@ static func knocked_down(building_word: String) -> String:
 			return "The barracks has been knocked flat. The soldiers stood well back, bravely."
 		"pest house":
 			return "The pest house has come down on the sick. It has saved them a lot of waiting."
+		"idol":
+			return "An idol of you has been knocked over. It landed face down, which is how it would have wanted it."
 	return "The %s has been knocked flat." % building_word
 
 
@@ -376,6 +378,8 @@ static func built(building_name: String) -> String:
 			return "A new field is ready. The soil has no idea what's coming."
 		"Nursery":
 			return "The nursery is finished. The families have been told to get on with it."
+		"Idol":
+			return "An idol of you is finished. The likeness is unflattering, which is to say accurate. The grass around it has started to worry."
 	return "%s finished." % building_name
 
 

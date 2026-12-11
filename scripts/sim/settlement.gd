@@ -1012,6 +1012,8 @@ static func building_word(node: Node) -> String:
 		return "altar"
 	if node is Well:
 		return "well"
+	if node is Idol:
+		return "idol"
 	return "building"
 
 
@@ -1054,6 +1056,26 @@ func build_well(at: Vector3) -> Well:
 	well.global_position = Vector3(at.x, ground, at.z)
 	_register(well, rect, true)
 	return well
+
+
+## A finished idol at [param at] (for tests).
+func build_idol(at: Vector3) -> Idol:
+	var rect := BuildingDefs.footprint_rect(at, BuildingDefs.size(BuildingDefs.Kind.IDOL), 0)
+	var ground := _level_ground(at, rect)
+	var idol := Idol.new()
+	add_child(idol)
+	idol.global_position = Vector3(at.x, ground, at.z)
+	_register(idol, rect, true)
+	return idol
+
+
+## The village's idols.
+func idols() -> Array[Idol]:
+	var out: Array[Idol] = []
+	for building in buildings:
+		if building is Idol and is_instance_valid(building) and not building.is_queued_for_deletion():
+			out.append(building)
+	return out
 
 
 ## The village's wells.

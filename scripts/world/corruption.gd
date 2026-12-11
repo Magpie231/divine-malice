@@ -78,13 +78,18 @@ func tick(dt: float) -> void:
 	if terrain == null or not is_inside_tree():
 		return
 	var circles: Array[Vector3] = []
+	var boosts: Array[Vector3] = []
 	var player := Settlement.player
 	if player and is_instance_valid(player):
 		circles = player.influence_circles()
 		var temple := player.temple()
 		if temple:
 			terrain.add_corruption(temple.global_position, temple_radius(), Balance.CORRUPT_SEEP * dt)
-	terrain.spread_corruption(dt, circles, Balance.CORRUPT_SPREAD_MIN, Balance.CORRUPT_FALLOFF, Balance.CORRUPT_SPREAD_RATE, Balance.CORRUPT_FADE)
+		for idol in player.idols():
+			terrain.add_corruption(idol.global_position, Balance.IDOL_RADIUS, Balance.IDOL_SEEP * dt)
+			boosts.append(idol.reach_circle())
+	terrain.spread_corruption(dt, circles, Balance.CORRUPT_SPREAD_MIN, Balance.CORRUPT_FALLOFF, Balance.CORRUPT_SPREAD_RATE, Balance.CORRUPT_FADE,
+		boosts, Vector3(Balance.IDOL_SPREAD_MIN, Balance.IDOL_FALLOFF, Balance.IDOL_SPREAD_RATE))
 	if not _announced and terrain.corrupted_vertex_count() >= Balance.CORRUPT_NOTICED:
 		_announced = true
 		Events.say(Quips.corruption_spreads())

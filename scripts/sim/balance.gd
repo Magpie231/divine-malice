@@ -650,7 +650,7 @@ const LIGHTNING_STRUCTURE_DAMAGE := 0.15
 const MAX_DEBRIS := 220
 const DEBRIS_LIFETIME := 30.0
 ## Toughness of each building, relative to a house.
-const TOUGHNESS := {"house": 1.0, "nursery": 1.1, "pest_house": 0.8, "barracks": 1.6, "storehouse": 2.0, "altar": 3.0, "temple": 4.0, "well": 1.5}
+const TOUGHNESS := {"house": 1.0, "nursery": 1.1, "pest_house": 0.8, "barracks": 1.6, "storehouse": 2.0, "altar": 3.0, "temple": 4.0, "well": 1.5, "idol": 2.0}
 ## Mending: integrity restored per second of a builder's work, and the wood
 ## each tenth of a building's integrity costs.
 const REPAIR_RATE := 0.04
@@ -674,6 +674,10 @@ const BUCKET_THROW_TIME := 0.6
 const WELL_WOOD := 20
 const WELL_STONE := 30
 const WELL_BUILD_TIME := 15.0
+## An idol: cheap in wood, heavy in stone, quick to raise.
+const IDOL_WOOD := 10
+const IDOL_STONE := 30
+const IDOL_BUILD_TIME := 12.0
 
 ## --- Village life ---
 ## Paths: each footstep (one every PATH_STRIDE metres walked) treads the
@@ -784,3 +788,16 @@ const LAND_FIELD_RELAY := 0.5
 const LAND_CRATER_DEPTH := 0.9
 const LAND_CRATER_RADIUS := 4.5
 const LAND_CRATER_TIME := 0.3
+
+# --- Idols ----------------------------------------------------------------
+## Each idol seeps IDOL_SEEP corruption a second into a cone IDOL_RADIUS
+## wide around it. Within IDOL_REACH of it, corruption creeps even outside
+## the god's influence, starts creeping from IDOL_SPREAD_MIN, loses only
+## IDOL_FALLOFF a step (so its halo runs further) and creeps
+## IDOL_SPREAD_RATE of the way a second (faster).
+const IDOL_SEEP := 0.015
+const IDOL_RADIUS := 9.0
+const IDOL_REACH := 30.0
+const IDOL_SPREAD_MIN := 0.35
+const IDOL_FALLOFF := 0.05
+const IDOL_SPREAD_RATE := 0.1

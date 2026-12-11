@@ -34,7 +34,7 @@ The tension: terror increases output now, but despair lowers the birth rate. Squ
 - **Resources:** wood (from forests, which grow back slowly; the hand can also deliver uprooted trees), stone (quarries and outcrops; the hand can carry boulders), food (fields and fishing).
 - **The storehouse** holds a settlement's resources. Goods are physically carried, so where you place buildings matters.
 - **Buildings cost a lot:** a house is 60 wood and 40 stone, a field 30 wood, about two minutes of two gatherers' work; the village starts with 90 wood and 60 stone. Wood and stone are what hold a village back, not the space to build.
-- **Buildings:** houses (wood and stone), storehouse, fields, woodcutter's camp, quarry, temple, altar, barracks, nursery, pest house, well.
+- **Buildings:** houses (wood and stone), storehouse, fields, woodcutter's camp, quarry, temple, altar, barracks, nursery, pest house, well, idol.
 - **Construction:** place a blueprint, then builders deliver materials and build it. The hand can drop materials straight onto the site.
 
 ### Population
@@ -133,7 +133,7 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - **Every building has a structure** (`Structure`): integrity from 1 (sound) down to 0, the holes knocked in it, how much of it fire has eaten and how charred it is.
 - **Thrown things break buildings.** Anything thrown that hits a building faster than 8 m/s does damage by its energy (half its mass times its speed squared). A 250 kg boulder thrown hard (25 m/s) takes about a third of a house; three of them, or one big boulder, knock it flat. A thrown villager or tree does less. Each hit knocks a ragged hole through the wall where it struck (bigger for harder hits) and throws pieces of clay, reed and stone out of the far side. The rubble tumbles, lies on the ground for half a minute and sinks away (at most 220 pieces at once). Onlookers are frightened by the crash.
 - **Blasts** (the fireball, Hellfire's stones, lightning) batter every building in reach, on the side facing the blast: a fireball a few metres from a house takes most of it.
-- **Knocked flat:** at zero integrity a house, nursery, barracks, pest house or well comes down in a burst of rubble and a cloud of red dust; anyone inside (a couple making a child) is crushed, and the family is homeless. The storehouse, temple and altar never fall: they stop at 15%, wrecked, still working. Toughness relative to a house: nursery 1.1, pest house 0.8, barracks 1.6, well 1.5, storehouse 2, altar 3, temple 4.
+- **Knocked flat:** at zero integrity a house, nursery, barracks, pest house or well comes down in a burst of rubble and a cloud of red dust; anyone inside (a couple making a child) is crushed, and the family is homeless. The storehouse, temple and altar never fall: they stop at 15%, wrecked, still working. Toughness relative to a house: nursery 1.1, pest house 0.8, barracks 1.6, well 1.5, idol 2, storehouse 2, altar 3, temple 4.
 - **Fire eats buildings** from the roof down in ragged patches, the walls blackening ahead of it and the burned edges glowing while it is alight; burning beams drop off as it goes. Integrity follows: a house half burned is half as strong, and a thrown rock finishes it more easily.
 - **Mending:** each second, a village sends one idle follower within 60 m to each damaged building nobody is mending (and not burning), as long as the store has wood. They hammer at it, restoring a twenty-fifth of it a second; every tenth of a building costs 4 wood from the store. The holes close and the char fades as they work, and when it is whole it looks new.
 - **Wells** (20 wood, 30 stone, 3 × 3 m) are where firefighters fill buckets. Each village starts with one near its store. A well can be knocked in.
@@ -172,6 +172,8 @@ Weather is a major system. It is always there, the player shapes it directly, an
   - Your worshippers pray harder on it (up to half again as much); a good god's faithful pray that much less.
   - Your undead fall apart more slowly on it (up to half as fast).
   - A good village it reaches loses devotion to it, faster the more of its buildings stand on rot, and its people are told so once.
+- **Idols** (Magpie's call): a small building (10 wood, 30 stone, 3 × 3 m, built in about twelve seconds of work) whose only job is to spread the rot faster and further. An idol seeps rot into the ground 9 m round it, and within 30 m of it the rot creeps from ground only 35% rotten (not half), loses less at each step (0.05, not 0.1) and creeps twice as fast. Without one, the temple's halo stops about 6 m past its seep; with one, the rot reaches about 25 m in two minutes and keeps going. Several idols make a chain of rot across the island. Like every building it widens your influence, so its reach is always inside it. It can be knocked flat (toughness 2) and doesn't burn. Called an idol because the shrine is the good god's temple.
+- Rot spreads to all eight neighbours of a vertex (the diagonals lose more), and how much it loses at each step varies across the land with a fixed noise, so blots grow ragged and uneven rather than square.
 - The feed notices once it has spread far ("The ground around your temple has gone the colour of a bruise.").
 - **Saving:** the rot on every vertex of the land, withered trees, and the souls that widen the temple's seep are all saved.
 
@@ -278,6 +280,7 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - [x] **22. Corruption (provisional).** The temple, sacrifices, Hellfire and opened graves rot the ground; the rot creeps through the god's influence, withers trees, stains buildings, starves fields, unsettles people, strengthens the god's prayers and drains a good village's devotion. *Awaiting Magpie's decision on the open question.*
 - [x] **23. Music.** A mood-led score (calm, unease, war, and stings for winning and losing) with slots for recordings and synthesised placeholders.
 - [x] **24. The land moving.** Real-time raising and lowering of the low-resolution land, with everything on it following; Hellfire dents craters.
+- [x] **25. Idols.** A small, cheap building that seeps rot and makes it creep faster and further within 30 m, so the player can push corruption out across the island. The build menu's 8th and 9th entries (well, idol) now have number keys.
 
 **Known gaps**
 - Buildings break and burn away as a whole: there are no separate walls and roofs to fall in, and nothing inside a house to see through a hole but darkness.

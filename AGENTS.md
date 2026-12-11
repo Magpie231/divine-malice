@@ -374,5 +374,13 @@ Each item below has a slot path: when the file appears at that path, the game us
 
 **Building damage art notes:** rubble (the pieces knocked off buildings) and the dust of a collapse are procedural, coloured from the bible's clay, reed, stone and burnt colours. If the art wants real rubble pieces, propose a slot here.
 
+### WI-32 · Idol
+- **Status:** open
+- **Slot:** `assets/models/buildings/idol.glb`
+- **What:** a small idol of the evil god that spreads corruption (design, "Corruption"). Footprint 3 × 3 m, origin at ground level in the centre, facing −Z, about 2.6 m tall. A squat, leaning basalt figure on a low stone plinth, roughly hewn, with a crude carved face (the followers have only ever seen the god's hand, so the likeness is a guess) and one eye glowing in the god's red (`#F2334D`, emissive). A ring of six or seven crooked wooden stakes around the plinth, some with scraps of cloth. It stands on rotting ground, so dark basalt and weathered wood rather than anything bright. Sinister and a little silly, like something carved by a committee of the frightened.
+- **Construction:** shown squashed from 0 to full height while being built, like the house.
+- **Damage:** keep to standard PBR materials (no custom shaders) so the damage and corruption stain show (see WI-28).
+- **Budget:** under 1,500 triangles. A player may build a dozen.
+
 ### Coming later (not ready yet)
 The quarry, the woodcutter's camp, animals, further miracle effects and interface art (including miracle icons for the bar). Each gets a work item with a slot and specs once its system exists in code.
