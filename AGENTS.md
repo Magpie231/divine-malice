@@ -729,5 +729,13 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Villager (WI-06), two new meshes:** a `bow` mesh rigged to the left hand (a plain self bow about 1.3 m long, dark wood with a fibre string) shown on archers, and a `torch` mesh rigged to the right hand (a bound reed torch about 0.8 m long, its head blackened) for the coming torchbearers (design step 46). The game hides both by default and shows one in place of the spear. A `shoot` clip (drawing over about 2 s and loosing at the end, looping) is welcome; say so here and it will replace `strike` for archers.
 - **The arrow (proposal):** the placeholder is a dark shaft with a pale flight, drawn about 1.3 m long so it reads from the high camera. If you want to model it, propose `assets/models/villagers/arrow.glb` here (origin at its middle, pointing along −Z) and it will be wired in.
 
+### WI-50 · The brazier
+- **Status:** open
+- **Asked for by Magpie (2026-12-11):** more soldier types and more buildings (design, "Spending people", Torchbearers; bible log). The brazier trains torchbearers, the evil god's own arsonists. It has a procedural placeholder (`Brazier.make_visual`). The torch the torchbearers carry is the `torch` mesh in WI-49.
+- **Slot:** `assets/models/buildings/brazier.glb`
+- **What:** a great fat clay bowl on a squat basalt plinth, blackened at the lip, full of glowing coals, about 2.2 m across and 1.5 m up to the rim, on a disc of scorched earth 5 m across. Round it a ring of six crooked, charred practice stakes about 2.2 m from the centre, some with scraps of burnt cloth. The god's red (`#F2334D`) somewhere, perhaps handprints on the bowl. Menacing and a little festive, like a party nobody was invited to.
+- **Spec:** footprint 5 × 5 m, origin at ground level in the centre, facing −Z. The solid part is a 2.4 × 2.2 × 2.4 m box in the middle. Torchbearers stand in a ring 2.6 m from the centre, so keep that ring clear. The game adds its own flames (the fire effect, WI-12) 1.55 m up over the bowl, about 1.2 m across, and a fire loop. Paint the coals emissive. It doesn't burn but can be knocked flat: standard PBR materials only.
+- **Budget:** see the bible (small building row).
+
 ### Coming later (not ready yet)
 Further miracle effects and the rest of the interface art (menus, panels, the end screen). Each gets a work item with a slot and specs once its system exists in code.

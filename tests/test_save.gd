@@ -77,6 +77,11 @@ func test_round_trip_rebuilds_the_same_world() -> void:
 			if Jobs.give_order(v, archery, archery.global_position) == Jobs.Job.SOLDIER:
 				archers += 1
 	check(archers == 1, "an archer is trained")
+	var brazier: Node3D = home.build_now(BuildingDefs.Kind.BRAZIER, home.storehouse.global_position + Vector3(-30, 0, 12))
+	var torcher: Villager = home.spawn_villager(brazier.global_position + Vector3(4, 0, 4), Jobs.Job.NONE, "Torcher", false, 0)
+	torcher.set_job(Jobs.Job.SOLDIER, brazier.global_position, brazier)  # Past the army's cap: it's a test.
+	var torches := 1 if torcher.arms == Jobs.Arms.TORCH else 0
+	check(torches == 1, "and a torchbearer")
 	var prophet_script: GDScript = load("res://scripts/sim/prophet.gd")
 	check(prophet_script.anoint(home.villagers[6], false) != null, "a prophet is anointed")
 	check(prophet_script.anoint(main.rival.villagers[0], true) != null, "and the good god's")
@@ -97,6 +102,9 @@ func test_round_trip_rebuilds_the_same_world() -> void:
 	# them still until the world has been compared with the save.
 	var fires: Node = loaded.find_child("FireSystem", true, false)
 	fires.set_physics_process(false)
+	var woods: Node = loaded.find_child("Woodland", true, false)
+	if woods:
+		woods.set_physics_process(false)  # Rain may be sprouting saplings.
 	await tree.process_frame
 	check(SaveGameScript.pending.is_empty(), "the pending save is consumed")
 	check(TerrainScript.pending_load.is_empty(), "the pending terrain is consumed")
@@ -108,6 +116,8 @@ func test_round_trip_rebuilds_the_same_world() -> void:
 		check(str(a[key]) == str(b[key]), "%s comes back the same\n            saved:  %s\n            loaded: %s" % [key, a[key], b[key]])
 	check(after.game.elapsed >= before.game.elapsed, "the clock carries on from the save")
 	fires.set_physics_process(true)
+	if woods:
+		woods.set_physics_process(true)
 
 	# The loaded world keeps running.
 	await physics_frames(60)

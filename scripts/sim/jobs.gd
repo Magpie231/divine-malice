@@ -35,7 +35,7 @@ const SITE_GROUPS := {
 	Job.BUILDER: "sites",
 	Job.WORSHIPPER: "temples",
 	Job.CELEBRANT: "altars",
-	Job.SOLDIER: ["barracks", "ranges"],
+	Job.SOLDIER: ["barracks", "ranges", "braziers"],
 }
 
 ## How close to a work site a dropped villager must land to take that job.
@@ -47,12 +47,15 @@ static func job_name(job: Job) -> String:
 
 
 ## What a soldier takes up at [param site]: a spear at the barracks, a bow
-## at the archery range; -1 where no arms are handed out.
+## at the archery range, a torch at the brazier; -1 where no arms are
+## handed out.
 static func arms_at(site: Node) -> int:
 	if site is Barracks:
 		return Arms.SPEAR
 	if site is ArcheryRange:
 		return Arms.BOW
+	if site is Brazier:
+		return Arms.TORCH
 	return -1
 
 
@@ -148,7 +151,7 @@ static func job_for(target: Node, point: Vector3, on_water: bool, terrain: Terra
 		return Job.WORSHIPPER
 	if target is Altar:
 		return Job.CELEBRANT
-	if target is Barracks or target is ArcheryRange:
+	if target is Barracks or target is ArcheryRange or target is Brazier:
 		return Job.SOLDIER
 	if target == null and (on_water or (terrain and terrain.is_shore(point))):
 		return Job.FISHER
@@ -241,7 +244,7 @@ static func _kidnap(villager: Villager, point: Vector3) -> void:
 static func nearest_site(tree: SceneTree, point: Vector3, radius: float, settlement: Settlement = null) -> Node3D:
 	var best: Node3D = null
 	var best_d := radius
-	for group: String in ["trees", "boulders", "fields", "sites", "temples", "altars", "barracks", "storehouses", "camps", "quarries", "ranges"]:
+	for group: String in ["trees", "boulders", "fields", "sites", "temples", "altars", "barracks", "storehouses", "camps", "quarries", "ranges", "braziers"]:
 		for node in tree.get_nodes_in_group(group):
 			var site := node as Node3D
 			if site.get("is_held") == true:

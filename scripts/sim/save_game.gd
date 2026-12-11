@@ -177,7 +177,7 @@ static func capture(main: Node) -> Dictionary:
 		data["animals"] = Herds.current.capture()
 	var woodland := Woodland.current
 	if woodland:
-		data["woodland"] = {"max": woodland.max_trees, "seed": woodland._seed_timer, "grow": woodland._grow_timer}
+		data["woodland"] = {"max": woodland.max_trees, "seed": woodland._seed_timer, "grow": woodland._grow_timer, "rain": woodland._rain_seed_timer}
 	var cam: GodCamera = main.god_camera
 	data["camera"] = {"focus": cam.focus, "yaw": cam.yaw, "pitch": cam.pitch, "distance": cam.distance, "home": cam.home_focus}
 	var minutes := game.elapsed / 60.0 if game else 0.0
@@ -247,6 +247,7 @@ static func _type_of(building: Node3D) -> String:
 	if building is Quarry: return "quarry"
 	if building is GoatPen: return "pen"
 	if building is ArcheryRange: return "range"
+	if building is Brazier: return "brazier"
 	return ""
 
 
@@ -499,6 +500,7 @@ static func restore_late(data: Dictionary) -> void:
 		woodland.max_trees = data.woodland.max
 		woodland._seed_timer = data.woodland.seed
 		woodland._grow_timer = data.woodland.grow
+		woodland._rain_seed_timer = data.woodland.get("rain", Balance.RAIN_SEED_TICK)
 
 
 static func _restore_village(village: Settlement, v: Dictionary, nodes: Dictionary) -> void:
@@ -573,6 +575,8 @@ static func _make_building(village: Settlement, b: Dictionary) -> Node3D:
 			building = GoatPen.new()
 		"range":
 			building = ArcheryRange.new()
+		"brazier":
+			building = Brazier.new()
 		_:
 			return null
 	building.transform = village.global_transform.affine_inverse() * (b.at as Transform3D)

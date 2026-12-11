@@ -705,6 +705,20 @@ static func shielded(villager_name: String) -> String:
 	return "A spear glances off %s. Their god is watching, and fussing." % villager_name
 
 
+## [param torcher] has set fire to a rival's [param building_word] in
+## [param village].
+static func torched(torcher: String, building_word: String, village: String) -> String:
+	var where := " in %s" % village if village != "" else ""
+	match building_word:
+		"field":
+			return "%s has set a field alight%s. Someone else's harvest; your bonfire." % [torcher, where]
+		"storehouse":
+			return "%s has put a torch to the storehouse%s. Their winter has been cancelled." % [torcher, where]
+		"house":
+			return "%s has set a house alight%s. The family will be out shortly." % [torcher, where]
+	return "%s has set the %s alight%s. It was asking for it." % [torcher, building_word, where]
+
+
 static func raid_home(count: int) -> String:
 	return "%d soldiers come home. Nobody asks how it went." % count
 

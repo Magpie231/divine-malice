@@ -1179,6 +1179,8 @@ static func building_word(node: Node) -> String:
 		return "barracks"
 	if node is ArcheryRange:
 		return "archery range"
+	if node is Brazier:
+		return "brazier"
 	if node is Temple:
 		return "temple"
 	if node is Altar:

@@ -3,7 +3,7 @@ class_name BuildingDefs
 ## work it takes. Construction sites, the build menu and the settlement's
 ## placement checks all read from here. Tuning numbers live in Balance.
 
-enum Kind { HOUSE, FIELD, TEMPLE, ALTAR, BARRACKS, NURSERY, PEST_HOUSE, WELL, IDOL, CAMP, QUARRY, PEN, RANGE }
+enum Kind { HOUSE, FIELD, TEMPLE, ALTAR, BARRACKS, NURSERY, PEST_HOUSE, WELL, IDOL, CAMP, QUARRY, PEN, RANGE, BRAZIER }
 
 const DEFS := {
 	Kind.HOUSE: {
@@ -111,12 +111,20 @@ const DEFS := {
 		"work": Balance.RANGE_BUILD_TIME,
 		"blocks": true,
 	},
+	Kind.BRAZIER: {
+		"name": "Brazier",
+		"size": Vector2(Brazier.SIZE.x, Brazier.SIZE.z),
+		"height": Brazier.SIZE.y,
+		"cost": {"wood": Balance.BRAZIER_WOOD, "stone": Balance.BRAZIER_STONE},
+		"work": Balance.BRAZIER_BUILD_TIME,
+		"blocks": true,
+	},
 }
 
 ## The order of the build menu.
-const MENU := [Kind.HOUSE, Kind.FIELD, Kind.TEMPLE, Kind.ALTAR, Kind.BARRACKS, Kind.NURSERY, Kind.PEST_HOUSE, Kind.WELL, Kind.IDOL, Kind.CAMP, Kind.QUARRY, Kind.PEN, Kind.RANGE]
+const MENU := [Kind.HOUSE, Kind.FIELD, Kind.TEMPLE, Kind.ALTAR, Kind.BARRACKS, Kind.NURSERY, Kind.PEST_HOUSE, Kind.WELL, Kind.IDOL, Kind.CAMP, Kind.QUARRY, Kind.PEN, Kind.RANGE, Kind.BRAZIER]
 ## The key shown beside each menu entry (actions build_choice_1 and on).
-const MENU_KEYS := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "`", "[", "]"]
+const MENU_KEYS := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "`", "[", "]", "\\"]
 
 
 static func display_name(kind: Kind) -> String:
@@ -176,6 +184,8 @@ static func make_visual(kind: Kind, whitewashed := false) -> Node3D:
 			return GoatPen.make_visual()
 		Kind.RANGE:
 			return ArcheryRange.make_visual()
+		Kind.BRAZIER:
+			return Brazier.make_visual()
 	return null
 
 
@@ -224,6 +234,8 @@ static func is_kind(building: Node, kind: Kind) -> bool:
 			return building is GoatPen
 		Kind.RANGE:
 			return building is ArcheryRange
+		Kind.BRAZIER:
+			return building is Brazier
 	return false
 
 
@@ -259,4 +271,6 @@ static func create(kind: Kind, terrain: Terrain) -> Node3D:
 			return GoatPen.new()
 		Kind.RANGE:
 			return ArcheryRange.new()
+		Kind.BRAZIER:
+			return Brazier.new()
 	return null

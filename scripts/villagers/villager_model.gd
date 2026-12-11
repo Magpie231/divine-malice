@@ -233,8 +233,8 @@ func _make_torch() -> Node3D:
 	var flame := MeshInstance3D.new()
 	var cone := CylinderMesh.new()
 	cone.top_radius = 0.0
-	cone.bottom_radius = 0.14
-	cone.height = 0.4
+	cone.bottom_radius = 0.22
+	cone.height = 0.7  # Large, to read from the god's camera.
 	flame.mesh = cone
 	var fire := StandardMaterial3D.new()
 	fire.albedo_color = Color(1.0, 0.55, 0.15)
@@ -243,7 +243,7 @@ func _make_torch() -> Node3D:
 	fire.emission_energy_multiplier = 2.5
 	fire.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	flame.material_override = fire
-	flame.position.y = 0.6
+	flame.position.y = 0.75
 	flame.name = "flame"
 	torch.add_child(flame)
 	return torch

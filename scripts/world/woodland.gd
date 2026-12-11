@@ -22,7 +22,7 @@ var max_trees := 0
 
 var _seed_timer := 0.0
 var _grow_timer := 0.0
-var _rain_seed_timer := 0.0
+var _rain_seed_timer := Balance.RAIN_SEED_TICK
 var _rng := RandomNumberGenerator.new()
 
 

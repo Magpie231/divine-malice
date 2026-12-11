@@ -170,6 +170,12 @@ var _foe: Villager
 var _defending := false
 var _scan_timer := 0.0
 var _strike_timer := 0.0
+## A torchbearer's building to burn on a raid, and how long the torch has
+## been held to it.
+var _torch_target: Node3D
+var _torch_timer := 0.0
+## When the feed last told of a torching (msec), so a raid isn't a flood.
+static var _torch_news_at := -1000000
 ## Seconds of Bloodlust left: faster, deadlier, and past the good god's shields.
 var frenzy_time := 0.0
 var _raid_quiet := 0.0
@@ -1753,11 +1759,13 @@ func _tick_raid(delta: float) -> void:
 	if _satisfied():
 		_end_raid()
 		return
+	var speed := Balance.WALK_SPEED * Balance.SOLDIER_SPEED * (Balance.BLOODLUST_SPEED if is_frenzied() else 1.0)
+	if arms == Jobs.Arms.TORCH and not _defending and _tick_torch(delta, speed):
+		return
 	_scan_timer -= delta
 	if _scan_timer <= 0.0 or (_foe != null and not _foe_valid(_foe)):
 		_scan_timer = 0.5
 		_foe = _pick_foe()
-	var speed := Balance.WALK_SPEED * Balance.SOLDIER_SPEED * (Balance.BLOODLUST_SPEED if is_frenzied() else 1.0)
 	if _foe == null:
 		_dest = _raid_point
 		if _flat(global_position, _raid_point) < 4.0 or _walk(delta, speed):
@@ -1811,6 +1819,90 @@ func _lunge(point: Vector3, step: float) -> void:
 	global_position = next
 	_face(point)
 	_model.walking = true
+
+
+## A torchbearer on a raid: runs at the nearest unburnt building or field
+## of the raided village and holds a torch to it for TORCH_TIME until it
+## catches. Returns false when nothing is left to burn (or fire can't
+## take), and they fight like anyone else.
+func _tick_torch(delta: float, speed: float) -> bool:
+	if FireSystem.current == null:
+		return false
+	if not _torchable(_torch_target):
+		_torch_target = _pick_torch_target()
+		_torch_timer = Balance.TORCH_TIME
+	if _torch_target == null:
+		return false
+	_raid_quiet = 0.0
+	var centre := _torch_target.global_position
+	var reach := _reach_of(_torch_target) + Balance.TORCH_REACH
+	var gap := _flat(global_position, centre)
+	if gap > reach:
+		if gap < reach + 3.0:
+			_lunge(centre, speed * delta)  # The path may stop short by a wall.
+		else:
+			var away := Vector3(global_position.x - centre.x, 0.0, global_position.z - centre.z).normalized()
+			var edge := centre + away * (reach - 0.6)
+			if _flat(_dest, edge) > 1.5:
+				_dest = edge
+			_walk(delta, speed)
+		return true
+	_face(centre)
+	_model.working = true
+	_torch_timer -= delta * (Balance.BLOODLUST_SPEED if is_frenzied() else 1.0)
+	if _torch_timer > 0.0:
+		return true
+	var target := _torch_target
+	_torch_target = null
+	if FireSystem.current.ignite(target):
+		var now := Time.get_ticks_msec()
+		if settlement and now - _torch_news_at >= Balance.TORCH_NEWS_GAP * 1000.0:
+			_torch_news_at = now
+			var victims := Settlement.owner_of(target)
+			settlement.say(Quips.torched(villager_name, Settlement.building_word(target), victims.village_name if victims else ""))
+	return true
+
+
+## Whether [param node] is still worth a torch: there, able to burn and not
+## burning already.
+func _torchable(node: Node3D) -> bool:
+	if node == null or not is_instance_valid(node) or node.is_queued_for_deletion() or not node.is_inside_tree():
+		return false
+	if not node.is_in_group("flammable") or FireSystem.current.is_burning(node):
+		return false
+	return node.flammability() > 0.0
+
+
+## The nearest thing to burn: anything of the raided village's, or of any
+## other village's near where they were sent.
+func _pick_torch_target() -> Node3D:
+	var best: Node3D = null
+	var best_d := INF
+	for node in get_tree().get_nodes_in_group("settlements"):
+		var village := node as Settlement
+		if village == null or village == settlement or village.is_converted:
+			continue
+		var whole := village == _raid_target
+		var things: Array[Node3D] = []
+		things.append_array(village.buildings)
+		for store in village.stores:
+			things.append(store)
+		for site in village.sites:
+			things.append(site)
+		for thing in things:
+			if not _torchable(thing):
+				continue
+			if not whole and _flat(thing.global_position, _raid_point) > Balance.RAID_RADIUS:
+				continue
+			var d := _flat(thing.global_position, global_position)
+			if d < best_d:
+				best_d = d
+				best = thing
+	return best
+
+
+static func _reach_of(node: Node3D) -> float:
+	return node.footprint_radius() if node.has_method("footprint_radius") else 3.0
 
 
 ## An archer at the range looses at the butts now and then.
@@ -1868,6 +1960,8 @@ func _strike(foe: Villager) -> void:
 	var kill_chance := Balance.STRIKE_KILL_CHANCE * (Balance.BLOODLUST_KILL if is_frenzied() else 1.0)
 	if arms == Jobs.Arms.BOW:
 		kill_chance *= Balance.ARCHER_MELEE
+	elif arms == Jobs.Arms.TORCH:
+		kill_chance *= Balance.TORCH_MELEE
 	_wound(foe, kill_chance)
 
 
@@ -2083,6 +2177,9 @@ func tick(delta: float) -> void:
 				_tick_building(delta)
 				return
 			if job == Jobs.Job.SOLDIER:
+				if work_target is Brazier:
+					_face(work_target.global_position)  # Waiting round the fire.
+					return
 				if work_target is ArcheryRange:
 					_practise(work_target as ArcheryRange, delta)
 					return
