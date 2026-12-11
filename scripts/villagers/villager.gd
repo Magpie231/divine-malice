@@ -15,7 +15,7 @@ signal died(villager: Villager, cause: String)
 ## A corpse got up again (Raise the Dead).
 signal risen(villager: Villager)
 
-enum State { IDLE, TO_WORK, WORKING, TO_STORE, MOVING, FETCHING, DELIVERING, PLACING, HELD, AIRBORNE, OFFERED, RAIDING, FIREFIGHTING, BURYING, TRYST, DEAD, REPAIRING, MOURNING, RIOTING, VOLUNTEERING, SLEEPING, CEREMONY }
+enum State { IDLE, TO_WORK, WORKING, TO_STORE, MOVING, FETCHING, DELIVERING, PLACING, HELD, AIRBORNE, OFFERED, RAIDING, FIREFIGHTING, BURYING, TRYST, DEAD, REPAIRING, MOURNING, RIOTING, VOLUNTEERING, SLEEPING, CEREMONY, SHELTERING }
 
 ## Plague: well, carrying it unknowing, sick, or recovered for good.
 enum Health { WELL, INCUBATING, SICK, IMMUNE }
@@ -126,6 +126,12 @@ var _sheltering := false
 ## The physics frame on which the weather last found this villager under
 ## heavy rain.
 var rained_on_frame := -1000
+## The physics frame on which the weather last found them under a downpour
+## (rain at least SHELTER_INDOORS_RAIN): bad enough to stop work and go in.
+var downpour_frame := -1000
+var _shelter_check := 0.0
+## Seconds the downpour has been over while they shelter.
+var _dry_for := 0.0
 var _stuck_time := 0.0
 ## Asleep outside (no home to go to): curled up by the store.
 var _sleeping_rough := false
@@ -345,7 +351,7 @@ func can_tryst() -> bool:
 	if health == Health.SICK or burning or carrying != "":
 		return false
 	if indoors:
-		return state == State.SLEEPING  # In bed at home already: no walk needed.
+		return state in [State.SLEEPING, State.SHELTERING]  # At home already: no walk needed.
 	return state in [State.IDLE, State.TO_WORK, State.WORKING]
 
 
@@ -535,6 +541,8 @@ func describe() -> String:
 		text += ", on the altar"
 	elif state == State.SLEEPING:
 		text += ", asleep" if indoors or _sleeping_rough else ", off to bed"
+	elif state == State.SHELTERING:
+		text += ", in out of the rain" if indoors else ", running in out of the rain"
 	if missionary:
 		text += ", a missionary"
 	if prophet:
@@ -870,6 +878,68 @@ func _caught_in_rain() -> bool:
 	return Engine.get_physics_frames() - rained_on_frame <= Weather.RAIN_MEMORY_FRAMES
 
 
+# --- Sheltering from a downpour ----------------------------------------------
+
+## Whether a downpour is falling on them now.
+func in_downpour() -> bool:
+	return Engine.get_physics_frames() - downpour_frame <= Weather.RAIN_MEMORY_FRAMES
+
+
+## Whether they would down tools and go in out of a downpour: anyone idle,
+## on their way to work or working, with a roofed home that isn't burning.
+## Soldiers, preachers, worshippers and celebrants stay where they are (the
+## god is watching), as do the sick, the broken and the undead, and anyone
+## carrying a load finishes the trip first.
+func can_shelter() -> bool:
+	if not is_alive() or undead or is_held or burning or broken or is_preacher() or spectral:
+		return false
+	if job in [Jobs.Job.SOLDIER, Jobs.Job.WORSHIPPER, Jobs.Job.CELEBRANT]:
+		return false
+	if health == Health.SICK or carrying != "" or indoors:
+		return false
+	if not state in [State.IDLE, State.TO_WORK, State.WORKING]:
+		return false
+	return _home_to_sleep_in()
+
+
+## Drops what they are doing and goes home, in out of the rain.
+func go_shelter() -> void:
+	_release_site()
+	_wandering = false
+	_sheltering = false
+	_dry_for = 0.0
+	_dest = home.door_point()
+	state = State.SHELTERING
+
+
+func _tick_sheltering(delta: float) -> void:
+	if not _home_to_sleep_in():
+		_leave_shelter()  # The house burning, its roof gone, or the house gone.
+		return
+	if in_downpour():
+		_dry_for = 0.0
+	else:
+		_dry_for += delta
+		if _dry_for >= Balance.SHELTER_DRY_TIME:
+			_leave_shelter()
+			return
+	if indoors:
+		if wants_sleep():
+			state = State.SLEEPING  # Already in bed, near enough.
+		return
+	_dest = home.door_point()
+	if _flat(global_position, _dest) < 1.0 or _walk(delta, Balance.SHELTER_SPEED):
+		_go_inside()
+
+
+## The rain has passed (or the house won't do): out and back to work.
+func _leave_shelter() -> void:
+	_come_out()
+	if state == State.SHELTERING and is_alive():
+		state = State.IDLE
+		_next_task()
+
+
 ## Off to a mat in the pest house, if the village has one free, or home to
 ## lie by the door, until it passes one way or the other.
 func _go_home_sick() -> void:
@@ -1124,10 +1194,10 @@ func is_defending() -> bool:
 ## Sends them to beat out the fire on [param target] (one of their
 ## village's buildings). Returns whether they went.
 func fight_fire(target: Node3D) -> bool:
-	if not is_alive() or burning or is_child or broken or _bedridden() or state not in [State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.FETCHING, State.DELIVERING, State.REPAIRING, State.MOURNING, State.SLEEPING]:
+	if not is_alive() or burning or is_child or broken or _bedridden() or state not in [State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.FETCHING, State.DELIVERING, State.REPAIRING, State.MOURNING, State.SLEEPING, State.SHELTERING]:
 		return false
-	if state == State.SLEEPING:
-		_rouse()  # Woken by the shouting.
+	if state in [State.SLEEPING, State.SHELTERING]:
+		_rouse()  # Woken (or fetched out) by the shouting.
 	_release_site()
 	repair_target = null
 	_wandering = false
@@ -1911,6 +1981,11 @@ func tick(delta: float) -> void:
 				_go_for_food()
 			elif wants_sleep():
 				_go_to_bed()
+	_shelter_check -= delta
+	if _shelter_check <= 0.0:
+		_shelter_check = 1.0
+		if in_downpour() and can_shelter():
+			go_shelter()
 	match state:
 		State.IDLE:
 			_tick_idle(delta)
@@ -1967,6 +2042,8 @@ func tick(delta: float) -> void:
 			_tick_volunteering(delta)
 		State.CEREMONY:
 			_tick_ceremony(delta)
+		State.SHELTERING:
+			_tick_sheltering(delta)
 		State.MOVING:
 			if _walk(delta, Balance.WALK_SPEED):
 				state = State.IDLE

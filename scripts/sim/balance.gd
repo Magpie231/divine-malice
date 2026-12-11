@@ -20,6 +20,11 @@ const TRYST_MESSAGE_INTERVAL := 90.0
 ## by the door, at this share of a run.
 const SHELTER_RAIN := 0.3
 const SHELTER_SPEED := 2.6
+## A downpour this heavy (the middle of a rain cloud, most of a storm's)
+## sends workers home too: they go inside and stay until it has been dry
+## for SHELTER_DRY_TIME seconds.
+const SHELTER_INDOORS_RAIN := 0.6
+const SHELTER_DRY_TIME := 6.0
 ## Walkers lean away from anyone closer than this (metres), by up to this
 ## share of their heading, except in the last stretch to where they are
 ## going.

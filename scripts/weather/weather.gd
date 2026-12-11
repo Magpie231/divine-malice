@@ -372,7 +372,8 @@ func _blow_people_over(dt: float) -> void:
 
 
 ## Marks everyone under heavy rain, so that those with nothing to do go
-## home to shelter.
+## home to shelter, and everyone under a downpour goes inside. Snow doesn't
+## drive anyone in (the cold has its own rules).
 func _soak() -> void:
 	if not is_inside_tree():
 		return
@@ -387,10 +388,13 @@ func _soak() -> void:
 		var v := node as Villager
 		if v == null or not v.is_alive():
 			continue
+		var heaviest := 0.0
 		for cloud in raining:
-			if cloud.rain_at(v.global_position) >= Balance.SHELTER_RAIN:
-				v.rained_on_frame = frame
-				break
+			heaviest = maxf(heaviest, cloud.rain_at(v.global_position))
+		if heaviest >= Balance.SHELTER_RAIN:
+			v.rained_on_frame = frame
+		if heaviest >= Balance.SHELTER_INDOORS_RAIN and not is_freezing():
+			v.downpour_frame = frame
 
 
 ## A raining storm frightens everyone under it, a little at a time. Over a

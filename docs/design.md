@@ -179,6 +179,7 @@ Weather is a major system. It is always there, the player shapes it directly, an
   - Wind fans fire. Flames reach further downwind and hardly at all upwind.
   - Drought and heatwaves make everything burn more easily, and fields dry out: a parched field yields a quarter of a normal harvest, a field in ordinary weather a normal one, and a well-watered one a quarter more. Rain puts fires out, stops them spreading and waters the fields under it.
   - A storm cloud throws down lightning on its own, and the god's own Lightning is free under one.
+  - **Shelter:** rain sends the idle home to huddle by their doors. A downpour (the middle 70% of a rain cloud, most of a storm) sends workers too: woodcutters, quarriers, farmers, fishers, builders and the idle down tools, run home and go inside, and stay in until it has been dry for six seconds. Rain over a village costs it its labour, yours or the good god's. Soldiers, preachers, worshippers and celebrants stay at their posts; the sick, the broken and the undead stay where they are; a carrier finishes the trip first; a house without a roof, or burning, is no shelter. A couple kept in by the rain may make a child. Snow drives nobody in (the cold has its own rules).
   - A gale (18 m/s and up) knocks villagers off their feet (they tumble, but don't bowl anyone else over) and carries thrown things further downwind. Everything flying through the air drifts with the wind; things lying on the ground stay put.
   - Wind carries Pestilence: the miasma drifts with it, and the sick infect further downwind.
   - Fog hides your work from onlookers: in full fog a terror is only seen within 9 m (the fog thins that gradually), so fewer of your own people are frightened by your cruelty, and the awe it builds in a good village is halved. Quieter cruelty, less awe.
@@ -407,14 +408,13 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - [x] **37. Fear on the land and the miracle bar.** A frightened village's land darkens and drains grey-violet. The miracle bar becomes a row of icon badges (procedural placeholders, WI-44) with prices, dimming, groups and a hover tip, led by a belief gauge and a soul orb.
 - [x] **38. Review and tidy-up.** A review pass over prophets, the Avatar, the miracle bar and the latest art; the save test that sometimes fails on fire timing; the known gaps brought up to date; the recordings' loudness measured against the mix.
 - [x] **39. Roofs that fall in.** A hut's roof burns and caves in first, leaving the walls standing (the redesigned hut has a separate roof, WI-33).
-- [ ] **40. Shelter.** Villagers go inside their huts in heavy rain, so rain costs labour.
+- [x] **40. Shelter.** Villagers go inside their huts in heavy rain, so rain costs labour.
 - [ ] **41. Quarry and woodcutter's camp.** Work buildings that make gathering a choice about where to build.
 - [ ] **42. Animals.** Wild and herded animals to eat, frighten, sacrifice, stampede with miracles and spread plague through (design pass first).
 - [ ] **43. A longer game.** More than one good god, or islands one after another, so the game doesn't end with Olumbeni.
 
 **Known gaps**
 - Only a house's roof can fall in on its own (Sol/Astra's other buildings have no separate roof yet, WI-45); walls still break as a whole, and there is nothing inside a house to see through a hole or an open roof but darkness.
-- Heavy rain sends only the idle home (children included; never soldiers or a missionary) to huddle by the door until it passes; workers keep working, so Rain never costs the player labour. Nobody goes inside, since buildings have no interiors.
 - Most sound slots have a recording (WI-26); the sounds added since the souls (twenty-three of them) are still synthesised placeholders, which remain as a fallback for all of them. Levels in the mix (`Sound.MIX`) were set for the placeholders; each recording that came in much louder or quieter is trimmed to its placeholder's measured loudness (`Sound.RECORDED_TRIM`, within −12 to +6 dB), but none has been checked by ear.
 - Buildings now cost about three times as much (Magpie's call), so wood and stone are spent as fast as two gatherers each bring them in. Builders carry 20 at a time so the hauling doesn't take longer than the building.
 - Bodies outside every village's influence lie where they fall for five minutes. Raise the Dead reaches only fresh graves; Open the Graves empties a whole graveyard.
