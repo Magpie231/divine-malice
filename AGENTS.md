@@ -750,5 +750,13 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** under about 40 triangles per tuft (tens of thousands are drawn at once); the texture 256² to 512².
 - **Proposals welcome:** flowering tufts, reeds for the shore or a dry yellow grass for the high tops would only need a second tuft slot and a line in the design. Say so here.
 
+### WI-52 · The hand's pointer
+- **Status:** open
+- **Asked for by Magpie (2026-12-11):** make it more obvious where the evil hand is pointing, with a sparkling mark on the ground beneath it (design, "Controls"; bible log). The game has a procedural placeholder (`Effects.hand_pointer`): a crooked, turning ring of the god's red drawn by `shaders/hand_pointer.gdshader`, glints chasing round it, an ember at its heart, and sparks rising off it.
+- **Slot:** `assets/effects/hand_pointer.tscn` (optional; it replaces the whole placeholder).
+- **What:** looping, built at 1 m scale with the origin on the ground at the pointer, Y up along the ground's normal (the game lays it flat on slopes). The ring should be about 2 m across at scale 1; the game scales it with the zoom (about 0.35 to 10). It must read on grass, red earth, sand, rock and the sea, by day and night, without hiding what it points at: keep the middle mostly clear. The god's red (`#F2334D`) with warm, hot glints. Draw it over everything (no depth test, as the placeholder's shader does) and turn fog off on it, or grass hides it and fog greys it.
+- **Hooks:** if the scene holds a `MeshInstance3D` named `Ring` with a `ShaderMaterial` that has an `active` parameter (0 to 1), the game sets it: 1 over something the hand can grab and while it holds something. If it holds a `CPUParticles3D` named `Sparks`, the game doubles its `speed_scale` at full `active`. Use `local_coords` off, so sparks trail as the hand moves.
+- **Budget:** one at a time, under about 40 particles, no lights. It must work on the Compatibility renderer.
+
 ### Coming later (not ready yet)
 Further miracle effects and the rest of the interface art (menus, panels, the end screen). Each gets a work item with a slot and specs once its system exists in code.

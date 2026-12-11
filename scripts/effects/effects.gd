@@ -1137,6 +1137,58 @@ static func _shrink_curve() -> Curve:
 
 ## A glimmer of the good god's gold about the hopeful: a few soft motes
 ## drifting up round them. Looping; the villager's model starts and stops it.
+## The mark on the ground under the evil hand (WI-52): a turning, glinting
+## ring of the god's red drawn by [code]shaders/hand_pointer.gdshader[/code]
+## over the grass, and sparks rising off it that trail as the hand moves.
+## Built for 1 m scale (the ring is about 2 m across); the hand scales it with
+## the zoom and sets the ring's [code]active[/code] parameter. A custom scene
+## at the slot replaces the whole of it.
+static func hand_pointer() -> Node3D:
+	var custom := Assets.instance_or_null(Assets.FX_HAND_POINTER)
+	if custom:
+		custom.set_meta(&"fx", true)
+		return custom
+	var root := Node3D.new()
+	root.set_meta(&"fx", true)
+	var ring := MeshInstance3D.new()
+	ring.name = "Ring"
+	var quad := QuadMesh.new()
+	quad.size = Vector2(3.0, 3.0)
+	quad.orientation = PlaneMesh.FACE_Y
+	var material := ShaderMaterial.new()
+	material.shader = load("res://shaders/hand_pointer.gdshader")
+	material.render_priority = 2
+	ring.mesh = quad
+	ring.material_override = material
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(ring)
+	var sparks := CPUParticles3D.new()
+	sparks.name = "Sparks"
+	sparks.local_coords = false
+	sparks.amount = 24
+	sparks.lifetime = 0.9
+	sparks.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+	sparks.emission_ring_axis = Vector3.UP
+	sparks.emission_ring_radius = 1.05
+	sparks.emission_ring_inner_radius = 0.5
+	sparks.emission_ring_height = 0.0
+	sparks.direction = Vector3.UP
+	sparks.spread = 18.0
+	sparks.gravity = Vector3(0.0, -0.6, 0.0)
+	sparks.initial_velocity_min = 0.8
+	sparks.initial_velocity_max = 1.8
+	sparks.scale_amount_curve = _shrink_curve()
+	sparks.color_ramp = _gradient([Color(1.0, 0.85, 0.6, 1.0), Color(0.95, 0.2, 0.3, 0.9), Color(0.95, 0.2, 0.3, 0.0)])
+	var spark_quad := _quad(0.2, true)
+	(spark_quad.material as StandardMaterial3D).no_depth_test = true
+	(spark_quad.material as StandardMaterial3D).render_priority = 2
+	(spark_quad.material as StandardMaterial3D).disable_fog = true
+	sparks.mesh = spark_quad
+	sparks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(sparks)
+	return root
+
+
 static func hope_glow() -> Node3D:
 	var custom := Assets.instance_or_null(Assets.FX_HOPE_GLOW)
 	if custom:

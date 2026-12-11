@@ -41,6 +41,9 @@ var _history: Array[Vector4] = []  # xyz = hold point, w = physics time
 var _physics_time := 0.0
 var _model: HandModel
 var _shadow: MeshInstance3D
+## The sparkling mark on the ground where the hand points (Effects.hand_pointer).
+var _pointer_fx: Node3D
+var _pointer_active := 0.0
 
 
 func _ready() -> void:
@@ -49,6 +52,9 @@ func _ready() -> void:
 	add_child(_model)
 	_shadow = _make_shadow()
 	add_child(_shadow)
+	_pointer_fx = Effects.hand_pointer()
+	_pointer_fx.top_level = true
+	add_child(_pointer_fx)
 
 
 ## Estimates velocity from timestamped samples (xyz = position, w = time).
@@ -141,6 +147,7 @@ func _process(delta: float) -> void:
 	_model.set_curl(curl)
 	_shadow.visible = not (pointer_in_sky or mode == Mode.HOLDING_SKY)
 	_update_shadow()
+	_update_pointer(delta)
 
 
 func _physics_process(delta: float) -> void:
@@ -255,3 +262,23 @@ func _update_shadow() -> void:
 	var basis_z := basis_x.cross(n).normalized()
 	var s := hand_scale * (1.3 if mode == Mode.HOLDING else 1.0)
 	_shadow.global_transform = Transform3D(Basis(basis_x * s, n * s, basis_z * s), pointer + n * 0.25)
+
+
+## Keeps the sparkling mark on the ground under the cursor, flat on the
+## slope, sized with the zoom, and bright when the hand is over something it
+## can grab or is holding something (it shows where that would land).
+func _update_pointer(delta: float) -> void:
+	if _pointer_fx == null:
+		return
+	_pointer_fx.visible = _shadow.visible
+	if not _pointer_fx.visible:
+		return
+	var goal := 1.0 if hover_target != null or mode == Mode.HOLDING else 0.0
+	_pointer_active = move_toward(_pointer_active, goal, delta * 5.0)
+	_pointer_fx.global_transform = Transform3D(_shadow.global_transform.basis.orthonormalized().scaled(Vector3.ONE * hand_scale * 0.85), pointer + pointer_normal * 0.12)
+	var ring := _pointer_fx.get_node_or_null("Ring") as MeshInstance3D
+	if ring and ring.material_override is ShaderMaterial:
+		(ring.material_override as ShaderMaterial).set_shader_parameter(&"active", _pointer_active)
+	var sparks := _pointer_fx.get_node_or_null("Sparks") as CPUParticles3D
+	if sparks:
+		sparks.speed_scale = 1.0 + _pointer_active

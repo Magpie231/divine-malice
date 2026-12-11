@@ -357,6 +357,7 @@ Goats, the island's one beast for now (more kinds can follow on the same rules).
 ## Controls
 
 **Left mouse: the physical hand**
+- **The pointer** (Magpie's call): a turning ring of the god's red sparkles on the ground under the hand, drawn over grass and crops so it can't be lost. It marks exactly where the hand points: what it will grab, where a held thing will land and where a miracle will fall. It brightens and tightens over something the hand can grab, and while the hand holds something.
 - Hold on an object or a villager to grab it. Release to drop it, or flick the mouse to throw.
 - Set a villager down gently next to a tree, boulder, field, the storehouse or the sea, and they take that job. On open ground they keep their job and look for work around the new spot.
 - Drag on empty ground to drag the land. Double-click to fly the camera there.

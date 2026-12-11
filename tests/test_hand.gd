@@ -79,6 +79,31 @@ func test_land_drag_keeps_anchor_under_cursor() -> void:
 	rig.end_land_drag()
 
 
+func test_the_pointer_sparkles_under_the_hand() -> void:
+	var terrain := Terrain.new()
+	terrain.map_seed = 7
+	add(terrain)
+	var rig: GodCamera = GodCamera.new()
+	var cam := Camera3D.new()
+	cam.name = "Camera3D"
+	rig.add_child(cam)
+	rig.terrain = terrain
+	add(rig)
+	var hand := GodHand.new()
+	hand.god_camera = rig
+	add(hand)
+	await tree.process_frame
+	rig.snap(Vector3.ZERO, 30.0, 50.0, 80.0)
+	await tree.process_frame
+	await tree.process_frame
+	var fx: Node3D = hand.get("_pointer_fx")
+	check(fx != null and fx.visible, "a pointer is drawn on the ground")
+	if fx == null:
+		return
+	check(fx.global_position.distance_to(hand.pointer) < 0.5, "it sits where the hand points")
+	check(fx.get_node_or_null("Ring") != null and fx.get_node_or_null("Sparks") != null, "a ring and sparks")
+
+
 func _flat_ground() -> StaticBody3D:
 	var body := StaticBody3D.new()
 	var shape := BoxShape3D.new()
