@@ -38,3 +38,5 @@ At 18 m the broken eaves, reed courses and alternating wall bands distinguish th
 The left column below shows the authored grass and the right shows the procedural mesh. The top row is 52 m, the bottom row 84 m. The replacement uses eight outward-facing strips and 32 triangles, with 45.8% of its 512² atlas above the alpha cut. At the greater distance both tufts read as ground cover rather than individual blades. These stills compare shape and coverage. The subsequent shader change updates the fade centre every frame and fades newly streamed grass in over 0.55 seconds.
 
 ![Authored and procedural grass at two distances](grass-comparison.jpg)
+
+The [Compatibility render check](https://github.com/Magpie231/divine-malice/actions/runs/48845063931) measured 900, 549, 177 and zero covered pixels as a fixed test patch crossed the distance band. Returning through the same positions gave 177, 549 and 900 pixels. On arrival a new patch covered zero pixels initially, 450 halfway through its fade and 900 at 0.55 seconds.
