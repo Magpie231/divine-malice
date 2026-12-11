@@ -4,7 +4,9 @@ extends Node
 ## drops a seed a few metres away, and a sapling comes up there if the
 ## ground suits it; saplings take some minutes to grow into a tree worth
 ## chopping. Burnt snags stand for a while, then fall and leave a sapling.
-## The forest never grows past the number of trees the island started with.
+## The forest never grows past the number of trees the island started with,
+## except in the rain: under a raining cloud saplings shoot up and the trees
+## seed thickly round themselves (Balance.RAIN_GROWTH), up to a little past it.
 
 ## Saplings grow, and snags age, in steps this long (seconds).
 const GROW_TICK := 1.0
@@ -20,6 +22,7 @@ var max_trees := 0
 
 var _seed_timer := 0.0
 var _grow_timer := 0.0
+var _rain_seed_timer := 0.0
 var _rng := RandomNumberGenerator.new()
 
 
@@ -48,15 +51,21 @@ func step(dt: float) -> void:
 	if _seed_timer <= 0.0:
 		_seed_timer = Balance.TREE_SEED_INTERVAL
 		try_seed()
+	_rain_seed_timer -= dt
+	if _rain_seed_timer <= 0.0:
+		_rain_seed_timer = Balance.RAIN_SEED_TICK
+		if _raining():
+			rain_seed(Balance.RAIN_SEEDS)
 	_grow_timer += dt
 	if _grow_timer >= GROW_TICK:
 		_grow(_grow_timer)
 		_grow_timer = 0.0
 
 
-## Grows every sapling, fells snags whose time has come, and lets
-## uprooted saplings and snags with no wood in them rot away.
+## Grows every sapling (faster in the rain), fells snags whose time has
+## come, and lets uprooted saplings and snags with no wood in them rot away.
 func _grow(dt: float) -> void:
+	var raining := _raining()
 	for node in get_tree().get_nodes_in_group("trees"):
 		var tree_prop := node as TreeProp
 		if tree_prop == null or tree_prop.is_queued_for_deletion():
@@ -68,7 +77,8 @@ func _grow(dt: float) -> void:
 					tree_prop.queue_free()
 			continue
 		if tree_prop.growth < 1.0 and not tree_prop.charred:
-			tree_prop.set_growth(tree_prop.growth + dt / Balance.SAPLING_GROW_TIME)
+			var rate := 1.0 + Balance.RAIN_GROWTH * rain_at(tree_prop.global_position) if raining else 1.0
+			tree_prop.set_growth(minf(tree_prop.growth + dt * rate / Balance.SAPLING_GROW_TIME, 1.0))
 		elif tree_prop.charred:
 			tree_prop.snag_age += dt
 			if tree_prop.snag_age >= Balance.SNAG_FALL_TIME:
@@ -91,13 +101,58 @@ func try_seed() -> TreeProp:
 			parents.append(tree_prop)
 	if parents.is_empty():
 		return null
-	var parent := parents[_rng.randi() % parents.size()]
+	return _seed_from(parents[_rng.randi() % parents.size()])
+
+
+## [param seeds] seeds, each from a random grown tree standing in the rain,
+## which may take the woods past their first count (up to
+## Balance.RAIN_TREE_CEILING). Returns the last sapling planted, or null.
+func rain_seed(seeds := 1) -> TreeProp:
+	var trees := get_tree().get_nodes_in_group("trees")
+	var room := ceili(max_trees * Balance.RAIN_TREE_CEILING) - trees.size()
+	if room <= 0:
+		return null
+	var parents: Array[TreeProp] = []
+	for node in trees:
+		var tree_prop := node as TreeProp
+		if tree_prop and tree_prop.rooted and not tree_prop.charred and tree_prop.is_grown() and not tree_prop.is_queued_for_deletion() and rain_at(tree_prop.global_position) > 0.0:
+			parents.append(tree_prop)
+	if parents.is_empty():
+		return null
+	var last: TreeProp = null
+	for _k: int in mini(seeds, room):
+		var sapling := _seed_from(parents[_rng.randi() % parents.size()])
+		if sapling:
+			last = sapling
+	return last
+
+
+func _seed_from(parent: TreeProp) -> TreeProp:
 	var a := _rng.randf() * TAU
 	var d := _rng.randf_range(Balance.TREE_SEED_MIN, Balance.TREE_SEED_MAX)
 	var at := parent.global_position + Vector3(cos(a), 0.0, sin(a)) * d
 	if not can_grow_at(at):
 		return null
 	return plant(at, parent.kind)
+
+
+## How hard it is raining at [param point] for the trees, 0 to 1: snow
+## grows nothing.
+func rain_at(point: Vector3) -> float:
+	var weather := Weather.current
+	if weather == null or weather.is_freezing():
+		return 0.0
+	return weather.rain_at(point)
+
+
+func _raining() -> bool:
+	var weather := Weather.current
+	if weather == null or weather.is_freezing():
+		return false
+	for cloud in weather.clouds:
+		if is_instance_valid(cloud) and cloud.is_raining():
+			return true
+	return false
 
 
 ## Whether a sapling can come up at [param at]: dry, not too high or steep,

@@ -92,6 +92,15 @@ const TREE_BUILDING_CLEARANCE := 8.0
 ## grow into one worth chopping (seconds).
 const SAPLING_START := 0.15
 const SAPLING_GROW_TIME := 300.0
+## Rain (Magpie's call): saplings under a cloud grow this many times faster
+## again at full rain (so 1 + RAIN_GROWTH times as fast), and every
+## RAIN_SEED_TICK seconds RAIN_SEEDS grown trees under the rain drop a seed.
+## Rain lets the woods grow past the island's first count of trees, up to
+## RAIN_TREE_CEILING times it. Snow grows nothing.
+const RAIN_GROWTH := 14.0
+const RAIN_SEED_TICK := 1.0
+const RAIN_SEEDS := 3
+const RAIN_TREE_CEILING := 1.3
 ## A burnt snag stands this long before it falls and a sapling comes up.
 const SNAG_FALL_TIME := 240.0
 ## An uprooted sapling or burnt snag with no wood in it rots away after this

@@ -116,3 +116,79 @@ func test_saplings_are_not_work_sites() -> void:
 	woodland.plant(Vector3(0, 5, 0), TreeProp.Kind.PINE)
 	await tree.process_frame
 	check(Jobs.nearest_site(tree, Vector3(1, 5, 0), 5.0) == null, "setting a follower down by a sapling doesn't make them a woodcutter")
+
+
+func _weather() -> Weather:
+	var weather := Weather.new()
+	weather.natural = false
+	weather.set_physics_process(false)
+	add(weather)
+	weather._base_wind = Vector2.ZERO
+	weather._wind_target = Vector2.ZERO
+	weather._wind_timer = 1.0e9
+	weather.wind = Vector2.ZERO
+	return weather
+
+
+func test_saplings_shoot_up_in_the_rain() -> void:
+	var w := _world()
+	var woodland: Woodland = w.woodland
+	var weather := _weather()
+	var wet := woodland.plant(Vector3(0, 5, 0), TreeProp.Kind.PINE)
+	var dry := woodland.plant(Vector3(25, 5, 25), TreeProp.Kind.PINE)
+	weather.spawn_cloud(Cloud.Kind.RAIN, Vector3(0, 0, 0), 12.0)
+	check(woodland.rain_at(wet.global_position) > 0.5 and woodland.rain_at(dry.global_position) == 0.0, "one sapling is in the rain, one is dry")
+	for _k: int in 40:
+		woodland.step(1.0)
+	check(wet.is_grown(), "in the rain a sapling is a tree within the minute (%.2f)" % wet.growth)
+	check(dry.growth < 0.4, "out of it, it has barely grown (%.2f)" % dry.growth)
+
+
+func test_rain_sprouts_saplings_round_the_trees_it_falls_on() -> void:
+	var w := _world()
+	var woodland: Woodland = w.woodland
+	var weather := _weather()
+	_tree(w.props, Vector3(-20, 5, -20))
+	await tree.process_frame
+	check(woodland.rain_seed() == null, "no rain, no rain seeds")
+	_tree(w.props, Vector3(10, 5, 10))
+	weather.spawn_cloud(Cloud.Kind.RAIN, Vector3(10, 0, 10), 8.0)
+	var planted := 0
+	for _k: int in 30:
+		var s := woodland.rain_seed()
+		if s:
+			planted += 1
+			var d := Vector2(s.global_position.x - 10, s.global_position.z - 10).length()
+			check(d <= Balance.TREE_SEED_MAX + 0.01, "it sprouts round the tree in the rain (%.1f m)" % d)
+	check(planted >= 5, "rain sprouts plenty of saplings (%d)" % planted)
+
+
+func test_rain_grows_the_woods_a_little_past_their_first_size() -> void:
+	var w := _world()
+	var woodland: Woodland = w.woodland
+	var weather := _weather()
+	woodland.max_trees = 4
+	for at: Vector3 in [Vector3(0, 5, 0), Vector3(6, 5, 0), Vector3(0, 5, 6), Vector3(6, 5, 6)]:
+		_tree(w.props, at)
+	await tree.process_frame
+	check(woodland.try_seed() == null, "a full island drops no ordinary seeds")
+	weather.spawn_cloud(Cloud.Kind.RAIN, Vector3(3, 0, 3), 15.0)
+	for _k: int in 80:
+		woodland.rain_seed()
+	var count := tree.get_nodes_in_group("trees").size()
+	check(count == ceili(4 * Balance.RAIN_TREE_CEILING), "rain takes it past, but only so far (%d trees)" % count)
+
+
+func test_snow_grows_nothing() -> void:
+	var w := _world()
+	var woodland: Woodland = w.woodland
+	var weather := _weather()
+	_tree(w.props, Vector3(0, 5, 0))
+	var sapling := woodland.plant(Vector3(-8, 5, -8), TreeProp.Kind.PINE)
+	weather.spawn_cloud(Cloud.Kind.RAIN, Vector3(0, 0, 0), 15.0)
+	weather.cold = Balance.COLD_BITES + 0.1
+	await tree.process_frame
+	check(woodland.rain_seed() == null, "a snowing cloud sprouts nothing")
+	for _k: int in 40:
+		woodland.step(1.0)
+	check(sapling.growth < 0.4, "and saplings under snow grow at their own pace (%.2f)" % sapling.growth)
