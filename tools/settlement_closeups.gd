@@ -16,8 +16,8 @@ func run() -> void:
 	var sun = load("res://scripts/weather/day_night.gd").get("current")
 	sun.clock = 0.44
 	Input.warp_mouse(Vector2(30, 50))
-	for view in ["houses", "house-room", "fields", "shrine", "shrine-room"]:
-		var group: String = "houses" if view.begins_with("house") else ("temples" if view.begins_with("shrine") else "fields")
+	for view in ["village", "houses", "house-room", "fields", "shrine", "shrine-room"]:
+		var group: String = "houses" if view.begins_with("house") or view == "village" else ("temples" if view.begins_with("shrine") else "fields")
 		var subjects := get_nodes_in_group(group)
 		if group == "temples":
 			subjects = subjects.filter(func(node): return node.good)
@@ -28,14 +28,17 @@ func run() -> void:
 		var subject: Node3D = subjects[0]
 		var target := subject.global_position + Vector3.UP * 1.75
 		var offset := Vector3(4.6, 2.65, 7.8)
-		if group == "fields":
+		if view == "village":
+			target = rig.home_focus
+			offset = Vector3(22.0, 29.0, 31.0)
+		elif group == "fields":
 			subject.show_season(1)
 			target.y -= 1.35
 			offset = Vector3(3.2, 1.6, 3.5)
 		elif group == "temples":
 			offset = Vector3(2.3, 2.1, 8.3)
 		if view.ends_with("-room"):
-			Structure.of(subject).drop_roof(false)
+			subject.get_node("Structure").call("drop_roof", false)
 			offset = Vector3(1.2, 2.6, 6.0) if group == "houses" else Vector3(1.6, 3.0, 7.8)
 		rig.camera.global_position = target + offset
 		rig.camera.look_at(target)
