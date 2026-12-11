@@ -10,6 +10,7 @@ Right mouse: select a follower · drag a box to select many (Shift adds)
   Right-click the temple for worshippers (belief), an altar for celebrants, the barracks for soldiers
   Ctrl+F1 … F8: remember the selection as a group · F1 … F8: select it again (twice: fly there)
   . or the Idle button (top left): the next follower with nothing to do · Shift: all of them
+  , or the To arms button: send an idle man to the barracks, where he is handed a spear
 B: build menu (then 1, 2 … to choose, R to rotate, left click to plan it)
 C: ceremonies (then 1, 2 … to hold one): the Feast of Fear, the Blood Night,
   Anoint a Prophet (your most frightened follower preaches fear at home and among rivals)
@@ -56,6 +57,9 @@ var _verdict: ColorRect
 var _verdict_text: Label
 var _idle: Button
 var _idle_count := -1
+## The call to arms: sends an idle grown man to the barracks.
+var _arms: Button
+var _arms_count := -1
 
 
 func _ready() -> void:
@@ -83,28 +87,10 @@ func _ready() -> void:
 	_feed.alignment = BoxContainer.ALIGNMENT_END
 	add_child(_feed)
 
-	_idle = Button.new()
-	_idle.name = "IdleButton"
-	_idle.focus_mode = Control.FOCUS_NONE
-	_idle.position = Vector2(16, 12)
-	_idle.tooltip_text = "Followers with nothing to do (.): each press picks out the next. Shift picks them all."
-	_idle.add_theme_font_size_override("font_size", 16)
-	for state: String in ["normal", "hover", "pressed", "disabled"]:
-		var box := StyleBoxFlat.new()
-		box.bg_color = Color(0.07, 0.05, 0.06, 0.82 if state != "hover" else 0.95)
-		box.border_color = Color(0.95, 0.20, 0.30, 0.9 if state != "disabled" else 0.3)
-		box.set_border_width_all(2)
-		box.set_corner_radius_all(14)
-		box.content_margin_left = 12
-		box.content_margin_right = 12
-		box.content_margin_top = 4
-		box.content_margin_bottom = 4
-		_idle.add_theme_stylebox_override(state, box)
-	_idle.add_theme_color_override("font_color", TEXT_COLOR)
-	_idle.add_theme_color_override("font_hover_color", Color(1, 1, 1))
-	_idle.add_theme_color_override("font_disabled_color", Color(0.6, 0.57, 0.53))
+	_idle = _badge_button("IdleButton", Vector2(16, 12), "Followers with nothing to do (.): each press picks out the next. Shift picks them all.")
 	_idle.pressed.connect(_on_idle_pressed)
-	add_child(_idle)
+	_arms = _badge_button("ArmsButton", Vector2(16, 50), "Call to arms (,): send the idle grown man nearest a barracks to it. He walks there and is handed a spear. The undead answer too.")
+	_arms.pressed.connect(_on_arms_pressed)
 
 	_clock = _label("", 18)
 	_clock.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
@@ -198,6 +184,7 @@ func _process(delta: float) -> void:
 		_resources.position.x = (get_viewport().get_visible_rect().size.x - _resources.size.x) * 0.5
 	_selection.text = _selection_text()
 	_update_idle()
+	_update_arms()
 	_clock.text = _clock_text()
 	for k: int in range(_messages.size() - 1, -1, -1):
 		var m := _messages[k]
@@ -257,6 +244,52 @@ func _update_idle() -> void:
 	_idle_count = count
 	_idle.text = "Idle: %d  (.)" % count if count > 0 else "Nobody idle"
 	_idle.disabled = count == 0
+
+
+## A small rounded badge button at the top left, near-black with the god's
+## red edge, in the miracle bar's family.
+func _badge_button(button_name: String, at: Vector2, tip: String) -> Button:
+	var button := Button.new()
+	button.name = button_name
+	button.focus_mode = Control.FOCUS_NONE
+	button.position = at
+	button.tooltip_text = tip
+	button.add_theme_font_size_override("font_size", 16)
+	for state: String in ["normal", "hover", "pressed", "disabled"]:
+		var box := StyleBoxFlat.new()
+		box.bg_color = Color(0.07, 0.05, 0.06, 0.82 if state != "hover" else 0.95)
+		box.border_color = Color(0.95, 0.20, 0.30, 0.9 if state != "disabled" else 0.3)
+		box.set_border_width_all(2)
+		box.set_corner_radius_all(14)
+		box.content_margin_left = 12
+		box.content_margin_right = 12
+		box.content_margin_top = 4
+		box.content_margin_bottom = 4
+		button.add_theme_stylebox_override(state, box)
+	button.add_theme_color_override("font_color", TEXT_COLOR)
+	button.add_theme_color_override("font_hover_color", Color(1, 1, 1))
+	button.add_theme_color_override("font_disabled_color", Color(0.6, 0.57, 0.53))
+	add_child(button)
+	return button
+
+
+## Keeps the call-to-arms button's count of idle men up to date.
+func _update_arms() -> void:
+	if command_hand == null:
+		_arms.visible = false
+		return
+	var count := command_hand.recruitable().size()
+	if count == _arms_count:
+		return
+	_arms_count = count
+	_arms.text = "To arms: %d  (,)" % count if count > 0 else "Nobody to call up"
+	_arms.disabled = count == 0
+
+
+func _on_arms_pressed() -> void:
+	if command_hand:
+		Sound.play(&"click")
+		command_hand.call_to_arms()
 
 
 func _on_idle_pressed() -> void:

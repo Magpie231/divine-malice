@@ -267,7 +267,7 @@ static func _capture_people(village: Settlement, villages: Array, id: Callable) 
 		var entry := {
 			"id": id.call(v), "name": v.villager_name, "female": v.female, "child": v.is_child, "age": v.age, "lifespan": v.lifespan, "bereaved": v.bereaved.duplicate(),
 			"at": p, "yaw": v.rotation.y, "alive": v.is_alive(), "cause": v.cause_of_death, "dead_for": v.dead_for,
-			"job": v.job, "arms": v.arms, "center": v.work_center, "target": id.call(v.work_target),
+			"job": v.job, "arms": v.arms, "recruit": v.recruit, "center": v.work_center, "target": id.call(v.work_target),
 			"home": id.call(v.home) if v.has_home() else -1, "sickbed": id.call(v.sickbed),
 			"hunger": v.hunger, "rations": v.rations, "fear": v.fear, "despair": v.despair, "hope": v.hope, "broken": v.broken,
 			"prophet": (2 if Prophet.of(v).good else 1) if Prophet.of(v) else 0,
@@ -668,6 +668,7 @@ static func _join_person(v: Villager, p: Dictionary, nodes: Dictionary) -> void:
 		v.arms = int(p.get("arms", Jobs.Arms.SPEAR)) as Jobs.Arms
 		v.set_job(job, p.center, target)
 		v.arm_with(int(p.get("arms", Jobs.Arms.SPEAR)) as Jobs.Arms)
+		v.set_recruit(bool(p.get("recruit", false)))
 	else:
 		v.work_center = p.center
 	if p.broken:

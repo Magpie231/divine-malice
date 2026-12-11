@@ -78,6 +78,7 @@ func test_torchbearers_burn_the_village_they_raid() -> void:
 	var bystander := _person(rival, Vector3(40, 5, 8), "Bystander")
 	await tree.process_frame
 	torcher.set_job(Jobs.Job.SOLDIER, (w.brazier as Node3D).global_position, w.brazier)
+	torcher.set_recruit(false)  # Trained already.
 	check(torcher.raid(Vector3(42, 5, 0)), "sent on a raid")
 	var lit: Array = []
 	var t := 0.0
@@ -104,6 +105,7 @@ func test_with_nothing_left_to_burn_they_fight_poorly() -> void:
 	var victim := _person(rival, Vector3(40, 5, 0), "Victim")
 	await tree.process_frame
 	torcher.set_job(Jobs.Job.SOLDIER, (w.brazier as Node3D).global_position, w.brazier)
+	torcher.set_recruit(false)  # Trained already.
 	torcher.raid(Vector3(42, 5, 0))
 	var fear := victim.fear
 	_run([torcher], 20.0)

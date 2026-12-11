@@ -161,12 +161,13 @@ static func job_for(target: Node, point: Vector3, on_water: bool, terrain: Terra
 static var _turned_away_at := -100000
 
 
-## Whether [param villager] may take up [param job]: armies are men only,
-## on both sides, and a prophet has a calling instead of a trade.
+## Whether [param villager] may take up [param job]: the living armies are
+## men only, on both sides, but the dead serve whatever they were (Magpie's
+## call); and a prophet has a calling instead of a trade.
 static func can_take(villager: Villager, job: Job) -> bool:
 	if villager.prophet and job != Job.NONE:
 		return false
-	return not (job == Job.SOLDIER and villager.female)
+	return not (job == Job.SOLDIER and villager.female and not villager.undead)
 
 
 ## A right-click order: work the target, idle at the storehouse, or walk to

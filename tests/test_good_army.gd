@@ -123,6 +123,7 @@ func test_defenders_go_for_soldiers_on_their_land_and_stand_their_ground() -> vo
 	check(god.call_to_arms() == 0, "an unarmed visitor raises no alarm")
 	var raider := _person(player, Vector3(-30, 5, -20), "Spear", 0)
 	raider.set_job(Jobs.Job.SOLDIER, raider.global_position, w.barracks)
+	raider.set_recruit(false)  # Trained already.
 	check(god.call_to_arms() == 0, "soldiers at home are no business of theirs")
 	raider.global_position = Vector3(36, 5, -4)
 	var called := god.call_to_arms()
@@ -148,6 +149,7 @@ func test_defenders_win_a_fair_fight_with_their_god_behind_them() -> void:
 	for k: int in 3:
 		var r := _person(player, Vector3(30, 5, -4 + k * 3), "Raider%d" % k, 0)
 		r.set_job(Jobs.Job.SOLDIER, r.global_position, w.barracks)
+		r.set_recruit(false)  # Trained already.
 		r.raid(Vector3(45, 5, 0))
 		raiders.append(r)
 	var god: GoodGod = w.god
@@ -211,6 +213,7 @@ func test_soldiers_at_home_rally_and_raiders_spare_women_and_children() -> void:
 	var guard := _person(player, Vector3(-30, 5, -12), "Guard")
 	guard.female = false
 	guard.set_job(Jobs.Job.SOLDIER, barracks.global_position, barracks)
+	guard.set_recruit(false)  # Trained already.
 	var child := _person(player, Vector3(-44, 5, 8), "Small")
 	child.is_child = true
 	child.age = 0.0
@@ -299,6 +302,7 @@ func test_women_never_join_an_army() -> void:
 	check(Jobs.give_order(woman, w.barracks, w.barracks.global_position) == Jobs.Job.NONE, "the barracks turn a woman away")
 	check(woman.job != Jobs.Job.SOLDIER, "she is no soldier")
 	woman.set_job(Jobs.Job.SOLDIER, woman.global_position, w.barracks)
+	woman.set_recruit(false)  # Trained already.
 	check(woman.job != Jobs.Job.SOLDIER, "however she is told")
 	Jobs.assign_from_drop(woman, w.barracks.global_position)
 	check(woman.job != Jobs.Job.SOLDIER, "even set down at the door")
@@ -326,6 +330,7 @@ func test_raids_grow_with_the_evil_village() -> void:
 		var v := _person(player, Vector3(-50 + (k % 10) * 2.0, 5, -30 + (k / 10) * 2.0), "Follower%d" % k, 0 if k < 10 else -1)
 		if k < 6:
 			v.set_job(Jobs.Job.SOLDIER, w.barracks.global_position, w.barracks)
+			v.set_recruit(false)  # Trained already.
 	check(god.threat_level() >= 2.0, "thirty more people and six soldiers are a threat (%.1f)" % god.threat_level())
 	check(god.raid_interval() < calm_wait, "raids come sooner (%.0f s, from %.0f)" % [god.raid_interval(), calm_wait])
 	check(god.raid_party_size(army.size()) > calm_party, "in bigger parties (%d, from %d)" % [god.raid_party_size(army.size()), calm_party])

@@ -80,6 +80,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("next_idle"):
 		select_idle(Input.is_key_pressed(KEY_SHIFT))
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("call_to_arms"):
+		call_to_arms()
+		get_viewport().set_input_as_handled()
 	else:
 		for k: int in range(1, GROUP_COUNT + 1):
 			if event.is_action_pressed("group_%d" % k):
@@ -121,6 +124,62 @@ func select_idle(all := false) -> int:
 	set_selection([chosen])
 	_fly(chosen.global_position)
 	return 1
+
+
+## The idle who could be called to arms: grown men, and the undead of
+## either sex (Magpie's call). Elders last.
+func recruitable() -> Array[Villager]:
+	var out: Array[Villager] = []
+	for villager in idle_followers():
+		if Jobs.can_take(villager, Jobs.Job.SOLDIER):
+			out.append(villager)
+	return out
+
+
+## Barracks of the god's village with a free place in the yard for
+## [param villager].
+func barracks_with_room(villager: Villager) -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	if settlement == null:
+		return out
+	for node in get_tree().get_nodes_in_group("barracks"):
+		var b := node as Node3D
+		if b and Settlement.owner_of(b) == settlement and Jobs.can_work(b, villager):
+			out.append(b)
+	return out
+
+
+## The call to arms (the barracks button, or ,): sends the idle grown man
+## nearest a barracks with room to it. He walks there and is handed a spear
+## on arrival. Returns who went, or null (the feed says why).
+func call_to_arms() -> Villager:
+	var any_barracks := false
+	if settlement:
+		for node in get_tree().get_nodes_in_group("barracks"):
+			if Settlement.owner_of(node) == settlement:
+				any_barracks = true
+				break
+	if not any_barracks:
+		Events.say(Quips.no_barracks())
+		return null
+	var best: Villager = null
+	var best_site: Node3D = null
+	var best_score := INF
+	for villager in recruitable():
+		for b in barracks_with_room(villager):
+			var score := villager.global_position.distance_to(b.global_position)
+			if villager.is_elder():
+				score += 10000.0  # The old only when nobody younger is idle.
+			if score < best_score:
+				best_score = score
+				best = villager
+				best_site = b
+	if best == null:
+		Events.say(Quips.barracks_full() if recruitable().size() > 0 else Quips.nobody_to_call())
+		return null
+	best.set_job(Jobs.Job.SOLDIER, best_site.global_position, best_site)
+	Events.say(Quips.called_up(best.villager_name))
+	return best
 
 
 func _fly(point: Vector3) -> void:

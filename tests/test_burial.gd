@@ -133,3 +133,20 @@ func test_bodies_on_an_altar_or_a_roof_are_left_up_there() -> void:
 	up_high.global_position.y = 6.3  # Lying on the slab.
 	up_high.dead_for = Balance.BURY_DELAY
 	check(not up_high.can_be_buried(), "nobody digs a grave in an altar")
+
+
+func test_the_undead_leave_the_dead_where_they_lie() -> void:
+	var w := _world()
+	var s: Settlement = w.settlement
+	var zombie := _person(s, Vector3(-4, 5, 0), "Risen")
+	zombie.die("plague")
+	zombie.rise()
+	var living := _person(s, Vector3(-30, 5, 0), "Digger")
+	var body := _body(s, Vector3(0, 5, 0), "Late")
+	await tree.process_frame
+	body.dead_for = Balance.BURY_DELAY
+	body.linear_velocity = Vector3.ZERO
+	check(not zombie.bury(body), "the undead won't dig")
+	s.bury_the_dead()
+	check(not zombie.is_burying(), "the nearer undead is passed over")
+	check(living.is_burying() and living.grave_target == body, "a living follower comes instead")

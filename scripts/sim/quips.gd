@@ -573,6 +573,38 @@ static func no_women_soldiers(villager_name: String) -> String:
 	return "%s is turned away at the barracks. Women are needed elsewhere, as you know." % villager_name
 
 
+## A recruit of yours handed their arms at the training ground.
+static func armed(villager_name: String, arms: int) -> String:
+	match arms:
+		Jobs.Arms.BOW:
+			return "%s has been handed a bow and shown which end the arrow goes. Roughly." % villager_name
+		Jobs.Arms.TORCH:
+			return "%s has been handed a torch and told not to hold it by the burning end. Again." % villager_name
+	return "%s has been handed a spear and told to point it away from the god." % villager_name
+
+
+## The call to arms: an idle man sent to the barracks.
+static func called_up(villager_name: String) -> String:
+	var lines := [
+		"%s has been called to the barracks. They went quietly; the alternative was you.",
+		"%s is off to the barracks. The family has been told it was their idea.",
+		"%s has been called up. They didn't hear their name the first time, so you said it louder.",
+	]
+	return (lines[randi() % lines.size()] as String) % villager_name
+
+
+static func no_barracks() -> String:
+	return "There is no barracks to send anyone to. Build one first (B)."
+
+
+static func barracks_full() -> String:
+	return "Every barracks is full. The soldiers already there have had to breathe in."
+
+
+static func nobody_to_call() -> String:
+	return "No idle man to call to arms. The women are needed elsewhere, as you know."
+
+
 static func good_recruit(villager_name: String) -> String:
 	return "%s has been given a spear and a short talk about protecting the innocent." % villager_name
 

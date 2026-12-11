@@ -25,6 +25,7 @@ const DEFAULT_KEYS := {
 	"group_7": [KEY_F7],
 	"group_8": [KEY_F8],
 	"next_idle": [KEY_PERIOD],
+	"call_to_arms": [KEY_COMMA],
 	"clear_selection": [KEY_ESCAPE],
 	"build_menu": [KEY_B],
 	"ceremony_menu": [KEY_C],

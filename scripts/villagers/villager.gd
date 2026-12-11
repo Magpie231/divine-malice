@@ -38,6 +38,9 @@ var terrain: Terrain
 var job := Jobs.Job.NONE
 ## A soldier's arms (Jobs.Arms): a spear, a bow or a torch.
 var arms := Jobs.Arms.SPEAR
+## A soldier still on the way to be trained (Magpie's call): they walk to
+## the barracks, range or brazier unarmed and take up its arms on arrival.
+var recruit := false
 var state := State.IDLE
 ## Where this villager was told to work; they look for work around it.
 var work_center := Vector3.ZERO
@@ -176,6 +179,7 @@ var _torch_target: Node3D
 var _torch_timer := 0.0
 ## When the feed last told of a torching (msec), so a raid isn't a flood.
 static var _torch_news_at := -1000000
+static var _armed_news_at := -1000000
 ## Seconds of Bloodlust left: faster, deadlier, and past the good god's shields.
 var frenzy_time := 0.0
 var _raid_quiet := 0.0
@@ -238,7 +242,7 @@ func _ready() -> void:
 	add_child(_shape_node)
 	_model = VillagerModel.new()
 	add_child(_model)
-	_model.set_job(job)
+	_show_job()
 	refresh_look()
 	_rng.seed = hash(villager_name) ^ get_instance_id()
 	_timer = _rng.randf_range(0.0, 2.0)
@@ -495,15 +499,18 @@ func set_job(new_job: Jobs.Job, center: Vector3, site: Node3D = null) -> void:
 	if not Jobs.can_take(self, new_job):
 		return  # No woman carries a spear, on either side.
 	_release_site()
+	var was_armed := job == Jobs.Job.SOLDIER and not recruit
+	var old_arms := arms
 	job = new_job
 	work_center = center
 	if new_job != Jobs.Job.SOLDIER:
 		arms = Jobs.Arms.SPEAR
+		recruit = false
 	elif site and Jobs.arms_at(site) >= 0:
 		arms = Jobs.arms_at(site) as Jobs.Arms
-	if _model:
-		_model.set_arms(arms)
-		_model.set_job(job)
+		# New to these arms: they walk there and are handed them on arrival.
+		recruit = not (was_armed and old_arms == arms)
+	_show_job()
 	if site and Jobs.can_work(site, self):
 		_claim(site)
 	_search_cooldown = 0.0
@@ -517,6 +524,7 @@ func order_move(point: Vector3) -> void:
 		return
 	_release_site()
 	job = Jobs.Job.NONE
+	recruit = false
 	work_center = point
 	if _model:
 		_model.set_job(job)
@@ -560,9 +568,39 @@ func trade_name() -> String:
 ## handing out bows).
 func arm_with(new_arms: Jobs.Arms) -> void:
 	arms = new_arms
-	if _model:
-		_model.set_arms(arms)
-		_model.set_job(job)
+	recruit = false
+	_show_job()
+
+
+## Whether they are a soldier with arms in hand (not a recruit on the way).
+func is_armed_soldier() -> bool:
+	return job == Jobs.Job.SOLDIER and not recruit
+
+
+## Makes them a recruit still on the way (or, with false, armed).
+func set_recruit(on: bool) -> void:
+	recruit = on and job == Jobs.Job.SOLDIER
+	_show_job()
+
+
+## A recruit reaching the training ground is handed its arms.
+func _take_up_arms() -> void:
+	recruit = false
+	_show_job()
+	Sound.play(&"place", global_position)
+	var now := Time.get_ticks_msec()
+	if settlement == Settlement.player and now - _armed_news_at > Balance.ARMED_NEWS_GAP * 1000.0:
+		_armed_news_at = now
+		Events.say(Quips.armed(villager_name, arms))
+
+
+## Their look follows their trade; a recruit doesn't carry arms yet and still
+## wears the old colours.
+func _show_job() -> void:
+	if _model == null:
+		return
+	_model.set_arms(arms)
+	_model.set_job(Jobs.Job.NONE if recruit else job)
 
 
 func describe() -> String:
@@ -1012,7 +1050,7 @@ func rise_from_grave() -> void:
 	state = State.IDLE
 	work_center = global_position
 	_model.set_undead()
-	_model.set_job(job)
+	_show_job()
 	_next_task()
 
 
@@ -1054,7 +1092,7 @@ func rise() -> void:
 	state = State.IDLE
 	work_center = global_position
 	_model.set_undead()
-	_model.set_job(job)
+	_show_job()
 	risen.emit(self)
 	_next_task()
 
@@ -1177,8 +1215,8 @@ func _leave_altar() -> void:
 ## [param point]. A soldier in the hand goes once set down. Returns
 ## whether they went (or will).
 func raid(point: Vector3, against: Settlement = null) -> bool:
-	if not is_alive() or job != Jobs.Job.SOLDIER:
-		return false
+	if not is_alive() or job != Jobs.Job.SOLDIER or recruit:
+		return false  # Nobody raids with their bare hands.
 	if not _is_on_foot():
 		if is_held or state == State.PLACING:
 			_pending_raid = point
@@ -1347,8 +1385,8 @@ func _stop_firefighting() -> void:
 
 ## Sends an idle follower to bury [param body]. Returns whether they went.
 func bury(body: Villager) -> bool:
-	if not is_alive() or burning or is_child or broken or state != State.IDLE:
-		return false
+	if not is_alive() or undead or burning or is_child or broken or state != State.IDLE:
+		return false  # The undead don't bury their own (Magpie's call).
 	if not body.can_be_buried():
 		return false
 	_wandering = false
@@ -2044,7 +2082,7 @@ static func _spared(v: Villager) -> bool:
 func is_armed_intruder_in(village: Settlement) -> bool:
 	if village == null or settlement == village or not is_alive() or is_held:
 		return false
-	if job != Jobs.Job.SOLDIER and state != State.RAIDING:
+	if not is_armed_soldier() and state != State.RAIDING:
 		return false
 	return village.in_influence(global_position)
 
@@ -2176,6 +2214,9 @@ func tick(delta: float) -> void:
 				_timer = Jobs.work_time(job)
 				if work_target:
 					_face(work_target.global_position)
+				if recruit and job == Jobs.Job.SOLDIER and Jobs.arms_at(work_target) >= 0:
+					arms = Jobs.arms_at(work_target) as Jobs.Arms
+					_take_up_arms()
 		State.WORKING:
 			if broken or (job != Jobs.Job.FISHER and not _site_valid()):
 				_next_task()

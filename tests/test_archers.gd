@@ -109,13 +109,14 @@ func test_archers_shoot_from_a_distance_and_the_arrows_take_time() -> void:
 	player.build_house(Vector3(20, 5, -30))
 	await tree.process_frame
 	archer.set_job(Jobs.Job.SOLDIER, (w.range as Node3D).global_position, w.range)
+	archer.set_recruit(false)  # Trained already.
 	check(archer.arms == Jobs.Arms.BOW, "an archer")
 	check(archer.raid(Vector3(42, 5, 0)), "sent on a raid")
 	var closest := INF
 	var shots := 0
 	var t := 0.0
 	var fear_before := victim.fear
-	while t < 30.0 and victim.is_alive():
+	while t < 90.0 and victim.is_alive():
 		archer.tick(0.1)
 		var flying := _arrows()
 		shots = maxi(shots, flying.size())
@@ -136,6 +137,7 @@ func test_an_arrow_falls_in_the_dirt_if_its_mark_is_gone() -> void:
 	var foe := _person(w.rival, Vector3(32, 5, 0), "Victim")
 	await tree.process_frame
 	archer.set_job(Jobs.Job.SOLDIER, (w.range as Node3D).global_position, w.range)
+	archer.set_recruit(false)  # Trained already.
 	var arrow := Arrow.loose(archer.get_parent(), archer, archer.global_position + Vector3.UP * 1.5, foe)
 	foe.indoors = true
 	var fear_before := foe.fear

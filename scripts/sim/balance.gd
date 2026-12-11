@@ -661,6 +661,8 @@ const TORCH_REACH := 1.8
 const TORCH_MELEE := 0.5
 ## The feed tells of a torching at most this often (seconds).
 const TORCH_NEWS_GAP := 25.0
+## Seconds between feed lines about recruits taking up their arms.
+const ARMED_NEWS_GAP := 20.0
 const RANGE_WOOD := 90
 const RANGE_STONE := 30
 const RANGE_BUILD_TIME := 24.0
