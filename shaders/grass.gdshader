@@ -76,7 +76,14 @@ void fragment() {
 	colour = mix(colour, mix(base_color, tip_color, 0.45) * (flowers ? vec3(1.0) : tint * 2.0), faded);
 	if (has_blades) {
 		vec4 t = texture(blades, UV);
-		if (t.a < 0.5) {
+		// Thin blades fade out of the smaller mipmaps and the alpha test
+		// would eat them, leaving only the dark clump at the base; raise the
+		// alpha with the mip level so they hold their coverage far off.
+		vec2 texel = UV * vec2(textureSize(blades, 0));
+		vec2 dx = dFdx(texel);
+		vec2 dy = dFdy(texel);
+		float lod = max(0.5 * log2(max(dot(dx, dx), dot(dy, dy))), 0.0);
+		if (t.a * (1.0 + lod * 0.3) < 0.5) {
 			discard;
 		}
 		colour *= t.rgb * 1.6;

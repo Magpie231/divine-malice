@@ -169,3 +169,24 @@ func test_zealots_sneak_to_the_good_village() -> void:
 		t += 0.1
 	check(victim.settlement == player, "another drags one of the good god's people home: now yours")
 	check(victim.fear > 0.4, "and terrified")
+
+
+func test_zealots_leave_captives_and_converted_villages_alone() -> void:
+	var w := _world()
+	var player: Settlement = w.player
+	var rival: Settlement = w.rival
+	var zealotry: Zealotry = w.zealotry
+	await tree.process_frame
+	var pit := player.build_now(BuildingDefs.Kind.PIT, Vector3(-40, 5, 20)) as TorturePit
+	pit.set_physics_process(false)
+	var zealot := _person(player, Vector3(-42, 5, 24), "Kwesi")
+	zealot.zealot = true
+	var captive := _person(rival, Vector3(-38, 5, 24), "Captive")
+	check(pit.accept(captive), "a captive is thrown in the pit")
+	check(zealotry._target_person(zealot, rival) != captive, "nobody goes to kidnap one who's already in the pit")
+	var house := rival.build_now(BuildingDefs.Kind.HOUSE, Vector3(45, 5, 12))
+	zealot.begin_deed(Villager.Deed.ARSON, house)
+	check(zealot.state == Villager.State.DEED, "a zealot sets off to burn a good house")
+	rival.is_converted = true
+	zealot.tick(0.1)
+	check(zealot.state != Villager.State.DEED, "but the village came over to the god: he turns back")

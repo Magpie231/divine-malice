@@ -737,7 +737,7 @@ static func _join_person(v: Villager, p: Dictionary, nodes: Dictionary) -> void:
 	if p.broken:
 		v.set_broken(true)
 	if bool(p.get("champion", false)):
-		v.make_champion()
+		v.make_champion(false)
 		v.champion_wounds = int(p.get("champion_wounds", 0))
 	if int(p.get("prophet", 0)) > 0:
 		Prophet.anoint(v, int(p.prophet) == 2, true)

@@ -49,7 +49,7 @@ Roadmap 56, designed by Claude. How the god's own people feel about it, in one f
   - **Cuff a child** of their own village within 30 m: the child is frightened (+35% fear), and those within 12 m who see it a little (+6%).
   - **Kill a goat** within 40 m, wild or penned, and leave it.
   - **Sneak to a good village** whose store is within 260 m (crossing by boat if they must) and either **set alight** the nearest of its buildings that burns, or **drag one of its people home**: the victim becomes yours, terrified, and the good village is awed (it knows whose zealot that was).
-  - They walk a little slower than usual while about it, and give up after two and a half minutes or if the target is gone. The feed reports a deed at most once every 20 seconds per village. Deeds aren't saved: on loading, zealots go back to work (their awe, devotion and zeal are saved).
+  - They creep there with a crouched, darting step (the `sneak` clip), cuff with a backhand (`cuff`) and, idle, stand too still and stare (`zealot_idle`). They walk a little slower than usual while about it, and give up after two and a half minutes or if the target is gone. The feed reports a deed at most once every 20 seconds per village. Deeds aren't saved: on loading, zealots go back to work (their awe, devotion and zeal are saved).
 
 ### Economy and city-building
 - **Resources:** wood (from forests, which grow back slowly; the hand can also deliver uprooted trees), stone (quarries and outcrops; the hand can carry boulders), food (fields and fishing).

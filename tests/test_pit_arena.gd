@@ -234,3 +234,56 @@ func test_a_champion_is_three_soldiers_in_one() -> void:
 	champ.add_fear(0.5)
 	plain.add_fear(0.5)
 	check(champ.fear < plain.fear * 0.5, "and he frightens far less easily")
+
+
+func test_a_blast_throws_the_victim_out_and_the_dead_lie_on_the_rim() -> void:
+	var w := _world()
+	var pit: TorturePit = w.pit
+	var player: Settlement = w.player
+	await tree.process_frame
+	var kofi := _person(player, pit.global_position + Vector3(5, 0, 3), "Kofi")
+	_set_down(kofi, pit.global_position)
+	check(pit.is_occupied(), "in the pit")
+	kofi.knock(Vector3(4, 6, 0))
+	check(not pit.is_occupied() and kofi.pen == null, "blown out of it, he's out of it")
+	var kwame := _person(player, pit.global_position + Vector3(-5, 0, 3), "Kwame")
+	_set_down(kwame, pit.global_position)
+	check(pit.victim == kwame, "and the pit takes the next")
+	kwame.die("tormented")
+	check(kwame.global_position.y > pit.global_position.y - 0.3, "a body is dragged out onto the rim, not left under the ground")
+	check(kwame.global_position.distance_to(pit.global_position) > 3.0, "beside the pit")
+
+
+func test_a_handful_dropped_on_the_pit_fills_it_and_the_rest_stand_beside_it() -> void:
+	var w := _world()
+	var pit: TorturePit = w.pit
+	var player: Settlement = w.player
+	var rival: Settlement = w.rival
+	await tree.process_frame
+	var a := _person(player, pit.global_position + Vector3(5, 0, 3), "First")
+	var captive := _person(rival, pit.global_position + Vector3(-5, 0, 3), "Captive")
+	for v: Villager in [a, captive]:
+		Jobs.assign_from_drop(v, pit.global_position)
+		v.drop_at(pit.global_position)
+	for k: int in 20:
+		a.tick(0.1)
+		captive.tick(0.1)
+	check(pit.victim == a, "the first goes in")
+	check(not captive.confined() and captive.global_position.y > 4.5, "the next is set down beside it")
+	check(captive.settlement == player, "and taken like any drop on the god's land: a captive kept")
+
+
+func test_a_champion_stays_a_soldier_whatever_he_is_told() -> void:
+	var w := _world()
+	var player: Settlement = w.player
+	await tree.process_frame
+	var champ := _person(player, Vector3(-30, 5, 0), "Champ")
+	champ.make_champion()
+	Jobs.give_order(champ, player.storehouse, player.storehouse.global_position)
+	check(champ.job == Jobs.Job.SOLDIER, "sent to the store, he's still a soldier")
+	Jobs.give_order(champ, null, Vector3(-25, 5, 10))
+	check(champ.job == Jobs.Job.SOLDIER and champ.champion, "sent anywhere, he's still a soldier")
+	champ.set_selected(true)
+	champ.frenzy(30.0)
+	champ._rebuild_model()
+	check(champ._model.is_champion_look(), "his look rebuilt")

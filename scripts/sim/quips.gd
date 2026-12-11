@@ -941,6 +941,14 @@ static func pit_turned(victim_name: String, village_name: String) -> String:
 	].pick_random()
 
 
+## A champion ordered to some other work.
+static func champion_busy(champion_name: String) -> String:
+	return [
+		"%s is a champion. Champions don't fetch things." % champion_name,
+		"%s looks at the work, then at his spear, and stays a champion." % champion_name,
+	].pick_random()
+
+
 ## A man waits alone in the arena for someone to fight.
 static func arena_waiting(fighter_name: String) -> String:
 	return [

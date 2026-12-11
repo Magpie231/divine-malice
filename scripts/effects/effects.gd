@@ -249,6 +249,15 @@ static func blast_scorch(parent: Node, point: Vector3, size: float, seconds := 6
 	parent.add_child(mark)
 	mark.global_position = point + Vector3(0.0, 0.12, 0.0)
 	var tween := mark.create_tween()
+	# Laid on the ground itself, not where the blast was (a roof, a tree, a
+	# body in the air), and draped over its slopes; again once a Hellfire
+	# stone's crater has sunk under it.
+	var terrain: Terrain = LandShaper.current.terrain if LandShaper.current else null
+	if terrain:
+		mark.global_position = Vector3(point.x, terrain.height_at(point.x, point.z), point.z)
+		drape(mark, terrain, 0.1, 12)
+		tween.tween_interval(Balance.LAND_CRATER_TIME + 0.3)
+		tween.tween_callback(func() -> void: drape(mark, terrain, 0.1, 12))
 	tween.tween_interval(seconds * 0.6)
 	tween.tween_property(material, "albedo_color:a", 0.0, seconds * 0.4)
 	tween.tween_callback(mark.queue_free)

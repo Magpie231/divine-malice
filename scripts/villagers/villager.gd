@@ -587,8 +587,9 @@ func order_move(point: Vector3) -> void:
 	if not is_alive():
 		return
 	_release_site()
-	job = Jobs.Job.NONE
-	recruit = false
+	if not champion:  # A champion goes where he's sent, and stays a soldier.
+		job = Jobs.Job.NONE
+		recruit = false
 	work_center = point
 	if _model:
 		_model.set_job(job)
@@ -731,6 +732,13 @@ func die(cause: String) -> void:
 	tryst_house = null
 	_leave_sickbed()
 	_release_site()
+	# Dead in the pit: the body is dragged out onto the rim, or it would lie
+	# under the ground there and fall through the world.
+	var in_pit := state == State.TORMENTED and pen != null and is_instance_valid(pen) and not is_held
+	if in_pit:
+		global_position = pen.call("release_point", self)
+	pen = null
+	in_bout = false
 	state = State.DEAD
 	cause_of_death = cause
 	_altar = null
@@ -839,6 +847,8 @@ func knock(velocity: Vector3, harmless := false) -> void:
 		return
 	_release_site()
 	_wandering = false
+	pen = null  # Blown out of the pit or the ring.
+	in_bout = false
 	release(velocity)
 	_harmless_flight = harmless
 
@@ -1342,15 +1352,18 @@ func arena_swing(foe: Villager, lands: bool) -> void:
 
 ## Walks out of the arena a champion: a soldier three times over, in his
 ## own look, his fear gone, and no other work for him ever again.
-func make_champion() -> void:
+## [param crowned] is false when a save is loaded: he keeps the mood he
+## was saved in.
+func make_champion(crowned := true) -> void:
 	if not is_alive():
 		return
 	champion = true
 	champion_wounds = 0
 	bout_wounds = 0
-	fear = 0.0
-	despair = 0.0
-	broken = false
+	if crowned:
+		fear = 0.0
+		despair = 0.0
+		broken = false
 	if job != Jobs.Job.SOLDIER:
 		var center := settlement.storehouse.global_position if settlement and settlement.storehouse else global_position
 		set_job(Jobs.Job.SOLDIER, center)
@@ -1370,6 +1383,13 @@ func _rebuild_model() -> void:
 	refresh_look()
 	if health == Health.SICK:
 		_model.set_sick(true)
+	if undead:
+		_model.set_undead()
+	if is_frenzied():
+		_model.set_frenzy(true)
+	_model.set_carry(carrying)
+	_model.set_selected(selected)
+	_model.set_zeal(devotion, zealot)
 
 
 # --- The altar ----------------------------------------------------------
@@ -2611,6 +2631,7 @@ func tick(delta: float) -> void:
 	_model.set_hope(1.0 if missionary else hope)
 	_model.set_zeal(devotion, zealot)
 	_model.leisure = &""
+	_model.sneaking = state == State.DEED and deed in [Deed.ARSON, Deed.KIDNAP]
 	if champion and champion_wounds > 0:
 		_champion_heal -= delta
 		if _champion_heal <= 0.0:
@@ -3151,18 +3172,40 @@ func _tick_placing(delta: float) -> void:
 			var gibbet := _gibbet
 			_gibbet = null
 			if not gibbet.hang(self):
-				_stand_up()
+				_set_down_beside(gibbet.global_position + gibbet.global_basis.z * 1.8)
 		elif _send_valid():
 			var into := _send_to
 			_send_to = null
 			if not into.accept(self):
-				_stand_up()
+				_set_down_beside(into.call("release_point", self))
+		elif _gibbet != null or _send_to != null:
+			# Meant for the gibbet, the pit or the ring, but it was taken
+			# (or went) before they got there.
+			var meant: Node3D = _gibbet if _gibbet != null else _send_to
+			_gibbet = null
+			_send_to = null
+			var at := Vector3(global_position.x, 0.0, global_position.z)
+			if is_instance_valid(meant) and not meant.is_queued_for_deletion():
+				at = meant.call("release_point", self) if meant.has_method("release_point") else meant.global_position + meant.global_basis.z * 1.8
+			_set_down_beside(at)
 		else:
 			var reprieved := _altar != null  # Meant for an altar that has gone.
 			_altar = null
 			_stand_up()
 			if reprieved:
 				set_job(_job_before_offering, _center_before_offering)
+
+
+## Meant for the gibbet, the pit or the ring, but someone else got there
+## first (a handful dropped at once): set down beside it instead, and taken
+## as an ordinary drop there (a job, or a captive kept).
+func _set_down_beside(at: Vector3) -> void:
+	global_position = at
+	_stand_up()
+	if is_alive():
+		Jobs.assign_from_drop(self, global_position)
+		hang_from(null)
+		send_to(null)
 
 
 ## Walks towards _dest along a path. Returns true on arrival (or on
@@ -3302,8 +3345,11 @@ func _deed_valid() -> bool:
 			return goat.is_alive() and not goat.is_held
 		Deed.KIDNAP:
 			var victim := deed_target as Villager
-			return victim.is_alive() and not victim.is_held and victim.settlement != null and victim.settlement.good and not victim.settlement.is_converted
+			return victim.is_alive() and not victim.is_held and not victim.confined() and victim.settlement != null and victim.settlement.good and not victim.settlement.is_converted
 		Deed.ARSON:
+			var owner := Settlement.owner_of(deed_target)
+			if owner == null or not owner.good or owner.is_converted:
+				return false  # The village came over to the god on the way: it's ours now.
 			return not (FireSystem.current and FireSystem.current.is_burning(deed_target))
 	return false
 
@@ -3326,7 +3372,7 @@ func _tick_deed(delta: float) -> void:
 	if not close and not _walk(delta, Balance.WALK_SPEED * Balance.ZEALOT_SNEAK):
 		return
 	_face(deed_target.global_position)
-	_model.strike()
+	_model.strike(&"cuff" if deed == Deed.CUFF else &"strike")
 	match deed:
 		Deed.CUFF:
 			var child := deed_target as Villager

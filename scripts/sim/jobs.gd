@@ -198,7 +198,12 @@ static func give_order(villager: Villager, target: Node, point: Vector3, on_wate
 		var now := Time.get_ticks_msec()
 		if villager.settlement == Settlement.player and now - _turned_away_at > 2000:
 			_turned_away_at = now  # One word for a whole group sent at once.
-			Events.say(Quips.prophet_busy(villager.villager_name) if villager.prophet else Quips.no_women_soldiers(villager.villager_name))
+			var why := Quips.no_women_soldiers(villager.villager_name)
+			if villager.prophet:
+				why = Quips.prophet_busy(villager.villager_name)
+			elif villager.champion:
+				why = Quips.champion_busy(villager.villager_name)
+			Events.say(why)
 		return Job.NONE
 	if job == Job.NONE:
 		villager.order_move(point)

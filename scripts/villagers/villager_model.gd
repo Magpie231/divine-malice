@@ -25,6 +25,8 @@ const CLOTH := Color(0.58, 0.48, 0.32)
 const ZEALOT_TUNIC := Color(0.30, 0.06, 0.08)
 ## A champion of the arena: a dark, blood-black wrap, a bigger frame.
 const CHAMPION_TUNIC := Color(0.12, 0.05, 0.05)
+## How much faster than it was made for the `sneak` clip plays.
+const SNEAK_PACE := 1.6
 const CHAMPION_SCALE := 1.18
 const DEAD_TINT := Color(0.45, 0.47, 0.42)
 ## The plague's sallow cast, and the grey-green of the risen dead.
@@ -41,6 +43,10 @@ var work_animation: StringName = &"work"
 ## A pastime (VillageLife): drum, tell, listen, cheer or play; empty for
 ## none. Reset every tick by the villager.
 var leisure: StringName = &""
+## Creeping somewhere they shouldn't be (a zealot's arson or kidnapping):
+## the `sneak` clip in place of the walk, when the model has it (WI-65).
+## Reset every tick by the villager.
+var sneaking := false
 ## The artist's clips each pastime looks for, best first.
 const LEISURE_CLIPS := {
 	&"drum": [&"drum", &"beat", &"work"],
@@ -87,6 +93,7 @@ var _undead := false
 var _cough := 0.0
 var _cough_pose := 0.0
 var _striking := 0.0
+var _strike_clip: StringName = &"strike"
 var _bleached := false
 var _woman := false
 ## The head wrap: the model's own `head_wrap` mesh if it has one, or one
@@ -719,11 +726,17 @@ func set_dead() -> void:
 	set_selected(false)
 
 
-## Play the optional soldier clip at the point the simulation strikes.
-func strike() -> void:
-	if _anim and _anim.has_animation("strike"):
-		_striking = _anim.get_animation("strike").length
-		_anim.play("strike")
+## Play the optional soldier clip at the point the simulation strikes;
+## [param clip] names another (a zealot's `cuff`) where the model has it.
+func strike(clip: StringName = &"strike") -> void:
+	if _anim == null:
+		return
+	if not _anim.has_animation(clip):
+		clip = &"strike"
+	if _anim.has_animation(clip):
+		_strike_clip = clip
+		_striking = _anim.get_animation(clip).length
+		_anim.play(clip)
 		_anim.seek(0.0, true)
 
 
@@ -835,7 +848,7 @@ func _play_custom() -> void:
 			if sleeping and not walking:
 				anim_name = "cower" if _anim.has_animation("cower") else "mope"
 			elif _striking > 0.0:
-				anim_name = "strike"
+				anim_name = String(_strike_clip)
 			elif _flinch > 0.0 and _anim.has_animation("cower"):
 				anim_name = "cower"
 			elif _cough_pose > 0.0:
@@ -853,8 +866,12 @@ func _play_custom() -> void:
 			elif walking:
 				if _any_carry_visible():
 					anim_name = "carry"
+				elif sneaking and _anim.has_animation("sneak"):
+					anim_name = "sneak"
 				else:
 					anim_name = "shamble" if _undead and _anim.has_animation("shamble") else "walk"
+			elif _zealot and _anim.has_animation("zealot_idle"):
+				anim_name = "zealot_idle"  # Standing too still, staring.
 	for clip: StringName in _work_tools:
 		_work_tools[clip].visible = clip == StringName(anim_name)
 	if _hanging:
@@ -862,7 +879,8 @@ func _play_custom() -> void:
 	if anim_name == "dead" and _anim.assigned_animation == "dead":
 		return
 	if _anim.has_animation(anim_name) and _anim.current_animation != anim_name:
-		_anim.play(anim_name)
+		# The sneak is made for 1.2 m/s; a zealot creeps at about twice that.
+		_anim.play(anim_name, -1.0, SNEAK_PACE if anim_name == "sneak" else 1.0)
 
 
 func _leisure_clip() -> StringName:
