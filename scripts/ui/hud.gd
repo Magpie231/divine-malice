@@ -11,6 +11,7 @@ Right mouse: select a follower · drag a box to select many (Shift adds)
   Ctrl+F1 … F8: remember the selection as a group · F1 … F8: select it again (twice: fly there)
   . or the Idle button (top left): the next follower with nothing to do · Shift: all of them
   , or the To arms button: send an idle man to the barracks, where he is handed a spear
+  U, or the Abominations button: send what the morgue has sewn to the nearest good village
 B: build menu (then 1, 2 … to choose, R to rotate, left click to plan it)
 C: ceremonies (then 1, 2 … to hold one): the Feast of Fear, the Blood Night,
   Anoint a Prophet (your most frightened follower preaches fear at home and among rivals)
@@ -60,11 +61,14 @@ var _idle_count := -1
 ## The call to arms: sends an idle grown man to the barracks.
 var _arms: Button
 var _arms_count := -1
+## Unleashing: sends the morgue's lurking Abominations off.
+var _abominations: Button
+var _abomination_key := ""
 
 
 func _ready() -> void:
 	_help = _label(HELP, 14)
-	_help.position = Vector2(16, 110)  # Below the resource lines.
+	_help.position = Vector2(16, 128)  # Below the buttons.
 	add_child(_help)
 
 	_resources = _label("", 22)
@@ -91,6 +95,9 @@ func _ready() -> void:
 	_idle.pressed.connect(_on_idle_pressed)
 	_arms = _badge_button("ArmsButton", Vector2(16, 50), "Call to arms (,): send the idle grown man nearest a barracks to it. He walks there and is handed a spear. The undead answer too.")
 	_arms.pressed.connect(_on_arms_pressed)
+	_abominations = _badge_button("AbominationsButton", Vector2(16, 88), "Unleash (U): every Abomination lurking by your morgues lurches off to the nearest good village to hunt its people.")
+	_abominations.pressed.connect(_on_abominations_pressed)
+	_abominations.visible = false
 
 	_clock = _label("", 18)
 	_clock.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
@@ -185,6 +192,7 @@ func _process(delta: float) -> void:
 	_selection.text = _selection_text()
 	_update_idle()
 	_update_arms()
+	_update_abominations()
 	_clock.text = _clock_text()
 	for k: int in range(_messages.size() - 1, -1, -1):
 		var m := _messages[k]
@@ -284,6 +292,39 @@ func _update_arms() -> void:
 	_arms_count = count
 	_arms.text = "To arms: %d  (,)" % count if count > 0 else "Nobody to call up"
 	_arms.disabled = count == 0
+
+
+## Shows the Abominations button once the village has a morgue or an
+## Abomination, with a count of those lurking and those loose.
+func _update_abominations() -> void:
+	if command_hand == null or settlement == null:
+		_abominations.visible = false
+		return
+	var lurking := Abomination.idle_of(get_tree(), settlement).size()
+	var all := Abomination.count_of(get_tree(), settlement)
+	var has_morgue := false
+	for node in get_tree().get_nodes_in_group("morgues"):
+		if Settlement.owner_of(node) == settlement:
+			has_morgue = true
+			break
+	var key := "%d/%d/%s" % [lurking, all, has_morgue]
+	if key == _abomination_key:
+		return
+	_abomination_key = key
+	_abominations.visible = has_morgue or all > 0
+	if lurking > 0:
+		_abominations.text = "Unleash %d %s  (U)" % [lurking, "Abomination" if lurking == 1 else "Abominations"]
+	elif all > 0:
+		_abominations.text = "Abominations loose: %d" % all
+	else:
+		_abominations.text = "No Abominations yet"
+	_abominations.disabled = lurking == 0
+
+
+func _on_abominations_pressed() -> void:
+	if command_hand:
+		Sound.play(&"click")
+		command_hand.unleash()
 
 
 func _on_arms_pressed() -> void:

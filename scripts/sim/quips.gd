@@ -26,6 +26,11 @@ const DEATHS := {
 		"%s has been pressed into the ground, quite flat, by a very large foot.",
 		"%s met the god in person, briefly, from below.",
 	],
+	"mauled": [
+		"%s was caught by something sewn together out of their neighbours. It was not gentle.",
+		"%s has been torn apart by an Abomination, which then forgot what it was doing.",
+		"%s met the morgue's work up close, and is now eligible to join it.",
+	],
 	"madness": [
 		"%s ran out of madness, and out of everything else.",
 		"%s screamed at something nobody else could see, and stopped.",
@@ -458,6 +463,39 @@ static func field_trampled() -> String:
 		"A herd of goats has gone through a field. The crops are now a sort of carpet.",
 		"Stampeding goats have flattened a field. They did not stop to eat any of it, which is somehow worse.",
 	].pick_random()
+
+
+static func abomination_born() -> String:
+	return [
+		"Something has climbed off the slab at the morgue. It has two people's arms in it, and a goat's. It is looking for the door.",
+		"The morticians have finished their work. It stood up on its own. Nobody has asked it to sit back down.",
+		"An Abomination has been sewn together at the morgue. The stitches are holding, for now. Press U to send it to the good god's people.",
+	].pick_random()
+
+
+static func abomination_hacked(village_name: String) -> String:
+	return "The people of %s have hacked an Abomination to pieces, and are very pleased with themselves. They will be finding bits for weeks." % village_name
+
+
+static func abomination_worn() -> String:
+	return [
+		"An Abomination has come apart at the seams. The goat part went last.",
+		"One of the morgue's Abominations has fallen to bits where it stood. The morticians blame the thread.",
+	].pick_random()
+
+
+static func abominations_unleashed(count: int) -> String:
+	if count == 1:
+		return "An Abomination lurches off towards the good god's people, roaring."
+	return "%d Abominations lurch off towards the good god's people, roaring." % count
+
+
+static func no_abominations() -> String:
+	return "There is nothing lurking at the morgue to send. Build a morgue and give its morticians bodies: two people and a goat make one."
+
+
+static func no_good_village() -> String:
+	return "There is no good village left to send them to."
 
 
 static func goat_slaughtered(butcher: String, food: int) -> String:

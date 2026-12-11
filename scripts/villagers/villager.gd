@@ -15,7 +15,7 @@ signal died(villager: Villager, cause: String)
 ## A corpse got up again (Raise the Dead).
 signal risen(villager: Villager)
 
-enum State { IDLE, TO_WORK, WORKING, TO_STORE, MOVING, FETCHING, DELIVERING, PLACING, HELD, AIRBORNE, OFFERED, RAIDING, FIREFIGHTING, BURYING, TRYST, DEAD, REPAIRING, MOURNING, RIOTING, VOLUNTEERING, SLEEPING, CEREMONY, SHELTERING, SLAUGHTERING }
+enum State { IDLE, TO_WORK, WORKING, TO_STORE, MOVING, FETCHING, DELIVERING, PLACING, HELD, AIRBORNE, OFFERED, RAIDING, FIREFIGHTING, BURYING, TRYST, DEAD, REPAIRING, MOURNING, RIOTING, VOLUNTEERING, SLEEPING, CEREMONY, SHELTERING, SLAUGHTERING, HAULING }
 
 ## Plague: well, carrying it unknowing, sick, or recovered for good.
 enum Health { WELL, INCUBATING, SICK, IMMUNE }
@@ -198,6 +198,10 @@ var grave_target: Villager
 var slaughter_target: Goat
 ## The damaged building they are mending.
 var repair_target: Node3D
+## A mortician's body to fetch (a dead villager or goat), and what kind
+## ("human" or "beast") it is, or is being carried in.
+var haul_target: Node3D
+var haul_kind := ""
 ## Integrity mended since they last paid wood for it.
 var _mended := 0.0
 var burier: Villager
@@ -1409,7 +1413,8 @@ func is_burying() -> bool:
 func can_be_buried() -> bool:
 	if is_alive() or is_held or is_queued_for_deletion() or not is_in_group("corpses"):
 		return false
-	if dead_for < Balance.BURY_DELAY or linear_velocity.length() > 0.5:
+	# A frozen body isn't moving, whatever stale velocity it reports.
+	if dead_for < Balance.BURY_DELAY or (not freeze and linear_velocity.length() > 0.5):
 		return false
 	if burier and is_instance_valid(burier) and burier.is_burying() and burier.grave_target == self:
 		return false
@@ -1484,6 +1489,114 @@ func _tick_slaughtering(delta: float) -> void:
 	carry_amount = Balance.GOAT_MEAT
 	_model.set_carry(carrying)
 	_go_to_store()
+
+
+# --- The morgue ----------------------------------------------------------
+
+## A mortician at work at the morgue: off for a body if one lies within
+## reach and the morgue wants it, otherwise sewing at the slab while there
+## are parts enough.
+func _tick_mortician(delta: float) -> void:
+	var morgue := work_target as Morgue
+	if morgue == null:
+		return
+	_search_cooldown -= delta
+	if _search_cooldown <= 0.0:
+		_search_cooldown = 2.0
+		var body := morgue.nearest_body(global_position)
+		if body:
+			_fetch_body(body)
+			return
+	if not morgue.can_stitch():
+		_face(morgue.slab_point())
+		_model.working = false  # Waiting on the dead.
+		return
+	_face(morgue.slab_point())
+	_model.work_animation = &"beat"
+	morgue.stitch(delta * _work_rate())
+
+
+func _fetch_body(body: Node3D) -> void:
+	haul_target = body
+	haul_kind = Morgue.body_kind(body)
+	body.set_meta(&"morgue_hauler", self)
+	_dest = body.global_position
+	_timer = Balance.MORGUE_LIFT_TIME
+	state = State.HAULING
+
+
+func is_hauling() -> bool:
+	return state == State.HAULING and is_alive()
+
+
+## Fetching a body: to it, a moment to wrap and lift it, then back to the
+## morgue under it.
+func _tick_hauling(delta: float) -> void:
+	var morgue := work_target as Morgue
+	if morgue == null or not is_instance_valid(morgue) or morgue.is_queued_for_deletion():
+		_drop_body()
+		_next_task()
+		return
+	if carrying == "body":
+		if _walk(delta, Balance.CARRY_SPEED):
+			morgue.receive(haul_kind)
+			carrying = ""
+			carry_amount = 0
+			haul_kind = ""
+			_model.set_carry("")
+			state = State.TO_WORK
+			_dest = Jobs.work_position(morgue, global_position, _rng)
+		return
+	var body := haul_target
+	if body == null or not is_instance_valid(body) or body.is_queued_for_deletion() or Morgue.body_kind(body, self) != haul_kind:
+		if body and is_instance_valid(body) and body.get_meta(&"morgue_hauler", null) == self:
+			body.remove_meta(&"morgue_hauler")
+		haul_target = null
+		state = State.TO_WORK
+		_dest = Jobs.work_position(morgue, global_position, _rng)
+		return
+	if _flat(_dest, body.global_position) > 1.0:
+		_dest = body.global_position
+	if _flat(global_position, body.global_position) > 1.3 and not _walk(delta, Balance.WALK_SPEED):
+		return
+	_face(body.global_position)
+	_model.work_animation = &"dig"
+	_model.working = true
+	_timer -= delta * _work_rate()
+	if _timer > 0.0:
+		return
+	haul_target = null
+	if body is Villager:
+		body.remove_from_group("corpses")
+	elif body is Goat:
+		body.remove_from_group("goats")
+	body.queue_free()
+	carrying = "body"
+	carry_amount = 1
+	_model.set_carry(carrying)
+	_dest = morgue.deposit_point(global_position)
+
+
+## Carrying a body and sent back to work: on to the morgue if it still
+## stands and they still work it, otherwise the body is dumped and lost.
+func _carry_body_in() -> void:
+	if job == Jobs.Job.MORTICIAN and work_target is Morgue and is_instance_valid(work_target) and not work_target.is_queued_for_deletion() and haul_kind != "":
+		_dest = (work_target as Morgue).deposit_point(global_position)
+		state = State.HAULING
+		return
+	_drop_body()
+	_next_task()
+
+
+func _drop_body() -> void:
+	if haul_target and is_instance_valid(haul_target) and haul_target.get_meta(&"morgue_hauler", null) == self:
+		haul_target.remove_meta(&"morgue_hauler")
+	haul_target = null
+	if carrying == "body":
+		carrying = ""
+		carry_amount = 0
+		_model.set_carry("")
+	haul_kind = ""
 
 
 ## Sends an idle follower to mend [param building]. Returns whether they
@@ -2190,10 +2303,14 @@ func _make_noise(delta: float) -> void:
 		noise = &"dig"
 	elif state == State.SLAUGHTERING:
 		noise = &"bleat"
+	elif state == State.HAULING:
+		noise = &"dig"
 	elif state == State.REPAIRING:
 		noise = &"hammer"
 	else:
 		match job:
+			Jobs.Job.MORTICIAN:
+				noise = &"stitch"
 			Jobs.Job.WOODCUTTER:
 				noise = &"chop"
 			Jobs.Job.QUARRIER:
@@ -2283,6 +2400,9 @@ func tick(delta: float) -> void:
 					return
 				_face(work_target.global_position + work_target.global_basis.z * 20.0)
 				return  # Drilling.
+			if job == Jobs.Job.MORTICIAN:
+				_tick_mortician(delta)
+				return
 			if job == Jobs.Job.WORSHIPPER or job == Jobs.Job.CELEBRANT:
 				_face(work_target.global_position)
 				var rate := Balance.BELIEF_PER_WORSHIPPER if job == Jobs.Job.WORSHIPPER else Balance.BELIEF_PER_CELEBRANT
@@ -2302,6 +2422,8 @@ func tick(delta: float) -> void:
 			_tick_burying(delta)
 		State.SLAUGHTERING:
 			_tick_slaughtering(delta)
+		State.HAULING:
+			_tick_hauling(delta)
 		State.REPAIRING:
 			_tick_repairing(delta)
 		State.MOURNING:
@@ -2354,7 +2476,7 @@ func is_on_foot() -> bool:
 func _is_on_foot() -> bool:
 	if indoors:
 		return false
-	return state in [State.TRYST, State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.MOVING, State.FETCHING, State.DELIVERING, State.RAIDING, State.FIREFIGHTING, State.BURYING, State.SLAUGHTERING, State.REPAIRING, State.MOURNING, State.RIOTING, State.VOLUNTEERING, State.SLEEPING, State.CEREMONY]
+	return state in [State.TRYST, State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.MOVING, State.FETCHING, State.DELIVERING, State.RAIDING, State.FIREFIGHTING, State.BURYING, State.SLAUGHTERING, State.HAULING, State.REPAIRING, State.MOURNING, State.RIOTING, State.VOLUNTEERING, State.SLEEPING, State.CEREMONY]
 
 
 func _next_task() -> void:
@@ -2366,6 +2488,9 @@ func _next_task() -> void:
 		if _is_on_foot():
 			state = State.MOVING
 		_panic_target()
+		return
+	if carrying == "body":
+		_carry_body_in()
 		return
 	if carrying != "":
 		_go_to_store()

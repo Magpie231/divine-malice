@@ -173,6 +173,7 @@ func test_penned_goats_are_slaughtered_for_the_pot() -> void:
 	pen.step(Balance.PEN_SLAUGHTER_TIME + 1.0)
 	check(butcher.is_slaughtering() and butcher.slaughter_target != null, "one more, and someone idle is sent in with a knife")
 	var food: int = s.stock.get("food", 0)
+	var rations := butcher.rations
 	var before := pen.goats().size()  # The pen may have bred meanwhile.
 	var t := 0.0
 	while t < 60.0 and (butcher.is_slaughtering() or butcher.carrying != ""):
@@ -181,7 +182,9 @@ func test_penned_goats_are_slaughtered_for_the_pot() -> void:
 		t += 0.1
 	await tree.process_frame
 	check(pen.goats().size() == before - 1, "a goat has gone to the pot (%d left of %d)" % [pen.goats().size(), before])
-	check(s.stock.get("food", 0) >= food + Balance.GOAT_MEAT, "and its meat to the store (+%d food)" % (s.stock.get("food", 0) - food))
+	# At the store the butcher tops up their rations out of it.
+	var eaten := (butcher.rations - rations) * Balance.FOOD_PER_MEAL
+	check(s.stock.get("food", 0) + eaten >= food + Balance.GOAT_MEAT, "and its meat to the store (+%d food, %d taken as rations)" % [s.stock.get("food", 0) - food, eaten])
 
 
 func test_a_goat_on_the_altar_is_offered() -> void:

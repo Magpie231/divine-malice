@@ -37,6 +37,8 @@ const GOAT := "res://assets/models/animals/goat.glb"
 const ARCHERY_RANGE := "res://assets/models/buildings/archery_range.glb"
 const BRAZIER := "res://assets/models/buildings/brazier.glb"
 const GRANARY := "res://assets/models/buildings/granary.glb"
+const MORGUE := "res://assets/models/buildings/morgue.glb"
+const ABOMINATION := "res://assets/models/monsters/abomination.glb"
 const BUCKET := "res://assets/models/props/bucket.glb"
 ## Effect scenes (.tscn): see AGENTS.md for how each is scaled.
 const FX_FIRE := "res://assets/effects/fire.tscn"

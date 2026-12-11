@@ -83,6 +83,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("call_to_arms"):
 		call_to_arms()
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("unleash"):
+		unleash()
+		get_viewport().set_input_as_handled()
 	else:
 		for k: int in range(1, GROUP_COUNT + 1):
 			if event.is_action_pressed("group_%d" % k):
@@ -180,6 +183,20 @@ func call_to_arms() -> Villager:
 	best.set_job(Jobs.Job.SOLDIER, best_site.global_position, best_site)
 	Events.say(Quips.called_up(best.villager_name))
 	return best
+
+
+## Unleashing (the Abominations button, or U): every Abomination lurking
+## by the village's morgues lurches off to the nearest good village.
+## Returns how many went.
+func unleash() -> int:
+	if settlement == null:
+		return 0
+	if Abomination.idle_of(get_tree(), settlement).is_empty():
+		Events.say(Quips.no_abominations())
+		return 0
+	var sent := Abomination.unleash(get_tree(), settlement)
+	Events.say(Quips.abominations_unleashed(sent) if sent > 0 else Quips.no_good_village())
+	return sent
 
 
 func _fly(point: Vector3) -> void:

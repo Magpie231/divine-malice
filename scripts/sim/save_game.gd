@@ -146,6 +146,12 @@ static func capture(main: Node) -> Dictionary:
 	for k: int in villages.size():
 		data.villages[k]["people"] = _capture_people(villages[k], villages, id)
 	data["fire"] = _capture_fire(id)
+	var abominations: Array = []
+	for node in main.get_tree().get_nodes_in_group("abominations"):
+		var abomination := node as Abomination
+		if abomination and abomination.is_alive() and not abomination.is_queued_for_deletion():
+			abominations.append(abomination.capture(villages))
+	data["abominations"] = abominations
 	data["curses"] = _capture_curses(main.get_tree(), id)
 	data["plague"] = _capture_plague(id)
 	data["weather"] = _capture_weather()
@@ -215,6 +221,10 @@ static func _capture_village(village: Settlement, id: Callable) -> Dictionary:
 		if building is Altar:
 			entry["glut"] = (building as Altar).glut
 			entry["charge"] = (building as Altar).charge
+		if building is Morgue:
+			entry["humans"] = (building as Morgue).humans
+			entry["beasts"] = (building as Morgue).beasts
+			entry["progress"] = (building as Morgue).progress
 		if building is Temple:
 			entry["good"] = (building as Temple).good
 		if building is PestHouse:
@@ -249,6 +259,7 @@ static func _type_of(building: Node3D) -> String:
 	if building is ArcheryRange: return "range"
 	if building is Brazier: return "brazier"
 	if building is Granary: return "granary"
+	if building is Morgue: return "morgue"
 	return ""
 
 
@@ -456,6 +467,8 @@ static func restore(main: Node, data: Dictionary) -> void:
 	_restore_fire(data.get("fire", []), nodes)
 	_restore_curses(data.get("curses", []), nodes)
 	_restore_plague(data.get("plague", {}), nodes)
+	for entry: Dictionary in data.get("abominations", []):
+		Abomination.restore(entry, villages, main, main.terrain)
 	_restore_weather.call_deferred(data.get("weather", {}))
 	var cam: GodCamera = main.god_camera
 	var c: Dictionary = data.camera
@@ -580,6 +593,8 @@ static func _make_building(village: Settlement, b: Dictionary) -> Node3D:
 			building = Brazier.new()
 		"granary":
 			building = Granary.new()
+		"morgue":
+			building = Morgue.new()
 		_:
 			return null
 	building.transform = village.global_transform.affine_inverse() * (b.at as Transform3D)
@@ -593,6 +608,10 @@ static func _make_building(village: Settlement, b: Dictionary) -> Node3D:
 	if building is Altar:
 		(building as Altar).glut = b.glut
 		(building as Altar).charge = float(b.get("charge", 0.0))
+	if building is Morgue:
+		(building as Morgue).humans = int(b.get("humans", 0))
+		(building as Morgue).beasts = int(b.get("beasts", 0))
+		(building as Morgue).progress = float(b.get("progress", 0.0))
 	if b.has("structure") and Structure.of(building):
 		Structure.of(building).restore(b.structure)
 	return building

@@ -3,7 +3,7 @@ class_name Jobs
 ## orders (a right-click command or a villager dropped by the hand) become
 ## a job.
 
-enum Job { NONE, WOODCUTTER, QUARRIER, FARMER, FISHER, BUILDER, WORSHIPPER, CELEBRANT, SOLDIER }
+enum Job { NONE, WOODCUTTER, QUARRIER, FARMER, FISHER, BUILDER, WORSHIPPER, CELEBRANT, SOLDIER, MORTICIAN }
 ## What a soldier fights with, which says how they fight: a spear up close
 ## (the barracks), a bow from a distance (the archery range), or a torch for
 ## setting buildings alight (the brazier).
@@ -25,6 +25,7 @@ const NAMES := {
 	Job.WORSHIPPER: "Worshipper",
 	Job.CELEBRANT: "Celebrant",
 	Job.SOLDIER: "Soldier",
+	Job.MORTICIAN: "Mortician",
 }
 
 ## Groups whose members can be worked, by job.
@@ -36,6 +37,7 @@ const SITE_GROUPS := {
 	Job.WORSHIPPER: "temples",
 	Job.CELEBRANT: "altars",
 	Job.SOLDIER: ["barracks", "ranges", "braziers"],
+	Job.MORTICIAN: "morgues",
 }
 
 ## How close to a work site a dropped villager must land to take that job.
@@ -153,6 +155,8 @@ static func job_for(target: Node, point: Vector3, on_water: bool, terrain: Terra
 		return Job.CELEBRANT
 	if target is Barracks or target is ArcheryRange or target is Brazier:
 		return Job.SOLDIER
+	if target is Morgue:
+		return Job.MORTICIAN
 	if target == null and (on_water or (terrain and terrain.is_shore(point))):
 		return Job.FISHER
 	return Job.NONE
@@ -245,7 +249,7 @@ static func _kidnap(villager: Villager, point: Vector3) -> void:
 static func nearest_site(tree: SceneTree, point: Vector3, radius: float, settlement: Settlement = null) -> Node3D:
 	var best: Node3D = null
 	var best_d := radius
-	for group: String in ["trees", "boulders", "fields", "sites", "temples", "altars", "barracks", "storehouses", "camps", "quarries", "ranges", "braziers"]:
+	for group: String in ["trees", "boulders", "fields", "sites", "temples", "altars", "barracks", "storehouses", "camps", "quarries", "ranges", "braziers", "morgues"]:
 		for node in tree.get_nodes_in_group(group):
 			var site := node as Node3D
 			if site.get("is_held") == true:

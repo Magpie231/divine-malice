@@ -107,6 +107,8 @@ Budgets are targets, not hard limits. Go over them when it visibly improves some
 | Madness | `#B859FF` | The mark of Madness: a feverish violet |
 | Prophet's mantle | `#5C0F17` | The evil prophet's mantle: dried-blood red, under a near-black thorned staff topped with the god's red eye |
 | Avatar | `#121012` with veins of `#F2334D` | The god's body: black stone split into plates by glowing cracks of the god's red, a cold rim of souls (`#DBCCFF`) at its edges, burning white-gold where it comes apart |
+| Abomination | `#8A7A78`, patches `#61545C`, stitching `#290F12` | Sewn-together dead flesh: a bloodless grey-violet, darker patches where the parts don't match, black thread; a bleached goat skull (`#DBD1B3`) for a head and a black goat's coat on the borrowed limbs |
+| Mortician | `#5C6654` | The mortician's wrap: a stained, bloodless grey-green |
 | Good prophet's mantle | `#F2EDDB` | The good god's prophet: a bleached, pressed white, with a pale staff and a gold sun disc |
 | Lava | `#FF5C12` | Molten lava in the cracks between black crust plates, white-hot `#FFDB6B` where it is freshest; it cools to a dull red seam, then nothing |
 | Basalt | `#1C1A1C` | Cooled lava on the land: black, ropy, a little glassy. It stays for good |
@@ -268,3 +270,4 @@ Corruption uses purple-black scorch and mauve ash. Provisional values (2026-12-1
 - **2026-12-11:** Gathering and the dead (Magpie's calls). Holding the hand still gathers up more of the same kind in a widening reach, shown by the pointer's ring opening out. The undead don't bury the dead: they walk past bodies, which suits them.
 - **2026-12-11:** Penned goats are slaughtered for the pot (Magpie's call): someone idle goes into the yard with a knife and comes out carrying food. Shown plainly and briefly (a bleat, a working clip, the carcass gone); the feed is matter-of-fact about it, never gory.
 - **2026-12-11:** The granary (Magpie's call). Two fat clay bins on stubby stone legs, whitewashed bands, pointed reed roofs and a ladder to the hatch: the village's clay and reed, practical, a little proud of itself. It raises the harvest of the fields round it.
+- **2026-12-11:** The morgue and its Abominations (Magpie's call). A low, windowless clay house under a dark reed roof, a stained slab under an awning, goat skulls on the posts: the village's materials, kept shabby and quiet. Morticians wear a stained grey-green and carry the dead in overhead, wrapped. An Abomination is grim and a little pathetic: lopsided, patched and stitched, a goat's skull for a head, limbs that don't match, lurching. Shown plainly from the high camera, never gory: wrapped bodies, stitches, a heap of parts. The feed treats it with the same dry matter-of-factness as everything else.

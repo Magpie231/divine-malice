@@ -15,6 +15,8 @@ const JOB_COLORS := {
 	Jobs.Job.WORSHIPPER: Color(0.37, 0.17, 0.45),
 	Jobs.Job.CELEBRANT: Color(0.62, 0.08, 0.12),
 	Jobs.Job.SOLDIER: Color(0.14, 0.12, 0.13),
+	## Morticians: a stained, bloodless grey-green.
+	Jobs.Job.MORTICIAN: Color(0.36, 0.40, 0.33),
 }
 const SKIN := Color(0.22, 0.13, 0.09)
 ## Undyed barkcloth and plant fibre.
@@ -758,12 +760,19 @@ func _build_carry_items() -> void:
 		sack.height = 0.6
 		sack.radial_segments = 8
 		sack.rings = 5
-		_carry_meshes = {"wood": log_mesh, "stone": stone, "food": sack, "water": Well.bucket_mesh()}
+		# A body for the morgue, wrapped in a stained mat, carried overhead.
+		var bundle := CapsuleMesh.new()
+		bundle.radius = 0.24
+		bundle.height = 1.7
+		bundle.radial_segments = 8
+		bundle.rings = 3
+		_carry_meshes = {"wood": log_mesh, "stone": stone, "food": sack, "water": Well.bucket_mesh(), "body": bundle}
 		_carry_materials = {
 			"wood": _flat(Color(0.50, 0.32, 0.16)),
 			"stone": _flat(Color(0.62, 0.60, 0.57)),
 			"food": _flat(Color(0.88, 0.80, 0.50)),
 			"water": _flat(Color(0.45, 0.30, 0.16)),
+			"body": _flat(Color(0.52, 0.45, 0.36)),
 		}
 	for kind: String in _carry_meshes:
 		var custom := Assets.instance_or_null(Assets.BUCKET) if kind == "water" else null
@@ -789,7 +798,7 @@ func _build_carry_items() -> void:
 			surface.material_override = _flat(Color(0.55, 0.70, 0.80))
 			surface.position.y = 0.19
 			item.add_child(surface)
-		if kind == "wood":
+		if kind == "wood" or kind == "body":
 			item.rotation_degrees.z = 90.0
 		item.visible = false
 		_rig.add_child(item)

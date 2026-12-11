@@ -670,6 +670,43 @@ const GRANARY_STONE := 40
 const GRANARY_BUILD_TIME := 14.0
 const GRANARY_REACH := 40.0
 const GRANARY_YIELD := 1.4
+## The morgue (Magpie's call): morticians fetch the dead lying within
+## MORGUE_REACH metres and sew Abominations out of them at the slab.
+const MORGUE_WOOD := 80
+const MORGUE_STONE := 60
+const MORGUE_BUILD_TIME := 18.0
+const MORGUE_MORTICIANS := 2
+const MORGUE_REACH := 60.0
+## Bodies kept waiting at most, of people and of beasts.
+const MORGUE_HUMANS_KEPT := 6
+const MORGUE_BEASTS_KEPT := 4
+## Seconds to wrap and lift a body before carrying it in.
+const MORGUE_LIFT_TIME := 2.0
+## An Abomination: two people and a goat, sewn together over
+## ABOM_STITCH_WORK mortician-seconds; a village keeps at most ABOM_MAX.
+const ABOM_HUMANS := 2
+const ABOM_BEASTS := 1
+const ABOM_STITCH_WORK := 45.0
+const ABOM_MAX := 3
+## It falls apart after ABOM_LIFETIME seconds, or after ABOM_HITS blows.
+const ABOM_LIFETIME := 300.0
+const ABOM_HITS := 8
+const ABOM_SPEED := 3.2
+const ABOM_MARCH_SPEED := 2.4
+## It strikes the nearest of the good god's people every ABOM_STRIKE_TIME
+## seconds within ABOM_REACH metres: ABOM_KILL_CHANCE kills, else a knock.
+const ABOM_STRIKE_TIME := 2.0
+const ABOM_REACH := 1.9
+const ABOM_KILL_CHANCE := 0.35
+const ABOM_KNOCK := 7.0
+## It roars every ABOM_ROAR_TIME seconds in a good village, awing it.
+const ABOM_ROAR_TIME := 7.0
+const ABOM_ROAR_FEAR := 0.3
+const ABOM_ROAR_RADIUS := 22.0
+## How far it looks for prey, and the chance a second that an armed enemy
+## soldier within ABOM_REACH lands a blow on it.
+const ABOM_HUNT_RADIUS := 30.0
+const ABOM_SOLDIER_HIT := 0.25
 const RANGE_WOOD := 90
 const RANGE_STONE := 30
 const RANGE_BUILD_TIME := 24.0
@@ -790,7 +827,7 @@ const LIGHTNING_STRUCTURE_DAMAGE := 0.15
 const MAX_DEBRIS := 220
 const DEBRIS_LIFETIME := 30.0
 ## Toughness of each building, relative to a house.
-const TOUGHNESS := {"house": 1.0, "nursery": 1.1, "pest_house": 0.8, "barracks": 1.6, "storehouse": 2.0, "altar": 3.0, "temple": 4.0, "well": 1.5, "idol": 2.0, "camp": 0.9, "quarry": 3.0, "range": 1.0, "brazier": 2.0, "granary": 1.2}
+const TOUGHNESS := {"house": 1.0, "nursery": 1.1, "pest_house": 0.8, "barracks": 1.6, "storehouse": 2.0, "altar": 3.0, "temple": 4.0, "well": 1.5, "idol": 2.0, "camp": 0.9, "quarry": 3.0, "range": 1.0, "brazier": 2.0, "granary": 1.2, "morgue": 1.4}
 ## Mending: integrity restored per second of a builder's work, and the wood
 ## each tenth of a building's integrity costs.
 const REPAIR_RATE := 0.04

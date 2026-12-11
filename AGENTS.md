@@ -256,7 +256,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-26 · Sound effects
-- **Status:** done (47 mastered Ogg Vorbis cues, including seven seamless loops); twenty-seven new rows open (`soul`, `summon`, `banish`, `quake`, `fissure`, `eruption`, `bomb`, `steam`, `ritual_flare`, `blood_moon`, `hope_breaks`, `curse_barren`, `curse_ill_luck`, `curse_madness`, `anoint`, `avatar_rise`, `avatar_stomp`, `avatar_roar`, `avatar_dissolve`, `chant_loop`, `drum_loop`, `sermon_loop`, `homily_loop`, `bleat`, `stampede`, `slap`, `bow`, still synthesised placeholders)
+- **Status:** done (47 mastered Ogg Vorbis cues, including seven seamless loops); twenty-nine new rows open (`soul`, `summon`, `banish`, `quake`, `fissure`, `eruption`, `bomb`, `steam`, `ritual_flare`, `blood_moon`, `hope_breaks`, `curse_barren`, `curse_ill_luck`, `curse_madness`, `anoint`, `avatar_rise`, `avatar_stomp`, `avatar_roar`, `avatar_dissolve`, `chant_loop`, `drum_loop`, `sermon_loop`, `homily_loop`, `bleat`, `stampede`, `slap`, `bow`, `stitch`, `abomination_roar`, still synthesised placeholders)
 - **Slots:** `assets/audio/sfx/<name>.ogg` (or `.wav`), one file per name below. Every slot already has a synthesised placeholder, so they can be replaced one at a time, in any order.
 - **Direction:** follow the bible's "Sound" section: small, dry, handmade sounds for the mortals; enormous and slightly ridiculous for the god; real screams when villagers burn or fall; saccharine for the good god; wooden tines for the interface.
 - **Format:** Ogg Vorbis (quality 5 or better) or 16-bit WAV, mono, 44.1 or 48 kHz. Peaks at −1 dBFS at most. Trim silence at the start so sounds land on cue. Loops (`_loop`) must loop seamlessly with no click at the seam. One-shots don't loop.
@@ -314,6 +314,8 @@ Each item below has a slot path: when the file appears at that path, the game us
 | `stampede` | about 3 s | A herd of goats stampeding: a thudding rush of hooves that swells and runs off, with a panicked bleat or two in it. **Open.** |
 | `slap` | about 0.7 s | The evil hand slapping the good god's hand out of the sky: a vast, fleshy smack, and a bright chime knocked out of it. Comic, a little petty. Heard where it happens. **Open.** |
 | `bow` | about 0.4 s | An arrow loosed: the twang of a bowstring and a short hiss of the shaft. Played for every arrow, practice included, so it must not tire; quiet. **Open.** |
+| `stitch` | about 0.5 s | A mortician at the morgue's slab: a bone needle punched through hide and the thread drawn wetly after it. Played over and over while they sew, so it must not tire; quiet, a little queasy, never gory. **Open.** |
+| `abomination_roar` | about 2 s | An Abomination bellowing: two voices that don't agree (a man's and a goat's) forced through one throat sewn up wrong. Grim and a little pathetic rather than monstrous. Same voice rule as `scream`. **Open.** |
 | `birth` | 0.6 s | A child arriving: a small pop and a bright tine. |
 | `fireball` | 0.7 s | A fireball igniting in the hand: a rising, roaring whoosh. |
 | `explosion` | 2.0 s | A fireball bursting: a heavy boom with a long tail. |
@@ -765,6 +767,26 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **What:** two (or three) round clay grain bins raised about 0.8 m off the ground on squat stone legs or a basalt platform, out of reach of rats and damp, each under a pointed reed roof, with a small hatch high on the bin and a notched-log ladder up to it, and a little spilled grain and a basket at the foot. The village's red clay with whitewashed bands or handprints, reed, bark posts. From the high camera it must read as a granary, not a house: the round bins and pointed roofs carry it.
 - **Spec:** footprint 6 × 6 m, origin at ground level in the centre, facing −Z, about 5.2 m to the top of the tallest roof. The collision is a 5.4 × 5.2 × 5.4 m box. Keep the roofs under a node named `roof` (they can fall in, WI-45). It burns and breaks: standard PBR materials only.
 - **Budget:** see the bible (small building row).
+
+### WI-54 · Morgue
+- **Status:** open
+- **Asked for by Magpie (2026-12-11):** a morgue where morticians sew Abominations together out of human and animal parts (design, "Spending people", The morgue; bible log and palette). It has a procedural placeholder (`Morgue.make_visual`). The sound at the slab is the WI-26 row `stitch`.
+- **Slot:** `assets/models/buildings/morgue.glb`
+- **What:** a low, windowless clay house with a dark, steep reed roof and a narrow dark doorway, and in front of it an awning of reed on four bark posts over a waist-high stone slab, stained, with a body wrapped in a mat on it. Goat skulls on the awning's posts; a rack of hooks, bone needles and coils of fibre thread against the wall; a basket of something better not looked into. The village's red clay, dark stone and reed, kept shabby and quiet: a place people walk round. From the high camera it must read as something other than a house: the awning, the slab and the pale skulls carry it.
+- **Spec:** footprint 8 × 6 m (long side along X), origin at ground level in the centre, facing −Z, about 4.2 m to the ridge. The house's solid part is an 8 × 4 × 4.4 m box at the back (centre 0.8 m behind the origin); the awning's yard in front (+Z, from 1.4 to 3 m) is open. The slab's centre is 3.6 m in front of the origin; morticians stand 1.3 m either side of it and carry bodies to its front end, so keep those clear. Keep the roof (and the awning, if it should fall with it) under a node named `roof` (WI-45). It burns and breaks: standard PBR materials only.
+- **Mortician (WI-06):** the villager's job colour (bible: mortician) and the carried body (a wrapped bundle about 1.7 m long held overhead like a log) are placeholders in code. A modelled wrapped body at `assets/models/props/body_bundle.glb` (origin at its middle, lying along X) would replace the bundle; say so here and it will be wired in.
+- **Budget:** see the bible (small building row).
+
+### WI-55 · Abomination
+- **Status:** open
+- **Asked for by Magpie (2026-12-11):** abominations sewn together out of animal and human parts, sent to terrorise the good villagers (design, "Spending people", The morgue; bible log and palette row "Abomination"). The game has a procedural placeholder (`Abomination._build_visual`): a hunched, lopsided block figure with a goat's skull. Its roar is the WI-26 row `abomination_roar`.
+- **Slot:** `assets/models/monsters/abomination.glb`
+- **What:** two dead people and a goat sewn into one thing that walks. About 2.4 m tall, hunched and lopsided: a broad torso of patched grey-violet flesh with a second back humped on one shoulder, crossed with black stitching; a bleached goat's skull for a head, set crooked on a man's neck; one human arm too long (its hand nearly reaches the knee) and a goat's foreleg for the other, hoof and all; one man's leg and one goat's hind leg, bent backwards, so it limps. A rag of barkcloth round the middle. It should read from the high camera as a figure that is plainly wrong, a little taller than a villager, without gore: no exposed organs, no blood beyond dark stains at the seams. Grim and a little pathetic, not heroic; nothing borrowed from a famous patchwork monster.
+- **Spec:** origin at the feet, facing −Z, Y up, 1 unit = 1 m. The collision is a capsule 0.55 m in radius and 2.4 m tall; the hand holds it 2 m above its origin.
+- **Animations** in an `AnimationPlayer`, played by these names: `idle` (swaying, the skull twitching; looping), `walk` (a lurching limp made for about 3.2 m/s, the goat leg taking a short quick step; looping), `strike` (a swing of the long arm, landing 0.3 s in, about 0.8 s), `roar` (skull thrown back, arms out, about 1.5 s), `held` (flailing in the god's hand; looping), `collapse` (coming apart at the seams into a heap, about 1.5 s, ending on the heap).
+- **Materials:** standard PBR; the stitching can be in the albedo or modelled.
+- **Budget:** under about 3,000 triangles; at most three per village are on screen.
+- **Proposals welcome:** a `heap` model it leaves behind, or a one-shot effect for it falling apart (`assets/effects/abomination_collapse.tscn`), or a few variants (different parts sewn on) as `variant_0`… sibling nodes. Say so here and they will be wired in.
 
 ### Coming later (not ready yet)
 Further miracle effects and the rest of the interface art (menus, panels, the end screen). Each gets a work item with a slot and specs once its system exists in code.
