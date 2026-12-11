@@ -37,6 +37,7 @@ static func clay_building(footprint: Vector2, wall_height: float, roof_height: f
 	var top := plinth + wall_height
 	var roof := _add(root, shell, Vector3(0.0, top - 0.1, -0.15), material(REED), Vector3(half.x * 1.06, roof_height, half.y * 1.06))
 	roof.rotation.x = -0.22
+	roof.name = "roof"  # It can fall in (Structure).
 	return root
 
 

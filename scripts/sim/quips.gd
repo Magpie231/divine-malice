@@ -308,6 +308,14 @@ static func mended(building: String) -> String:
 	return "The %s has been patched up with sticks and mud. It looks almost as it did." % building
 
 
+static func roof_fallen() -> String:
+	return [
+		"A roof has fallen in. The family can see the stars from bed now.",
+		"A house has lost its roof. Its family will sleep outside until someone mends it.",
+		"A roof has come down into a house. Nobody was making a child under it. Probably.",
+	].pick_random()
+
+
 static func burned_down(building_name: String) -> String:
 	match building_name:
 		"House":

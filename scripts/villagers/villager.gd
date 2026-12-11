@@ -292,7 +292,7 @@ func _go_to_bed() -> void:
 
 
 func _home_to_sleep_in() -> bool:
-	return has_home() and not (FireSystem.current != null and FireSystem.current.is_burning(home))
+	return has_home() and home.has_roof() and not (FireSystem.current != null and FireSystem.current.is_burning(home))
 
 
 func _bed_spot() -> Vector3:

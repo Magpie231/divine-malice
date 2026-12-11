@@ -85,6 +85,10 @@ func test_round_trip_rebuilds_the_same_world() -> void:
 	SaveGameScript.pending = read
 	TerrainScript.pending_load = read.terrain
 	var loaded := _start_game()
+	# Fires keep spreading while the loaded world runs its first frame; hold
+	# them still until the world has been compared with the save.
+	var fires: Node = loaded.find_child("FireSystem", true, false)
+	fires.set_physics_process(false)
 	await tree.process_frame
 	check(SaveGameScript.pending.is_empty(), "the pending save is consumed")
 	check(TerrainScript.pending_load.is_empty(), "the pending terrain is consumed")
@@ -95,6 +99,7 @@ func test_round_trip_rebuilds_the_same_world() -> void:
 	for key: String in a:
 		check(str(a[key]) == str(b[key]), "%s comes back the same\n            saved:  %s\n            loaded: %s" % [key, a[key], b[key]])
 	check(after.game.elapsed >= before.game.elapsed, "the clock carries on from the save")
+	fires.set_physics_process(true)
 
 	# The loaded world keeps running.
 	await physics_frames(60)

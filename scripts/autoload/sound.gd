@@ -17,6 +17,19 @@ const POOL_2D := 8
 
 ## Per sound: volume (dB), the shortest gap between two starts (s), and how
 ## many may play at once. Busy villages make a lot of the same noise.
+## Trims (dB) for recordings that came in louder or quieter than the
+## placeholders the mix was set for: each brings the recording's loudness
+## (RMS over the clip) to its placeholder's, held within -12 to +6 dB so the
+## quiet loops aren't pushed into clipping. Used only when the recording plays.
+## Measured 2026-12-11; a new recording in a slot needs its line rechecked.
+const RECORDED_TRIM := {
+	&"fire_loop": 6.0, &"sea_loop": 6.0, &"wind_loop": 6.0, &"wail": 5.0, &"thunder": 4.0, &"dig": 3.0,
+	&"sky_loop": 3.0, &"fireball": -4.0, &"crumble": -4.0, &"shriek": -4.0, &"hammer": -5.0, &"place": -6.0,
+	&"night_loop": -6.0, &"sacrifice": -6.0, &"drop": -6.0, &"miasma": -6.0, &"no_belief": -7.0, &"freeze": -7.0,
+	&"beat": -7.0, &"blessing": -7.0, &"built": -8.0, &"birth": -8.0, &"death": -10.0, &"raise": -10.0,
+	&"yelp": -10.0, &"cast": -11.0, &"cough": -12.0, &"click": -12.0, &"message": -12.0, &"good_horn": -12.0,
+}
+
 const MIX := {
 	&"grab": [-4.0, 0.05, 2], &"throw": [-6.0, 0.05, 2], &"drop": [-8.0, 0.05, 2],
 	&"thud": [-4.0, 0.04, 4], &"splat": [-2.0, 0.04, 4], &"yelp": [-8.0, 0.08, 3],
@@ -39,6 +52,8 @@ const MIX := {
 
 var muted := false
 var _streams := {}
+## Names whose stream is a recording from its slot, not a placeholder.
+var _from_slot := {}
 var _pool_3d: Array[AudioStreamPlayer3D] = []
 var _pool_2d: Array[AudioStreamPlayer] = []
 var _last_start := {}
@@ -108,6 +123,8 @@ func stream(sound: StringName) -> AudioStream:
 	if _streams.has(sound):
 		return _streams[sound]
 	var s: AudioStream = _recorded(sound)
+	if s != null:
+		_from_slot[sound] = true
 	if s == null:
 		_warm_mutex.lock()
 		s = _warmed.get(sound)
@@ -119,7 +136,11 @@ func stream(sound: StringName) -> AudioStream:
 
 
 func _mix(sound: StringName) -> Array:
-	return MIX.get(sound, [-6.0, 0.05, 3])
+	var mix: Array = MIX.get(sound, [-6.0, 0.05, 3])
+	if RECORDED_TRIM.has(sound) and stream(sound) != null and _from_slot.has(sound):
+		mix = mix.duplicate()
+		mix[0] = float(mix[0]) + float(RECORDED_TRIM[sound])
+	return mix
 
 
 ## Plays [param sound] once, at [param at] in the world (or, by default, as

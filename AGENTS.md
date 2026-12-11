@@ -656,5 +656,14 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **The gauge (proposal, optional):** the vessel is a round red flask that fills with a wavering level, and the souls are a dark orb ringed with pale motes. If you want to paint them, propose slots here (for example `assets/ui/belief_vessel.png` and `assets/ui/soul_orb.png`, each a frame drawn over the code's fill), and they will be wired in. Bible colours: the god's red `#F2334D`, souls `#DBCCFF`.
 - **Curse and ceremony menus (proposal):** the curse menu (V) and the ceremony menu (C) are still text. If icons there would help, propose `assets/ui/curses/<name>.png` and `assets/ui/ceremonies/<name>.png` on the same spec, and they will be wired in.
 
+### WI-45 · Roofs that fall in
+- **Status:** open
+- **Asked for by Magpie (2026-12-11):** roofs that burn and fall in (design, "Buildings that break"). A building whose model has a separate roof loses it when fire or blows have taken enough of it: the game sinks the roof into the walls, hides it and throws out reed debris and dust; the walls stay standing, open to the sky, until the building is mended whole. The hut (WI-33) already works this way.
+- **What's needed** (each optional; without it the building just can't lose its roof):
+  - **Separate roofs on the other buildings:** a mesh (or a node holding the roof's meshes) named `roof` in `nursery.glb`, `barracks.glb`, `pest_house.glb`, `storehouse.glb`, `temple.glb` and `shrine.glb`, like the hut's. Everything that belongs to the roof (thatch, ribs, a smoke hole, the temple's spires if they would fall with it) goes under it; what is left must read as roofless walls from above, so close the tops of the walls (a ledge of clay or stone) rather than leaving them paper-thin.
+  - **The inside:** with the roof gone the player looks straight down into the building. A floor with a few things on it (a hearth, sleeping mats, a pot, the storehouse's sacks) would read far better than the dark box seen today. Put them in the model under a node named `interior`; the game leaves it alone.
+  - **Fallen-roof debris (proposal):** a model of the roof's wreckage, charred reed and broken ribs in a heap about the building's size, at `assets/models/props/roof_wreck.glb` (origin on the floor in the centre, built for the hut's 6 × 5 m; the game would scale it to other footprints). The game would leave it inside the walls until the building is mended. Say so here and it will be wired in; until then the game throws out procedural reed pieces.
+- **Keep to standard PBR materials** so the damage shader works on the walls.
+
 ### Coming later (not ready yet)
 The quarry, the woodcutter's camp, animals, further miracle effects and the rest of the interface art (menus, panels, the end screen). Each gets a work item with a slot and specs once its system exists in code.

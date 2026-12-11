@@ -88,3 +88,17 @@ func test_villagers_scream_when_it_is_earned() -> void:
 	await tree.process_frame
 	check(fire.ignite(house), "a house catches")
 	check(_playing(sound, &"crowd_scream").size() == 1, "and the village screams")
+
+
+func test_recordings_are_trimmed_to_the_mix() -> void:
+	var sound: Node = tree.root.get_node("Sound")
+	for name: StringName in sound.RECORDED_TRIM:
+		check(sound.MIX.has(name), "%s's trim has a mix line to trim" % name)
+		var trim: float = sound.RECORDED_TRIM[name]
+		check(trim >= -12.0 and trim <= 6.0, "%s's trim stays within -12 to +6 dB" % name)
+	sound.stream(&"click")
+	var expected: float = float(sound.MIX[&"click"][0])
+	if sound._from_slot.has(&"click"):
+		expected += float(sound.RECORDED_TRIM[&"click"])
+	check_near(float(sound._mix(&"click")[0]), expected, 0.001, "the click plays at its trimmed level")
+	check_near(float(sound._mix(&"click")[0]), expected, 0.001, "and the trim isn't added twice")

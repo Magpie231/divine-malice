@@ -813,7 +813,7 @@ func _breed(house: House, delta: float) -> void:
 	if not house.tryst.is_empty():
 		_tend_tryst(house, delta)
 		return
-	if not has_parents(house):
+	if not has_parents(house) or not house.has_roof():
 		return
 	if nursery_for(house, true) == null and not house.has_room():
 		return
@@ -853,7 +853,7 @@ func _tend_tryst(house: House, delta: float) -> void:
 	var t := house.tryst
 	var on_fire := FireSystem.current != null and FireSystem.current.is_burning(house)
 	t.age += delta
-	if not (_keeping_tryst(t.woman, house) and _keeping_tryst(t.man, house)) or on_fire or t.age > Balance.TRYST_TIMEOUT:
+	if not (_keeping_tryst(t.woman, house) and _keeping_tryst(t.man, house)) or on_fire or not house.has_roof() or t.age > Balance.TRYST_TIMEOUT:
 		end_tryst(house, false)
 		house.birth_timer = Balance.TRYST_RETRY
 		return

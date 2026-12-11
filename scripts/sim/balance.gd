@@ -692,6 +692,14 @@ const STRUCTURE_ENERGY := 200000.0
 const STRUCTURE_MIN_DAMAGE := 0.03
 ## Buildings that can't fall (stores, temples, altars) stop at this.
 const STRUCTURE_FLOOR := 0.15
+## A building with a separate roof (a mesh named "roof") loses it when fire
+## has eaten this much of it...
+const ROOF_FALLS_BURNT := 0.35
+## ...or when blows have left it this sound. It comes back when it is fully
+## mended. A house without a roof can't be slept in or bred in.
+const ROOF_FALLS_AT := 0.3
+## How long the roof takes to cave in (seconds).
+const ROOF_FALL_TIME := 1.1
 ## Damage a blast does to a building at its heart (fireball, hellfire), and
 ## a lightning bolt's.
 const FIREBALL_STRUCTURE_DAMAGE := 0.7

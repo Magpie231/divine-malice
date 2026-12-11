@@ -132,6 +132,22 @@ func fire_extent() -> Vector3:
 	return SIZE + Vector3(0.0, 2.0, 0.0)
 
 
+## Whether there is a roof over it to sleep and make children under. A
+## house whose roof has fallen in gets it back when it is mended whole.
+func has_roof() -> bool:
+	var structure := Structure.of(self)
+	return structure == null or structure.has_roof()
+
+
+## The roof caved in: a couple inside comes out (the settlement ends the
+## tryst), and sleepers wake to the sky (Villager._tick_sleeping).
+func on_roof_fallen() -> void:
+	if is_inside_tree():
+		Settlement.tell_about(self, Quips.roof_fallen())
+	for s in _smoke:
+		_set_smoking(s, false)
+
+
 func on_ignite() -> void:
 	Events.terrify(global_position, Balance.FEAR_OF_FIRE, Balance.WITNESS_RADIUS)
 
@@ -188,7 +204,7 @@ func set_lamp(level: float) -> void:
 	for g in _glows:
 		g.visible = on or not g.has_meta(&"placeholder")
 	for s in _smoke:
-		_set_smoking(s, on)
+		_set_smoking(s, on and has_roof())
 
 
 ## Finds the model's lamp, window and smoke-hole markers (AGENTS.md, house
