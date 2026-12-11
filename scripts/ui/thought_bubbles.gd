@@ -216,6 +216,10 @@ static func _key_of(v: Villager) -> String:
 		return "terrified"
 	if v.state == Villager.State.FIREFIGHTING:
 		return "firefighting"
+	if v.aboard:
+		return "aboard"
+	if v.waiting_for_boat():
+		return "boat_wait"
 	match v.leisure:
 		Villager.Leisure.PERFORM:
 			return "perform"

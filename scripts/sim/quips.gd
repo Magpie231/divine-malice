@@ -344,6 +344,34 @@ static func roof_fallen() -> String:
 	].pick_random()
 
 
+static func boat_launched(good: bool) -> String:
+	if good:
+		return "The good folk have built a boat, and blessed it, and painted a little sun on it."
+	return ["A boat slides down the slipway. It floats, which surprises everyone.",
+		"The shipyard has built a boat. Your followers can cross the sea now, if they must."][randi() % 2]
+
+
+static func cannot_cross(has_shipyard: bool) -> String:
+	if has_shipyard:
+		return "Your followers are waiting to cross the sea, but there are no boats yet. The shipyard needs wood."
+	return "Your followers can't cross the sea. Build a shipyard on the shore and they'll have boats."
+
+
+static func landing_camp(good: bool) -> String:
+	if good:
+		return "The good folk have landed on a far shore and made camp. They've already put up a little flag."
+	return ["Your followers have landed on a far shore and made camp. Your reach goes with them.",
+		"A landing camp on the far shore. Your influence wades ashore behind them."][randi() % 2]
+
+
+static func boat_sunk(drowned: int) -> String:
+	if drowned <= 0:
+		return "A boat has gone down. Nobody was aboard, which is a waste."
+	if drowned == 1:
+		return "A boat has gone down. Its passenger washed up on the shore, later."
+	return "A boat has gone down with %d aboard. They washed up on the shore, later." % drowned
+
+
 static func burned_down(building_name: String) -> String:
 	match building_name:
 		"House":
@@ -1074,6 +1102,8 @@ static func avatar_gone(killed: int) -> String:
 ## sometimes smug; the joke is in the gap between them and the god. A %s
 ## is a building's name, or for "mourning" the one they lost.
 const THOUGHTS := {
+	"aboard": ["The sea is very large.", "Don't look down.", "Is it meant to leak?", "Land. Any land."],
+	"boat_wait": ["Where's that boat?", "Waiting for the boat.", "I'll swim. No I won't."],
 	"held": ["Put me down. Please put me down.", "I can see my house from here.", "Don't drop me. Don't drop me.", "This is it. This is how it ends."],
 	"burning": ["HOT. HOT. HOT.", "Water! Anyone! Water!", "I'm on fire, aren't I."],
 	"sick": ["I don't feel well.", "Is it hot, or is it me?", "Nobody come near me. Or do. I'm lonely."],

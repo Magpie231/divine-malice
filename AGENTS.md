@@ -903,5 +903,28 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Proposal (optional):** if the bubble should use a hand-lettered font, propose `assets/ui/fonts/thought.ttf` (an open-licence font, listed in a credits file) here and it will be wired in; it must read at 15 px.
 - **Everything must work on the Compatibility renderer.**
 
+### WI-64 · Shipyard, boats and landing camps
+- **Status:** open
+- **Asked for by Magpie (2026-12-11):** a shipyard that builds boats to carry villagers over the sea to other islands (design, "Islands and boats"; roadmap step 55; bible log and palette row "Boats and shipyard"). Everything has a procedural placeholder in code (`Shipyard.make_visual`, `Boat.make_visual`, `LandingCamp.make_visual`). Launching a boat and a boat sinking use the existing `splash` sound.
+- **Slots:** `assets/models/buildings/shipyard.glb`, `assets/models/boats/boat.glb`, `assets/models/boats/boat_good.glb` (optional), `assets/models/buildings/landing_camp.glb`. Each replaces its placeholder on its own.
+- **Order of work:** the boat first (it is seen moving across open water at every zoom), then the shipyard, then the landing camp.
+- **The boat (`boat.glb`):**
+  - What: a long dugout canoe hollowed from one dark trunk, about 7 m long and 1.1 m across, with an outrigger float on two lashed poles to its **+X** side (about 2.1 m out), a short mast near the bow and a square sail of woven reed matting on a yard, patched and stained. Paddles laid along the hull, a water jar, a coil of fibre rope. The village's dark wood, undyed fibre and reed; a smear of the god's red (`#F2334D`) at the bow is welcome. Nothing borrowed from a real culture's named boat design beyond the general outrigger form.
+  - Spec: origin at the waterline in the middle of the hull, bow towards **−Z**, Y up. The game sets it on the sea at y = 0, bobs and rolls it a little, turns it to its heading and sinks it (sliding down and heeling over) when it is hit. Passengers sit in single file down the middle of the hull, from z = −2.5 to +2.5 m, 0.2 m above the origin, so keep that line clear and the hull's inside floor near that height.
+  - Optional clip in an `AnimationPlayer`: `sail` (the sail and yard swaying, the matting rippling; looping). The game will play it if it is there.
+  - **The good gods' boat (`boat_good.glb`, optional):** the same boat with a bleached, neatly mended sail (`#E6DBBD`), the hull scrubbed paler and a small gold sun (`#FFD161`) painted on the bow. Without it, the good gods use `boat.glb`.
+  - Budget: under about 3,000 triangles and a 1024² set. A dozen may be afloat at once.
+- **The shipyard (`shipyard.glb`):**
+  - What: a working boatyard on the beach. An open shed of bark posts under a sloping reed roof at the back (−X, −Z corner), with stacked timber and adzes under it; a slipway of two log rails running out along **+Z** down to the water, with a dugout half hollowed on it (the trunk with its inside rough-cut, a few chips round it), and a trestle for shaping planks. Fresh-cut timber (`#A88052`), dark bark, reed, red earth trodden to mud by the rails.
+  - Spec: footprint 8 × 6 m (8 along X), origin at ground level in the centre, facing −Z, about 3.4 m to the shed's ridge. The game turns it so the slipway (+Z) faces the water. The solid part is the shed, a 3.6 × 3.4 × 3 m box centred at (−2, 0, −1.2); the slipway and its hull are walked past. Keep the shed's roof under a node named `roof` (WI-45). It burns and breaks: standard PBR materials only.
+  - Budget: see the bible (small building row).
+- **The landing camp (`landing_camp.glb`):**
+  - What: a claim staked on a beach by people who've just come ashore. A small lean-to of reed matting on two bark posts, a ring of fire stones with charred sticks, a bundle or two dragged up from the boat, a few marker stakes, and a pennant on a 3 m pole. The pennant's cloth is a separate mesh named `Pennant` with its own material: the game tints it the god's red for you and gold (`#FFD161`) for the good gods, so paint it near white.
+  - Spec: footprint 4 × 4 m, origin at ground level in the centre, facing −Z. The solid part is the lean-to, a 1.8 × 1.6 × 1.4 m box centred at (−0.8, 0, −0.9). It stands on sand by the sea, so keep the base shallow and let it sit on uneven ground. Keep the lean-to's matting under a node named `roof` (WI-45). It burns: standard PBR materials only.
+  - Budget: under about 2,500 triangles.
+- **Fidelity:** the 2003–2004 target in the general specs: sculpted wood grain and adze marks baked to normal and AO maps, woven matting that reads as woven, wet darkening on the hull below the waterline.
+- **Proposals welcome:** a wake effect behind a sailing boat (`assets/effects/boat_wake.tscn`, looping, `CPUParticles3D` with `local_coords` off), a bigger war canoe for raids, or driftwood and wreckage left where a boat sank. Say so here, with a slot, and they will be wired in.
+- **Everything must work on the Compatibility renderer.**
+
 ### Coming later (not ready yet)
 Further miracle effects and the rest of the interface art (menus, panels, the end screen). Each gets a work item with a slot and specs once its system exists in code.

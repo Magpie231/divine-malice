@@ -543,6 +543,8 @@ func influence_circles() -> Array[Vector3]:
 			r = Balance.TEMPLE_INFLUENCE_RADIUS
 		elif building is Watchtower:
 			r = Balance.WATCHTOWER_INFLUENCE_RADIUS
+		elif building is LandingCamp:
+			r = Balance.LANDING_RADIUS
 		circles.append(Vector3(building.global_position.x, building.global_position.z, r))
 	return circles
 
@@ -1239,6 +1241,10 @@ static func building_word(node: Node) -> String:
 		return "gibbet"
 	if node is FishingHut:
 		return "fishing hut"
+	if node is Shipyard:
+		return "shipyard"
+	if node is LandingCamp:
+		return "landing camp"
 	if node is Temple:
 		return "temple"
 	if node is Altar:
@@ -1387,8 +1393,9 @@ func build_temple(at: Vector3, quarter := 0) -> Temple:
 # --- Construction -------------------------------------------------------
 
 ## Why a [param kind] can't go at [param at] turned by [param quarter]
-## quarter-turns, or "" if it can.
-func can_place(kind: BuildingDefs.Kind, at: Vector3, quarter := 0) -> String:
+## quarter-turns, or "" if it can. [param anywhere] skips the influence
+## rule (a landing on a far shore).
+func can_place(kind: BuildingDefs.Kind, at: Vector3, quarter := 0, anywhere := false) -> String:
 	if terrain == null:
 		return "There is no land here."
 	var rect := BuildingDefs.footprint_rect(at, BuildingDefs.size(kind), quarter)
@@ -1408,7 +1415,12 @@ func can_place(kind: BuildingDefs.Kind, at: Vector3, quarter := 0) -> String:
 		return "Too steep to build on."
 	if kind == BuildingDefs.Kind.FISHING_HUT and terrain.nearest_shore(at, Balance.FISHING_HUT_SHORE) == Vector3.INF:
 		return "A fishing hut must stand by the water."
-	if not stores.is_empty() and not in_influence(at):
+	if kind == BuildingDefs.Kind.SHIPYARD:
+		if terrain.nearest_shore(at, Balance.SHIPYARD_SHORE) == Vector3.INF:
+			return "A shipyard must stand by the water."
+		if terrain.sea_grid().nearest_water(at) == Vector3.INF:
+			return "The water here is too shallow for boats."
+	if not anywhere and not stores.is_empty() and not in_influence(at):
 		return "Outside your influence."
 	var spaced := rect.grow(BUILDING_GAP)
 	for other: Rect2 in all_footprints():
