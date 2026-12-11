@@ -131,8 +131,10 @@ static var _turned_away_at := -100000
 
 
 ## Whether [param villager] may take up [param job]: armies are men only,
-## on both sides.
+## on both sides, and a prophet has a calling instead of a trade.
 static func can_take(villager: Villager, job: Job) -> bool:
+	if villager.prophet and job != Job.NONE:
+		return false
 	return not (job == Job.SOLDIER and villager.female)
 
 
@@ -152,11 +154,11 @@ static func give_order(villager: Villager, target: Node, point: Vector3, on_wate
 	if villager.undead and job in [Job.WORSHIPPER, Job.CELEBRANT]:
 		job = Job.NONE  # The undead have nothing left to pray with.
 	if not can_take(villager, job):
-		# Turned away: she stays at whatever she was doing.
+		# Turned away: they stay at whatever they were doing.
 		var now := Time.get_ticks_msec()
 		if villager.settlement == Settlement.player and now - _turned_away_at > 2000:
 			_turned_away_at = now  # One word for a whole group sent at once.
-			Events.say(Quips.no_women_soldiers(villager.villager_name))
+			Events.say(Quips.prophet_busy(villager.villager_name) if villager.prophet else Quips.no_women_soldiers(villager.villager_name))
 		return Job.NONE
 	if job == Job.NONE:
 		villager.order_move(point)

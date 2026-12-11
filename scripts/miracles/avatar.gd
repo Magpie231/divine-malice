@@ -15,6 +15,10 @@ enum Phase { RISE, WALK, STOMP, DISSOLVE }
 ## Seconds into a stamp when the foot comes down, and when it is over.
 const STOMP_IMPACT := 0.6
 const STOMP_LENGTH := 1.3
+## Ground lower than this is water to it (it doesn't wade).
+const DRY_GROUND := 0.2
+## Seconds stopped at the water's edge before it gives up on that prey.
+const BLOCKED_GIVE_UP := 2.0
 ## Clips the mortal model stands in with, when the avatar's own art is
 ## missing.
 const CLIP_FALLBACKS := {&"rise": &"idle", &"stomp": &"beat", &"roar": &"strike"}
@@ -34,6 +38,10 @@ var _step_timer := 0.0
 var _fear_timer := 0.0
 var _roar_timer := Balance.AVATAR_ROAR_EVERY * 0.5
 var _hunt_timer := 0.0
+## Seconds it has been stopped at the water's edge on the way to its prey.
+var _blocked := 0.0
+## Prey it couldn't reach without wading: it gives up on them.
+var _out_of_reach: Array[Villager] = []
 var _heat := 1.0
 var _killed := 0
 var _height := 1.8 * Balance.AVATAR_SCALE
@@ -130,12 +138,30 @@ func step(dt: float) -> void:
 	var goal := home
 	if quarry:
 		goal = quarry.global_position
-		if _flat(stomp_point(), goal) <= Balance.AVATAR_STOMP_REACH and _stomp_cooldown <= 0.0:
+		# Prey right beside it is turned on until it is under the foot, so the
+		# stamp doesn't just knock them aside.
+		var close := _flat(global_position, goal) <= Balance.AVATAR_STOMP_AHEAD
+		var reach := Balance.AVATAR_STOMP_KILL if close else Balance.AVATAR_STOMP_REACH
+		if _flat(stomp_point(), goal) <= reach and _stomp_cooldown <= 0.0:
 			_face(goal, 1.0)
 			_begin(Phase.STOMP)
 			return
 	if _flat(global_position, goal) > (2.0 if quarry == null else Balance.AVATAR_STOMP_AHEAD):
-		_walk_towards(goal, dt)
+		if not _walk_towards(goal, dt):
+			_blocked += dt
+			if _blocked >= BLOCKED_GIVE_UP:
+				_blocked = 0.0
+				if quarry:
+					_out_of_reach.append(quarry)  # Across the water: someone else.
+				quarry = null
+				_hunt_timer = 0.0
+		else:
+			_blocked = 0.0
+	elif quarry:
+		# Too close to walk to and not under the foot (beside or behind it):
+		# turn on it, and the next stamp finds it.
+		_play(&"walk")
+		_face(goal, dt * 4.0)
 	else:
 		_play(&"idle")
 		if quarry == null:
@@ -165,10 +191,10 @@ func _is_quarry(v: Villager) -> bool:
 	if v == null or not is_instance_valid(v) or not v.is_alive() or v.is_held:
 		return false
 	var s := v.settlement
-	if s == null or s == settlement or not s.good or s.is_converted:
+	if s == null or s == settlement or not s.good or s.is_converted or v in _out_of_reach:
 		return false
 	var terrain := _terrain()
-	return terrain == null or terrain.height_at(v.global_position.x, v.global_position.z) > 0.2
+	return terrain == null or terrain.height_at(v.global_position.x, v.global_position.z) > DRY_GROUND
 
 
 ## Where the foot comes down: a stride in front of it.
@@ -238,15 +264,16 @@ func _begin(p: Phase) -> void:
 			_play(&"stomp")
 
 
-func _walk_towards(goal: Vector3, dt: float) -> void:
+## Walks a step towards [param goal]. False if the way is water.
+func _walk_towards(goal: Vector3, dt: float) -> bool:
 	_play(&"walk")
 	_face(goal, dt * 2.0)
 	var to := goal - global_position
 	to.y = 0.0
 	var next := global_position + to.normalized() * minf(Balance.AVATAR_SPEED * dt, to.length())
 	var terrain := _terrain()
-	if terrain and terrain.height_at(next.x, next.z) < 0.2:
-		return  # The god doesn't wade.
+	if terrain and terrain.height_at(next.x, next.z) < DRY_GROUND:
+		return false  # The god doesn't wade.
 	global_position = next
 	_ground()
 	_step_timer -= dt
@@ -257,6 +284,7 @@ func _walk_towards(goal: Vector3, dt: float) -> void:
 		if Corruption.current:
 			Corruption.current.blot(foot, 2.5, 0.25)
 		Effects.dust(get_parent(), foot, 2.5)
+	return true
 
 
 func _face(goal: Vector3, weight: float) -> void:

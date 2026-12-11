@@ -212,6 +212,8 @@ func set_lamp(level: float) -> void:
 func _make_lamp() -> void:
 	_lamp_ready = true
 	var box := _visual_box()
+	if _visual:
+		pick_variant(_visual, global_position)  # Settled before the hooks are read.
 	var look := _visible_look()
 	var marker := look.find_child("Lamp*", true, false) as Node3D if look else null
 	_lamp_light = OmniLight3D.new()

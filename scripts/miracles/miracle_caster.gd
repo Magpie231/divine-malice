@@ -197,6 +197,8 @@ func check(point: Vector3) -> String:
 		return Quips.no_graves()
 	if kind == MiracleDefs.Kind.BLOODLUST and MiracleEffects.bloodlust_soldiers(settlement, point).is_empty():
 		return Quips.no_soldiers_near()
+	if kind == MiracleDefs.Kind.AVATAR and settlement.terrain and settlement.terrain.height_at(point.x, point.z) <= Avatar.DRY_GROUND:
+		return Quips.avatar_no_water()
 	if kind in MiracleDefs.CURSES and Curse.targets(curse_of(kind), get_tree(), point).is_empty():
 		return Quips.nothing_to_wither() if kind == MiracleDefs.Kind.CURSE_BARREN else Quips.no_one_to_curse()
 	var harvest := MiracleDefs.harvest(kind)

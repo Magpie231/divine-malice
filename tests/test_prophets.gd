@@ -154,3 +154,31 @@ func test_the_good_god_answers_with_a_prophet_of_hope() -> void:
 	await tree.process_frame
 	rival.belief = 100.0
 	check(god.raise_prophet() == null, "and the good god waits before raising another")
+
+
+func test_a_prophet_takes_no_trade() -> void:
+	var w := _world()
+	var player: Settlement = w.player
+	var temple: Node3D = w.temple
+	var one := _person(player, Vector3(-20, 5, 8), "Called")
+	await tree.process_frame
+	check(Prophet.anoint(one, false) != null, "anointed")
+	var job := Jobs.give_order(one, temple, temple.global_position)
+	check(job == Jobs.Job.NONE and one.job == Jobs.Job.NONE, "ordered to the temple, they stay a prophet")
+	check(not Jobs.can_take(one, Jobs.Job.SOLDIER), "and won't take a spear")
+
+
+func test_the_good_gods_wait_starts_when_its_prophet_falls() -> void:
+	var w := _world()
+	var rival: Settlement = w.rival
+	var god: GoodGod = w.god
+	var hopeful := _person(rival, Vector3(40, 5, 8), "Hopeful")
+	_person(rival, Vector3(40, 5, 10), "Mourner")
+	await tree.process_frame
+	var prophet := Prophet.anoint(hopeful, true)
+	god._had_prophet = true
+	hopeful.die("splat")
+	prophet.step(0.1)
+	await tree.process_frame
+	god.step(0.1)
+	check(god._prophet_cooldown > Balance.GOOD_PROPHET_COOLDOWN - 1.0, "the wait starts at once (%.1f s left)" % god._prophet_cooldown)

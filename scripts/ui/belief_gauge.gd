@@ -42,7 +42,9 @@ func _process(delta: float) -> void:
 		_history.append(settlement.belief_earned)
 		if _history.size() > WINDOW + 1:
 			_history.pop_front()
-		rate = (_history[-1] - _history[0]) * float(WINDOW) / maxf(_history.size() - 1, 1.0)
+		# What came in over the last minute (or since the gauge started, if
+		# that is less): never a few seconds stretched out to a minute.
+		rate = _history[-1] - _history[0]
 	queue_redraw()
 
 

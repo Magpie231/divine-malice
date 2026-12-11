@@ -98,6 +98,9 @@ func step(dt: float) -> void:
 		plan_pest_house()
 		scatter_from_raiders()
 		recall_soldiers()
+	if _had_prophet and Prophet.of_village(settlement) == null:
+		_had_prophet = false  # Lost: the wait starts now, not at the next check.
+		_prophet_cooldown = Balance.GOOD_PROPHET_COOLDOWN
 	_prophet_cooldown = maxf(_prophet_cooldown - dt, 0.0)
 	_prophet_timer -= dt
 	if _prophet_timer <= 0.0:

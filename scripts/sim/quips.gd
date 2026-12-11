@@ -308,6 +308,14 @@ static func mended(building: String) -> String:
 	return "The %s has been patched up with sticks and mud. It looks almost as it did." % building
 
 
+static func prophet_busy(prophet_name: String) -> String:
+	return "%s has a calling and won't be lifting anything." % prophet_name
+
+
+static func avatar_no_water() -> String:
+	return "Your body won't rise out of the sea. It would only get its feet wet."
+
+
 static func roof_fallen() -> String:
 	return [
 		"A roof has fallen in. The family can see the stars from bed now.",

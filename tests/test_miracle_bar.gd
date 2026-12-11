@@ -49,3 +49,16 @@ func test_fear_shows_on_the_land_past_a_threshold() -> void:
 	for v in people:
 		v.fear = Balance.FEAR_SHOWS_FULL + 0.1
 	check_near(VillageMood.fear_of(settlement), 1.0, 0.001, "a terrified village's land is fully darkened")
+
+
+func test_the_gauge_never_stretches_a_few_seconds_to_a_minute() -> void:
+	var settlement := Settlement.new()
+	add(settlement)
+	settlement.set_physics_process(false)
+	var gauge := BeliefGauge.new()
+	gauge.settlement = settlement
+	add(gauge)
+	gauge._process(1.1)
+	settlement.add_belief(20.0)
+	gauge._process(1.1)
+	check_near(gauge.rate, 20.0, 0.001, "one sacrifice a second ago is 20 this minute, not 1200")

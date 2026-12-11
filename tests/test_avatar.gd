@@ -139,3 +139,54 @@ func test_it_comes_apart_when_its_time_is_up() -> void:
 	avatar.step(Balance.AVATAR_DISSOLVE_TIME + 0.1)
 	await tree.process_frame
 	check(not is_instance_valid(avatar), "and is gone")
+
+
+func test_it_turns_on_prey_beside_or_behind_it() -> void:
+	var w := _world()
+	var player: Settlement = w.player
+	var rival: Settlement = w.rival
+	var avatar := _rise(player, Vector3(10, 5, 0))
+	var behind := _person(rival, Vector3(10, 5, 2.5), "Behind")
+	_person(rival, Vector3(30, 5, 6), "Watcher")  # An empty village converts at the first fright.
+	await tree.process_frame
+	avatar.step(Balance.AVATAR_RISE_TIME + 0.01)
+	avatar.rotation.y = 0.0  # Facing -Z, away from them.
+	var t := 0.0
+	while behind.is_alive() and t < 10.0:
+		avatar.step(0.1)
+		t += 0.1
+	check(not behind.is_alive(), "someone standing just behind it is turned on and stamped (%.1f s)" % t)
+
+
+func test_it_neither_rises_from_nor_wades_the_sea() -> void:
+	var w := _world()
+	var player: Settlement = w.player
+	var rival: Settlement = w.rival
+	var terrain: Terrain = w.terrain
+	var caster: MiracleCaster = w.caster
+	caster.select(MiracleDefs.BAR.find(MiracleDefs.Kind.AVATAR))
+	player.belief = 500.0
+	player.souls = 500
+	# A pond by the store, inside the influence.
+	for j: int in 65:
+		for i: int in 65:
+			var p := Vector2(i * 2.0 - 64.0, j * 2.0 - 64.0)
+			if absf(p.x + 30.0) < 6.0 and absf(p.y - 20.0) < 6.0:
+				terrain.heights[j * 65 + i] = -3.0
+	check(player.in_influence(Vector3(-30, 0, 20)), "(the pond is inside the influence)")
+	check(caster.check(Vector3(-30, -3, 20)) == Quips.avatar_no_water(), "it won't rise out of the water")
+	# A channel between it and its prey.
+	for j: int in 65:
+		for i: int in 65:
+			var x := i * 2.0 - 64.0
+			if x > 6.0 and x < 14.0:
+				terrain.heights[j * 65 + i] = -10.0
+	var avatar := _rise(player, Vector3(0, 5, 0))
+	var across := _person(rival, Vector3(22, 5, 0), "Across")
+	await tree.process_frame
+	avatar.step(Balance.AVATAR_RISE_TIME + 0.01)
+	check(avatar.find_quarry() == across, "it wants the one across the water")
+	for _k: int in 40:
+		avatar.step(0.1)
+	check(avatar.quarry != across and across in avatar._out_of_reach, "but gives them up rather than wade")
+	check(across.is_alive(), "who lives")
