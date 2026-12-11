@@ -256,7 +256,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-26 · Sound effects
-- **Status:** done (41 mastered Ogg Vorbis cues, including five seamless loops); eleven new rows open (`crumble`, `splash`, `wail`, `freeze`, `night_loop`, `sky_loop`, `soul`, `summon`, `banish`, `quake`, `fissure`, still synthesised placeholders)
+- **Status:** done (41 mastered Ogg Vorbis cues, including five seamless loops); fourteen new rows open (`crumble`, `splash`, `wail`, `freeze`, `night_loop`, `sky_loop`, `soul`, `summon`, `banish`, `quake`, `fissure`, `eruption`, `bomb`, `steam`, still synthesised placeholders)
 - **Slots:** `assets/audio/sfx/<name>.ogg` (or `.wav`), one file per name below. Every slot already has a synthesised placeholder, so they can be replaced one at a time, in any order.
 - **Direction:** follow the bible's "Sound" section: small, dry, handmade sounds for the mortals; enormous and slightly ridiculous for the god; real screams when villagers burn or fall; saccharine for the good god; wooden tines for the interface.
 - **Format:** Ogg Vorbis (quality 5 or better) or 16-bit WAV, mono, 44.1 or 48 kHz. Peaks at −1 dBFS at most. Trim silence at the start so sounds land on cue. Loops (`_loop`) must loop seamlessly with no click at the seam. One-shots don't loop.
@@ -296,6 +296,9 @@ Each item below has a slot path: when the file appears at that path, the game us
 | `banish` | about 1.1 s | A shade coming apart: a long, cold sigh blown away into nothing. **Open.** |
 | `quake` | about 5 s | An earthquake: a long, deep, uneven rumble with the land groaning and stones cracking and clattering in it, heard over the whole island (also played quieter for each aftershock). Keep the low end: it should be felt as much as heard. **Open.** |
 | `fissure` | about 1.6 s | The ground tearing open along the fault: a long splintering crack running away from the listener, and a deep groan. **Open.** |
+| `eruption` | about 5 s | A volcano blowing: one enormous, deep blast, then a long roar of ash and stone rushing upward, with rocks clattering down in it. The biggest sound in the game; heard over the whole island. **Open.** |
+| `bomb` | about 0.8 s | A lava bomb landing: a heavy, wet thump and a sizzle. Dozens play during an eruption, so keep it short and let it vary. **Open.** |
+| `steam` | about 1.6 s | Lava running into the sea: a violent boiling hiss with spitting and popping. **Open.** |
 | `birth` | 0.6 s | A child arriving: a small pop and a bright tine. |
 | `fireball` | 0.7 s | A fireball igniting in the hand: a rising, roaring whoosh. |
 | `explosion` | 2.0 s | A fireball bursting: a heavy boom with a long tail. |
@@ -511,6 +514,28 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **The tear's burst (`quake_dust.tscn`):** a one-shot, about 3 seconds, origin on the ground on the fault line; the game places one every 5 m as the tear runs past (so up to a dozen at once) and doesn't scale it. A thick, low burst of red-brown dust and grit thrown up and out of a crack about 4 m long, settling slowly, with a few sparks of the god's red (`#F2334D`) spat up from far below. The game throws its own clods of earth (rubble). Under about 40 particles. It must work on the Compatibility renderer.
 - **The crack's lips (`fissure_earth.png`):** optional, 512 × 256, tiling along U (the crack's length, about 2 m a tile), V across the crack from one lip to the other. Torn red earth and broken rock, painterly like the terrain textures (WI-04). Only the outer part shows; the shader darkens the middle to black and adds the glow. Bible colour: fissure `#66301C`.
 - **Proposals welcome:** rocks or slabs tipped up along the lips (a mesh the game can scatter along the fault), a ground-crack decal for the lesser cracks spreading from it, or anything that makes the tear itself read better as it runs. Say so here, with a slot, and it will be wired in.
+
+### WI-38 · Volcano
+- **Status:** open
+- **Asked for by Magpie (2026-12-11):** a volcano great miracle with bespoke animation, effects and shaders, the design left to Claude (design, "Miracles", Volcano; bible log). A mountain rises where the god points, blows, throws burning bombs, and pours lava that runs downhill, burns what it reaches and cools to black basalt that stays. Bible colours: lava `#FF5C12` (white-hot `#FFDB6B`), basalt `#1C1A1C`.
+- **What the game already does** (no art needed for these):
+  - the mountain itself (the terrain rises; its slopes take the terrain's rock layer), the shaking and the rumble;
+  - the lava, in the crater and in the flows (`shaders/lava.gdshader` on a disc in the crater and on strips the game lays down the slopes: black crust plates drifting on orange and yellow melt, closing and darkening as it cools);
+  - the basalt left behind (the terrain shader's `basalt_color`, from the terrain's UV.y);
+  - the light from the crater and from each bomb, fires, rubble and wrecked buildings.
+- **Slots** (all optional; each has a placeholder):
+  - `assets/effects/ash_plume.tscn`: the eruption column.
+  - `assets/models/miracles/lava_bomb.glb`: a bomb in flight.
+  - `assets/effects/lava_splash.tscn`: a bomb landing.
+  - `assets/effects/steam.tscn`: lava meeting the sea.
+  - `assets/textures/fx/lava_crust.png`: the crust for the lava shader.
+- **The plume (`ash_plume.tscn`):** looping for the 35 seconds of the eruption, origin at the crater floor. A thick column of dark ash climbing 50 to 70 m and billowing out as it goes, lit orange from below near the vent, with embers and sparks thrown high and falling back. It must lean with the wind: use `CPUParticles3D` with `local_coords` off. The game stops it by setting `emitting` off on every particle node in it, then frees it ten seconds later, so the column should drift away rather than vanish. One at a time, so up to about 150 particles. The game adds its own flickering orange light.
+- **The bomb (`lava_bomb.glb`, or a `.tscn` if it needs particles):** a lump of lava about 1.2 m across, origin at its centre: black crust cracked over glowing melt (emissive), trailing smoke. The game flies it on an arc for two or three seconds and spins it, and frees it on landing. Up to five in the air at once. The placeholder is a glowing sphere with a smoke trail; if the bomb is a `.glb`, add the trail as a `CPUParticles3D` with `local_coords` off in a `.tscn` instead, and say so here so the slot changes.
+- **The splash (`lava_splash.tscn`):** a one-shot, about 1.5 seconds, origin on the ground where the bomb lands: gobs of melt thrown out and falling back, a puff of dark smoke, a few sparks. The game adds a short orange flash and blackens the ground. Dozens over an eruption, so under about 30 particles. The game frees it after 2.4 seconds.
+- **The steam (`steam.tscn`):** a one-shot, about 3.5 seconds, origin at sea level where a lava flow reaches the water: a thick boil of white steam rising and spreading, hissing up from the surface. The game frees it after 3.8 seconds and may scale it.
+- **The crust (`lava_crust.png`):** optional, 512 × 512, tiling, greyscale or colour: broken plates of cooled black-red crust with ropy wrinkles, painterly like the terrain textures (WI-04). The shader cuts the glowing cracks between plates itself and samples this for the plates' colour.
+- **Proposals welcome:** a basalt layer for the terrain textures (WI-04) to replace the tint the shader draws; a mesh of spatter cones or a lava levee the game could scatter along a flow; a crater rim of jagged rock to set on the cone's top. Say so here, with a slot, and it will be wired in.
+- **Everything must work on the Compatibility renderer.**
 
 ### Coming later (not ready yet)
 The quarry, the woodcutter's camp, animals, further miracle effects and interface art (including miracle icons for the bar). Each gets a work item with a slot and specs once its system exists in code.

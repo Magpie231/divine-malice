@@ -14,7 +14,7 @@ const NAMES: Array[StringName] = [
 	&"chop", &"quarry", &"dig", &"hammer", &"beat", &"deliver",
 	&"place", &"built", &"collapse", &"birth", &"crumble", &"splash",
 	&"fireball", &"explosion", &"thunder", &"cast", &"no_belief",
-	&"sacrifice", &"raise", &"blessing", &"miasma", &"freeze", &"soul", &"summon", &"banish", &"quake", &"fissure",
+	&"sacrifice", &"raise", &"blessing", &"miasma", &"freeze", &"soul", &"summon", &"banish", &"quake", &"fissure", &"eruption", &"bomb", &"steam",
 	&"strike", &"good_horn", &"war_drum",
 	&"click", &"message",
 	&"fire_loop", &"rain_loop", &"wind_loop", &"sea_loop", &"creak_loop",
@@ -216,6 +216,30 @@ static func make(sound: StringName) -> AudioStreamWAV:
 				_click(b, rng, at, 0.6 * (1.0 - k / 20.0), 4000.0)
 			_band(b, rng, 0.0, 1.4, 0.4, 2.0, 200.0, 1800.0)
 			_tone(b, 0.2, 1.3, 70.0, 45.0, 0.4, 2.0, "tri", 0.1)
+		&"eruption":
+			# A volcano blowing: a huge deep blast, then a long roaring
+			# rush of ash and stone, with rocks clattering down in it.
+			b = _buf(5.0)
+			_noise(b, rng, 0.0, 0.2, 0.9, 30.0, 0.0)
+			_tone(b, 0.0, 2.0, 48.0, 26.0, 1.0, 1.8)
+			_rumble(b, rng, 0.05, 4.8, 0.9)
+			_band(b, rng, 0.2, 4.6, 0.35, 0.5, 300.0, 2200.0)
+			for k: int in 14:
+				var at := rng.randf_range(0.8, 4.5)
+				_click(b, rng, at, rng.randf_range(0.1, 0.3), 2000.0)
+		&"bomb":
+			# A lava bomb landing: a heavy wet thump and a sizzle.
+			b = _buf(0.8)
+			_tone(b, 0.0, 0.3, 80.0, 40.0, 0.8, 12.0, "sine", 0.002)
+			_noise(b, rng, 0.0, 0.1, 0.5, 40.0, 900.0)
+			_band(b, rng, 0.05, 0.7, 0.25, 4.0, 3000.0, 8000.0)
+		&"steam":
+			# Lava into the sea: a violent boiling hiss.
+			b = _buf(1.6)
+			_band(b, rng, 0.0, 1.5, 0.5, 1.6, 2000.0, 9000.0)
+			_noise(b, rng, 0.0, 1.4, 0.2, 2.0, 500.0, 0.05, true)
+			for k: int in 10:
+				_click(b, rng, rng.randf_range(0.0, 1.2), 0.15, 3000.0)
 		&"blessing":
 			# Saccharine.
 			b = _buf(1.5)

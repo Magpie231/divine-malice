@@ -216,6 +216,8 @@ func cast(point: Vector3) -> Variant:
 			Sound.play(&"cast", point)
 	if MiracleDefs.souls(kind) > 0:
 		_consume_ring(kind)
+	if MiracleDefs.harvest(kind) > 0 and not MiracleDefs.harvest_each(kind):
+		settlement.spend_souls(MiracleDefs.harvest(kind))
 	_refresh_bar()
 	match kind:
 		MiracleDefs.Kind.FIREBALL:
@@ -258,6 +260,11 @@ func cast(point: Vector3) -> Variant:
 			return MiracleEffects.bloodlust(_world(), settlement, point)
 		MiracleDefs.Kind.SOUL_HOST:
 			return MiracleEffects.soul_host(_world(), settlement, point)
+		MiracleDefs.Kind.VOLCANO:
+			var volcano := Volcano.create(point, settlement.terrain, _rng.randi())
+			_world().add_child(volcano)
+			volcano.tree_exiting.connect(func() -> void: Events.say(Quips.volcano(volcano.killed())))
+			return volcano
 	return null
 
 
@@ -411,7 +418,7 @@ func _on_bar_input(event: InputEvent, k: int) -> void:
 
 
 ## Keys whose names read badly on the bar, as the player sees them.
-const KEY_NAMES := {KEY_QUOTELEFT: "`", KEY_BRACKETLEFT: "[", KEY_BRACKETRIGHT: "]", KEY_BACKSLASH: "\\", KEY_SEMICOLON: ";"}
+const KEY_NAMES := {KEY_QUOTELEFT: "`", KEY_BRACKETLEFT: "[", KEY_BRACKETRIGHT: "]", KEY_BACKSLASH: "\\", KEY_SEMICOLON: ";", KEY_APOSTROPHE: "'"}
 
 
 ## The key that takes up miracle [param k] on the bar, as the player sees it.
@@ -444,7 +451,9 @@ func _refresh_bar() -> void:
 		var text := "%s  %s  (%d)" % [key, MiracleDefs.display_name(kind), roundi(cost)]
 		var souls := MiracleDefs.souls(kind)
 		var harvest := MiracleDefs.harvest(kind)
-		if souls > 0:
+		if souls > 0 and harvest > 0:
+			text = "%s  %s  (%d + %d + %d souls)" % [key, MiracleDefs.display_name(kind), roundi(cost), souls, harvest]
+		elif souls > 0:
 			text = "%s  %s  (%d + %d)" % [key, MiracleDefs.display_name(kind), roundi(cost), souls]
 		elif harvest > 0 and MiracleDefs.harvest_each(kind):
 			text = "%s  %s  (%d, %d souls each)" % [key, MiracleDefs.display_name(kind), roundi(cost), harvest]

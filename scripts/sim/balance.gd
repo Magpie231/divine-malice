@@ -937,3 +937,52 @@ const QUAKE_FISSURE_CLOSE := 30.0
 ## from the quake (nothing beyond SHAKE_REACH).
 const SHAKE_METRES := 0.9
 const SHAKE_REACH := 220.0
+
+# --- The Volcano (great miracle) ---
+## The Volcano costs VOLCANO_COST belief, RITUAL_SIZE celebrants and
+## VOLCANO_SOULS banked souls.
+const VOLCANO_COST := 70.0
+const VOLCANO_SOULS := 20
+## The land rises into a cone VOLCANO_RADIUS wide and VOLCANO_HEIGHT high
+## over VOLCANO_RISE_TIME seconds, with a crater VOLCANO_CRATER_RADIUS wide
+## and VOLCANO_CRATER_DEPTH deep in its top. Then it erupts for
+## VOLCANO_ERUPT_TIME seconds, and its crater cools over VOLCANO_COOL_TIME.
+const VOLCANO_RADIUS := 28.0
+const VOLCANO_HEIGHT := 18.0
+const VOLCANO_CRATER_RADIUS := 8.0
+const VOLCANO_CRATER_DEPTH := 6.0
+const VOLCANO_RISE_TIME := 8.0
+const VOLCANO_ERUPT_TIME := 35.0
+const VOLCANO_COOL_TIME := 60.0
+## Everyone who sees it takes fear as from a great miracle (twice as far),
+## and more every VOLCANO_FEAR_EVERY seconds while it erupts.
+const VOLCANO_FEAR_EVERY := 2.0
+const VOLCANO_FEAR := 0.08
+## Lava bombs fly every VOLCANO_BOMB_EVERY seconds, landing VOLCANO_BOMB_MIN
+## to VOLCANO_BOMB_MAX metres out: anyone within VOLCANO_BOMB_KILL of where
+## one lands dies, anyone within VOLCANO_BOMB_RADIUS is knocked down, and
+## what's there burns and cracks (VOLCANO_BOMB_DAMAGE).
+const VOLCANO_BOMB_EVERY := 0.7
+const VOLCANO_BOMB_MIN := 10.0
+const VOLCANO_BOMB_MAX := 48.0
+const VOLCANO_BOMB_KILL := 1.3
+const VOLCANO_BOMB_RADIUS := 3.5
+const VOLCANO_BOMB_DAMAGE := 0.25
+## LAVA_FLOWS flows pour over the rim, at these seconds into the eruption.
+## Each runs downhill at LAVA_SPEED m/s, LAVA_WIDTH wide, for up to
+## LAVA_LENGTH metres, a point every LAVA_STEP. It kills anyone within its
+## width for LAVA_DEADLY seconds after it is laid, sets light to what it
+## touches and wrecks buildings (LAVA_DAMAGE a step). It cools over
+## LAVA_COOL_TIME and the glow goes over LAVA_FADE, leaving basalt. Where it
+## reaches the sea it boils and builds new land, LAVA_SEA_LAND times.
+const LAVA_FLOWS := [1.0, 8.0, 16.0]
+const LAVA_SPEED := 1.6
+const LAVA_WIDTH := 3.6
+const LAVA_LENGTH := 70.0
+const LAVA_STEP := 1.5
+const LAVA_DEADLY := 30.0
+const LAVA_DAMAGE := 0.35
+const LAVA_COOL_TIME := 75.0
+const LAVA_FADE := 20.0
+const LAVA_SEA_LAND := 3
+const LAVA_SEA_RISE := 1.6

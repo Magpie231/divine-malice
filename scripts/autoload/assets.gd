@@ -49,6 +49,11 @@ const FX_SPECTRE_MIST := "res://assets/effects/spectre_mist.tscn"
 const SPECTRE_NOISE := "res://assets/textures/fx/spectre_noise.png"
 const FX_QUAKE_DUST := "res://assets/effects/quake_dust.tscn"
 const FISSURE_TEXTURE := "res://assets/textures/fx/fissure_earth.png"
+const FX_ASH_PLUME := "res://assets/effects/ash_plume.tscn"
+const FX_LAVA_SPLASH := "res://assets/effects/lava_splash.tscn"
+const FX_STEAM := "res://assets/effects/steam.tscn"
+const LAVA_BOMB := "res://assets/models/miracles/lava_bomb.glb"
+const LAVA_TEXTURE := "res://assets/textures/fx/lava_crust.png"
 const CLOUD := "res://assets/models/weather/cloud.glb"
 ## Ground texture sets (WI-04): "%s_%s.png" % [layer, map], where map is
 ## albedo, normal or roughness. Used together, or not at all.

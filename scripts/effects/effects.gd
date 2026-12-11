@@ -749,6 +749,185 @@ static func _bolt_mesh(top: Vector3, seed_value: int) -> ArrayMesh:
 	return st.commit()
 
 
+## A volcano's column of ash and embers over [param point] (the vent),
+## looping until [method stop_looping]. It leans with the wind.
+static func ash_plume(parent: Node, point: Vector3) -> Node3D:
+	var root := Node3D.new()
+	root.set_meta(&"fx", true)
+	parent.add_child(root)
+	root.global_position = point
+	var custom := Assets.instance_or_null(Assets.FX_ASH_PLUME)
+	if custom:
+		root.add_child(custom)
+		return root
+	var wind := Weather.current.wind if Weather.current else Vector2.ZERO
+	# The wind carries the top of the column off a little.
+	var drift := Vector3(wind.x, 0.0, wind.y) * 0.08
+	var ash := CPUParticles3D.new()
+	ash.local_coords = false
+	ash.amount = 90
+	ash.lifetime = 9.0
+	ash.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	ash.emission_sphere_radius = 2.5
+	ash.direction = Vector3.UP
+	ash.spread = 8.0
+	ash.gravity = drift
+	ash.initial_velocity_min = 9.0
+	ash.initial_velocity_max = 12.0
+	ash.damping_min = 0.6
+	ash.damping_max = 1.0
+	ash.scale_amount_min = 0.8
+	ash.scale_amount_max = 1.2
+	var grow := Curve.new()
+	grow.max_value = 4.0
+	grow.add_point(Vector2(0.0, 1.0))
+	grow.add_point(Vector2(1.0, 4.0))
+	ash.scale_amount_curve = grow
+	# Lit orange from below near the vent, then the dirty grey of ash.
+	ash.color_ramp = _gradient([Color(0.9, 0.42, 0.16, 0.95), Color(0.30, 0.24, 0.22, 0.95), Color(0.22, 0.20, 0.21, 0.85), Color(0.26, 0.24, 0.25, 0.0)])
+	ash.mesh = _quad(5.0, false)
+	ash.emitting = true
+	root.add_child(ash)
+	var embers := CPUParticles3D.new()
+	embers.local_coords = false
+	embers.amount = 40
+	embers.lifetime = 2.6
+	embers.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	embers.emission_sphere_radius = 1.5
+	embers.direction = Vector3.UP
+	embers.spread = 28.0
+	embers.gravity = Vector3(0.0, -9.0, 0.0) + drift
+	embers.initial_velocity_min = 12.0
+	embers.initial_velocity_max = 22.0
+	embers.scale_amount_curve = _shrink_curve()
+	embers.color_ramp = _gradient([Color(1.0, 0.85, 0.45), FLAME_COLOR, Color(SACRIFICE_COLOR, 0.0)])
+	embers.mesh = _quad(0.7, true)
+	embers.emitting = true
+	root.add_child(embers)
+	return root
+
+
+## Stops every particle emitter under [param root] and frees it
+## [param after] seconds later, once the last particles have gone.
+static func stop_looping(root: Node, after: float) -> void:
+	for node in root.find_children("*", "", true, false):
+		if node is CPUParticles3D or node is GPUParticles3D:
+			node.set("emitting", false)
+	var tween := root.create_tween()
+	tween.tween_interval(after)
+	tween.tween_callback(root.queue_free)
+
+
+## A lava bomb bursting where it lands: gobs of melt and a puff of smoke.
+static func lava_splash(parent: Node, point: Vector3) -> Node3D:
+	var root := Node3D.new()
+	root.set_meta(&"fx", true)
+	parent.add_child(root)
+	root.global_position = point
+	var custom := Assets.instance_or_null(Assets.FX_LAVA_SPLASH)
+	if custom:
+		root.add_child(custom)
+	else:
+		var gobs := CPUParticles3D.new()
+		gobs.one_shot = true
+		gobs.explosiveness = 0.95
+		gobs.amount = 14
+		gobs.lifetime = 1.1
+		gobs.direction = Vector3.UP
+		gobs.spread = 60.0
+		gobs.gravity = Vector3(0.0, -14.0, 0.0)
+		gobs.initial_velocity_min = 4.0
+		gobs.initial_velocity_max = 8.0
+		gobs.scale_amount_curve = _shrink_curve()
+		gobs.color_ramp = _gradient([Color(1.0, 0.8, 0.4), Color(1.0, 0.4, 0.1), Color(0.5, 0.1, 0.05, 0.0)])
+		gobs.mesh = _quad(0.5, true)
+		gobs.emitting = true
+		root.add_child(gobs)
+		var smoke := CPUParticles3D.new()
+		smoke.one_shot = true
+		smoke.explosiveness = 0.8
+		smoke.amount = 8
+		smoke.lifetime = 2.2
+		smoke.direction = Vector3.UP
+		smoke.spread = 30.0
+		smoke.gravity = Vector3(0.0, 0.8, 0.0)
+		smoke.initial_velocity_min = 1.0
+		smoke.initial_velocity_max = 3.0
+		smoke.scale_amount_min = 1.2
+		smoke.scale_amount_max = 2.2
+		smoke.color_ramp = _gradient([Color(0.25, 0.2, 0.2, 0.7), Color(0.3, 0.28, 0.28, 0.0)])
+		smoke.mesh = _quad(1.6, false)
+		smoke.emitting = true
+		root.add_child(smoke)
+	var light := OmniLight3D.new()
+	light.light_color = Color(1.0, 0.45, 0.15)
+	light.omni_range = 7.0
+	light.light_energy = 3.0
+	root.add_child(light)
+	light.position.y = 1.0
+	var tween := root.create_tween()
+	tween.tween_property(light, "light_energy", 0.0, 0.8)
+	tween.tween_interval(1.6)
+	tween.tween_callback(root.queue_free)
+	return root
+
+
+## Lava meeting the sea: a thick white boil of steam, rising. [param size]
+## scales the placeholder (1 for a flow's front, less for a bomb).
+static func lava_steam(parent: Node, point: Vector3, size := 1.0) -> Node3D:
+	var root := Node3D.new()
+	root.set_meta(&"fx", true)
+	parent.add_child(root)
+	root.global_position = point
+	var custom := Assets.instance_or_null(Assets.FX_STEAM)
+	if custom:
+		custom.scale = Vector3.ONE * size
+		root.add_child(custom)
+	else:
+		var puff := CPUParticles3D.new()
+		puff.one_shot = true
+		puff.explosiveness = 0.5
+		puff.amount = 20
+		puff.lifetime = 3.5
+		puff.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+		puff.emission_sphere_radius = 1.5 * size
+		puff.direction = Vector3.UP
+		puff.spread = 20.0
+		puff.gravity = Vector3(0.0, 1.5, 0.0)
+		puff.initial_velocity_min = 2.0 * size
+		puff.initial_velocity_max = 5.0 * size
+		puff.scale_amount_min = 1.5 * size
+		puff.scale_amount_max = 3.0 * size
+		puff.color_ramp = _gradient([Color(0.95, 0.95, 0.95, 0.8), Color(0.9, 0.9, 0.92, 0.45), Color(0.9, 0.9, 0.92, 0.0)])
+		puff.mesh = _quad(2.4, false)
+		puff.emitting = true
+		root.add_child(puff)
+	var tween := root.create_tween()
+	tween.tween_interval(3.8)
+	tween.tween_callback(root.queue_free)
+	return root
+
+
+## The smoke a lava bomb trails through the air (placeholder only: art for
+## the bomb brings its own).
+static func bomb_trail() -> Node3D:
+	var trail := CPUParticles3D.new()
+	trail.local_coords = false
+	trail.amount = 16
+	trail.lifetime = 1.2
+	trail.direction = Vector3.UP
+	trail.spread = 180.0
+	trail.gravity = Vector3(0.0, 0.5, 0.0)
+	trail.initial_velocity_min = 0.2
+	trail.initial_velocity_max = 0.6
+	trail.scale_amount_min = 0.8
+	trail.scale_amount_max = 1.4
+	trail.color_ramp = _gradient([Color(1.0, 0.5, 0.15, 0.8), Color(0.25, 0.2, 0.2, 0.6), Color(0.3, 0.28, 0.28, 0.0)])
+	trail.mesh = _quad(1.1, false)
+	trail.emitting = true
+	return trail
+
+
 static func _quad(size: float, additive: bool) -> QuadMesh:
 	var quad := QuadMesh.new()
 	quad.size = Vector2(size, size)

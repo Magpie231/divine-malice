@@ -116,7 +116,7 @@ static func capture(main: Node) -> Dictionary:
 	var data := {
 		"version": VERSION,
 		"meta": {},
-		"terrain": {"seed": terrain.map_seed, "heights": terrain.heights, "wear": terrain.wear, "paths": terrain.paths, "corruption": terrain.corruption},
+		"terrain": {"seed": terrain.map_seed, "heights": terrain.heights, "wear": terrain.wear, "paths": terrain.paths, "corruption": terrain.corruption, "basalt": terrain.basalt},
 		"trees": [],
 		"boulders": [],
 		"villages": [],

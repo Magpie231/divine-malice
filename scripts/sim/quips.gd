@@ -11,6 +11,11 @@ const DEATHS := {
 		"%s has gone for a swim. Permanently.",
 		"%s could not swim. Now we know.",
 	],
+	"lava": [
+		"%s was caught by the lava. There is a %s-shaped hole in it.",
+		"%s did not get out of the way of the mountain.",
+		"%s has been cooked down to a smell.",
+	],
 	"swallowed": [
 		"The ground opened under %s and closed its mouth.",
 		"%s fell into the earth. The earth did not give them back.",
@@ -318,6 +323,12 @@ static func earthquake(swallowed: int) -> String:
 	if swallowed > 0:
 		return "The ground has split open, and swallowed %d. Everyone is praying very hard, mostly about the ground." % swallowed
 	return "The ground has split open. Everyone is praying very hard, mostly about the ground."
+
+
+static func volcano(killed: int) -> String:
+	if killed > 0:
+		return "The mountain has cooled. It took %d with it. The village has started leaving it offerings, from a distance." % killed
+	return "The mountain has cooled. The village has started leaving it offerings, from a distance."
 
 
 static func wind_needs_drag() -> String:

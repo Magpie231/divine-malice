@@ -106,6 +106,17 @@ Things the player can see the village doing without being told.
   - Everyone who sees it is frightened as by a great miracle (up to 0.45 within 75 m), a good village inside your influence is awed, and the music turns to dread.
   - The fissure stays open for ten minutes, then closes over half a minute. Fissures are saved.
   - Its purpose: a great miracle that hurts buildings more than people, for breaking a rival's village or clearing a forest; it doesn't burn, so rain can't save anyone from it.
+- **Volcano (great miracle: 70 belief, a ring of six celebrants at an altar and 20 banked souls)** (Magpie's call, designed by Claude): the god points, and a mountain grows there and blows. The most expensive miracle, and the only one paid in all three.
+  - **The rising:** for eight seconds the ground rumbles and shakes (the view with it) and swells into a cone 28 m round and 18 m high, with a crater 8 m round sunk 6 m into its top, dust puffing from it, a sullen glow in the crater. Everything on it rides up; buildings on its flanks crack as it heaves unevenly under them.
+  - **The eruption:** then it blows, with a huge blast and a roar. For 35 seconds:
+    - molten lava churns in the crater, lighting the ground round it orange;
+    - a column of ash and embers climbs into the sky, leaning with the wind;
+    - burning bombs of lava are thrown out, one every 0.7 s or so, landing 10 to 48 m away (more of them nearer): anyone within 1.3 m of where one lands dies, anyone within 3.5 m is knocked off their feet, what's there catches fire and cracks, and the ground is blackened;
+    - three tongues of lava pour over the rim, 1, 8 and 16 seconds in, a third of the way round from each other.
+    - Everyone near it takes fear every two seconds, on top of the great miracle's fright as it rises and as it blows (up to 0.6 within 100 m), and the music turns to dread.
+  - **The lava:** each tongue finds its own way downhill at 1.6 m/s, about 3.6 m wide, for up to 70 m: it takes the lowest ground ahead within a turn of the way it was going, so it meanders down valleys and never climbs, and pools where every way is uphill. It is drawn by its own shader: a black crust broken into plates drifting on yellow and orange melt. Everything it reaches burns, buildings in its way are wrecked (most come down), and anyone in it while it is still hot (the first 30 seconds after any part of it was laid) dies ("Kofi did not get out of the way of the mountain."). Villagers don't know to avoid it. It cools over 75 seconds, the cracks closing and darkening, then goes, leaving black basalt on the land. Where it reaches the sea it boils it in a burst of steam and builds a little new land, three times, then stops.
+  - **Afterwards:** the crater cools over a minute. The mountain stays, black at the top and wherever the lava ran: the basalt is saved with the land and never goes. The rim and slopes rot a little. An eruption under way isn't saved: a game saved mid-eruption loads with the mountain (and whatever of it had still to rise) and its black rock, but the fire has gone out.
+  - Its purpose: the god's most terrible act, and a permanent mark on the island: a mountain that can be raised beside a rival village (or under it), a wall of hills, or a headland pushed out into the sea.
 - **Pestilence (35):** releases a miasma over the hand (see Plague and undeath). The only miracle that reaches beyond your influence, for 70 out there.
 - **Raise the Dead (30):** every body within 15 m of the hand gets up again as an undead labourer. Burned bodies, children and the already-decayed stay down. Graves less than three minutes old break open too: their occupants climb out undead, but with half the usual time before they fall apart, so a body is worth more raised before the diggers reach it. With no bodies or fresh graves in reach it can't be cast.
 
@@ -177,7 +188,7 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - **The land** is a heightmap with one height every 2 m. `LandShaper.shape(center, radius, rise, seconds)` raises the ground in a smooth dome (or lowers it into a bowl, with a negative rise) and spreads it over the given seconds, moving the land ten times a second. It never digs below the sea floor; ground lowered below sea level is simply sea. Shapes narrower than a few metres come out blunt.
 - **Everything follows it:** the drawn ground (a few chunks redrawn a frame), the collider (moved in place, so nothing resting on it falls through), the paths (walkable land, slopes and new sea), the shore and the water's view of the sea bed. People, corpses, trees, saplings and graves ride the ground; boulders and rubble wake and settle on it, lifted rather than swallowed; fields are laid over the new ground.
 - **Buildings** rise and sink with the ground under them. Where it twists their footings (one corner rising more than another), the walls crack near the base each time it has twisted another 15 cm, for 80% of their integrity per metre of twist; an even swell carries a house up unharmed. A building whose ground sinks half a metre below the sea goes under.
-- **Uses so far:** Hellfire's stones dent craters; the Earthquake sinks a trench along its fault and heaves up a scarp beside it. Shapings under way are saved and carry on after a load.
+- **Uses so far:** Hellfire's stones dent craters; the Earthquake sinks a trench along its fault and heaves up a scarp beside it; the Volcano raises a whole mountain, and its lava builds new land where it meets the sea. Shapings under way are saved and carry on after a load.
 
 ### Buildings that break
 - **Every building has a structure** (`Structure`): integrity from 1 (sound) down to 0, the holes knocked in it, how much of it fire has eaten and how charred it is.
@@ -290,10 +301,10 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - WASD or arrow keys pan. Q/E rotate. Home returns home.
 
 **Miracles**
-- The miracle bar sits at the bottom centre. 1 to 9, 0 and ` (the key left of 1) take up Fireball, Lightning, Rain, Storm, Wind, Heatwave, Pestilence, Raise the Dead, Hellfire, Open the Graves and Bloodlust, then [ and ] Fog and Cold Snap, \ the Soul Host and ; the Earthquake; the bar shows each key, and shrinks its text to fit a narrow window; pressing the same key again puts it away, as do right-click and Esc. While a miracle is in hand the hand glows its colour and the influence edge is shown.
+- The miracle bar sits at the bottom centre. 1 to 9, 0 and ` (the key left of 1) take up Fireball, Lightning, Rain, Storm, Wind, Heatwave, Pestilence, Raise the Dead, Hellfire, Open the Graves and Bloodlust, then [ and ] Fog and Cold Snap, \ the Soul Host, ; the Earthquake and ' the Volcano; the bar shows each key, and shrinks its text to fit a narrow window; pressing the same key again puts it away, as do right-click and Esc. While a miracle is in hand the hand glows its colour and the influence edge is shown.
 - Fireball: left-click to make one in the hand, then throw it (or let go to drop it).
 - Lightning: left-click to strike under the hand; hold to keep striking.
-- Rain, Storm, Heatwave, Pestilence, Raise the Dead and the great miracles: left-click to cast where the hand is (Pestilence anywhere on the island). A great miracle's bar entry is dimmed until a ring of six celebrants kneels at an altar, and the Soul Host's until five souls are banked.
+- Rain, Storm, Heatwave, Pestilence, Raise the Dead and the great miracles: left-click to cast where the hand is (Pestilence anywhere on the island). A great miracle's bar entry is dimmed until a ring of six celebrants kneels at an altar, and a miracle paid in souls (the Soul Host, the Earthquake, the Volcano) until enough are banked; the bar shows each price, belief first, then celebrants, then souls.
 - Wind and the Earthquake: hold the left button and drag across the land, the way the wind should blow or where the land should split; an arrow shows it.
 - The build menu's number keys take priority while it is open.
 
@@ -344,6 +355,7 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - [x] **28. Souls.** The dead give up their souls; the temple, altars and idols drag in those they reach as wisps, and the village banks them as a second currency, shown as a hoard of souls wheeling over the temple.
 - [x] **29. The Soul Host.** A miracle paid in banked souls: up to eight shades, named for the dead, that fight as soldiers, take two blows to undo, frighten everyone near them and fade after four minutes.
 - [x] **30. Earthquake.** A great miracle paid in belief and souls: drag the fault, and the land shakes (with the view), tears open in a glowing fissure, sinks along it and heaves up beside it, cracking or felling buildings, toppling trees and swallowing whoever stood on the line.
+- [x] **31. Volcano.** A great miracle paid in belief, a ring of celebrants and souls: a mountain rises where the god points and blows, with a glowing crater, an ash plume, lava bombs and lava flows that run downhill, burn and wreck what they reach, boil the sea and leave black basalt on the land for good.
 
 **Known gaps**
 - Buildings break and burn away as a whole: there are no separate walls and roofs to fall in, and nothing inside a house to see through a hole but darkness.

@@ -29,17 +29,21 @@ uniform vec3 frost_color = vec3(0.86, 0.89, 0.92);
 // Corruption (UV.x per vertex): mauve ash at its edge, purple-black scorch where it is thick.
 uniform vec3 corrupt_ash = vec3(0.55, 0.44, 0.53);
 uniform vec3 corrupt_scorch = vec3(0.16, 0.10, 0.18);
+// Cooled lava (UV.y per vertex): black basalt, ropy and a little glassy.
+uniform vec3 basalt_color = vec3(0.11, 0.10, 0.11);
 
 varying vec3 world_pos;
 varying vec3 world_normal;
 varying float wear;
 varying float corrupt;
+varying float basalt;
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	wear = COLOR.a;
 	corrupt = UV.x;
+	basalt = UV.y;
 	TANGENT = normalize(vec3(1.0, 0.0, 0.0) - NORMAL * NORMAL.x);
 	BINORMAL = normalize(cross(TANGENT, NORMAL));
 }
@@ -104,6 +108,11 @@ void fragment() {
 	float shade = dot(albedo, vec3(0.3, 0.59, 0.11));
 	albedo = mix(albedo, corrupt_ash * (0.45 + 1.6 * shade) * (0.85 + 0.3 * grain), ash * 0.8);
 	albedo = mix(albedo, corrupt_scorch * (0.7 + 0.6 * grain), scorch * 0.9);
+	// Basalt: cooled lava, ragged at its edge, ropy wrinkles in the grain.
+	float rock = smoothstep(0.15, 0.55, basalt + (grain - 0.5) * 0.35 + (v - 0.5) * 0.2);
+	float ropes = 0.75 + 0.5 * texture(variation, world_pos.xz * 0.35).r;
+	albedo = mix(albedo, basalt_color * ropes, rock * 0.95);
+	rough = mix(rough, 0.55, rock);
 	ALBEDO = albedo * grade * lit;
 	NORMAL_MAP = normal_map;
 	NORMAL_MAP_DEPTH = normal_depth;

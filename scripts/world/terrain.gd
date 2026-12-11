@@ -12,6 +12,8 @@ signal reshaped(region: Rect2)
 ## Corruption's colours on the plain ground (bible: mauve ash, purple-black scorch).
 const CORRUPT_ASH := Color(0.55, 0.44, 0.53)
 const CORRUPT_SCORCH := Color(0.16, 0.10, 0.18)
+## Cooled lava on the plain ground (bible: basalt).
+const BASALT := Color(0.11, 0.10, 0.11)
 const CHUNK_CELLS := 32
 const SEA_LEVEL := 0.0
 const COLLISION_LAYER := 1
@@ -49,6 +51,9 @@ var paths := PackedFloat32Array()
 ## the land (see Corruption). Drawn as mauve ash, then purple-black scorch.
 var corruption := PackedFloat32Array()
 var _corrupt := {}  # vertex index -> true, for every vertex with any corruption
+## How much cooled lava covers the ground at each vertex (0 to 1): black
+## basalt where a volcano's lava ran. It stays.
+var basalt := PackedFloat32Array()
 var _corrupt_shown := {}  # vertex index -> the value last drawn
 var _dirty_chunks := {}  # chunk index -> true, waiting to be redrawn
 var _redraw_timer := 0.0
@@ -79,6 +84,8 @@ func _ready() -> void:
 			paths = saved.paths
 		if saved.has("corruption"):
 			corruption = saved.corruption
+		if saved.has("basalt"):
+			basalt = saved.basalt
 	if heights.is_empty():
 		generate()
 	build()
@@ -133,6 +140,9 @@ func build() -> void:
 	if corruption.size() != heights.size():
 		corruption.resize(heights.size())
 		corruption.fill(0.0)
+	if basalt.size() != heights.size():
+		basalt.resize(heights.size())
+		basalt.fill(0.0)
 	_corrupt.clear()
 	_corrupt_shown.clear()
 	for k: int in corruption.size():
@@ -374,7 +384,7 @@ func _rebuild_chunk(cx: int, cz: int) -> void:
 	var positions := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var colors := PackedColorArray()
-	var uvs := PackedVector2Array()  # x: corruption, for the shader
+	var uvs := PackedVector2Array()  # x: corruption, y: basalt, for the shader
 	positions.resize(w * d)
 	normals.resize(w * d)
 	colors.resize(w * d)
@@ -395,7 +405,12 @@ func _rebuild_chunk(cx: int, cz: int) -> void:
 				var tint := CORRUPT_ASH.lerp(CORRUPT_SCORCH, smoothstep(0.45, 0.9, rot))
 				c = Color(c.r, c.g, c.b).lerp(tint, smoothstep(0.05, 0.4, rot) * 0.85)
 				c.a = maxf(wear[k_all], smoothstep(0.12, 0.85, paths[k_all]) * 0.85)
-			uvs[k] = Vector2(rot, 0.0)
+			var rock := basalt[k_all]
+			if rock > 0.0:
+				var worn := c.a
+				c = Color(c.r, c.g, c.b).lerp(BASALT, smoothstep(0.1, 0.6, rock) * 0.9)
+				c.a = worn
+			uvs[k] = Vector2(rot, rock)
 			colors[k] = c
 	var indices := PackedInt32Array()
 	indices.resize((w - 1) * (d - 1) * 6)
@@ -454,6 +469,38 @@ func corruption_at(x: float, z: float) -> float:
 	var i := clampi(roundi((x + half_extent) / cell_size), 0, cells)
 	var j := clampi(roundi((z + half_extent) / cell_size), 0, cells)
 	return corruption[j * verts_per_side + i]
+
+
+## How much cooled lava covers the ground at [param x], [param z] (0 to 1).
+func basalt_at(x: float, z: float) -> float:
+	if basalt.is_empty():
+		return 0.0
+	var i := clampi(roundi((x + half_extent) / cell_size), 0, cells)
+	var j := clampi(roundi((z + half_extent) / cell_size), 0, cells)
+	return basalt[j * verts_per_side + i]
+
+
+## Lays cooled lava over the ground within [param radius] of
+## [param center], up to [param amount] at the centre, less at the edge.
+func add_basalt(center: Vector3, radius: float, amount := 1.0) -> void:
+	if basalt.is_empty() or radius <= 0.0:
+		return
+	var i0 := clampi(floori((center.x - radius + half_extent) / cell_size), 0, cells)
+	var i1 := clampi(ceili((center.x + radius + half_extent) / cell_size), 0, cells)
+	var j0 := clampi(floori((center.z - radius + half_extent) / cell_size), 0, cells)
+	var j1 := clampi(ceili((center.z + radius + half_extent) / cell_size), 0, cells)
+	for j: int in range(j0, j1 + 1):
+		for i: int in range(i0, i1 + 1):
+			var x := i * cell_size - half_extent
+			var z := j * cell_size - half_extent
+			var f := clampf(1.4 * (1.0 - Vector2(x - center.x, z - center.z).length() / radius), 0.0, 1.0)
+			if f <= 0.0:
+				continue
+			var k := j * verts_per_side + i
+			var was := basalt[k]
+			basalt[k] = minf(1.0, maxf(was, amount * f))
+			if basalt[k] - was > 0.03:
+				_mark_vertex_dirty(i, j)
 
 
 ## Corrupts the ground within [param radius] of [param center]: by up to
