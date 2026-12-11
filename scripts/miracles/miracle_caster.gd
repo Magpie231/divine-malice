@@ -131,6 +131,8 @@ func select(index: int) -> void:
 					verb = "curse the few people nearest the hand"
 				MiracleDefs.Kind.CURSE_MADNESS:
 					verb = "curse the one nearest the hand"
+				MiracleDefs.Kind.AVATAR:
+					verb = "rise here in your own body"
 				_:
 					verb = "cast it here"
 	_hint.text = "%s   ·   Left click: %s   ·   Right click / Esc: put it away" % [MiracleDefs.display_name(kind), verb]
@@ -240,8 +242,8 @@ func cast(point: Vector3) -> Variant:
 			Sound.play(&"fireball", god_hand.hold_point() if god_hand else point)
 		MiracleDefs.Kind.LIGHTNING:
 			pass  # The thunder says it all.
-		_ when kind in MiracleDefs.CURSES:
-			pass  # Each curse has its own sound.
+		_ when kind in MiracleDefs.CURSES or kind == MiracleDefs.Kind.AVATAR:
+			pass  # Each curse, and the Avatar, has its own sound.
 		_:
 			Sound.play(&"cast", point)
 	if MiracleDefs.souls(kind) > 0:
@@ -297,6 +299,10 @@ func cast(point: Vector3) -> Variant:
 			_world().add_child(volcano)
 			volcano.tree_exiting.connect(func() -> void: Events.say(Quips.volcano(volcano.killed())))
 			return volcano
+		MiracleDefs.Kind.AVATAR:
+			var avatar := Avatar.create(point, settlement, _rng.randi())
+			_world().add_child(avatar)
+			return avatar
 	return null
 
 
@@ -462,7 +468,7 @@ func _on_bar_input(event: InputEvent, k: int) -> void:
 
 
 ## Keys whose names read badly on the bar, as the player sees them.
-const KEY_NAMES := {KEY_QUOTELEFT: "`", KEY_BRACKETLEFT: "[", KEY_BRACKETRIGHT: "]", KEY_BACKSLASH: "\\", KEY_SEMICOLON: ";", KEY_APOSTROPHE: "'"}
+const KEY_NAMES := {KEY_QUOTELEFT: "`", KEY_BRACKETLEFT: "[", KEY_BRACKETRIGHT: "]", KEY_BACKSLASH: "\\", KEY_SEMICOLON: ";", KEY_APOSTROPHE: "'", KEY_SLASH: "/"}
 
 
 ## The key that takes up miracle [param k] on the bar, as the player sees it.

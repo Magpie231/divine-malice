@@ -54,6 +54,7 @@ const DEFAULT_KEYS := {
 	"miracle_14": [KEY_BACKSLASH],
 	"miracle_15": [KEY_SEMICOLON],
 	"miracle_16": [KEY_APOSTROPHE],
+	"miracle_17": [KEY_SLASH],
 	"pause": [KEY_P, KEY_PAUSE],
 	"speed_up": [KEY_EQUAL, KEY_KP_ADD],
 	"speed_down": [KEY_MINUS, KEY_KP_SUBTRACT],

@@ -1468,3 +1468,247 @@ static func preach_aura(is_good: bool) -> Node3D:
 	motes.mesh = _quad(0.3, true)
 	root.add_child(motes)
 	return root
+
+
+# --- The Avatar -------------------------------------------------------------
+
+static var _avatar_shader: Shader
+
+## The Avatar's body: the art (WI-43), or a mortal's body grown to
+## AVATAR_SCALE times their size. Either way every surface is drawn with
+## the avatar shader (veins, a rim of souls, the burning edge), keeping the
+## art's albedo texture. Origin at its feet, facing -Z. Returns the body
+## and the materials, so the avatar can drive heat and the dissolve.
+static func avatar_body() -> Dictionary:
+	var materials: Array[ShaderMaterial] = []
+	var body := Assets.instance_or_null(Assets.AVATAR)
+	var own_skin := body != null  # A mortal's barkcloth isn't the god's skin.
+	if body == null:
+		body = Assets.instance_or_null(Assets.VILLAGER)
+		if body:
+			body.scale = Vector3.ONE * Balance.AVATAR_SCALE
+			# A mortal's tools and wrap don't belong on a god.
+			for hide in ["spear", "head_wrap", "FireSack", "GraveSpade"]:
+				var part := body.find_child(hide, true, false) as Node3D
+				if part:
+					part.visible = false
+		else:
+			body = _avatar_placeholder()
+	body.name = "Body"
+	if _avatar_shader == null:
+		_avatar_shader = load("res://shaders/avatar.gdshader")
+	var plain: ShaderMaterial = null
+	for node in body.find_children("*", "MeshInstance3D", true, false):
+		var mesh := node as MeshInstance3D
+		if not mesh.visible or mesh.mesh == null:
+			continue
+		for k: int in mesh.mesh.get_surface_count():
+			var source := mesh.get_active_material(k) as BaseMaterial3D
+			var texture: Texture2D = source.albedo_texture if source and own_skin else null
+			var material: ShaderMaterial
+			if texture == null:
+				if plain == null:
+					plain = ShaderMaterial.new()
+					plain.shader = _avatar_shader
+					materials.append(plain)
+				material = plain
+			else:
+				material = ShaderMaterial.new()
+				material.shader = _avatar_shader
+				material.set_shader_parameter("has_skin", true)
+				material.set_shader_parameter("skin_tex", texture)
+				materials.append(material)
+			mesh.set_surface_override_material(k, material)
+	return {"body": body, "materials": materials}
+
+
+## A giant of rough parts, if even the villager model is missing.
+static func _avatar_placeholder() -> Node3D:
+	var root := Node3D.new()
+	var h := 1.8 * Balance.AVATAR_SCALE
+	var parts := [
+		[Vector3(0.0, h * 0.62, 0.0), Vector3(h * 0.12, h * 0.32, h * 0.12)],  # Body
+		[Vector3(0.0, h * 0.9, 0.0), Vector3(h * 0.07, h * 0.07, h * 0.07)],  # Head
+		[Vector3(-h * 0.07, h * 0.24, 0.0), Vector3(h * 0.05, h * 0.24, h * 0.05)],  # Legs
+		[Vector3(h * 0.07, h * 0.24, 0.0), Vector3(h * 0.05, h * 0.24, h * 0.05)],
+		[Vector3(-h * 0.17, h * 0.55, 0.0), Vector3(h * 0.035, h * 0.3, h * 0.035)],  # Long arms
+		[Vector3(h * 0.17, h * 0.55, 0.0), Vector3(h * 0.035, h * 0.3, h * 0.035)],
+	]
+	for part: Array in parts:
+		var mesh := MeshInstance3D.new()
+		var capsule := CapsuleMesh.new()
+		var size: Vector3 = part[1]
+		capsule.radius = size.x
+		capsule.height = size.y * 2.0
+		mesh.mesh = capsule
+		mesh.position = part[0]
+		root.add_child(mesh)
+	return root
+
+
+## The Avatar climbing out of the ground at [param point]: the earth
+## cracking open in a ring of the god's red, dust thrown up, and souls
+## pouring in from all round. About five seconds; frees itself.
+static func avatar_rise(parent: Node, point: Vector3) -> Node3D:
+	Sound.play(&"avatar_rise", point)
+	var root := Node3D.new()
+	root.set_meta(&"fx", true)
+	parent.add_child(root)
+	root.global_position = point
+	var custom := Assets.instance_or_null(Assets.FX_AVATAR_RISE)
+	if custom:
+		root.add_child(custom)
+	else:
+		var ring := CPUParticles3D.new()
+		ring.amount = 90
+		ring.lifetime = 1.4
+		ring.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+		ring.emission_ring_axis = Vector3.UP
+		ring.emission_ring_radius = 5.0
+		ring.emission_ring_inner_radius = 3.5
+		ring.emission_ring_height = 0.2
+		ring.direction = Vector3.UP
+		ring.spread = 12.0
+		ring.gravity = Vector3(0.0, 1.5, 0.0)
+		ring.initial_velocity_min = 1.0
+		ring.initial_velocity_max = 4.0
+		ring.scale_amount_curve = _shrink_curve()
+		ring.color_ramp = _gradient([Color(1.0, 0.85, 0.6), SACRIFICE_COLOR, Color(SACRIFICE_COLOR.darkened(0.5), 0.0)])
+		ring.mesh = _quad(1.2, true)
+		root.add_child(ring)
+		var dust := CPUParticles3D.new()
+		dust.amount = 40
+		dust.lifetime = 3.0
+		dust.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+		dust.emission_sphere_radius = 4.5
+		dust.direction = Vector3.UP
+		dust.spread = 40.0
+		dust.gravity = Vector3(0.0, -0.6, 0.0)
+		dust.initial_velocity_min = 2.0
+		dust.initial_velocity_max = 6.0
+		dust.scale_amount_min = 1.5
+		dust.scale_amount_max = 3.0
+		dust.color_ramp = _gradient([Color(0.42, 0.26, 0.18, 0.7), Color(0.3, 0.22, 0.18, 0.0)])
+		dust.mesh = _quad(2.2, false)
+		root.add_child(dust)
+		# Souls dragged in from all round, to make the body.
+		var souls := CPUParticles3D.new()
+		souls.amount = 70
+		souls.lifetime = 1.8
+		souls.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+		souls.emission_sphere_radius = 22.0
+		souls.position.y = 8.0
+		souls.direction = Vector3.UP
+		souls.spread = 180.0
+		souls.gravity = Vector3.ZERO
+		souls.initial_velocity_min = 0.0
+		souls.initial_velocity_max = 0.0
+		souls.radial_accel_min = -14.0
+		souls.radial_accel_max = -10.0
+		souls.scale_amount_curve = _shrink_curve()
+		souls.color_ramp = _gradient([Color(SOUL_COLOR, 0.0), SOUL_COLOR.lightened(0.3), Color(SOUL_COLOR, 0.0)])
+		souls.mesh = _quad(0.9, true)
+		root.add_child(souls)
+	var light := OmniLight3D.new()
+	light.light_color = SACRIFICE_COLOR
+	light.omni_range = 30.0
+	light.light_energy = 0.0
+	light.position.y = 2.0
+	root.add_child(light)
+	var tween := root.create_tween()
+	tween.tween_property(light, "light_energy", 7.0, 1.0)
+	tween.tween_interval(Balance.AVATAR_RISE_TIME - 2.0)
+	tween.tween_callback(func() -> void: stop_looping(root, 3.0))
+	tween.tween_property(light, "light_energy", 0.0, 1.0)
+	return root
+
+
+## The Avatar's foot coming down at [param point]: a ring of dust thrown
+## out along the ground, clods, and a thud. Frees itself.
+static func avatar_stomp(parent: Node, point: Vector3) -> Node3D:
+	Sound.play(&"avatar_stomp", point)
+	var root := Node3D.new()
+	root.set_meta(&"fx", true)
+	parent.add_child(root)
+	root.global_position = point
+	var custom := Assets.instance_or_null(Assets.FX_AVATAR_STOMP)
+	if custom:
+		root.add_child(custom)
+	else:
+		var wave := CPUParticles3D.new()
+		wave.one_shot = true
+		wave.explosiveness = 0.95
+		wave.amount = 36
+		wave.lifetime = 1.4
+		wave.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+		wave.emission_ring_axis = Vector3.UP
+		wave.emission_ring_radius = 1.5
+		wave.emission_ring_inner_radius = 1.0
+		wave.emission_ring_height = 0.1
+		wave.direction = Vector3.UP
+		wave.spread = 0.0
+		wave.gravity = Vector3(0.0, -1.0, 0.0)
+		wave.initial_velocity_min = 1.0
+		wave.initial_velocity_max = 2.0
+		wave.radial_accel_min = 8.0
+		wave.radial_accel_max = 10.0
+		wave.damping_min = 4.0
+		wave.damping_max = 6.0
+		wave.scale_amount_min = 1.2
+		wave.scale_amount_max = 2.2
+		wave.color_ramp = _gradient([Color(0.45, 0.30, 0.20, 0.8), Color(0.35, 0.26, 0.2, 0.0)])
+		wave.mesh = _quad(2.0, false)
+		wave.emitting = true
+		root.add_child(wave)
+	var tween := root.create_tween()
+	tween.tween_interval(2.0)
+	tween.tween_callback(root.queue_free)
+	return root
+
+
+## The Avatar coming apart, [param height] tall, standing at [param point]:
+## ash falling from it and its souls let go, rising away. About five
+## seconds; frees itself.
+static func avatar_dissolve(parent: Node, point: Vector3, height: float) -> Node3D:
+	Sound.play(&"avatar_dissolve", point)
+	var root := Node3D.new()
+	root.set_meta(&"fx", true)
+	parent.add_child(root)
+	root.global_position = point
+	var custom := Assets.instance_or_null(Assets.FX_AVATAR_DISSOLVE)
+	if custom:
+		root.add_child(custom)
+	else:
+		var ash := CPUParticles3D.new()
+		ash.amount = 80
+		ash.lifetime = 3.0
+		ash.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+		ash.emission_box_extents = Vector3(2.0, height * 0.5, 2.0)
+		ash.position.y = height * 0.5
+		ash.direction = Vector3.DOWN
+		ash.spread = 30.0
+		ash.gravity = Vector3(0.0, -3.0, 0.0)
+		ash.initial_velocity_min = 0.0
+		ash.initial_velocity_max = 1.0
+		ash.color_ramp = _gradient([Color(1.0, 0.5, 0.3), Color(0.15, 0.13, 0.14, 0.8), Color(0.15, 0.13, 0.14, 0.0)])
+		ash.mesh = _quad(0.5, false)
+		root.add_child(ash)
+		var souls := CPUParticles3D.new()
+		souls.amount = 60
+		souls.lifetime = 3.5
+		souls.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+		souls.emission_box_extents = Vector3(2.5, height * 0.5, 2.5)
+		souls.position.y = height * 0.5
+		souls.direction = Vector3.UP
+		souls.spread = 25.0
+		souls.gravity = Vector3(0.0, 2.0, 0.0)
+		souls.initial_velocity_min = 2.0
+		souls.initial_velocity_max = 5.0
+		souls.scale_amount_curve = _shrink_curve()
+		souls.color_ramp = _gradient([Color(SOUL_COLOR, 0.0), SOUL_COLOR.lightened(0.3), Color(SOUL_COLOR, 0.0)])
+		souls.mesh = _quad(0.9, true)
+		root.add_child(souls)
+	var tween := root.create_tween()
+	tween.tween_interval(Balance.AVATAR_DISSOLVE_TIME)
+	tween.tween_callback(func() -> void: stop_looping(root, 3.5))
+	return root

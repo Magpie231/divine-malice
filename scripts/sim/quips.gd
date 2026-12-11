@@ -21,6 +21,11 @@ const DEATHS := {
 		"A pot fell on %s. It was the last thing that went wrong for them.",
 		"%s had an accident. Bad luck, everyone agrees, and avoids them.",
 	],
+	"trampled": [
+		"%s was underfoot. The god did not look down.",
+		"%s has been pressed into the ground, quite flat, by a very large foot.",
+		"%s met the god in person, briefly, from below.",
+	],
 	"madness": [
 		"%s ran out of madness, and out of everything else.",
 		"%s screamed at something nobody else could see, and stopped.",
@@ -789,3 +794,15 @@ static func good_prophet_died(villager_name: String, village: String) -> String:
 
 static func good_prophet_died_far(villager_name: String) -> String:
 	return "%s, the good god's prophet, has died. Their village is calling it a martyrdom, which is annoying." % villager_name
+
+
+# --- The Avatar -----------------------------------------------------------
+
+static func avatar_rises() -> String:
+	return "You have climbed out of the ground in a body of your own. Everyone can see you now. Everyone is looking."
+
+
+static func avatar_gone(killed: int) -> String:
+	if killed > 0:
+		return "Your body comes apart and its souls go free. It trod on %d on its way. The village will speak of nothing else." % killed
+	return "Your body comes apart and its souls go free. The village will speak of nothing else."

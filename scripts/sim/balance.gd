@@ -1030,6 +1030,46 @@ const LAVA_DAMAGE := 0.35
 const LAVA_COOL_TIME := 75.0
 const LAVA_FADE := 20.0
 const LAVA_SEA_LAND := 3
+
+# --- The Avatar -----------------------------------------------------------
+
+## The Avatar costs AVATAR_COST belief, RITUAL_SIZE celebrants and
+## AVATAR_SOULS banked souls: the god's own body, built of the souls it
+## has hoarded, AVATAR_SCALE times a mortal's size.
+const AVATAR_COST := 90.0
+const AVATAR_SOULS := 40
+const AVATAR_SCALE := 8.0
+## It climbs out of the ground over AVATAR_RISE_TIME seconds, walks the
+## land for AVATAR_TIME and comes apart over AVATAR_DISSOLVE_TIME.
+const AVATAR_RISE_TIME := 5.0
+const AVATAR_TIME := 70.0
+const AVATAR_DISSOLVE_TIME := 4.0
+## It strides at AVATAR_SPEED m/s after the nearest of the good god's people
+## within AVATAR_HUNT metres of it (a foot coming down every
+## AVATAR_STEP_EVERY seconds, rotting the ground it treads on), and with
+## nobody to hunt goes back to where it rose and roars every
+## AVATAR_ROAR_EVERY seconds (AVATAR_ROAR_FEAR within AVATAR_ROAR_RADIUS).
+const AVATAR_SPEED := 3.2
+const AVATAR_HUNT := 70.0
+const AVATAR_STEP_EVERY := 1.1
+const AVATAR_ROAR_EVERY := 8.0
+const AVATAR_ROAR_FEAR := 0.15
+const AVATAR_ROAR_RADIUS := 60.0
+## With its quarry within AVATAR_STOMP_REACH of the stomp point
+## (AVATAR_STOMP_AHEAD metres in front), it stamps, at most every
+## AVATAR_STOMP_EVERY seconds: anyone within AVATAR_STOMP_KILL dies, anyone
+## within AVATAR_STOMP_RADIUS is thrown down, and buildings within it crack
+## (AVATAR_STOMP_DAMAGE).
+const AVATAR_STOMP_EVERY := 2.4
+const AVATAR_STOMP_AHEAD := 3.0
+const AVATAR_STOMP_REACH := 5.0
+const AVATAR_STOMP_KILL := 2.6
+const AVATAR_STOMP_RADIUS := 7.0
+const AVATAR_STOMP_DAMAGE := 0.5
+## Its presence: AVATAR_FEAR a second to everyone within AVATAR_FEAR_RADIUS
+## (signed: the good god's people know whose it is, and are awed).
+const AVATAR_FEAR := 0.04
+const AVATAR_FEAR_RADIUS := 45.0
 const LAVA_SEA_RISE := 1.6
 
 # --- Rituals and ceremonies ---

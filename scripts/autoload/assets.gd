@@ -64,6 +64,10 @@ const PROPHET_REGALIA_GOOD := "res://assets/models/villagers/prophet_regalia_goo
 const FX_PREACH_AURA := "res://assets/effects/preach_aura.tscn"
 const FX_PREACH_AURA_GOOD := "res://assets/effects/preach_aura_good.tscn"
 const FX_ANOINT := "res://assets/effects/anoint.tscn"
+const AVATAR := "res://assets/models/miracles/avatar.glb"
+const FX_AVATAR_RISE := "res://assets/effects/avatar_rise.tscn"
+const FX_AVATAR_STOMP := "res://assets/effects/avatar_stomp.tscn"
+const FX_AVATAR_DISSOLVE := "res://assets/effects/avatar_dissolve.tscn"
 ## Curse marks over the cursed: curse_barren.png, curse_ill_luck.png,
 ## curse_madness.png (Curse.NAMES).
 const CURSE_ICON_DIR := "res://assets/textures/fx/curse_"

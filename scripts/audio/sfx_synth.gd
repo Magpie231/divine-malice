@@ -14,7 +14,7 @@ const NAMES: Array[StringName] = [
 	&"chop", &"quarry", &"dig", &"hammer", &"beat", &"deliver",
 	&"place", &"built", &"collapse", &"birth", &"crumble", &"splash",
 	&"fireball", &"explosion", &"thunder", &"cast", &"no_belief",
-	&"sacrifice", &"raise", &"blessing", &"miasma", &"freeze", &"soul", &"summon", &"banish", &"quake", &"fissure", &"eruption", &"bomb", &"steam", &"ritual_flare", &"blood_moon", &"hope_breaks", &"curse_barren", &"curse_ill_luck", &"curse_madness", &"anoint",
+	&"sacrifice", &"raise", &"blessing", &"miasma", &"freeze", &"soul", &"summon", &"banish", &"quake", &"fissure", &"eruption", &"bomb", &"steam", &"ritual_flare", &"blood_moon", &"hope_breaks", &"curse_barren", &"curse_ill_luck", &"curse_madness", &"anoint", &"avatar_rise", &"avatar_stomp", &"avatar_roar", &"avatar_dissolve",
 	&"strike", &"good_horn", &"war_drum",
 	&"click", &"message",
 	&"fire_loop", &"rain_loop", &"wind_loop", &"sea_loop", &"creak_loop",
@@ -280,6 +280,41 @@ static func make(sound: StringName) -> AudioStreamWAV:
 			_voice(b, rng, 0.15, 1.9, [0.0, f * 1.5, 0.25, f, 0.5, f * 2.0, 0.75, f * 1.1, 1.0, f * 0.7], AH, 0.25, 0.4)
 			for k: int in 5:
 				_voice(b, rng, 1.2 + k * 0.13, 0.1, [0.0, 900.0 - k * 40.0, 1.0, 760.0 - k * 40.0], AH, 0.3, 0.2)
+		&"avatar_rise":
+			# The god climbing out of the ground: a grinding rumble swelling up
+			# under a rising, hollow roar of many voices.
+			b = _buf(5.0)
+			_rumble(b, rng, 0.0, 5.0, 0.6)
+			_tone(b, 0.0, 4.8, 36.0, 55.0, 0.5, 0.25, "sine", 0.6)
+			for k: int in 4:
+				var f: float = [73.0, 87.0, 110.0, 98.0][k]
+				_voice(b, rng, 0.6 + k * 0.4, 4.0 - k * 0.4, [0.0, f * 0.8, 0.7, f * 1.2, 1.0, f], AH, 0.12, 0.5)
+			_sweep(b, rng, 1.5, 3.4, 200.0, 2600.0, 0.15)
+		&"avatar_stomp":
+			# A foot the size of a house coming down: a vast thump and stones
+			# cracking.
+			b = _buf(1.6)
+			_tone(b, 0.0, 1.2, 60.0, 28.0, 0.9, 3.5, "sine", 0.004)
+			_noise(b, rng, 0.0, 0.5, 0.5, 6.0, 500.0)
+			_rumble(b, rng, 0.05, 1.5, 0.4)
+			for k: int in 5:
+				_click(b, rng, 0.08 + k * 0.07 + rng.randf() * 0.05, 0.3, 2500.0)
+		&"avatar_roar":
+			# The god bellowing: vast, inhuman, a little ridiculous.
+			b = _buf(2.8)
+			_voice(b, rng, 0.0, 2.6, [0.0, 70.0, 0.15, 95.0, 0.7, 88.0, 1.0, 55.0], AH, 0.5, 0.9)
+			_voice(b, rng, 0.05, 2.5, [0.0, 104.0, 0.2, 140.0, 0.8, 120.0, 1.0, 80.0], AH, 0.25, 0.8)
+			_noise(b, rng, 0.0, 2.6, 0.18, 0.8, 900.0, 0.2)
+			_tone(b, 0.0, 2.6, 40.0, 32.0, 0.35, 0.8, "sine", 0.2)
+		&"avatar_dissolve":
+			# The body coming apart: a crumbling hiss, falling grit and a long,
+			# relieved sigh of many souls.
+			b = _buf(4.0)
+			_band(b, rng, 0.0, 3.8, 0.25, 0.6, 700.0, 4500.0, true)
+			for k: int in 14:
+				_click(b, rng, rng.randf() * 3.0, 0.12, 2000.0)
+			_voice(b, rng, 1.0, 2.8, [0.0, 330.0, 1.0, 180.0], AH, 0.1, 0.9)
+			_voice(b, rng, 1.2, 2.6, [0.0, 392.0, 1.0, 220.0], EH, 0.08, 0.9)
 		&"anoint":
 			# A prophet anointed: a deep gong and a rush rising out of it.
 			b = _buf(2.6)

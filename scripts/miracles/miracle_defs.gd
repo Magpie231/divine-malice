@@ -2,7 +2,7 @@ class_name MiracleDefs
 ## The god's miracles: what they cost and how they are cast. The miracle
 ## caster reads from here; tuning lives in Balance.
 
-enum Kind { FIREBALL, LIGHTNING, RAIN, STORM, WIND, HEATWAVE, PESTILENCE, RAISE_DEAD, HELLFIRE, OPEN_GRAVES, BLOODLUST, FOG, COLD_SNAP, SOUL_HOST, EARTHQUAKE, VOLCANO, CURSE_BARREN, CURSE_ILL_LUCK, CURSE_MADNESS }
+enum Kind { FIREBALL, LIGHTNING, RAIN, STORM, WIND, HEATWAVE, PESTILENCE, RAISE_DEAD, HELLFIRE, OPEN_GRAVES, BLOODLUST, FOG, COLD_SNAP, SOUL_HOST, EARTHQUAKE, VOLCANO, CURSE_BARREN, CURSE_ILL_LUCK, CURSE_MADNESS, AVATAR }
 
 ## How a miracle is cast with the hand.
 enum Cast {
@@ -38,6 +38,8 @@ const DEFS := {
 	# Drag the fault across the land. Paid in belief and banked souls.
 	Kind.EARTHQUAKE: {"name": "Earthquake", "cost": Balance.QUAKE_COST, "cast": Cast.DRAG, "color": Color(0.85, 0.45, 0.25), "harvest": Balance.QUAKE_SOULS},
 	Kind.VOLCANO: {"name": "Volcano", "cost": Balance.VOLCANO_COST, "cast": Cast.PLACED, "color": Color(1.0, 0.42, 0.12), "souls": Balance.RITUAL_SIZE, "harvest": Balance.VOLCANO_SOULS},
+	# The god's own body, made of banked souls.
+	Kind.AVATAR: {"name": "Avatar", "cost": Balance.AVATAR_COST, "cast": Cast.PLACED, "color": Color(0.95, 0.2, 0.3), "souls": Balance.RITUAL_SIZE, "harvest": Balance.AVATAR_SOULS},
 	# Curses: taken up from the curse menu (V), not the bar.
 	Kind.CURSE_BARREN: {"name": "Barrenness", "cost": Balance.CURSE_BARREN_COST, "cast": Cast.PLACED, "color": Color(0.62, 0.55, 0.40)},
 	Kind.CURSE_ILL_LUCK: {"name": "Ill Luck", "cost": Balance.CURSE_ILL_LUCK_COST, "cast": Cast.PLACED, "color": Color(0.55, 0.70, 0.35)},
@@ -45,12 +47,12 @@ const DEFS := {
 }
 
 ## The order of the miracle bar (number keys 1, 2, ...).
-const BAR := [Kind.FIREBALL, Kind.LIGHTNING, Kind.RAIN, Kind.STORM, Kind.WIND, Kind.HEATWAVE, Kind.PESTILENCE, Kind.RAISE_DEAD, Kind.HELLFIRE, Kind.OPEN_GRAVES, Kind.BLOODLUST, Kind.FOG, Kind.COLD_SNAP, Kind.SOUL_HOST, Kind.EARTHQUAKE, Kind.VOLCANO]
+const BAR := [Kind.FIREBALL, Kind.LIGHTNING, Kind.RAIN, Kind.STORM, Kind.WIND, Kind.HEATWAVE, Kind.PESTILENCE, Kind.RAISE_DEAD, Kind.HELLFIRE, Kind.OPEN_GRAVES, Kind.BLOODLUST, Kind.FOG, Kind.COLD_SNAP, Kind.SOUL_HOST, Kind.EARTHQUAKE, Kind.VOLCANO, Kind.AVATAR]
 ## The curses, in the curse menu's order (V, then 1, 2, 3).
 const CURSES := [Kind.CURSE_BARREN, Kind.CURSE_ILL_LUCK, Kind.CURSE_MADNESS]
 ## Everything the caster can take up: the bar, then the curses. The caster's
 ## selected index counts through this.
-const PICK := [Kind.FIREBALL, Kind.LIGHTNING, Kind.RAIN, Kind.STORM, Kind.WIND, Kind.HEATWAVE, Kind.PESTILENCE, Kind.RAISE_DEAD, Kind.HELLFIRE, Kind.OPEN_GRAVES, Kind.BLOODLUST, Kind.FOG, Kind.COLD_SNAP, Kind.SOUL_HOST, Kind.EARTHQUAKE, Kind.VOLCANO, Kind.CURSE_BARREN, Kind.CURSE_ILL_LUCK, Kind.CURSE_MADNESS]
+const PICK := [Kind.FIREBALL, Kind.LIGHTNING, Kind.RAIN, Kind.STORM, Kind.WIND, Kind.HEATWAVE, Kind.PESTILENCE, Kind.RAISE_DEAD, Kind.HELLFIRE, Kind.OPEN_GRAVES, Kind.BLOODLUST, Kind.FOG, Kind.COLD_SNAP, Kind.SOUL_HOST, Kind.EARTHQUAKE, Kind.VOLCANO, Kind.AVATAR, Kind.CURSE_BARREN, Kind.CURSE_ILL_LUCK, Kind.CURSE_MADNESS]
 
 
 static func display_name(kind: Kind) -> String:

@@ -13,7 +13,7 @@ B: build menu (then 1, 2 … to choose, R to rotate, left click to plan it)
 C: ceremonies (then 1, 2 … to hold one): the Feast of Fear, the Blood Night,
   Anoint a Prophet (your most frightened follower preaches fear at home and among rivals)
 V: curses (then 1, 2, 3 to take one up, left click to lay it): Barrenness, Ill Luck, Madness
-1 to 9, 0, `, [, ], \\, ; and ': miracles; left click to cast (right click or Esc puts it away)
+1 to 9, 0, `, [, ], \\, ;, ' and /: miracles; left click to cast (right click or Esc puts it away)
   Great miracles (Hellfire, Open the Graves, Bloodlust) also need 6 celebrants
   kneeling at an altar: right-click an altar to send them
   A full ring left chanting builds power (the sigil glows): its great miracle costs less
@@ -22,6 +22,7 @@ V: curses (then 1, 2, 3 to take one up, left click to lay it): Barrenness, Ill L
   The Soul Host spends banked souls (5 a shade) on shades that fight for you
   Earthquake: drag across the land where it should split (belief and 12 souls)
   Volcano: a mountain rises where you point and blows (belief, six at the altar and 20 souls)
+  Avatar: your own body climbs out of the ground and hunts the good god's people (belief, six and 40 souls)
 Souls: the dead near your temple, altars and idols are yours to bank
 Set a follower down on an altar to sacrifice them for belief
 Grab a good villager where your influence reaches, set them down in it: they are yours
