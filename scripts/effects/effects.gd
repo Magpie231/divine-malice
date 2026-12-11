@@ -1279,3 +1279,192 @@ static func curse_icon(kind: int) -> Texture2D:
 	var texture := ImageTexture.create_from_image(image)
 	_curse_icons[kind] = texture
 	return texture
+
+
+## A prophet raised up at [param point]: a pillar of the god's colour (red,
+## or gold for the good god with [param is_good]) and a rush of motes,
+## with the anointing's sound. Frees itself.
+static func anoint(parent: Node, point: Vector3, is_good: bool) -> Node3D:
+	Sound.play(&"anoint", point)
+	var color := BLESSING_COLOR if is_good else SACRIFICE_COLOR
+	var root := Node3D.new()
+	root.set_meta(&"fx", true)
+	parent.add_child(root)
+	root.global_position = point
+	var custom := Assets.instance_or_null(Assets.FX_ANOINT)
+	if custom:
+		root.add_child(custom)
+	else:
+		var motes := CPUParticles3D.new()
+		motes.one_shot = true
+		motes.explosiveness = 0.5
+		motes.amount = 50
+		motes.lifetime = 1.6
+		motes.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+		motes.emission_sphere_radius = 0.7
+		motes.position.y = 0.5
+		motes.direction = Vector3.UP
+		motes.spread = 6.0
+		motes.gravity = Vector3.ZERO
+		motes.initial_velocity_min = 4.0
+		motes.initial_velocity_max = 8.0
+		motes.scale_amount_curve = _shrink_curve()
+		motes.color_ramp = _gradient([color.lightened(0.5), color, Color(color, 0.0)])
+		motes.mesh = _quad(0.5, true)
+		motes.emitting = true
+		root.add_child(motes)
+	var light := OmniLight3D.new()
+	light.light_color = color
+	light.light_energy = 4.0
+	light.omni_range = 12.0
+	light.position.y = 3.0
+	root.add_child(light)
+	var tween := root.create_tween()
+	tween.tween_property(light, "light_energy", 0.0, 1.8)
+	tween.tween_callback(root.queue_free)
+	return root
+
+
+## What a prophet carries and wears: the artist's regalia, or a tall staff
+## topped with the god's mark (a red eye, or the good god's gold sun) and a
+## mantle over the shoulders. Origin at the villager's feet, facing -Z.
+static func prophet_regalia(is_good: bool) -> Node3D:
+	var custom := Assets.instance_or_null(Assets.PROPHET_REGALIA_GOOD if is_good else Assets.PROPHET_REGALIA)
+	if custom:
+		custom.name = "Regalia"
+		return custom
+	var root := Node3D.new()
+	root.name = "Regalia"
+	var wood := StandardMaterial3D.new()
+	wood.albedo_color = Color(0.85, 0.80, 0.70) if is_good else Color(0.16, 0.10, 0.08)
+	wood.roughness = 0.8
+	var staff := MeshInstance3D.new()
+	var pole := CylinderMesh.new()
+	pole.top_radius = 0.03
+	pole.bottom_radius = 0.04
+	pole.height = 2.4
+	pole.radial_segments = 6
+	pole.material = wood
+	staff.mesh = pole
+	staff.position = Vector3(0.42, 1.2, -0.1)
+	root.add_child(staff)
+	var glow := StandardMaterial3D.new()
+	var color := BLESSING_COLOR if is_good else SACRIFICE_COLOR
+	glow.albedo_color = color
+	glow.emission_enabled = true
+	glow.emission = color
+	glow.emission_energy_multiplier = 2.5
+	var mark := MeshInstance3D.new()
+	if is_good:
+		var sun := CylinderMesh.new()
+		sun.top_radius = 0.24
+		sun.bottom_radius = 0.24
+		sun.height = 0.04
+		sun.radial_segments = 16
+		sun.material = glow
+		mark.mesh = sun
+		mark.rotation.x = PI * 0.5  # Faces forward, like the shrine's sun.
+	else:
+		var eye := SphereMesh.new()
+		eye.radius = 0.13
+		eye.height = 0.26
+		eye.radial_segments = 8
+		eye.rings = 4
+		eye.material = glow
+		mark.mesh = eye
+		# A crooked crown of thorns round it.
+		for k: int in 5:
+			var thorn := MeshInstance3D.new()
+			var spike := CylinderMesh.new()
+			spike.top_radius = 0.0
+			spike.bottom_radius = 0.025
+			spike.height = 0.3
+			spike.radial_segments = 4
+			spike.material = wood
+			thorn.mesh = spike
+			var a := TAU * k / 5.0
+			thorn.position = Vector3(cos(a) * 0.12, 0.12, sin(a) * 0.12)
+			thorn.rotation = Vector3(sin(a) * 0.6, 0.0, -cos(a) * 0.6)
+			mark.add_child(thorn)
+	mark.position = Vector3(0.42, 2.48, -0.1)
+	root.add_child(mark)
+	var cloth := StandardMaterial3D.new()
+	cloth.albedo_color = Color(0.95, 0.93, 0.86) if is_good else Color(0.36, 0.06, 0.09)
+	cloth.roughness = 0.9
+	var mantle := MeshInstance3D.new()
+	var cape := CylinderMesh.new()
+	cape.top_radius = 0.2
+	cape.bottom_radius = 0.42
+	cape.height = 0.75
+	cape.radial_segments = 10
+	cape.material = cloth
+	mantle.mesh = cape
+	mantle.position = Vector3(0.0, 1.15, 0.03)
+	root.add_child(mantle)
+	for mesh in root.find_children("*", "MeshInstance3D", true, false):
+		(mesh as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return root
+
+
+## A prophet's preaching made visible: rings of the god's colour rippling
+## out along the ground to the edge of earshot (PROPHET_RADIUS), and motes
+## rising about the preacher. Looping; toggle "emitting" to start and stop.
+static func preach_aura(is_good: bool) -> Node3D:
+	var custom := Assets.instance_or_null(Assets.FX_PREACH_AURA_GOOD if is_good else Assets.FX_PREACH_AURA)
+	if custom:
+		custom.set_meta(&"fx", true)
+		return custom
+	var color := BLESSING_COLOR if is_good else SACRIFICE_COLOR
+	var root := Node3D.new()
+	root.set_meta(&"fx", true)
+	# Each particle is one flat ring lying on the ground, growing from 1 m
+	# to the edge of earshot as it fades: a new one every 1.2 seconds.
+	var ripple := CPUParticles3D.new()
+	ripple.local_coords = false
+	ripple.amount = 2
+	ripple.lifetime = 2.4
+	ripple.direction = Vector3.UP
+	ripple.spread = 0.0
+	ripple.gravity = Vector3.ZERO
+	ripple.initial_velocity_min = 0.0
+	ripple.initial_velocity_max = 0.0
+	var reach := Balance.PROPHET_RADIUS
+	ripple.scale_amount_min = reach
+	ripple.scale_amount_max = reach
+	var grow := Curve.new()
+	grow.add_point(Vector2(0.0, 1.0 / reach), 0.0, 1.2)
+	grow.add_point(Vector2(1.0, 1.0), 0.4, 0.0)
+	ripple.scale_amount_curve = grow
+	ripple.color_ramp = _gradient([Color(color, 0.0), Color(color, 0.65), Color(color, 0.35), Color(color, 0.0)])
+	ripple.position.y = 0.3
+	var ring := TorusMesh.new()
+	ring.inner_radius = 0.9
+	ring.outer_radius = 1.0
+	ring.rings = 48
+	ring.ring_segments = 4
+	var ring_material := StandardMaterial3D.new()
+	ring_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ring_material.vertex_color_use_as_albedo = true
+	ring_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ring_material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	ring_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	ring.material = ring_material
+	ripple.mesh = ring
+	root.add_child(ripple)
+	var motes := CPUParticles3D.new()
+	motes.local_coords = false
+	motes.amount = 16
+	motes.lifetime = 2.0
+	motes.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	motes.emission_sphere_radius = 0.9
+	motes.position.y = 1.0
+	motes.direction = Vector3.UP
+	motes.spread = 15.0
+	motes.gravity = Vector3(0.0, 0.8, 0.0)
+	motes.initial_velocity_min = 0.5
+	motes.initial_velocity_max = 1.2
+	motes.scale_amount_curve = _shrink_curve()
+	motes.color_ramp = _gradient([Color(color, 0.0), color.lightened(0.3), Color(color, 0.0)])
+	motes.mesh = _quad(0.3, true)
+	root.add_child(motes)
+	return root

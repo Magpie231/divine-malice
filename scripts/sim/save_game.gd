@@ -256,6 +256,7 @@ static func _capture_people(village: Settlement, villages: Array, id: Callable) 
 			"job": v.job, "center": v.work_center, "target": id.call(v.work_target),
 			"home": id.call(v.home) if v.has_home() else -1, "sickbed": id.call(v.sickbed),
 			"hunger": v.hunger, "rations": v.rations, "fear": v.fear, "despair": v.despair, "hope": v.hope, "broken": v.broken,
+			"prophet": (2 if Prophet.of(v).good else 1) if Prophet.of(v) else 0,
 			"health": v.health, "health_time": v.health_time, "undead": v.undead, "undead_time": v.undead_time, "spectral": v.spectral, "spectre_hits": v.spectre_hits,
 			"carrying": v.carrying, "carry_amount": v.carry_amount, "fear_before_hand": v.fear_before_hand,
 			"since_handled": v._since_handled if is_finite(v._since_handled) else -1.0,
@@ -316,6 +317,7 @@ static func _capture_good_god(god: GoodGod, _id: Callable) -> Dictionary:
 	return {
 		"heal": god._heal_timer, "rain": god._rain_timer, "mission": god._mission_timer, "train": god._train_timer,
 		"raid": god._raid_timer, "raids_sent": god.raids_sent, "threat": god._announced_threat, "plan": god._plan_timer,
+		"prophet": god._prophet_timer, "prophet_cooldown": god._prophet_cooldown, "had_prophet": god._had_prophet,
 	}
 
 
@@ -421,6 +423,9 @@ static func restore(main: Node, data: Dictionary) -> void:
 		god.raids_sent = g.raids_sent
 		god._announced_threat = g.threat
 		god._plan_timer = g.get("plan", Balance.GOOD_PLAN_INTERVAL)
+		god._prophet_timer = g.get("prophet", Balance.GOOD_PROPHET_CHECK)
+		god._prophet_cooldown = g.get("prophet_cooldown", 0.0)
+		god._had_prophet = g.get("had_prophet", false)
 	_restore_fire(data.get("fire", []), nodes)
 	_restore_curses(data.get("curses", []), nodes)
 	_restore_plague(data.get("plague", {}), nodes)
@@ -616,6 +621,8 @@ static func _join_person(v: Villager, p: Dictionary, nodes: Dictionary) -> void:
 		v.work_center = p.center
 	if p.broken:
 		v.set_broken(true)
+	if int(p.get("prophet", 0)) > 0:
+		Prophet.anoint(v, int(p.prophet) == 2, true)
 	if p.airborne:
 		# Put down where they were, on the ground beneath.
 		var at := v.global_position

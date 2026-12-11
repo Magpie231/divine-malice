@@ -1114,3 +1114,39 @@ const CURSE_MAD_ATTACK_REACH := 5.0
 const CURSE_MAD_KILL := 0.5
 const CURSE_MAD_DIE := 0.5
 const CURSE_MAD_AFTER := 0.3
+
+# Prophets (design, "Prophets").
+## The player anoints one (from the ceremony menu) for PROPHET_COST belief.
+## A prophet walks between pulpits and preaches at each for
+## PROPHET_PREACH_TIME seconds, to everyone within PROPHET_RADIUS metres.
+const PROPHET_COST := 40.0
+const PROPHET_PREACH_TIME := 25.0
+const PROPHET_RADIUS := 14.0
+## The god's prophet, at home: the god's people fear a little more
+## (PROPHET_FEAR a second, up to PROPHET_FEAR_CAP: they work and pray
+## harder) and hope less (PROPHET_HOPE_DRAIN a second); every
+## PROPHET_RECRUIT_EVERY seconds an idle adult in earshot is sent to pray.
+const PROPHET_FEAR := 0.012
+const PROPHET_FEAR_CAP := 0.6
+const PROPHET_HOPE_DRAIN := 0.02
+const PROPHET_RECRUIT_EVERY := 8.0
+## Among a good village inside the god's influence: every
+## PROPHET_DREAD_EVERY seconds, PROPHET_DREAD fear to those in earshot
+## (known for the god's work, so it builds awe), and their hope drains.
+const PROPHET_DREAD_EVERY := 2.0
+const PROPHET_DREAD := 0.03
+## The good god's prophet: raised when the player has one (and the good
+## god can pay GOOD_PROPHET_COST; it looks every GOOD_PROPHET_CHECK
+## seconds, and not again for GOOD_PROPHET_COOLDOWN after losing one). It
+## preaches hope (GOOD_PROPHET_HOPE a second) and calm (GOOD_PROPHET_CALM)
+## at home and by the player's store.
+const GOOD_PROPHET_COST := 40.0
+const GOOD_PROPHET_CHECK := 30.0
+const GOOD_PROPHET_COOLDOWN := 180.0
+const GOOD_PROPHET_HOPE := 0.02
+const GOOD_PROPHET_CALM := 0.01
+## A prophet's death: the god's frightens its people (PROPHET_LOSS_FEAR to
+## all in earshot of the body); the good god's, killed where the player's
+## influence reaches, crushes its village's hope (PROPHET_MARTYR_HOPE each).
+const PROPHET_LOSS_FEAR := 0.2
+const PROPHET_MARTYR_HOPE := 0.25

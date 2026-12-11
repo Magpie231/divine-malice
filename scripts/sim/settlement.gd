@@ -1014,7 +1014,7 @@ func fight_fires() -> void:
 			continue
 		var candidates: Array[Villager] = []
 		for villager in villagers:
-			if villager.job in [Jobs.Job.WORSHIPPER, Jobs.Job.CELEBRANT] or villager.missionary or villager.is_fighting_fire():
+			if villager.job in [Jobs.Job.WORSHIPPER, Jobs.Job.CELEBRANT] or villager.is_preacher() or villager.is_fighting_fire():
 				continue
 			if _flat_distance(villager.global_position, node.global_position) <= Balance.FIREFIGHT_RADIUS:
 				candidates.append(villager)
@@ -1098,7 +1098,7 @@ func repair_buildings() -> void:
 		var best: Villager = null
 		var best_d := Balance.REPAIR_RADIUS
 		for villager in villagers:
-			if villager.state != Villager.State.IDLE or villager.is_child or villager.broken or villager.missionary or villager.is_bedridden():
+			if villager.state != Villager.State.IDLE or villager.is_child or villager.broken or villager.is_preacher() or villager.is_bedridden():
 				continue
 			var d := _flat_distance(villager.global_position, building.global_position)
 			if d < best_d:
@@ -1118,7 +1118,7 @@ func bury_the_dead() -> void:
 		var best: Villager = null
 		var best_d := Balance.BURY_RADIUS
 		for villager in villagers:
-			if villager.state != Villager.State.IDLE or villager.is_child or villager.broken or villager.missionary or villager.is_bedridden():
+			if villager.state != Villager.State.IDLE or villager.is_child or villager.broken or villager.is_preacher() or villager.is_bedridden():
 				continue
 			var d := _flat_distance(villager.global_position, body.global_position)
 			if d < best_d:
@@ -1374,8 +1374,8 @@ func _draft_builders(site: ConstructionSite) -> int:
 			break
 		if villager.job != Jobs.Job.NONE or villager.is_child or villager.broken or villager.health == Villager.Health.SICK:
 			continue  # The sick have somewhere else to be.
-		if villager.missionary:
-			continue  # Off saving souls, not building.
+		if villager.is_preacher():
+			continue  # Off saving souls (or damning them), not building.
 		if villager.is_alive() and not villager.is_held:
 			villager.set_job(Jobs.Job.BUILDER, site.global_position, site)
 			if villager.job == Jobs.Job.BUILDER:
@@ -1709,7 +1709,7 @@ func _heir_for(vacancy: Dictionary) -> Villager:
 	for villager in villagers:
 		if villager.job != Jobs.Job.NONE or villager.is_child or villager.undead or not villager.is_alive():
 			continue
-		if villager.missionary or villager.broken or villager.is_held or not Jobs.can_take(villager, vacancy.job):
+		if villager.is_preacher() or villager.broken or villager.is_held or not Jobs.can_take(villager, vacancy.job):
 			continue
 		var score := _flat_distance(villager.global_position, vacancy.center)
 		if is_instance_valid(vacancy.home) and villager.home == vacancy.home:

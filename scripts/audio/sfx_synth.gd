@@ -14,11 +14,11 @@ const NAMES: Array[StringName] = [
 	&"chop", &"quarry", &"dig", &"hammer", &"beat", &"deliver",
 	&"place", &"built", &"collapse", &"birth", &"crumble", &"splash",
 	&"fireball", &"explosion", &"thunder", &"cast", &"no_belief",
-	&"sacrifice", &"raise", &"blessing", &"miasma", &"freeze", &"soul", &"summon", &"banish", &"quake", &"fissure", &"eruption", &"bomb", &"steam", &"ritual_flare", &"blood_moon", &"hope_breaks", &"curse_barren", &"curse_ill_luck", &"curse_madness",
+	&"sacrifice", &"raise", &"blessing", &"miasma", &"freeze", &"soul", &"summon", &"banish", &"quake", &"fissure", &"eruption", &"bomb", &"steam", &"ritual_flare", &"blood_moon", &"hope_breaks", &"curse_barren", &"curse_ill_luck", &"curse_madness", &"anoint",
 	&"strike", &"good_horn", &"war_drum",
 	&"click", &"message",
 	&"fire_loop", &"rain_loop", &"wind_loop", &"sea_loop", &"creak_loop",
-	&"night_loop", &"sky_loop", &"chant_loop", &"drum_loop",
+	&"night_loop", &"sky_loop", &"chant_loop", &"drum_loop", &"sermon_loop", &"homily_loop",
 ]
 
 
@@ -280,6 +280,14 @@ static func make(sound: StringName) -> AudioStreamWAV:
 			_voice(b, rng, 0.15, 1.9, [0.0, f * 1.5, 0.25, f, 0.5, f * 2.0, 0.75, f * 1.1, 1.0, f * 0.7], AH, 0.25, 0.4)
 			for k: int in 5:
 				_voice(b, rng, 1.2 + k * 0.13, 0.1, [0.0, 900.0 - k * 40.0, 1.0, 760.0 - k * 40.0], AH, 0.3, 0.2)
+		&"anoint":
+			# A prophet anointed: a deep gong and a rush rising out of it.
+			b = _buf(2.6)
+			_tone(b, 0.0, 2.4, 82.0, 78.0, 0.45, 1.6, "sine", 0.004)
+			_tone(b, 0.0, 1.8, 164.0 * 1.01, 160.0, 0.18, 2.2, "sine", 0.004)
+			_tone(b, 0.0, 1.2, 246.0 * 1.02, 240.0, 0.1, 3.0, "tri", 0.004)
+			_click(b, rng, 0.0, 0.4, 900.0)
+			_sweep(b, rng, 0.3, 2.0, 300.0, 4200.0, 0.22)
 		&"hope_breaks":
 			# A village's hope giving out: the good god's bright chime, cracked,
 			# sagging flat, and a dull knock as it falls silent.
@@ -390,6 +398,32 @@ static func make(sound: StringName) -> AudioStreamWAV:
 			_noise(b, rng, 0.0, 4.2, 0.04, 0.0, 1200.0, 0.3)
 			_modulate(b, 4.0, 0.25)
 			return _stream(_loopify(b, 0.4), true)
+		&"sermon_loop":
+			# The evil prophet ranting in made-up words, with a crowd murmuring
+			# under it.
+			b = _buf(4.0)
+			var at := 0.05
+			while at < 3.6:
+				var span := rng.randf_range(0.18, 0.45)
+				var f := rng.randf_range(140.0, 210.0)
+				var up := f * rng.randf_range(1.1, 1.5)
+				_voice(b, rng, at, span, [0.0, f, 0.4, up, 1.0, f * 0.85], AH if rng.randf() < 0.5 else EH, 0.28, 0.35)
+				at += span + rng.randf_range(0.04, 0.22)
+			for k: int in 3:
+				var g: float = [110.0, 131.0, 98.0][k]
+				_voice(b, rng, k * 0.3, 3.8, [0.0, g, 0.5, g * 1.05, 1.0, g], AH, 0.05, 0.4)
+			_band(b, rng, 0.0, 4.0, 0.05, 0.0, 300.0, 1400.0)
+			return _stream(_loopify(b, 0.4), true)
+		&"homily_loop":
+			# The good prophet: a sweet, sing-song voice rising and falling.
+			b = _buf(4.0)
+			var tune := [523.3, 587.3, 659.3, 587.3, 523.3, 659.3, 784.0, 659.3]
+			for k: int in tune.size():
+				var f: float = tune[k]
+				_voice(b, rng, k * 0.46, 0.42, [0.0, f, 0.6, f * 1.03, 1.0, f], EH if k % 2 == 0 else AH, 0.16, 0.02)
+			_bell(b, 0.0, 1046.5, 0.05)
+			_bell(b, 1.84, 1318.5, 0.05)
+			return _stream(_loopify(b, 0.35), true)
 		&"drum_loop":
 			# A ceremony's drums: a slow, heavy beat and a quicker answer.
 			b = _buf(2.4)

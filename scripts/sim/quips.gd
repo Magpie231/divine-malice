@@ -753,3 +753,39 @@ static func nothing_to_wither() -> String:
 
 static func no_one_to_curse() -> String:
 	return "There's nobody here to curse. Point at someone."
+
+
+# --- Prophets -------------------------------------------------------------
+
+static func prophet_anointed(villager_name: String) -> String:
+	return "%s has been chosen to speak for you. %s has a staff now, and opinions." % [villager_name, villager_name]
+
+
+static func good_prophet_anointed(villager_name: String, village: String) -> String:
+	return "The god of %s has picked %s to go about being reassuring." % [village, villager_name]
+
+
+static func prophet_already(villager_name: String) -> String:
+	return "%s already speaks for you. One mouth is plenty." % villager_name
+
+
+static func no_prophet_candidate() -> String:
+	return "Nobody here is frightened enough to preach. Yet."
+
+
+static func prophet_abroad(villager_name: String, village: String, good: bool) -> String:
+	if good:
+		return "%s has come into your village to talk about hope. Loudly." % villager_name
+	return "%s is preaching in %s. Doors are being shut." % [villager_name, village]
+
+
+static func prophet_died(villager_name: String) -> String:
+	return "Your prophet %s is dead. The village took it as a sign, and they're right." % villager_name
+
+
+static func good_prophet_died(villager_name: String, village: String) -> String:
+	return "%s, the prophet of %s, died in your lands. %s has stopped hoping quite so loudly." % [villager_name, village, village]
+
+
+static func good_prophet_died_far(villager_name: String) -> String:
+	return "%s, the good god's prophet, has died. Their village is calling it a martyrdom, which is annoying." % villager_name

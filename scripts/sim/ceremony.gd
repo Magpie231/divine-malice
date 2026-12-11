@@ -16,10 +16,10 @@ extends Node3D
 ## A ceremony isn't saved: one under way when the game is saved has ended
 ## when it loads.
 
-enum Kind { FEAST, BLOOD_NIGHT }
+enum Kind { FEAST, BLOOD_NIGHT, ANOINT }
 enum Phase { GATHER, PROCESSION, CLIMAX, DONE }
 
-const MENU := [Kind.FEAST, Kind.BLOOD_NIGHT]
+const MENU := [Kind.FEAST, Kind.BLOOD_NIGHT, Kind.ANOINT]
 
 var kind := Kind.FEAST
 var village: Settlement
@@ -41,13 +41,20 @@ var _drums: AudioStreamPlayer3D
 
 
 static func display_name(k: Kind) -> String:
-	return "Feast of Fear" if k == Kind.FEAST else "Blood Night"
+	match k:
+		Kind.FEAST:
+			return "Feast of Fear"
+		Kind.ANOINT:
+			return "Anoint a Prophet"
+	return "Blood Night"
 
 
 ## What it costs, for the menu.
 static func cost_text(k: Kind) -> String:
 	if k == Kind.FEAST:
 		return "%d belief, %d food" % [roundi(Balance.FEAST_BELIEF), Balance.FEAST_FOOD]
+	if k == Kind.ANOINT:
+		return "%d belief" % roundi(Balance.PROPHET_COST)
 	return "%d belief + %d, at night" % [roundi(Balance.BLOOD_NIGHT_BELIEF), Balance.RITUAL_SIZE]
 
 
@@ -55,6 +62,8 @@ static func cost_text(k: Kind) -> String:
 static func summary(k: Kind) -> String:
 	if k == Kind.FEAST:
 		return "the village feasts round the altar; the god takes one. Despair lifts"
+	if k == Kind.ANOINT:
+		return "the one who fears you most is raised up to preach terror, at home and among the good"
 	return "the ring dies under a red moon. Until dawn, every death feeds you"
 
 
@@ -73,6 +82,8 @@ static func running(in_village: Settlement) -> Ceremony:
 static func check(k: Kind, in_village: Settlement) -> String:
 	if in_village == null:
 		return Quips.no_altar_for_ceremony()
+	if k == Kind.ANOINT:
+		return Prophet.check_anoint(in_village)
 	if running(in_village):
 		return Quips.ceremony_busy()
 	var cost := Balance.FEAST_BELIEF if k == Kind.FEAST else Balance.BLOOD_NIGHT_BELIEF
@@ -132,6 +143,10 @@ static func hold(k: Kind, in_village: Settlement) -> Ceremony:
 		Events.say(reason)
 		Sound.play(&"no_belief")
 		return null
+	if k == Kind.ANOINT:
+		in_village.spend_belief(Balance.PROPHET_COST)
+		Prophet.anoint(Prophet.candidate(in_village), false)
+		return null  # Done at once: nothing to process.
 	var c := Ceremony.new()
 	c.kind = k
 	c.village = in_village

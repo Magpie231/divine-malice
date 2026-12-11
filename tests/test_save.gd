@@ -42,6 +42,11 @@ func _summary(data: Dictionary) -> Dictionary:
 			if p.undead:
 				undead += 1
 			jobs[p.job] = jobs.get(p.job, 0) + 1
+		var prophets: Array = []
+		for p: Dictionary in village.people:
+			if p.get("prophet", 0) > 0:
+				prophets.append("%s %d" % [p.name, p.prophet])
+		out["prophets %d" % k] = prophets
 		var types := {}
 		for b: Dictionary in village.buildings:
 			types[b.type] = types.get(b.type, 0) + 1
@@ -64,6 +69,9 @@ func test_round_trip_rebuilds_the_same_world() -> void:
 	var curse_script: GDScript = load("res://scripts/miracles/curse.gd")
 	curse_script.lay(0, home.houses()[1], 200.0)
 	curse_script.lay(1, home.villagers[5], 100.0)
+	var prophet_script: GDScript = load("res://scripts/sim/prophet.gd")
+	check(prophet_script.anoint(home.villagers[6], false) != null, "a prophet is anointed")
+	check(prophet_script.anoint(main.rival.villagers[0], true) != null, "and the good god's")
 	await physics_frames(5)
 
 	var before: Dictionary = SaveGameScript.capture(main)

@@ -139,6 +139,16 @@ Magpie's list: curses; designed by Claude. Curses are slow, small and personal w
 - **Ill Luck (20):** the four people nearest the hand (within 6 m), for four minutes. They work and walk at seven tenths of their pace, and every 10 to 22 seconds something goes wrong: they fall in a puff of dust (0.15 fear, and a fright to those within 10 m: "Ama walked into a post. The post is fine."), or, one time in eight, fatally ("mishap"). The undead, shades and anyone in the hand can't be cursed.
 - **Madness (35):** the one nearest the hand (within 6 m), for 75 seconds. They tremble, lose all hope and run about at random, a new way every couple of seconds, shrieking now and then and frightening everyone within 9 m. Every 8 seconds they may (two times in five) fall on the nearest neighbour within 5 m, who dies half the time ("madness") and otherwise runs; either way everyone around is badly frightened. When it lifts they drop dead (half the time) or come to themselves, 0.3 deeper in despair. Its purpose: terror among a good village from inside it, or a cruel show for your own.
 
+### Prophets
+Magpie's list: prophets; designed by Claude. A prophet is one of the god's people raised up to speak for it.
+- **Anointing:** the ceremony menu (C) holds **Anoint a Prophet (40 belief)**. The god chooses the adult who fears it most (worshippers count 0.2 more), never a child, soldier, celebrant, the broken, the undead or a shade. They leave their work, a red light and motes rise round them, and they take up the regalia: a thorned staff topped with a red eye and a dark mantle. One prophet at a time.
+- **Preaching:** a prophet walks from pulpit to pulpit by turns, at home (the temple forecourt, the store, a doorstep) and abroad (by the store of a good village the god's influence reaches), and preaches at each for 25 seconds. A red ring ripples out from them to the edge of earshot (14 m), with a rant in made-up words over a crowd's murmur.
+  - **At home:** everyone in earshot fears a little more (to at most 60%, so they work and pray harder but aren't pushed into terror) and hopes less. Every 8 seconds an idle adult in earshot is sent to pray at the temple, if it has room.
+  - **Abroad:** every 2 seconds the good village's people in earshot are frightened (building awe, as any terror does) and their hope drains. The prophet is the god's way of breaking hope without lifting a finger, and the good god's soldiers and blessings can't stop words.
+- **The good god's answer:** while you have a prophet, the good god raises one of its own (40 of its belief), its most hopeful adult, in a gold sun disc and white mantle. They preach hope and calm at home and by your store (where your despairing will listen, and the missionaries' defection rules do the rest). It checks every 30 seconds, and after losing a prophet waits three minutes before raising another.
+- **Death:** a prophet killed is a calling ended. Yours dying frightens everyone within 25 m. The good god's, killed where your influence reaches, crushes its village's hope (0.25 each): kill their prophet on your own ground. Killed out of reach, they're called a martyr and nothing comes of it. A prophet who is stolen, converted or raised from the dead stops being one.
+- Prophets are saved, and the HUD names both.
+
 ### Weather and the elements
 Weather is a major system. It is always there, the player shapes it directly, and it combines with miracles. Step 8 built the first version; the items marked *later* are still to come.
 
@@ -321,7 +331,7 @@ Weather is a major system. It is always there, the player shapes it directly, an
 
 **Miracles**
 - V opens the curse menu (see Curses): 1, 2 and 3 take up Barrenness, Ill Luck and Madness in the hand, to be laid with a left click; V, Esc or a right click put the menu away.
-- C opens the ceremony menu (see Ceremonies): 1 and 2 hold the Feast of Fear and the Blood Night; C, Esc or a right click put it away. Each line says what it costs and does, and why it can't be held now.
+- C opens the ceremony menu (see Ceremonies): 1 and 2 hold the Feast of Fear and the Blood Night, 3 anoints a prophet (see Prophets); C, Esc or a right click put it away. Each line says what it costs and does, and why it can't be held now.
 - The miracle bar sits at the bottom centre. 1 to 9, 0 and ` (the key left of 1) take up Fireball, Lightning, Rain, Storm, Wind, Heatwave, Pestilence, Raise the Dead, Hellfire, Open the Graves and Bloodlust, then [ and ] Fog and Cold Snap, \ the Soul Host, ; the Earthquake and ' the Volcano; the bar shows each key, and shrinks its text to fit a narrow window; pressing the same key again puts it away, as do right-click and Esc. While a miracle is in hand the hand glows its colour and the influence edge is shown.
 - Fireball: left-click to make one in the hand, then throw it (or let go to drop it).
 - Lightning: left-click to strike under the hand; hold to keep striking.
@@ -380,6 +390,7 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - [x] **32. Rituals and ceremonies.** A full ring charges up at the altar (a sigil, embers, a chant) and makes its great miracle cheaper; the ceremony menu holds a Feast of Fear (the village feasts round the altar and the god takes one; despair lifts) or a Blood Night (the ring dies under a red moon; until dawn every death feeds the god and every soul comes home).
 - [x] **33. Hope against despair.** Villagers hope: the good god's blessings, cures, prayers and missionaries raise it, terror and grief crush it. It slows despair, blunts awe, holds off conversion until broken, and makes the evil god's people doubt and listen to missionaries. The land round a village warms gold with hope and greys with despair; the shrine glows with it; the hopeful glimmer and the despairing hang their heads.
 - [x] **34. Curses.** A curse menu (V) holds Barrenness (houses bear no children, fields fail), Ill Luck (slow, clumsy, sometimes fatally) and Madness (one person raves, frightens and kills, then dies or recovers), laid with the hand inside your influence; each has a floating mark, a cast effect and its own sound, and is saved.
+- [x] **35. Prophets.** Anoint a Prophet (ceremony menu): your most frightened follower takes up a staff and mantle and preaches fear at home (sending the idle to pray) and among the good village (awe, hope drained). The good god answers with a prophet of hope. Each has regalia, a preaching ring and a voice; a prophet's death frightens their side, or breaks their village's hope; saved.
 
 **Known gaps**
 - Buildings break and burn away as a whole: there are no separate walls and roofs to fall in, and nothing inside a house to see through a hole but darkness.

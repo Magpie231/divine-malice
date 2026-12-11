@@ -10,7 +10,8 @@ Right mouse: select a follower · drag a box to select many (Shift adds)
   Right-click the temple for worshippers (belief), an altar for celebrants, the barracks for soldiers
   Ctrl+F1 … F8: remember the selection as a group · F1 … F8: select it again (twice: fly there)
 B: build menu (then 1, 2 … to choose, R to rotate, left click to plan it)
-C: ceremonies (then 1, 2 … to hold one): the Feast of Fear, the Blood Night
+C: ceremonies (then 1, 2 … to hold one): the Feast of Fear, the Blood Night,
+  Anoint a Prophet (your most frightened follower preaches fear at home and among rivals)
 V: curses (then 1, 2, 3 to take one up, left click to lay it): Barrenness, Ill Luck, Madness
 1 to 9, 0, `, [, ], \\, ; and ': miracles; left click to cast (right click or Esc puts it away)
   Great miracles (Hellfire, Open the Graves, Bloodlust) also need 6 celebrants
@@ -128,6 +129,9 @@ func _process(delta: float) -> void:
 		var hope := settlement.average_hope()
 		if hope >= 0.05:
 			text += "     Hope %d%%" % roundi(hope * 100.0)
+		var my_prophet := Prophet.of_village(settlement)
+		if my_prophet:
+			text += "     Prophet: %s" % my_prophet.villager.villager_name
 		if settlement.blood_night:
 			text += "     Blood Night"
 		elif settlement.feast_time > 0.0:
@@ -151,6 +155,9 @@ func _process(delta: float) -> void:
 				text += "\n%s: %d people, devotion %d%%, awe of you %d%%, hope %d%%%s" % [
 					rival.village_name, rival.living_count(), roundi(rival.devotion * 100.0), roundi(rival.awe * 100.0),
 					roundi(rival.average_hope() * 100.0), " (broken)" if rival.hope_broken() else ""]
+				var their_prophet := Prophet.of_village(rival)
+				if their_prophet:
+					text += ", prophet %s" % their_prophet.villager.villager_name
 				var rival_sick: int = rival.sick_count()
 				if rival_sick > 0:
 					text += ", %d sick" % rival_sick

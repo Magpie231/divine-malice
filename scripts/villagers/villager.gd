@@ -32,6 +32,8 @@ const STEER_ANGLES := [0.0, 35.0, -35.0, 70.0, -70.0, 105.0, -105.0]
 var settlement: Settlement
 ## Sent by a good god to talk the evil god's people round.
 var missionary := false
+## Raised up as a prophet (see Prophet): they preach instead of working.
+var prophet := false
 var terrain: Terrain
 var job := Jobs.Job.NONE
 var state := State.IDLE
@@ -269,7 +271,7 @@ func wants_sleep() -> bool:
 	var sky := DayNight.current
 	if sky == null or not sky.is_night(_sleep_offset):
 		return false
-	if not is_alive() or undead or missionary or burning or is_held or _bedridden() or is_frenzied():
+	if not is_alive() or undead or is_preacher() or burning or is_held or _bedridden() or is_frenzied():
 		return false
 	return job != Jobs.Job.SOLDIER
 
@@ -338,7 +340,7 @@ func _rouse() -> void:
 ## Whether they can be called home to make a child: a healthy, living adult
 ## at home or at work, not busy with anything that can't wait.
 func can_tryst() -> bool:
-	if not is_alive() or is_child or undead or is_held or missionary or broken or is_elder():
+	if not is_alive() or is_child or undead or is_held or is_preacher() or broken or is_elder():
 		return false
 	if health == Health.SICK or burning or carrying != "":
 		return false
@@ -501,6 +503,17 @@ func order_move(point: Vector3) -> void:
 		state = State.MOVING
 
 
+## Their look (for things worn over it, like a prophet's regalia).
+func model() -> VillagerModel:
+	return _model
+
+
+## Out preaching for a god (a missionary or a prophet): they keep going
+## through the night, the rain and other people's troubles.
+func is_preacher() -> bool:
+	return missionary or prophet
+
+
 func set_selected(on: bool) -> void:
 	selected = on and is_alive()
 	if _model:
@@ -524,6 +537,8 @@ func describe() -> String:
 		text += ", asleep" if indoors or _sleeping_rough else ", off to bed"
 	if missionary:
 		text += ", a missionary"
+	if prophet:
+		text += ", a prophet"
 	if settlement and settlement.good:
 		text += ", of %s" % settlement.village_name
 	if carrying != "":
@@ -817,7 +832,7 @@ func is_bedridden() -> bool:
 ## Visibly sick, with a pest house mat or a home to be sick in (the good
 ## god's missionary keeps going).
 func _bedridden() -> bool:
-	if health != Health.SICK or not is_alive() or undead or missionary:
+	if health != Health.SICK or not is_alive() or undead or is_preacher():
 		return false
 	return has_home() or _sickbed_valid() or (settlement != null and settlement.pest_house_with_bed(global_position) != null)
 
@@ -848,7 +863,7 @@ func is_quarantined() -> bool:
 ## enough, to send someone idle home.
 func _caught_in_rain() -> bool:
 	# The good god's missionary and anyone's soldiers stay at their posts.
-	if undead or missionary or job == Jobs.Job.SOLDIER or not has_home():
+	if undead or is_preacher() or job == Jobs.Job.SOLDIER or not has_home():
 		return false
 	if Weather.current and Weather.current.is_freezing():
 		return true  # Too cold to stand about: home, to huddle by the door.
@@ -1280,7 +1295,7 @@ func _tick_burying(delta: float) -> void:
 ## Sends an idle follower to mend [param building]. Returns whether they
 ## went.
 func repair(building: Node3D) -> bool:
-	if not is_alive() or burning or is_child or broken or missionary or state != State.IDLE:
+	if not is_alive() or burning or is_child or broken or is_preacher() or state != State.IDLE:
 		return false
 	var structure := Structure.of(building)
 	if structure == null or not structure.needs_repair():
@@ -1342,7 +1357,7 @@ func _stop_repairing() -> void:
 ## Goes to kneel by [param body], a housemate who has just died. Returns
 ## whether they went.
 func mourn(body: Villager) -> bool:
-	if not is_alive() or undead or burning or broken or missionary or is_held or indoors:
+	if not is_alive() or undead or burning or broken or is_preacher() or is_held or indoors:
 		return false
 	if state not in [State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.FETCHING]:
 		return false
@@ -1402,7 +1417,7 @@ func _tick_mourning(delta: float) -> void:
 ## Joins a riot against [param target], one of the god's buildings. Returns
 ## whether they went.
 func join_riot(target: Node3D) -> bool:
-	if not is_alive() or undead or is_child or broken or missionary or is_held or indoors or burning:
+	if not is_alive() or undead or is_child or broken or is_preacher() or is_held or indoors or burning:
 		return false
 	if state not in [State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.FETCHING, State.MOVING]:
 		return false
@@ -1460,7 +1475,7 @@ func _stop_rioting() -> void:
 ## A broken villager walks to [param altar] to lie down on it of their own
 ## accord. Returns whether they went.
 func volunteer(altar: Altar) -> bool:
-	if not is_alive() or undead or is_child or not broken or is_held or indoors or burning or missionary:
+	if not is_alive() or undead or is_child or not broken or is_held or indoors or burning or is_preacher():
 		return false
 	if state != State.IDLE or carrying != "":
 		return false
@@ -1517,7 +1532,7 @@ func climb_onto(altar: Altar) -> bool:
 
 ## Whether they would answer a ceremony's call now.
 func can_attend() -> bool:
-	if not is_alive() or undead or spectral or is_child or missionary or is_held or indoors or burning:
+	if not is_alive() or undead or spectral or is_child or is_preacher() or is_held or indoors or burning:
 		return false
 	if is_bedridden() or is_quarantined():
 		return false

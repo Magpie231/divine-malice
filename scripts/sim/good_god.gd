@@ -22,6 +22,10 @@ var _idle_timer := 0.0
 var _plan_timer := Balance.GOOD_PLAN_INTERVAL
 var _out_of_cures := false  # Said once, until it can pay again.
 var _raid_timer := Balance.GOOD_RAID_FIRST
+var _prophet_timer := Balance.GOOD_PROPHET_CHECK
+## Seconds before it will raise another prophet after losing one.
+var _prophet_cooldown := 0.0
+var _had_prophet := false
 ## Raiding parties sent so far: each is one stronger than the last.
 var raids_sent := 0
 ## The highest threat level announced so far (see threat_level).
@@ -94,6 +98,11 @@ func step(dt: float) -> void:
 		plan_pest_house()
 		scatter_from_raiders()
 		recall_soldiers()
+	_prophet_cooldown = maxf(_prophet_cooldown - dt, 0.0)
+	_prophet_timer -= dt
+	if _prophet_timer <= 0.0:
+		_prophet_timer = Balance.GOOD_PROPHET_CHECK
+		raise_prophet()
 	if missionary:
 		_tend_mission(dt)
 	else:
@@ -101,6 +110,33 @@ func step(dt: float) -> void:
 		if _mission_timer <= 0.0:
 			_mission_timer = Balance.MISSIONARY_INTERVAL
 			send_missionary()
+
+
+## Answers the player's prophet with one of its own: once the player has
+## a prophet, the good god anoints its most hopeful villager (for
+## GOOD_PROPHET_COST belief), unless it has one already or lost one less
+## than GOOD_PROPHET_COOLDOWN seconds ago. Returns the new prophet, if any.
+func raise_prophet() -> Prophet:
+	var mine := Prophet.of_village(settlement)
+	if mine:
+		_had_prophet = true
+		return null
+	if _had_prophet:
+		_had_prophet = false
+		_prophet_cooldown = Balance.GOOD_PROPHET_COOLDOWN
+	if _prophet_cooldown > 0.0:
+		return null
+	var player := Settlement.player
+	if player == null or not is_instance_valid(player) or Prophet.of_village(player) == null:
+		return null
+	if settlement.belief < Balance.GOOD_PROPHET_COST:
+		return null
+	var chosen := Prophet.candidate(settlement)
+	if chosen == null:
+		return null
+	settlement.spend_belief(Balance.GOOD_PROPHET_COST)
+	_had_prophet = true
+	return Prophet.anoint(chosen, true)
 
 
 ## Cures the village's sick and those still incubating, as far as its
@@ -221,7 +257,7 @@ func train_defender() -> Villager:
 		return null
 	var chosen: Villager = null
 	for villager in settlement.villagers:
-		if villager.is_child or villager.undead or villager.is_held or villager.broken or villager.missionary or villager.female or villager.is_elder():
+		if villager.is_child or villager.undead or villager.is_held or villager.broken or villager.is_preacher() or villager.female or villager.is_elder():
 			continue
 		if villager.job in [Jobs.Job.WORSHIPPER, Jobs.Job.SOLDIER] or not villager.is_on_foot() or villager.fear > 0.5:
 			continue
@@ -274,7 +310,7 @@ func put_idle_to_work() -> int:
 	for villager in settlement.villagers:
 		if villager.job != Jobs.Job.NONE or villager.is_child or villager.undead or not villager.is_alive():
 			continue
-		if villager.missionary or villager.broken or villager.is_held or not villager.is_on_foot():
+		if villager.is_preacher() or villager.broken or villager.is_held or not villager.is_on_foot():
 			continue
 		var trade := Jobs.Job.FISHER
 		var center := Vector3.INF
@@ -333,7 +369,7 @@ static func _spareness(villager: Villager) -> int:
 func _hand_over(trade: Jobs.Job, center: Vector3) -> Villager:
 	var best: Villager = null
 	for villager in settlement.villagers:
-		if not villager.is_woman() or villager.undead or villager.missionary or villager.is_held or not villager.is_alive():
+		if not villager.is_woman() or villager.undead or villager.is_preacher() or villager.is_held or not villager.is_alive():
 			continue
 		if villager.job in [Jobs.Job.WORSHIPPER, Jobs.Job.FARMER, Jobs.Job.FISHER]:
 			continue
@@ -564,7 +600,7 @@ func _draft_builder(site: ConstructionSite) -> void:
 	if settlement.builder_count() > 0:
 		return
 	for v in settlement.villagers:
-		if v.is_alive() and not v.is_child and not v.missionary and v.health != Villager.Health.SICK and v.job in [Jobs.Job.NONE, Jobs.Job.WORSHIPPER]:
+		if v.is_alive() and not v.is_child and not v.is_preacher() and v.health != Villager.Health.SICK and v.job in [Jobs.Job.NONE, Jobs.Job.WORSHIPPER]:
 			v.set_job(Jobs.Job.BUILDER, site.global_position, site)
 			return
 
@@ -608,7 +644,7 @@ func send_missionary() -> Villager:
 		return null
 	var chosen: Villager = null
 	for villager in settlement.villagers:
-		if villager.is_child or villager.undead or villager.is_held or villager.broken:
+		if villager.is_child or villager.undead or villager.is_held or villager.broken or villager.prophet:
 			continue
 		if villager.job in [Jobs.Job.WORSHIPPER, Jobs.Job.SOLDIER] or villager.is_offered() or villager.fear > 0.5:
 			continue
