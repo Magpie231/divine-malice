@@ -21,6 +21,8 @@ var growth := 1.0
 ## Seconds since it burned (snags fall in the end).
 var snag_age := 0.0
 var work_slots := WorkSlots.new(Balance.TREE_WORKERS)
+## Wearing its dry-season crown (a broadleaf in the dry and hungry months).
+var dry := false
 
 static var _trunk_mesh: CylinderMesh
 static var _pine_meshes: Array[CylinderMesh] = []
@@ -30,6 +32,9 @@ static var _pine_material: StandardMaterial3D
 static var _broadleaf_material: StandardMaterial3D
 static var _char_material: StandardMaterial3D
 static var _wither_material: StandardMaterial3D
+## The artist's dry crowns (WI-74), by mesh name; looked for once.
+static var _dry_crowns: Dictionary = {}
+static var _dry_looked := false
 
 var _visual: Node3D
 var _collision: CollisionShape3D
@@ -57,6 +62,8 @@ func _ready() -> void:
 	add_child(_collision)
 	throw_multiplier = 0.8
 	_apply_scale()
+	if Seasons.bare_trees():
+		set_dry(true)
 
 
 ## Grows (or shrinks) it to [param value] of a full tree. At full size it
@@ -155,6 +162,36 @@ func burn_duration() -> float:
 
 func fire_extent() -> Vector3:
 	return Vector3(4.2, 7.0, 4.2) * size * maxf(growth, 0.3)
+
+
+## Puts on (or takes off) the broadleaf's thinner, browner dry-season
+## crown, if the artist made one; a burnt tree has no crown to change.
+func set_dry(on: bool) -> void:
+	if kind != Kind.BROADLEAF or charred or on == dry or _visual == null:
+		return
+	var crowns := _dry_crown_meshes()
+	if crowns.is_empty():
+		return
+	dry = on
+	for node in _visual.find_children("*", "MeshInstance3D", true, false):
+		var leaves := node as MeshInstance3D
+		if on and crowns.has(leaves.name):
+			leaves.set_meta("green", leaves.mesh)
+			leaves.mesh = crowns[leaves.name]
+		elif not on and leaves.has_meta("green"):
+			leaves.mesh = leaves.get_meta("green")
+
+
+static func _dry_crown_meshes() -> Dictionary:
+	if not _dry_looked:
+		_dry_looked = true
+		var model := Assets.instance_or_null(Assets.TREE_BROADLEAF_DRY)
+		if model:
+			for node in model.find_children("*", "MeshInstance3D", true, false):
+				if String(node.name).to_lower().begins_with("leaves"):
+					_dry_crowns[node.name] = (node as MeshInstance3D).mesh
+			model.free()
+	return _dry_crowns
 
 
 ## Withered by corruption: its leaves drop and it stands dead,

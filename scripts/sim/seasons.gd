@@ -94,6 +94,7 @@ func describe() -> String:
 func set_season(s: Season) -> void:
 	time = (year() - 1) * Balance.SEASON_LENGTH * 4.0 + int(s) * Balance.SEASON_LENGTH
 	_season = s
+	_dress_trees()
 
 
 # --- What the season does ------------------------------------------------
@@ -123,9 +124,12 @@ static func famine() -> float:
 
 
 ## The land's tint now: the season's, eased in from the last one's over
-## the first part of the season.
+## the first part of the season. The game's first season has no last one:
+## a new island starts green, not in the hungry months' straw.
 func tint() -> Vector4:
 	var s := season()
+	if time < Balance.SEASON_LENGTH:
+		return TINTS[s]
 	var before: Vector4 = TINTS[(int(s) + 3) % 4]
 	var t := smoothstep(0.0, Balance.SEASON_BLEND, progress())
 	return before.lerp(TINTS[s], t)
@@ -162,7 +166,23 @@ func turn(s: Season) -> void:
 		weather.new_spell()
 		if s == Season.HUNGRY and _rng.randf() < Balance.HUNGRY_COLD_CHANCE:
 			weather.cold_snap(Balance.COLD_TIME * Balance.HUNGRY_COLD_SHARE)
+	_dress_trees()
 	_paint()
+
+
+## Whether the broadleaves stand thin and brown (the dry and hungry months).
+static func bare_trees() -> bool:
+	return current != null and current.season() in [Season.DRY, Season.HUNGRY]
+
+
+## Puts every tree in its crown for the season.
+func _dress_trees() -> void:
+	if not is_inside_tree():
+		return
+	var bare := bare_trees()
+	for node in get_tree().get_nodes_in_group("trees"):
+		if node is TreeProp:
+			(node as TreeProp).set_dry(bare)
 
 
 ## Rats and damp take a share of [param village]'s food beyond what its
@@ -202,4 +222,5 @@ func capture() -> Dictionary:
 func restore(data: Dictionary) -> void:
 	time = float(data.get("time", 0.0))
 	_season = season()
+	_dress_trees()
 	_paint()

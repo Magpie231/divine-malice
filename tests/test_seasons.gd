@@ -149,3 +149,45 @@ func test_the_good_give_thanks_and_the_land_and_crops_change_colour() -> void:
 	seasons.time = 0.0
 	seasons.restore(saved)
 	check(seasons.season() == Seasons.Season.HUNGRY, "and the year is saved")
+
+
+func test_broadleaves_thin_in_the_lean_months() -> void:
+	var w := _world()
+	var seasons: Seasons = w.seasons
+	var tree_node := TreeProp.new()
+	tree_node.kind = TreeProp.Kind.BROADLEAF
+	add(tree_node)
+	var pine := TreeProp.new()
+	add(pine)
+	await tree.process_frame
+	var crowns := TreeProp._dry_crown_meshes()
+	if crowns.is_empty():
+		check(not tree_node.dry, "without the artist's dry crown nothing changes")
+		return
+	check(not tree_node.dry, "green in the rains")
+	seasons.set_season(Seasons.Season.DRY)
+	check(Seasons.bare_trees() and tree_node.dry, "thin and brown in the dry")
+	var leaves := tree_node.find_children("leaves*", "MeshInstance3D", true, false)
+	check(not leaves.is_empty() and (leaves[0] as MeshInstance3D).mesh == crowns[leaves[0].name], "wearing the dry crown")
+	check(not pine.dry, "the pines stay as they are")
+	seasons.set_season(Seasons.Season.RAINS)
+	check(not tree_node.dry and (leaves[0] as MeshInstance3D).mesh != crowns[leaves[0].name], "green again when the rains come")
+	seasons.set_season(Seasons.Season.HUNGRY)
+	tree_node.burn_out()
+	seasons.set_season(Seasons.Season.RAINS)
+	check(tree_node.charred and tree_node.dry, "a burnt snag keeps what it had")
+	var sapling := TreeProp.new()
+	sapling.kind = TreeProp.Kind.BROADLEAF
+	seasons.set_season(Seasons.Season.DRY)
+	add(sapling)
+	check(sapling.dry, "a tree that comes up in the dry comes up dry")
+
+
+func test_a_new_island_starts_green() -> void:
+	var w := _world()
+	var seasons: Seasons = w.seasons
+	await tree.process_frame
+	seasons.step(1.0)
+	check(seasons.tint().w == 0.0, "the first rains are green from the start, not eased in from hungry months that never were")
+	seasons.step(Balance.SEASON_LENGTH * 4.0)
+	check(seasons.season() == Seasons.Season.RAINS and seasons.tint().w > 0.4, "the next year's rains ease in from the hungry months (%.2f)" % seasons.tint().w)

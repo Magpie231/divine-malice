@@ -55,6 +55,8 @@ const TEXT_COLOR := Color(0.96, 0.92, 0.86)
 
 var _help: Label
 var _help_panel: PanelContainer
+## The small note standing in for the help while it is hidden.
+var _help_hint: PanelContainer
 var _resources: Label
 var _resources_panel: PanelContainer
 var _sky: Label
@@ -169,6 +171,15 @@ func _ready() -> void:
 	verdict_panel.add_child(_verdict_text)
 	add_child(_verdict)
 
+	# The help starts folded away behind a small note, so the island shows;
+	# when it is open it sits over the feed.
+	_help_hint = _panel("HelpHint")
+	_help_hint.position = _help_panel.position
+	_help_hint.add_child(_label("H: the controls", 13))
+	_help_panel.move_to_front()
+	_verdict.move_to_front()
+	show_help(false)
+
 	# The interface keeps working while the game is paused.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Events.message.connect(_on_message)
@@ -255,13 +266,20 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_help"):
-		_help_panel.visible = not _help_panel.visible
+		show_help(not _help_panel.visible)
+
+
+## Opens or folds away the help.
+func show_help(open: bool) -> void:
+	_help_panel.visible = open
+	_help_hint.visible = not open and not _verdict.visible
 
 
 func _input(event: InputEvent) -> void:
 	# Esc on the verdict dismisses it before anything else hears the key.
 	if _verdict.visible and event.is_action_pressed("clear_selection"):
 		_verdict.visible = false
+		show_help(false)
 		get_viewport().set_input_as_handled()
 
 
@@ -278,7 +296,7 @@ func _on_game_ended(won: bool) -> void:
 	_verdict_text.text = "%s\n\n%s\n\nEnter: start again     Esc: keep playing" % [
 		title, game.summary()]
 	_verdict.visible = true
-	_help_panel.visible = false
+	show_help(false)
 
 
 func _clock_text() -> String:

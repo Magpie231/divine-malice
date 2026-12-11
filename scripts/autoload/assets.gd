@@ -26,6 +26,9 @@ const THOUGHT_BUBBLE := "res://assets/ui/thought_bubble.png"
 const THOUGHT_TAIL := "res://assets/ui/thought_puff.png"
 const TREE_PINE := "res://assets/models/props/tree_pine.glb"
 const TREE_BROADLEAF := "res://assets/models/props/tree_broadleaf.glb"
+## The broadleaf in the dry and hungry months (WI-74): its `leaves…` crowns
+## stand in for the green ones.
+const TREE_BROADLEAF_DRY := "res://assets/models/props/tree_broadleaf_dry.glb"
 const BOULDER := "res://assets/models/props/boulder_%d.glb"
 const VILLAGER := "res://assets/models/villagers/villager.glb"
 const STOREHOUSE := "res://assets/models/buildings/storehouse.glb"
@@ -135,6 +138,10 @@ const CLOUD := "res://assets/models/weather/cloud.glb"
 ## albedo, normal or roughness. Used together, or not at all.
 const TERRAIN_TEXTURE := "res://assets/textures/terrain/%s_%s.png"
 const TERRAIN_LAYERS: Array[String] = ["sea_bed", "sand", "soil", "grass", "lush_grass", "rock"]
+## The dry season's grass (WI-74), an optional seventh layer the seasons
+## blend over the grass.
+const TERRAIN_DRY := "dry_grass"
+const TERRAIN_MAPS: Array[String] = ["albedo", "normal", "roughness", "ao"]
 ## The moon's face (WI-34), drawn by the sky shader.
 const MOON_TEXTURE := "res://assets/textures/sky/moon.png"
 ## The environment pass (roadmap 60, WI-71).

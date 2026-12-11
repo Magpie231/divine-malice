@@ -82,7 +82,7 @@ func _ready() -> void:
 		button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 		button.expand_icon = true
-		button.custom_minimum_size = Vector2(112, THUMB.y + 40)
+		button.custom_minimum_size = Vector2(136, THUMB.y + 40)  # Wide enough for "0  Woodcutter's camp"
 		button.clip_text = true
 		button.add_theme_font_size_override("font_size", 12)
 		button.add_theme_constant_override("icon_max_width", int(THUMB.x))

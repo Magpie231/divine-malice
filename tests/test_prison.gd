@@ -125,6 +125,9 @@ func test_a_jailer_puts_the_prisoners_to_work_and_keeps_them_in() -> void:
 	check(not jail.has_jailer(), "the jailer goes")
 	var t := 0.0
 	while jail.count() > 0 and t < 6000.0:
+		# Their hope held up, so a slow escape can't end in them being turned.
+		a.hope = 1.0
+		b.hope = 1.0
 		jail.step(1.0)
 		t += 1.0
 	check(jail.count() == 0, "and in time they slip out of the gate")

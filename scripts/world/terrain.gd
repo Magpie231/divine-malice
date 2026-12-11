@@ -969,8 +969,12 @@ func variation_at(x: float, z: float) -> float:
 ## ambient-occlusion maps are optional, used only when every layer has one.
 func _textured_material() -> ShaderMaterial:
 	var arrays := {}
+	# The dry grass set (WI-74) joins as a seventh layer when it is all there.
+	var extra: Array[String] = []
+	if Assets.TERRAIN_MAPS.all(func(m: String) -> bool: return ResourceLoader.exists(Assets.TERRAIN_TEXTURE % [Assets.TERRAIN_DRY, m])):
+		extra.append(Assets.TERRAIN_DRY)
 	for map: String in ["albedo", "normal", "roughness"]:
-		var array := _layer_array(map)
+		var array := _layer_array(map, extra)
 		if array == null:
 			return null
 		arrays[map] = array
@@ -980,19 +984,20 @@ func _textured_material() -> ShaderMaterial:
 	material.set_shader_parameter("albedo_layers", arrays.albedo)
 	material.set_shader_parameter("normal_layers", arrays.normal)
 	material.set_shader_parameter("roughness_layers", arrays.roughness)
-	var ao := _layer_array("ao")
+	var ao := _layer_array("ao", extra)
 	if ao:
 		material.set_shader_parameter("ao_layers", ao)
 		material.set_shader_parameter("has_ao", true)
 	material.set_shader_parameter("variation", variation)
+	material.set_shader_parameter("has_dry", not extra.is_empty())
 	return material
 
 
 ## One map of every ground layer as a texture array, or null if any layer
-## lacks it or can't be read.
-func _layer_array(map: String) -> Texture2DArray:
+## lacks it or can't be read. [param extra] layers follow the six.
+func _layer_array(map: String, extra: Array[String] = []) -> Texture2DArray:
 	var images: Array[Image] = []
-	for layer: String in Assets.TERRAIN_LAYERS:
+	for layer: String in Assets.TERRAIN_LAYERS + extra:
 		var path := Assets.TERRAIN_TEXTURE % [layer, map]
 		if not ResourceLoader.exists(path):
 			return null

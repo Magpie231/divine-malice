@@ -57,6 +57,8 @@ class Slot:
 	var flourish := 0.0
 	var _icon: Texture2D
 	var _sheet: Texture2D
+	## The painted rim (WI-70 `badge.png`), or null to draw one.
+	var _rim: Texture2D
 
 	func _init(k: MiracleDefs.Kind, i: int) -> void:
 		kind = k
@@ -64,6 +66,7 @@ class Slot:
 		great = MiracleDefs.souls(k) > 0
 		_icon = MiracleIcons.icon(k)
 		_sheet = MiracleIcons.sheet(k)
+		_rim = UiTheme.art("badge.png")
 		clock = i * 0.37  # So the badges don't pulse in step.
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		focus_mode = Control.FOCUS_NONE
@@ -91,11 +94,17 @@ class Slot:
 		var color := MiracleDefs.color(kind)
 		if selected:
 			draw_circle(c, r + 3.0 * unit, Color(color, 0.35))
-		draw_circle(c, r, Color(0.07, 0.05, 0.06, 0.88))
 		var edge := color if selected else (Color(color, 0.75) if affordable else Color(0.35, 0.33, 0.33, 0.8))
-		draw_arc(c, r, 0.0, TAU, 40, edge, (3.0 if selected else 1.6) * unit, true)
+		if _rim:
+			# The painted rim, with the miracle's colour as a thin line inside it.
+			var shade := Color.WHITE if affordable or selected else Color(0.62, 0.6, 0.6)
+			draw_texture_rect(_rim, Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0), false, shade)
+			draw_arc(c, r * 0.86, 0.0, TAU, 40, edge, (2.4 if selected else 1.3) * unit, true)
+		else:
+			draw_circle(c, r, Color(0.07, 0.05, 0.06, 0.88))
+			draw_arc(c, r, 0.0, TAU, 40, edge, (3.0 if selected else 1.6) * unit, true)
 		if great:
-			draw_arc(c, r - 3.5 * unit, 0.0, TAU, 40, Color(Effects.SACRIFICE_COLOR, 0.55 if affordable else 0.25), 1.0 * unit, true)
+			draw_arc(c, r * 0.78 if _rim else r - 3.5 * unit, 0.0, TAU, 40, Color(Effects.SACRIFICE_COLOR, 0.55 if affordable else 0.25), 1.0 * unit, true)
 		# The glow behind the icon, breathing slowly.
 		if affordable or selected:
 			var breath := 0.5 + 0.5 * sin(clock * TAU / 2.6)

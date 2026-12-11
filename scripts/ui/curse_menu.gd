@@ -42,7 +42,7 @@ func _ready() -> void:
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.focus_mode = Control.FOCUS_NONE
 		button.icon = UiIcons.curse(k)
-		button.expand_icon = true
+		button.expand_icon = false  # icon_max_width scales it; expanding lets a long line squeeze it out
 		button.custom_minimum_size = Vector2(0, 48)
 		button.add_theme_constant_override("icon_max_width", 36)
 		var tint := UiIcons.tint("curse/%d" % k, MiracleDefs.color(kind).lightened(0.25))

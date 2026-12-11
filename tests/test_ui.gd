@@ -108,6 +108,7 @@ func test_the_miracle_badges_are_alive() -> void:
 	bar.flourish(MiracleDefs.Kind.CURSE_MADNESS)  # Not on the bar: nothing to do.
 	var path := MiracleIcons.DIR + MiracleIcons.file_name(MiracleDefs.Kind.FIREBALL).get_basename() + "_anim.png"
 	check(path.ends_with("fireball_anim.png"), "the sheets sit beside the icons (%s)" % path)
+	check(slot._rim == UiTheme.art("badge.png"), "the badge sits in the painted rim when there is one")
 
 
 func test_the_small_marks_have_placeholders() -> void:
@@ -137,3 +138,17 @@ func test_the_chronicle_shows_title_badges() -> void:
 	var text := scroll.get_parsed_text()
 	check(text.contains("Thrice-Thrown") and text.contains("plague"), "everything is written on the scroll")
 	check(text.contains("The worst of it"), "the worst first")
+
+
+func test_the_help_starts_folded_behind_a_note() -> void:
+	var hud = load("res://scripts/ui/hud.gd").new()
+	add(hud)
+	hud.set_process(false)
+	var panel: Control = hud.get_node("HelpPanel")
+	var hint: Control = hud.get_node("HelpHint")
+	check(not panel.visible and hint.visible, "the island shows at the start, with a note saying how to see the controls")
+	hud.show_help(true)
+	check(panel.visible and not hint.visible, "H opens the help")
+	check(panel.get_index() > hud._feed.get_index(), "and it sits over the feed")
+	hud.show_help(false)
+	check(not panel.visible and hint.visible, "and folds it away again")
