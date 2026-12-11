@@ -1,0 +1,59 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/effects/textures/haze.png" id="1_smoke"]
+
+[sub_resource type="Curve" id="Curve_spread"]
+max_value = 3.0
+_data = [Vector2(0, 0.36), 0.0, 0.0, 0, 0, Vector2(0.19, 0.75), 0.0, 0.0, 0, 0, Vector2(0.64, 1.7), 0.0, 0.0, 0, 0, Vector2(1, 2.74), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="Gradient" id="Gradient_cooling"]
+offsets = PackedFloat32Array(0, 0.08, 0.19, 0.44, 0.8, 1)
+colors = PackedColorArray(0.80, 0.63, 0.52, 0.14, 0.78, 0.68, 0.60, 0.46, 0.72, 0.73, 0.79, 0.51, 0.66, 0.71, 0.82, 0.38, 0.59, 0.64, 0.76, 0.17, 0.52, 0.58, 0.7, 0)
+
+[sub_resource type="StandardMaterial3D" id="Material_smoke"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("1_smoke")
+billboard_mode = 3
+
+[sub_resource type="QuadMesh" id="Mesh_smoke"]
+material = SubResource("Material_smoke")
+size = Vector2(0.82, 0.74)
+
+[sub_resource type="Curve" id="Curve_twist"]
+min_value = -60.0
+max_value = 60.0
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.33, 10), 0.0, 0.0, 0, 0, Vector2(1, 42), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[node name="ChimneySmoke" type="CPUParticles3D"]
+cast_shadow = 0
+emitting = false
+amount = 10
+lifetime = 6.1
+lifetime_randomness = 0.06
+fixed_fps = 20
+randomness = 0.28
+local_coords = false
+draw_order = 2
+mesh = SubResource("Mesh_smoke")
+emission_shape = 1
+emission_sphere_radius = 0.095
+direction = Vector3(0, 1, 0)
+spread = 9.0
+gravity = Vector3(0, 0.25, 0)
+initial_velocity_min = 0.61
+initial_velocity_max = 0.89
+damping_min = 0.08
+damping_max = 0.13
+angle_min = -180.0
+angle_max = 180.0
+angular_velocity_min = -16.0
+angular_velocity_max = 16.0
+angle_curve = SubResource("Curve_twist")
+scale_amount_min = 0.76
+scale_amount_max = 1.05
+scale_amount_curve = SubResource("Curve_spread")
+color_ramp = SubResource("Gradient_cooling")

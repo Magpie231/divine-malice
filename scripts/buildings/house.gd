@@ -50,6 +50,8 @@ func _ready() -> void:
 	_visual = make_visual()
 	_visual_rest = _visual.transform
 	add_child(_visual)
+	for glow in _visual.find_children("window_glow*", "MeshInstance3D", true, false):
+		glow.set_meta(&"fx", true)  # Keep the damage shader off the windows before the first night.
 	(func() -> void: pick_variant(_visual, global_position)).call_deferred()
 	Structure.attach(self, Balance.TOUGHNESS.house)
 
@@ -194,21 +196,22 @@ func set_lamp(level: float) -> void:
 func _make_lamp() -> void:
 	_lamp_ready = true
 	var box := _visual_box()
-	var lamp_at := Vector3(0.0, minf(1.2, box.size.y * 0.4), 0.0)
-	var marker := _visual.find_child("Lamp", true, false) as Node3D if _visual else null
-	if marker:
-		lamp_at = to_local(marker.global_position)
+	var look := _visible_look()
+	var marker := look.find_child("Lamp*", true, false) as Node3D if look else null
 	_lamp_light = OmniLight3D.new()
 	_lamp_light.set_meta(&"fx", true)
 	_lamp_light.light_color = LAMP_COLOR
 	_lamp_light.omni_range = LAMP_RANGE
 	_lamp_light.omni_attenuation = 1.4
 	_lamp_light.shadow_enabled = false
-	_lamp_light.position = lamp_at
-	add_child(_lamp_light)
+	if marker:
+		marker.add_child(_lamp_light)
+	else:
+		_lamp_light.position.y = minf(1.2, box.size.y * 0.4)
+		add_child(_lamp_light)
 	# Windows: the model's own window_glow meshes, else a glowing doorway.
-	if _visual:
-		for node in _visual.find_children("window_glow*", "MeshInstance3D", true, false):
+	if look:
+		for node in look.find_children("window_glow*", "MeshInstance3D", true, false):
 			var mi := node as MeshInstance3D
 			mi.set_meta(&"fx", true)  # Damage leaves the glass alone.
 			var source := mi.get_active_material(0) as BaseMaterial3D
@@ -222,17 +225,24 @@ func _make_lamp() -> void:
 	if _glows.is_empty():
 		_placeholder_glow(box)
 	# Smoke: from each "Smoke" marker, else the top of the roof.
-	var vents: Array[Vector3] = []
-	if _visual:
-		for node in _visual.find_children("Smoke*", "Node3D", true, false):
-			vents.append(to_local((node as Node3D).global_position))
-	if vents.is_empty():
-		vents.append(Vector3(0.0, box.end.y - 0.3, 0.0))
-	for at in vents:
+	if look:
+		for vent in look.find_children("Smoke*", "Node3D", true, false):
+			var smoke := _make_smoke()
+			vent.add_child(smoke)
+			_smoke.append(smoke)
+	if _smoke.is_empty():
 		var smoke := _make_smoke()
-		smoke.position = at
+		smoke.position.y = box.end.y - 0.3
 		add_child(smoke)
 		_smoke.append(smoke)
+
+
+func _visible_look() -> Node3D:
+	if _visual:
+		for variant in _visual.find_children("variant_*", "Node3D", true, false):
+			if (variant as Node3D).visible:
+				return variant as Node3D
+	return _visual
 
 
 ## A warm glow in the doorway, for a model with no window_glow meshes.

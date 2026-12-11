@@ -397,7 +397,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** under 1,500 triangles. A player may build a dozen.
 
 ### WI-33 · Hut redesign
-- **Status:** in progress (Magpie approved A, B and C)
+- **Status:** done (three approved roof variants, lamplight and wind-driven hearth smoke)
 - **Approved concepts:** Magpie approved A, B and C on 2026-12-11. [Day, night and reference views](docs/art/house_v2/README.md).
 - **Asked for by Magpie (2026-12-11):** the huts need a full redesign: new design, model, textures, shaders and effects. At night they must show life inside, with lamplight visible through windows and holes and smoke rising from chimneys (here, smoke holes or chimneys in the village's style). This replaces the WI-09 house.
 - **Slots:**
