@@ -1155,3 +1155,113 @@ static func hope_glow() -> Node3D:
 	motes.mesh = _quad(0.22, true)
 	motes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return motes
+
+
+## A curse laid at [param point]: dark motes of the curse's colour drawn in
+## across [param radius] metres and sinking into the ground, and the
+## curse's own sound. Frees itself.
+static func curse_mark(parent: Node, point: Vector3, kind: int, radius: float) -> Node3D:
+	Sound.play(StringName("curse_" + Curse.NAMES[kind]), point)
+	var root := Node3D.new()
+	root.set_meta(&"fx", true)
+	parent.add_child(root)
+	root.global_position = point
+	var custom := Assets.instance_or_null(Assets.FX_CURSE_MARK)
+	if custom:
+		root.add_child(custom)
+		custom.scale = Vector3.ONE * radius / 6.0
+	else:
+		var color: Color = Curse.COLORS[kind]
+		var motes := CPUParticles3D.new()
+		motes.one_shot = true
+		motes.explosiveness = 0.6
+		motes.amount = 60
+		motes.lifetime = 1.6
+		motes.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+		motes.emission_ring_axis = Vector3.UP
+		motes.emission_ring_radius = radius
+		motes.emission_ring_inner_radius = radius * 0.7
+		motes.emission_ring_height = 0.5
+		motes.position.y = 0.6
+		motes.direction = Vector3.DOWN
+		motes.spread = 10.0
+		motes.gravity = Vector3.ZERO
+		motes.initial_velocity_min = 0.2
+		motes.initial_velocity_max = 0.6
+		motes.radial_accel_min = -radius * 1.6
+		motes.radial_accel_max = -radius * 1.2
+		motes.tangential_accel_min = 2.0
+		motes.tangential_accel_max = 4.0
+		motes.scale_amount_curve = _shrink_curve()
+		motes.color_ramp = _gradient([Color(0.05, 0.03, 0.06, 0.0), color.darkened(0.3), Color(color.darkened(0.6), 0.0)])
+		motes.mesh = _quad(0.5, false)
+		motes.emitting = true
+		root.add_child(motes)
+		var light := OmniLight3D.new()
+		light.light_color = color
+		light.light_energy = 1.5
+		light.omni_range = radius * 1.4
+		light.position.y = 1.5
+		root.add_child(light)
+		var tween := root.create_tween()
+		tween.tween_property(light, "light_energy", 0.0, 1.6)
+	var timer := root.create_tween()
+	timer.tween_interval(2.2)
+	timer.tween_callback(root.queue_free)
+	return root
+
+
+static var _curse_icons := {}
+
+
+## The mark floating over the cursed: the artist's (white on clear, tinted
+## by the game) or one drawn here. Barrenness, a husk split in two; Ill
+## Luck, a cracked ring; Madness, a spiral.
+static func curse_icon(kind: int) -> Texture2D:
+	if _curse_icons.has(kind):
+		return _curse_icons[kind]
+	var painted := Assets.texture_or_null(Assets.CURSE_ICON_DIR + str(Curse.NAMES[kind]) + ".png")
+	if painted:
+		_curse_icons[kind] = painted
+		return painted
+	var size := 128
+	var image := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	image.fill(Color(1, 1, 1, 0))
+	var c := Vector2(64, 64)
+	var pen := func(p: Vector2, r: float) -> void:
+		for y: int in range(int(p.y - r) - 1, int(p.y + r) + 2):
+			for x: int in range(int(p.x - r) - 1, int(p.x + r) + 2):
+				if x < 0 or y < 0 or x >= size or y >= size:
+					continue
+				var a := clampf(r + 0.5 - Vector2(x, y).distance_to(p), 0.0, 1.0)
+				if a > image.get_pixel(x, y).a:
+					image.set_pixel(x, y, Color(1, 1, 1, a))
+	match kind:
+		Curse.Kind.BARREN:
+			# A seed husk, split and empty.
+			for k: int in 120:
+				var t := TAU * k / 120.0
+				var p := c + Vector2(cos(t) * 26.0, sin(t) * 44.0)
+				if absf(p.x - c.x) > 3.0 or absf(p.y - c.y) > 30.0:
+					pen.call(p + Vector2(signf(p.x - c.x) * 5.0, 0.0), 4.5)
+			for k: int in 30:
+				pen.call(c + Vector2(-30.0 + k * 2.0, 30.0 - k * 2.0), 3.5)
+		Curse.Kind.ILL_LUCK:
+			# A ring with a crack through it.
+			for k: int in 140:
+				var t := TAU * k / 140.0
+				if absf(wrapf(t - 1.0, -PI, PI)) > 0.25:
+					pen.call(c + Vector2(cos(t), sin(t)) * 42.0, 5.0)
+			var crack := [Vector2(78, 40), Vector2(68, 56), Vector2(80, 66), Vector2(62, 84), Vector2(70, 96)]
+			for k: int in crack.size() - 1:
+				for s: int in 12:
+					pen.call((crack[k] as Vector2).lerp(crack[k + 1], s / 12.0), 3.0)
+		_:
+			# A spiral, winding in.
+			for k: int in 260:
+				var t := k / 260.0
+				var angle := t * TAU * 3.2
+				pen.call(c + Vector2(cos(angle), sin(angle)) * (48.0 * (1.0 - t) + 3.0), 4.5 - t * 1.5)
+	var texture := ImageTexture.create_from_image(image)
+	_curse_icons[kind] = texture
+	return texture

@@ -103,6 +103,11 @@ func _start_systems(home: Vector3) -> void:
 	ceremonies.name = "CeremonyMenu"
 	ceremonies.settlement = settlement
 	add_child(ceremonies)
+	var curses := CurseMenu.new()
+	curses.name = "CurseMenu"
+	curses.settlement = settlement
+	curses.caster = $MiracleCaster as MiracleCaster
+	add_child(curses)
 	god_camera.home_focus = home
 	if hide_os_cursor and DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_HIDDEN

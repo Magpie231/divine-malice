@@ -1,0 +1,98 @@
+class_name CurseMenu
+extends Node
+## The curse menu (V): lists the curses the god can lay (see Curse), with
+## their price and what they do. 1, 2, 3 takes one up in the hand, to be
+## laid with a left click like a miracle; V, Esc or a right click puts the
+## menu away.
+
+const TEXT_COLOR := Color(0.92, 0.88, 0.84)
+const DIM_COLOR := Color(0.55, 0.52, 0.50)
+const SUMMARIES := {
+	MiracleDefs.Kind.CURSE_BARREN: "houses and fields round the hand: no children, poor harvests, for six minutes",
+	MiracleDefs.Kind.CURSE_ILL_LUCK: "up to four people by the hand: slow, clumsy, and now and then fatally so, for four minutes",
+	MiracleDefs.Kind.CURSE_MADNESS: "the one by the hand runs raving, frightening and falling on their neighbours, for a minute and more",
+}
+
+var settlement: Settlement
+var caster: MiracleCaster
+var menu_open := false
+
+var _menu: PanelContainer
+var _buttons: Array[Button] = []
+
+
+func _ready() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	_menu = PanelContainer.new()
+	_menu.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_menu.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_menu.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_menu.position.y -= 52  # Above the miracle bar
+	_menu.visible = false
+	layer.add_child(_menu)
+	var box := VBoxContainer.new()
+	_menu.add_child(box)
+	var title := Label.new()
+	title.text = "Curses"
+	title.add_theme_font_size_override("font_size", 18)
+	box.add_child(title)
+	for k: int in MiracleDefs.CURSES.size():
+		var kind: MiracleDefs.Kind = MiracleDefs.CURSES[k]
+		var button := Button.new()
+		button.text = "%d   %s   (%d belief): %s" % [k + 1, MiracleDefs.display_name(kind), roundi(MiracleDefs.cost(kind)), SUMMARIES[kind]]
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.focus_mode = Control.FOCUS_NONE
+		button.pressed.connect(choose.bind(kind))
+		box.add_child(button)
+		_buttons.append(button)
+
+
+func open_menu() -> void:
+	menu_open = true
+	_menu.visible = true
+	_refresh()
+
+
+func close_menu() -> void:
+	menu_open = false
+	_menu.visible = false
+
+
+## Takes up the curse [param kind] in the hand.
+func choose(kind: MiracleDefs.Kind) -> void:
+	close_menu()
+	if caster:
+		caster.take_up(kind)
+
+
+func _process(_delta: float) -> void:
+	if menu_open:
+		_refresh()
+
+
+func _refresh() -> void:
+	var belief := settlement.belief if settlement else 0.0
+	for k: int in _buttons.size():
+		var affordable := belief >= MiracleDefs.cost(MiracleDefs.CURSES[k])
+		_buttons[k].add_theme_color_override("font_color", TEXT_COLOR if affordable else DIM_COLOR)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("curse_menu"):
+		if menu_open:
+			close_menu()
+		else:
+			open_menu()
+		get_viewport().set_input_as_handled()
+		return
+	if not menu_open:
+		return
+	for k: int in MiracleDefs.CURSES.size():
+		if event.is_action_pressed("build_choice_%d" % (k + 1)):
+			choose(MiracleDefs.CURSES[k])
+			get_viewport().set_input_as_handled()
+			return
+	if event.is_action_pressed("clear_selection") or event.is_action_pressed("hand_command"):
+		close_menu()
+		get_viewport().set_input_as_handled()

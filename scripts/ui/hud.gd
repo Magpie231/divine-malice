@@ -11,6 +11,7 @@ Right mouse: select a follower · drag a box to select many (Shift adds)
   Ctrl+F1 … F8: remember the selection as a group · F1 … F8: select it again (twice: fly there)
 B: build menu (then 1, 2 … to choose, R to rotate, left click to plan it)
 C: ceremonies (then 1, 2 … to hold one): the Feast of Fear, the Blood Night
+V: curses (then 1, 2, 3 to take one up, left click to lay it): Barrenness, Ill Luck, Madness
 1 to 9, 0, `, [, ], \\, ; and ': miracles; left click to cast (right click or Esc puts it away)
   Great miracles (Hellfire, Open the Graves, Bloodlust) also need 6 celebrants
   kneeling at an altar: right-click an altar to send them

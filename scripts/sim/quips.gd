@@ -16,6 +16,15 @@ const DEATHS := {
 		"%s did not get out of the way of the mountain.",
 		"%s has been cooked down to a smell.",
 	],
+	"mishap": [
+		"%s tripped over nothing, very hard, and didn't get up.",
+		"A pot fell on %s. It was the last thing that went wrong for them.",
+		"%s had an accident. Bad luck, everyone agrees, and avoids them.",
+	],
+	"madness": [
+		"%s ran out of madness, and out of everything else.",
+		"%s screamed at something nobody else could see, and stopped.",
+	],
 	"swallowed": [
 		"The ground opened under %s and closed its mouth.",
 		"%s fell into the earth. The earth did not give them back.",
@@ -708,3 +717,39 @@ static func hope_returns(village: String) -> String:
 
 static func blessed(villager_name: String, village: String) -> String:
 	return "The god of %s pats %s on the head. %s feels much better about everything." % [village, villager_name, villager_name]
+
+
+# --- Curses ---------------------------------------------------------------
+
+static func cursed_barren(count: int) -> String:
+	return "A dry wind goes through %d %s. Nothing will grow or be born there for a while." % [count, "place" if count == 1 else "places"]
+
+
+static func cursed_ill_luck(villager_name: String, count: int) -> String:
+	if count <= 1:
+		return "%s is under a cloud now. A small, personal one." % villager_name
+	return "%s and %d others are under a cloud now. Small, personal ones." % [villager_name, count - 1]
+
+
+static func cursed_madness(villager_name: String) -> String:
+	return "%s has started laughing at something. Everyone has stepped back." % villager_name
+
+
+static func mishap(villager_name: String) -> String:
+	return ["%s fell over again." % villager_name, "%s has dropped everything. Again." % villager_name, "%s walked into a post. The post is fine." % villager_name].pick_random()
+
+
+static func mad_killing(mad_name: String, victim_name: String) -> String:
+	return "%s has killed %s, laughing. Nobody laughs back." % [mad_name, victim_name]
+
+
+static func mad_recovered(villager_name: String) -> String:
+	return "%s has come to their senses, and wishes they hadn't." % villager_name
+
+
+static func nothing_to_wither() -> String:
+	return "There's nothing here to make barren: no houses, no fields."
+
+
+static func no_one_to_curse() -> String:
+	return "There's nobody here to curse. Point at someone."

@@ -256,7 +256,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-26 · Sound effects
-- **Status:** done (41 mastered Ogg Vorbis cues, including five seamless loops); nineteen new rows open (`crumble`, `splash`, `wail`, `freeze`, `night_loop`, `sky_loop`, `soul`, `summon`, `banish`, `quake`, `fissure`, `eruption`, `bomb`, `steam`, `ritual_flare`, `blood_moon`, `hope_breaks`, `chant_loop`, `drum_loop`, still synthesised placeholders)
+- **Status:** done (41 mastered Ogg Vorbis cues, including five seamless loops); twenty-two new rows open (`crumble`, `splash`, `wail`, `freeze`, `night_loop`, `sky_loop`, `soul`, `summon`, `banish`, `quake`, `fissure`, `eruption`, `bomb`, `steam`, `ritual_flare`, `blood_moon`, `hope_breaks`, `curse_barren`, `curse_ill_luck`, `curse_madness`, `chant_loop`, `drum_loop`, still synthesised placeholders)
 - **Slots:** `assets/audio/sfx/<name>.ogg` (or `.wav`), one file per name below. Every slot already has a synthesised placeholder, so they can be replaced one at a time, in any order.
 - **Direction:** follow the bible's "Sound" section: small, dry, handmade sounds for the mortals; enormous and slightly ridiculous for the god; real screams when villagers burn or fall; saccharine for the good god; wooden tines for the interface.
 - **Format:** Ogg Vorbis (quality 5 or better) or 16-bit WAV, mono, 44.1 or 48 kHz. Peaks at −1 dBFS at most. Trim silence at the start so sounds land on cue. Loops (`_loop`) must loop seamlessly with no click at the seam. One-shots don't loop.
@@ -302,6 +302,9 @@ Each item below has a slot path: when the file appears at that path, the game us
 | `ritual_flare` | about 1.5 s | A ring's power let go: a deep thump and a roaring rush of fire upward. **Open.** |
 | `blood_moon` | about 3.5 s | The moon turning red on a Blood Night: a low, dissonant toll swelling and dying away, heard over the whole island. **Open.** |
 | `hope_breaks` | about 2 s | A good village's hope giving out: the good god's bright chime (`blessing`) struck once more, cracked and sagging flat, and a dull knock as it goes silent. Heard over the whole island. Sad for them, quietly funny for you. **Open.** |
+| `curse_barren` | about 1.8 s | Barrenness laid: a dry, withering hiss sinking into the ground, and a hollow knock like an empty gourd. **Open.** |
+| `curse_ill_luck` | about 1.6 s | Ill Luck laid: a cracked bell slightly out of tune with itself, and something wooden tumbling over. Petty rather than grand. **Open.** |
+| `curse_madness` | about 2.2 s | Madness laid: two or three voices wobbling up and down out of step with each other, and a short giggle that shouldn't be there. Unsettling, not comic. Same voice rule as `scream`. **Open.** |
 | `birth` | 0.6 s | A child arriving: a small pop and a bright tine. |
 | `fireball` | 0.7 s | A fireball igniting in the hand: a rising, roaring whoosh. |
 | `explosion` | 2.0 s | A fireball bursting: a heavy boom with a long tail. |
@@ -566,6 +569,18 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Villager clips (proposal, WI-06):** a `hopeful` idle (standing straighter, face up, hands open a little) and a `despair` walk and idle (shoulders down, head hung, a shuffle) would replace the game's tilting; say so here if you add them to `villager.glb` and they will be wired in, with the hopeful idle used above 65% hope and the despairing clips above 60% despair.
 - **Shrine (proposal, WI-20):** a mesh in `shrine.glb` named `sun_glow` (the gold sun disc, or a lamp in the doorway), with an emissive material, would let the game brighten and dim the shrine itself with hope instead of only lighting it from outside; say so here if you add it.
 - **Proposals welcome:** anything that makes a hopeful village look smugly well kept and a despairing one let go (washing lines, flowers at doors, swept paths against litter and broken pots) could be scattered by the game round houses by mood; propose a slot here.
+- **Everything must work on the Compatibility renderer.**
+
+### WI-41 · Curses
+- **Status:** open
+- **Asked for by Magpie (2026-12-11):** curses (Barrenness, Ill Luck, Madness), the design left to Claude (design, "Curses"; bible log). Each needs a mark over the cursed, a cast effect and a sound (WI-26 rows `curse_barren`, `curse_ill_luck`, `curse_madness`). Bible colours: Barrenness `#9E8C66`, Ill Luck `#8CB359`, Madness `#B859FF`.
+- **What the game already does** (no art needed for these): the mad running about and trembling, the falls (a puff of dust), the light of the cast, the curse menu.
+- **Slots** (all optional; each has a placeholder):
+  - `assets/textures/fx/curse_barren.png`, `curse_ill_luck.png`, `curse_madness.png`: the marks.
+  - `assets/effects/curse_mark.tscn`: a curse being laid.
+- **The marks (`curse_<name>.png`):** 128 × 128, white (or greyscale) on transparent, the glyph filling about three quarters of the square. The game tints each with its bible colour, pulses it and floats it as a billboard: about 0.9 m across, 2.7 m up over a villager, and 2.6 m across, 7 m up over a house or field. So paint flat and bold, readable small: thick strokes, no fine detail. Crude and hand-scratched, like the sigil (WI-39). Barrenness: a seed husk split open and empty; Ill Luck: a ring with a crack through it; Madness: a spiral winding in. Don't use real-world symbols of bad luck or the occult (bible).
+- **The laying (`curse_mark.tscn`):** a one-shot, about 2 seconds, origin on the ground at the hand. Dark motes drawn in from a ring and sinking into the ground, with a faint glow of the curse's colour. One scene serves all three: the game scales it by the curse's reach divided by 6 (Barrenness reaches 18 m, so 3×; the others 6 m, so 1×) and adds its own coloured light, so build it in a neutral dark colour, or say here if each curse should have its own scene (`curse_mark_barren.tscn` and so on). Under about 80 particles. The game frees it after 2.2 seconds.
+- **Proposals welcome:** a withered look for a barren field's crops (a `Crops_withered` child in `field.glb` the game can swap in), a madness clip for the villager (WI-06: arms flailing, head jerking, a loping run) to replace the borrowed running, and a stumble clip for Ill Luck's falls. Say so here and they will be wired in.
 - **Everything must work on the Compatibility renderer.**
 
 ### Coming later (not ready yet)

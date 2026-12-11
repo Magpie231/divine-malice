@@ -427,7 +427,8 @@ func worship_multiplier(villager: Villager) -> float:
 
 ## How much faster [param villager] works and walks than a calm villager.
 func work_multiplier(villager: Villager) -> float:
-	return 1.0 + villager.fear * Balance.FEAR_WORK_BONUS
+	var luck := Balance.CURSE_ILL_LUCK_WORK if Curse.of(villager, Curse.Kind.ILL_LUCK) else 1.0
+	return (1.0 + villager.fear * Balance.FEAR_WORK_BONUS) * luck
 
 
 func temple() -> Temple:
@@ -900,6 +901,8 @@ func _mention_tryst(woman: Villager, man: Villager) -> void:
 ## How fast [param house] produces children: faster near a nursery, and
 ## slower the more its adults despair.
 func birth_rate(house: House) -> float:
+	if Curse.of(house, Curse.Kind.BARREN):
+		return 0.0  # Cursed barren: nothing will come of it.
 	var total := 0.0
 	var adults := 0
 	for villager in house.residents:

@@ -133,6 +133,12 @@ Things the player can see the village doing without being told.
 - **Pestilence (35):** releases a miasma over the hand (see Plague and undeath). The only miracle that reaches beyond your influence, for 70 out there.
 - **Raise the Dead (30):** every body within 15 m of the hand gets up again as an undead labourer. Burned bodies, children and the already-decayed stay down. Graves less than three minutes old break open too: their occupants climb out undead, but with half the usual time before they fall apart, so a body is worth more raised before the diggers reach it. With no bodies or fresh graves in reach it can't be cast.
 
+### Curses
+Magpie's list: curses; designed by Claude. Curses are slow, small and personal where miracles are loud: the god picks on someone. Press V for the curse menu, then 1, 2 or 3 to take one up in the hand, and lay it with a left click like a miracle (right click or Esc puts it away). Curses are cast inside your influence, on your own people or a good village's, and are paid in belief. A curse shows as a mark of its colour floating over what it lies on, pulsing slowly and flickering out in its last ten seconds; laying one draws dark motes in across the ground, with its own sound, and frightens everyone in 18 m a little (it is known for the god's work, so it builds awe). Laying a curse again on what already has it only lengthens it. Curses are saved.
+- **Barrenness (30):** every house and field within 18 m of the hand, for six minutes. Nothing is born in a barren house (couples aren't called home), and a barren field yields a quarter of a harvest. Its purpose: stopping a rival village growing, or a slow punishment.
+- **Ill Luck (20):** the four people nearest the hand (within 6 m), for four minutes. They work and walk at seven tenths of their pace, and every 10 to 22 seconds something goes wrong: they fall in a puff of dust (0.15 fear, and a fright to those within 10 m: "Ama walked into a post. The post is fine."), or, one time in eight, fatally ("mishap"). The undead, shades and anyone in the hand can't be cursed.
+- **Madness (35):** the one nearest the hand (within 6 m), for 75 seconds. They tremble, lose all hope and run about at random, a new way every couple of seconds, shrieking now and then and frightening everyone within 9 m. Every 8 seconds they may (two times in five) fall on the nearest neighbour within 5 m, who dies half the time ("madness") and otherwise runs; either way everyone around is badly frightened. When it lifts they drop dead (half the time) or come to themselves, 0.3 deeper in despair. Its purpose: terror among a good village from inside it, or a cruel show for your own.
+
 ### Weather and the elements
 Weather is a major system. It is always there, the player shapes it directly, and it combines with miracles. Step 8 built the first version; the items marked *later* are still to come.
 
@@ -314,6 +320,7 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - WASD or arrow keys pan. Q/E rotate. Home returns home.
 
 **Miracles**
+- V opens the curse menu (see Curses): 1, 2 and 3 take up Barrenness, Ill Luck and Madness in the hand, to be laid with a left click; V, Esc or a right click put the menu away.
 - C opens the ceremony menu (see Ceremonies): 1 and 2 hold the Feast of Fear and the Blood Night; C, Esc or a right click put it away. Each line says what it costs and does, and why it can't be held now.
 - The miracle bar sits at the bottom centre. 1 to 9, 0 and ` (the key left of 1) take up Fireball, Lightning, Rain, Storm, Wind, Heatwave, Pestilence, Raise the Dead, Hellfire, Open the Graves and Bloodlust, then [ and ] Fog and Cold Snap, \ the Soul Host, ; the Earthquake and ' the Volcano; the bar shows each key, and shrinks its text to fit a narrow window; pressing the same key again puts it away, as do right-click and Esc. While a miracle is in hand the hand glows its colour and the influence edge is shown.
 - Fireball: left-click to make one in the hand, then throw it (or let go to drop it).
@@ -372,6 +379,7 @@ Weather is a major system. It is always there, the player shapes it directly, an
 - [x] **31. Volcano.** A great miracle paid in belief, a ring of celebrants and souls: a mountain rises where the god points and blows, with a glowing crater, an ash plume, lava bombs and lava flows that run downhill, burn and wreck what they reach, boil the sea and leave black basalt on the land for good.
 - [x] **32. Rituals and ceremonies.** A full ring charges up at the altar (a sigil, embers, a chant) and makes its great miracle cheaper; the ceremony menu holds a Feast of Fear (the village feasts round the altar and the god takes one; despair lifts) or a Blood Night (the ring dies under a red moon; until dawn every death feeds the god and every soul comes home).
 - [x] **33. Hope against despair.** Villagers hope: the good god's blessings, cures, prayers and missionaries raise it, terror and grief crush it. It slows despair, blunts awe, holds off conversion until broken, and makes the evil god's people doubt and listen to missionaries. The land round a village warms gold with hope and greys with despair; the shrine glows with it; the hopeful glimmer and the despairing hang their heads.
+- [x] **34. Curses.** A curse menu (V) holds Barrenness (houses bear no children, fields fail), Ill Luck (slow, clumsy, sometimes fatally) and Madness (one person raves, frightens and kills, then dies or recovers), laid with the hand inside your influence; each has a floating mark, a cast effect and its own sound, and is saved.
 
 **Known gaps**
 - Buildings break and burn away as a whole: there are no separate walls and roofs to fall in, and nothing inside a house to see through a hole but darkness.

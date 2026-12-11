@@ -146,6 +146,7 @@ static func capture(main: Node) -> Dictionary:
 	for k: int in villages.size():
 		data.villages[k]["people"] = _capture_people(villages[k], villages, id)
 	data["fire"] = _capture_fire(id)
+	data["curses"] = _capture_curses(main.get_tree(), id)
 	data["plague"] = _capture_plague(id)
 	data["weather"] = _capture_weather()
 	if main.good_god:
@@ -421,6 +422,7 @@ static func restore(main: Node, data: Dictionary) -> void:
 		god._announced_threat = g.threat
 		god._plan_timer = g.get("plan", Balance.GOOD_PLAN_INTERVAL)
 	_restore_fire(data.get("fire", []), nodes)
+	_restore_curses(data.get("curses", []), nodes)
 	_restore_plague(data.get("plague", {}), nodes)
 	_restore_weather.call_deferred(data.get("weather", {}))
 	var cam: GodCamera = main.god_camera
@@ -619,6 +621,23 @@ static func _join_person(v: Villager, p: Dictionary, nodes: Dictionary) -> void:
 		var at := v.global_position
 		v.global_position = Vector3(at.x, v.terrain.height_at(at.x, at.z), at.z)
 	v._next_task()
+
+
+## Curses in force, and what they lie on.
+static func _capture_curses(tree: SceneTree, id: Callable) -> Array:
+	var out: Array = []
+	for node in tree.get_nodes_in_group("curses"):
+		var curse := node as Curse
+		if curse and not curse.is_queued_for_deletion() and curse.get_parent():
+			out.append({"kind": int(curse.kind), "time": curse.time_left, "on": id.call(curse.get_parent())})
+	return out
+
+
+static func _restore_curses(entries: Array, nodes: Dictionary) -> void:
+	for e: Dictionary in entries:
+		var target: Node3D = nodes.get(int(e.on)) as Node3D
+		if target:
+			Curse.lay(int(e.kind), target, float(e.time))
 
 
 static func _restore_fire(entries: Array, nodes: Dictionary) -> void:

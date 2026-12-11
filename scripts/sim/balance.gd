@@ -1071,3 +1071,46 @@ const BLOOD_NIGHT_BELIEF := 30.0
 const BLOOD_RITE_TIME := 20.0
 const BLOOD_KILL_EVERY := 0.8
 const BLOOD_DEATH_BELIEF := 6.0
+
+# Curses (design, "Curses"): cast from the curse menu (V) like miracles,
+# inside the god's influence, and laid on the people and buildings there.
+## Barrenness: every house and field within CURSE_BARREN_RADIUS metres, for
+## CURSE_BARREN_TIME seconds: no children are made in the houses, and the
+## fields yield CURSE_BARREN_YIELD of a harvest.
+const CURSE_BARREN_COST := 30.0
+const CURSE_BARREN_RADIUS := 18.0
+const CURSE_BARREN_TIME := 360.0
+const CURSE_BARREN_YIELD := 0.25
+## Ill Luck: up to CURSE_ILL_LUCK_MAX people within CURSE_REACH metres, for
+## CURSE_ILL_LUCK_TIME seconds. They work at CURSE_ILL_LUCK_WORK of their pace
+## and have a mishap every CURSE_MISHAP_MIN to CURSE_MISHAP_MAX seconds: a
+## fall (CURSE_MISHAP_FEAR fear, and a fright to those around), or with a
+## chance of CURSE_MISHAP_DEATH a fatal one.
+const CURSE_ILL_LUCK_COST := 20.0
+const CURSE_REACH := 6.0
+const CURSE_ILL_LUCK_MAX := 4
+const CURSE_ILL_LUCK_TIME := 240.0
+const CURSE_ILL_LUCK_WORK := 0.7
+const CURSE_MISHAP_MIN := 10.0
+const CURSE_MISHAP_MAX := 22.0
+const CURSE_MISHAP_FEAR := 0.15
+const CURSE_MISHAP_DEATH := 0.12
+const CURSE_MISHAP_ONLOOKERS := 0.08
+## Madness: the one nearest the point, within CURSE_REACH, for
+## CURSE_MADNESS_TIME seconds. They run about raving, frightening everyone
+## within CURSE_MAD_RADIUS (CURSE_MAD_FEAR every CURSE_MAD_RAVE seconds), and
+## every CURSE_MAD_ATTACK_EVERY seconds may (CURSE_MAD_ATTACK_CHANCE) fall on
+## the nearest neighbour within CURSE_MAD_ATTACK_REACH, who dies with a
+## chance of CURSE_MAD_KILL. At the end they collapse dead with a chance of
+## CURSE_MAD_DIE, or come to themselves, shaken (CURSE_MAD_AFTER despair).
+const CURSE_MADNESS_COST := 35.0
+const CURSE_MADNESS_TIME := 75.0
+const CURSE_MAD_RAVE := 2.5
+const CURSE_MAD_RADIUS := 9.0
+const CURSE_MAD_FEAR := 0.07
+const CURSE_MAD_ATTACK_EVERY := 8.0
+const CURSE_MAD_ATTACK_CHANCE := 0.4
+const CURSE_MAD_ATTACK_REACH := 5.0
+const CURSE_MAD_KILL := 0.5
+const CURSE_MAD_DIE := 0.5
+const CURSE_MAD_AFTER := 0.3

@@ -101,7 +101,7 @@ func _ready() -> void:
 ## Takes up the miracle at [param index] in the bar, or puts it away if it
 ## is already in hand.
 func select(index: int) -> void:
-	if index == selected or index < 0 or index >= MiracleDefs.BAR.size():
+	if index == selected or index < 0 or index >= MiracleDefs.PICK.size():
 		deselect()
 		return
 	# Whatever the old miracle was doing stops; a held button's release is
@@ -114,7 +114,7 @@ func select(index: int) -> void:
 		build_placer.stop_placing()
 	selected = index
 	Sound.play(&"click")
-	var kind: MiracleDefs.Kind = MiracleDefs.BAR[index]
+	var kind: MiracleDefs.Kind = MiracleDefs.PICK[index]
 	var verb := ""
 	match MiracleDefs.cast_style(kind):
 		MiracleDefs.Cast.THROWN:
@@ -124,13 +124,28 @@ func select(index: int) -> void:
 		MiracleDefs.Cast.DRAG:
 			verb = "drag across the land where it should split" if kind == MiracleDefs.Kind.EARTHQUAKE else "drag across the land the way the wind should blow"
 		_:
-			verb = "cast it here"
+			match kind:
+				MiracleDefs.Kind.CURSE_BARREN:
+					verb = "curse the houses and fields here (%d m round)" % roundi(Balance.CURSE_BARREN_RADIUS)
+				MiracleDefs.Kind.CURSE_ILL_LUCK:
+					verb = "curse the few people nearest the hand"
+				MiracleDefs.Kind.CURSE_MADNESS:
+					verb = "curse the one nearest the hand"
+				_:
+					verb = "cast it here"
 	_hint.text = "%s   ·   Left click: %s   ·   Right click / Esc: put it away" % [MiracleDefs.display_name(kind), verb]
 	_hint.visible = true
 	_influence.show_influence(true)
 	_glow.light_color = MiracleDefs.color(kind)
 	_glow.light_energy = 2.5
 	_refresh_bar()
+
+
+## Takes up [param kind] (a curse from the curse menu, or anything on the bar).
+func take_up(kind: MiracleDefs.Kind) -> void:
+	var index := MiracleDefs.PICK.find(kind)
+	if index != selected:
+		select(index)
 
 
 func deselect() -> void:
@@ -145,7 +160,7 @@ func deselect() -> void:
 
 
 func selected_kind() -> int:
-	return MiracleDefs.BAR[selected] if selected >= 0 else -1
+	return MiracleDefs.PICK[selected] if selected >= 0 else -1
 
 
 ## What the selected miracle costs at [param point]. Lightning is free
@@ -154,7 +169,7 @@ func selected_kind() -> int:
 func cost_at(point: Vector3) -> float:
 	if selected < 0:
 		return 0.0
-	var kind: MiracleDefs.Kind = MiracleDefs.BAR[selected]
+	var kind: MiracleDefs.Kind = MiracleDefs.PICK[selected]
 	if kind == MiracleDefs.Kind.LIGHTNING and Weather.current and Weather.current.storm_at(point):
 		return 0.0
 	if MiracleDefs.casts_far(kind) and settlement and not settlement.in_influence(point):
@@ -177,7 +192,7 @@ func ring_discount(kind: MiracleDefs.Kind) -> float:
 func check(point: Vector3) -> String:
 	if selected < 0 or settlement == null:
 		return "No miracle in hand."
-	var kind: MiracleDefs.Kind = MiracleDefs.BAR[selected]
+	var kind: MiracleDefs.Kind = MiracleDefs.PICK[selected]
 	if not settlement.in_influence(point) and not MiracleDefs.casts_far(kind):
 		return Quips.out_of_reach()
 	if settlement.belief < cost_at(point):
@@ -193,6 +208,8 @@ func check(point: Vector3) -> String:
 		return Quips.no_graves()
 	if kind == MiracleDefs.Kind.BLOODLUST and MiracleEffects.bloodlust_soldiers(settlement, point).is_empty():
 		return Quips.no_soldiers_near()
+	if kind in MiracleDefs.CURSES and Curse.targets(curse_of(kind), get_tree(), point).is_empty():
+		return Quips.nothing_to_wither() if kind == MiracleDefs.Kind.CURSE_BARREN else Quips.no_one_to_curse()
 	var harvest := MiracleDefs.harvest(kind)
 	if harvest > settlement.souls:
 		return Quips.no_souls(MiracleDefs.display_name(kind), harvest, settlement.souls)
@@ -214,7 +231,7 @@ func cast(point: Vector3) -> Variant:
 		Events.say(reason)
 		Sound.play(&"no_belief")
 		return null
-	var kind: MiracleDefs.Kind = MiracleDefs.BAR[selected]
+	var kind: MiracleDefs.Kind = MiracleDefs.PICK[selected]
 	if MiracleDefs.cast_style(kind) == MiracleDefs.Cast.DRAG:
 		return null  # Wind and earthquakes need a direction: see cast_drag.
 	settlement.spend_belief(cost_at(point))
@@ -223,6 +240,8 @@ func cast(point: Vector3) -> Variant:
 			Sound.play(&"fireball", god_hand.hold_point() if god_hand else point)
 		MiracleDefs.Kind.LIGHTNING:
 			pass  # The thunder says it all.
+		_ when kind in MiracleDefs.CURSES:
+			pass  # Each curse has its own sound.
 		_:
 			Sound.play(&"cast", point)
 	if MiracleDefs.souls(kind) > 0:
@@ -271,12 +290,24 @@ func cast(point: Vector3) -> Variant:
 			return MiracleEffects.bloodlust(_world(), settlement, point)
 		MiracleDefs.Kind.SOUL_HOST:
 			return MiracleEffects.soul_host(_world(), settlement, point)
+		MiracleDefs.Kind.CURSE_BARREN, MiracleDefs.Kind.CURSE_ILL_LUCK, MiracleDefs.Kind.CURSE_MADNESS:
+			return Curse.cast(curse_of(kind), get_tree(), point)
 		MiracleDefs.Kind.VOLCANO:
 			var volcano := Volcano.create(point, settlement.terrain, _rng.randi())
 			_world().add_child(volcano)
 			volcano.tree_exiting.connect(func() -> void: Events.say(Quips.volcano(volcano.killed())))
 			return volcano
 	return null
+
+
+## The curse a curse miracle lays.
+static func curse_of(kind: MiracleDefs.Kind) -> Curse.Kind:
+	match kind:
+		MiracleDefs.Kind.CURSE_ILL_LUCK:
+			return Curse.Kind.ILL_LUCK
+		MiracleDefs.Kind.CURSE_MADNESS:
+			return Curse.Kind.MADNESS
+	return Curse.Kind.BARREN
 
 
 ## Kills the celebrants a great miracle needs, from the fullest altar.
@@ -297,7 +328,7 @@ func _consume_ring(kind: MiracleDefs.Kind) -> void:
 ## Casts the selected drag miracle from [param from] to [param to]: a
 ## wind, or an earthquake's fault. Returns whether it worked.
 func cast_drag(from: Vector3, to: Vector3) -> bool:
-	if selected >= 0 and MiracleDefs.BAR[selected] == MiracleDefs.Kind.EARTHQUAKE:
+	if selected >= 0 and MiracleDefs.PICK[selected] == MiracleDefs.Kind.EARTHQUAKE:
 		return cast_quake(from, to) != null
 	return cast_wind(from, to)
 
@@ -359,7 +390,7 @@ func _process(delta: float) -> void:
 			var forward := span.normalized()
 			var side := Vector3.UP.cross(forward).normalized()
 			_arrow.global_transform = Transform3D(Basis(side, Vector3.UP, forward).scaled_local(Vector3(1.0, 1.0, span.length())), _drag_from.lerp(to, 0.5) + Vector3.UP * 1.0)
-	if _striking and MiracleDefs.cast_style(MiracleDefs.BAR[selected]) == MiracleDefs.Cast.AIMED:
+	if _striking and MiracleDefs.cast_style(MiracleDefs.PICK[selected]) == MiracleDefs.Cast.AIMED:
 		_strike_timer -= delta
 		if _strike_timer <= 0.0:
 			_strike_timer = Balance.LIGHTNING_REPEAT
@@ -391,7 +422,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("hand_primary"):
 		if god_hand and god_hand.held:
 			return  # Already holding something: let the hand deal with it.
-		var kind: MiracleDefs.Kind = MiracleDefs.BAR[selected]
+		var kind: MiracleDefs.Kind = MiracleDefs.PICK[selected]
 		var point: Vector3 = god_hand.pointer if god_hand else Vector3.ZERO
 		var style := MiracleDefs.cast_style(kind)
 		if style == MiracleDefs.Cast.THROWN:

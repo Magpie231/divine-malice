@@ -58,6 +58,10 @@ const SIGIL_TEXTURE := "res://assets/textures/fx/sigil.png"
 const FX_RITUAL_EMBERS := "res://assets/effects/ritual_embers.tscn"
 const FX_RITUAL_FLARE := "res://assets/effects/ritual_flare.tscn"
 const FX_HOPE_GLOW := "res://assets/effects/hope_glow.tscn"
+const FX_CURSE_MARK := "res://assets/effects/curse_mark.tscn"
+## Curse marks over the cursed: curse_barren.png, curse_ill_luck.png,
+## curse_madness.png (Curse.NAMES).
+const CURSE_ICON_DIR := "res://assets/textures/fx/curse_"
 const CLOUD := "res://assets/models/weather/cloud.glb"
 ## Ground texture sets (WI-04): "%s_%s.png" % [layer, map], where map is
 ## albedo, normal or roughness. Used together, or not at all.

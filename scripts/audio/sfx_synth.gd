@@ -14,7 +14,7 @@ const NAMES: Array[StringName] = [
 	&"chop", &"quarry", &"dig", &"hammer", &"beat", &"deliver",
 	&"place", &"built", &"collapse", &"birth", &"crumble", &"splash",
 	&"fireball", &"explosion", &"thunder", &"cast", &"no_belief",
-	&"sacrifice", &"raise", &"blessing", &"miasma", &"freeze", &"soul", &"summon", &"banish", &"quake", &"fissure", &"eruption", &"bomb", &"steam", &"ritual_flare", &"blood_moon", &"hope_breaks",
+	&"sacrifice", &"raise", &"blessing", &"miasma", &"freeze", &"soul", &"summon", &"banish", &"quake", &"fissure", &"eruption", &"bomb", &"steam", &"ritual_flare", &"blood_moon", &"hope_breaks", &"curse_barren", &"curse_ill_luck", &"curse_madness",
 	&"strike", &"good_horn", &"war_drum",
 	&"click", &"message",
 	&"fire_loop", &"rain_loop", &"wind_loop", &"sea_loop", &"creak_loop",
@@ -253,6 +253,33 @@ static func make(sound: StringName) -> AudioStreamWAV:
 				_tone(b, 0.0, 3.4, f, f, 0.3, 0.9, "tri", 0.6, 1.5)
 			_bell(b, 0.0, 130.8, 0.25)
 			_bell(b, 0.05, 138.6, 0.2)
+		&"curse_barren":
+			# Barrenness: a dry, withering hiss sinking into the ground, and a
+			# hollow knock, like an empty gourd.
+			b = _buf(1.8)
+			_band(b, rng, 0.0, 1.5, 0.25, 1.6, 600.0, 3200.0, true)
+			_tone(b, 0.0, 1.6, 320.0, 80.0, 0.22, 1.4, "tri", 0.05)
+			_tone(b, 1.15, 0.35, 190.0, 170.0, 0.35, 14.0, "sine")
+			_click(b, rng, 1.15, 0.4, 1800.0)
+		&"curse_ill_luck":
+			# Ill Luck: a cracked bell, a little out of tune with itself, and
+			# something wooden tumbling over.
+			b = _buf(1.6)
+			_bell(b, 0.0, 660.0, 0.22)
+			_bell(b, 0.0, 628.0, 0.18)
+			_tone(b, 0.0, 1.2, 330.0, 300.0, 0.1, 2.0, "tri", 0.01, 0.6)
+			for k: int in 6:
+				var at := 0.35 + k * 0.11 + rng.randf_range(-0.02, 0.02)
+				_tone(b, at, 0.07, rng.randf_range(380.0, 620.0), 300.0, 0.22 * (1.0 - k / 7.0), 40.0)
+				_click(b, rng, at, 0.25 * (1.0 - k / 7.0), 3000.0)
+		&"curse_madness":
+			# Madness: voices wobbling up and down out of step, and a giggle.
+			b = _buf(2.2)
+			var f: float = 300.0
+			_voice(b, rng, 0.0, 2.0, [0.0, f, 0.2, f * 1.6, 0.4, f * 0.9, 0.6, f * 1.8, 0.8, f * 0.8, 1.0, f * 1.3], EH, 0.3, 0.3)
+			_voice(b, rng, 0.15, 1.9, [0.0, f * 1.5, 0.25, f, 0.5, f * 2.0, 0.75, f * 1.1, 1.0, f * 0.7], AH, 0.25, 0.4)
+			for k: int in 5:
+				_voice(b, rng, 1.2 + k * 0.13, 0.1, [0.0, 900.0 - k * 40.0, 1.0, 760.0 - k * 40.0], AH, 0.3, 0.2)
 		&"hope_breaks":
 			# A village's hope giving out: the good god's bright chime, cracked,
 			# sagging flat, and a dull knock as it falls silent.

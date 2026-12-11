@@ -24,6 +24,7 @@ func _summary(data: Dictionary) -> Dictionary:
 		"graves": data.graves.size(),
 		"fires": data.fire.size(),
 		"miasmas": data.plague.miasmas.size(),
+		"curses": data.get("curses", []).map(func(c: Dictionary) -> String: return "%d %d" % [c.kind, roundi(c.time / 10.0)]),
 		"heights": hash(data.terrain.heights),
 	}
 	for k: int in data.villages.size():
@@ -60,6 +61,9 @@ func test_round_trip_rebuilds_the_same_world() -> void:
 	home.villagers[3].die("splat")
 	home.place_site(BuildingDefs.Kind.HOUSE, home.storehouse.global_position + Vector3(0, 0, 30))
 	home.villagers[4].die("splat")
+	var curse_script: GDScript = load("res://scripts/miracles/curse.gd")
+	curse_script.lay(0, home.houses()[1], 200.0)
+	curse_script.lay(1, home.villagers[5], 100.0)
 	await physics_frames(5)
 
 	var before: Dictionary = SaveGameScript.capture(main)
