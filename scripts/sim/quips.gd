@@ -1491,3 +1491,36 @@ static func suspicion_word(suspicion: float) -> String:
 		return "watched"
 	return "nearly found out"
 
+
+# --- The seasons (roadmap 64) -----------------------------------------------
+
+static func season_turns(season: int) -> String:
+	match season:
+		Seasons.Season.RAINS:
+			return ["The rains have come. The fields drink, the roofs leak, and everyone is briefly hopeful.",
+				"The rains are here. Plant, and pray to the right god."].pick_random()
+		Seasons.Season.HARVEST:
+			return ["Harvest. The fields are heavy. Your people are almost cheerful. Do something about that.",
+				"It's harvest. Gather it in before something happens to it."].pick_random()
+		Seasons.Season.DRY:
+			return ["The dry season. The fields wilt, the wells drop, and tempers shorten.",
+				"The rains have gone. The land goes brown and so do the crops."].pick_random()
+	return ["The hungry months. Nothing grows. Whatever's in the store is all there is.",
+		"The hungry months have come. Count the food, then count the mouths."].pick_random()
+
+
+static func food_spoiled(lost: int, granaries: int) -> String:
+	if granaries == 0:
+		return "Rats got into the store with the turn of the season: %d food spoiled. A granary would have kept it." % lost
+	return "Rats and damp took %d food from the store. The granaries kept what they could." % lost
+
+
+static func good_harvest(village_name: String) -> String:
+	return ["%s is giving thanks for its harvest, loudly, where everyone can hear." % village_name,
+		"%s's god has blessed their harvest. They've made a song about it. It's catchy." % village_name,
+		"The fields of %s are bursting. Their god must be very pleased with them. Smug, even." % village_name].pick_random()
+
+
+static func famine(season_name: String) -> String:
+	return "Famine. The store is empty in %s, and your people are going hungry. Hunger breeds despair." % season_name
+

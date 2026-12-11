@@ -270,7 +270,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-26 · Sound effects
-- **Status:** done (84 mastered 48 kHz mono cues, including the 37 miracle, creature and village-life additions); new rows open (`arena_cheer`, `prison_gate`, `smack`, `flick`, `point`, `monument_stage`, `immure`, `spy_caught`, `poison`; still synthesised placeholders)
+- **Status:** done (84 mastered 48 kHz mono cues, including the 37 miracle, creature and village-life additions); new rows open (`arena_cheer`, `prison_gate`, `smack`, `flick`, `point`, `monument_stage`, `immure`, `spy_caught`, `poison`, `season_turn`; still synthesised placeholders)
 - **Slots:** `assets/audio/sfx/<name>.ogg` (or `.wav`), one file per name below. Every slot already has a synthesised placeholder, so they can be replaced one at a time, in any order.
 - **Direction:** follow the bible's "Sound" section: small, dry, handmade sounds for the mortals; enormous and slightly ridiculous for the god; real screams when villagers burn or fall; saccharine for the good god; wooden tines for the interface.
 - **Format:** Ogg Vorbis (quality 5 or better) or 16-bit WAV, mono, 44.1 or 48 kHz. Peaks at −1 dBFS at most. Trim silence at the start so sounds land on cue. Loops (`_loop`) must loop seamlessly with no click at the seam. One-shots don't loop.
@@ -343,6 +343,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 | `immure` | about 1.8 s | A follower walled into the monument: a stone block scraped into place and set with a dull thud, a muffled cry cut off behind it, a trickle of grit. Grim and quiet, never gory. **Open.** |
 | `spy_caught` | about 1.6 s | A spy found out: one sharp voice crying "there!" (a woman's, an invented word) and an angry crowd's shout rising over it. Played once, where it happens; not a scream. **Open.** |
 | `poison` | about 1.4 s | Poison into a well: a slow drip or two, a hollow plop deep in a stone shaft, and a faint, sickly fizz. Quiet and furtive. **Open.** |
+| `season_turn` | about 2.6 s | The season turning: a soft swell of wind through dry grass and a slow fall of four tuned-wood notes. Gentle and a little ominous; played once at each turn, heard everywhere, under the feed's own tine. **Open.** |
 | `prison_gate` | about 1.1 s | The prison's stockade gate: a heavy wooden creak as it swings, a slam, and a bar dropped across it. Played as someone is locked up, let out or broken out; quiet, grim and a little final. **Open.** |
 | `birth` | 0.6 s | A child arriving: a small pop and a bright tine. |
 | `fireball` | 0.7 s | A fireball igniting in the hand: a rising, roaring whoosh. |
@@ -1071,6 +1072,20 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **The poisoned well (`poison_well.tscn`):** a one-shot, about 2.5 seconds, origin at the well's water (0.9 m up in the shaft). A sickly yellow-green vapour (`#596B24`) curling up out of the well and thinning to black, a few bubbles breaking on the water, perhaps a dark drip from above. The game frees it after 2.6 seconds and doesn't scale it. Under about 40 particles. It must work on the Compatibility renderer.
 - **Villager clips (proposals, WI-06):** a `whisper` clip (leaning in close to someone, a hand cupped by the mouth, a glance over the shoulder; about 2 s, looping) for a spy among the good, and a `pour` clip (tipping a small gourd into something at waist height, looking round; about 1.2 s) for the poisoning. Say so here if you add them to `villager.glb` and they will be wired in; until then a spy works and idles like anyone in the village.
 - **Proposal welcome:** a small gourd of poison (`assets/models/props/poison_gourd.glb`, about 0.25 m, origin at its base) shown in a spy's hand while they poison the well. Say so here and it will be wired in.
+- **Fidelity:** the 2003–2004 target in the general specs.
+
+### WI-74 · The year: seasonal crops, ground and trees
+- **Status:** open
+- **Asked for by Magpie (2026-12-11):** seasons and famine (roadmap step 64; design, "The year"; bible log and palette row "Seasons"). The year turns through the rains, the harvest, the dry and the hungry months. The game tints the terrain's grass layers and the grass tufts by the season itself (`season` in `shaders/terrain.gdshader` and `shaders/grass.gdshader`) and tints and cuts down the crops in code, so nothing here is required; each item makes a season read better. The turn of a season plays the WI-26 row `season_turn`.
+- **Order of work:** the field's crops first (fields are what the seasons are about), then the terrain's dry grass layer, then the trees.
+- **Seasonal crops (in `field.glb`, WI-08):** two optional siblings of `Crops`, laid out the same way (draped low, the soil a texture):
+  - `Crops_ripe`: the harvest: millet heavy and gold, heads bowed, a few stalks flattened, perhaps a basket or a sheaf at the edge. Shown at harvest in place of `Crops`.
+  - `Crops_stubble`: the hungry months: cut stubble in rows, dry and pale, a scatter of chaff and a few gleaned heads, the soil showing through. Shown in the hungry months in place of `Crops`.
+  - With either present the game shows it as it is (no tint) in its season; without them it tints `Crops` (green in the rains, gold at harvest, straw in the dry, grey-brown in the hungry months) and squashes it to 30% for stubble. So paint `Crops` itself as young, green-gold millet that reads well tinted either way, and keep it a standard material.
+  - Hidden while the field lies burnt and fallow, like `Crops`.
+- **Dry grass layer (proposal, WI-04):** a seventh terrain set, `assets/textures/terrain/dry_grass_albedo.png` with its `_normal`, `_roughness` and `_ao` maps (same size and painting as the grass set): sun-bleached savanna grass, straw and dust, bare patches. The game would blend it over the grass layers by the season instead of tinting them. Say so here when it exists and it will be wired in.
+- **Trees through the year (proposal, WI-02):** the broadleaf could drop some leaves in the dry and the hungry months. A `leaves_dry…` set of meshes in `tree_broadleaf.glb` (thinner, browner crowns, named like the `leaves…` meshes so fire still finds them) would be shown in those seasons in place of the green crown; or a `tree_broadleaf_dry.glb`. The pines stay as they are. Say so here and it will be wired in.
+- **Season marks (proposal, WI-70):** four small glyphs for the HUD's season, `assets/ui/seasons/rains.png`, `harvest.png`, `dry.png`, `hungry.png`, 64 × 64 white on transparent with a dark outline, in the scratchy family of the curse marks (WI-41): rain falling on a sprout; a bowed head of millet; a cracked sun; an empty bowl. The interface pass (roadmap 66) will set them beside the day and the year.
 - **Fidelity:** the 2003–2004 target in the general specs.
 
 ### Coming later (not ready yet)

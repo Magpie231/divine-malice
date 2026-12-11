@@ -497,6 +497,8 @@ func _update_uniforms() -> void:
 	if weather:
 		_uniform("wind", weather.wind)
 		_uniform("frost", clampf(inverse_lerp(Balance.COLD_BITES * 0.5, Balance.COLD_BITES, weather.cold), 0.0, 1.0))
+	if Seasons.current:
+		_uniform("season", Seasons.current.tint())
 	_uniform("centre", Vector2(_focus.x, _focus.z))
 	_uniform("fade_near", _reach * 0.6)
 	_uniform("fade_far", _reach * 0.97)

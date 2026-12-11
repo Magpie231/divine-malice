@@ -7,6 +7,7 @@ extends SceneTree
 ##     -s tools/screenshot.gd -- out.png [yaw pitch distance [focus_x focus_z]]
 ## Optional environment: SHOT_HOUR (0 to 24) sets the time of day;
 ## SHOT_WEATHER=rain|storm|fog|cold brings that weather over the focus.
+## SHOT_SEASON=0|1|2|3 (the rains, harvest, the dry, the hungry months) sets the season.
 
 
 func _initialize() -> void:
@@ -30,6 +31,15 @@ func _run() -> void:
 	var day_night = load("res://scripts/weather/day_night.gd").get("current")
 	if hour != "" and day_night:
 		day_night.clock = float(hour) / 24.0
+	# SHOT_SEASON=0..3 (rains, harvest, dry, hungry months), well into it.
+	var season := OS.get_environment("SHOT_SEASON")
+	var seasons = load("res://scripts/sim/seasons.gd").get("current")
+	if season != "" and seasons:
+		seasons.set_season(int(season))
+		seasons.time += 0.6 * 720.0
+		seasons.step(0.0)
+		for field in main.get_tree().get_nodes_in_group("fields"):
+			field.show_season(int(season))
 	var weather := OS.get_environment("SHOT_WEATHER")
 	var w = load("res://scripts/weather/weather.gd").get("current")
 	if weather != "" and w:

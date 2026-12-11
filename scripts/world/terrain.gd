@@ -872,11 +872,23 @@ func regrow_chunk(index: int) -> void:
 ## cast from Cloud.ALTITUDE along [param toward_sun]. Only the textured
 ## ground draws them.
 ## Lays a cold snap's frost over the ground: 0 is none, 1 a hard frost.
+var _season := Vector4(1.0, 1.0, 1.0, 0.0)
+
+
 func set_frost(amount: float) -> void:
 	var shader := _material as ShaderMaterial
 	if shader and not is_equal_approx(_frost, amount):
 		_frost = amount
 		shader.set_shader_parameter("frost", amount)
+
+
+## Tints the grass for the season (roadmap 64): (r, g, b) the tint and a
+## how much of it.
+func set_season(tint: Vector4) -> void:
+	var shader := _material as ShaderMaterial
+	if shader and not _season.is_equal_approx(tint):
+		_season = tint
+		shader.set_shader_parameter("season", tint)
 
 
 ## Tints the land round each village by its mood: one (x, z, radius, mood)

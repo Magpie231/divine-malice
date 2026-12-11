@@ -15,7 +15,7 @@ const NAMES: Array[StringName] = [
 	&"place", &"built", &"collapse", &"birth", &"crumble", &"splash",
 	&"fireball", &"explosion", &"thunder", &"cast", &"no_belief",
 	&"sacrifice", &"raise", &"blessing", &"miasma", &"freeze", &"soul", &"summon", &"banish", &"quake", &"fissure", &"eruption", &"bomb", &"steam", &"ritual_flare", &"blood_moon", &"hope_breaks", &"curse_barren", &"curse_ill_luck", &"curse_madness", &"anoint", &"avatar_rise", &"avatar_stomp", &"avatar_roar", &"avatar_dissolve",
-	&"bleat", &"stampede", &"stitch", &"abomination_roar", &"gibbet_creak", &"bear_roar", &"whale_blow", &"wings", &"laugh", &"arena_cheer", &"prison_gate", &"smack", &"flick", &"point", &"monument_stage", &"immure", &"spy_caught", &"poison",
+	&"bleat", &"stampede", &"stitch", &"abomination_roar", &"gibbet_creak", &"bear_roar", &"whale_blow", &"wings", &"laugh", &"arena_cheer", &"prison_gate", &"smack", &"flick", &"point", &"monument_stage", &"immure", &"spy_caught", &"poison", &"season_turn",
 	&"strike", &"good_horn", &"war_drum", &"slap", &"bow",
 	&"click", &"message",
 	&"fire_loop", &"rain_loop", &"wind_loop", &"sea_loop", &"creak_loop",
@@ -528,6 +528,13 @@ static func make(sound: StringName) -> AudioStreamWAV:
 				_tone(b, at, 0.08, 1500.0, 2300.0, 0.25, 40.0, "sine", 0.001)
 			_tone(b, 0.55, 0.25, 260.0, 520.0, 0.45, 14.0, "sine", 0.001)
 			_band(b, rng, 0.6, 0.75, 0.1, 3.0, 2500.0, 7000.0, true)
+		&"season_turn":
+			# The season turning: a soft swell of wind and a slow fall of
+			# tuned wood, four notes down.
+			b = _buf(2.6)
+			_band(b, rng, 0.0, 2.4, 0.12, 1.2, 300.0, 1400.0, true)
+			for k: int in 4:
+				_kalimba(b, 0.3 + k * 0.38, [523.0, 440.0, 392.0, 330.0][k], 0.3)
 		&"war_drum":
 			b = _buf(0.95)
 			for at: float in [0.0, 0.25, 0.5]:

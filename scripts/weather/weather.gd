@@ -296,6 +296,11 @@ func _update_wind(dt: float) -> void:
 	wind = _base_wind + gust_now
 
 
+## The season has turned: the climate picks a new spell at once.
+func new_spell() -> void:
+	_climate_timer = 0.0
+
+
 func _update_climate(dt: float) -> void:
 	var raining := 0
 	for cloud in clouds:
@@ -305,7 +310,7 @@ func _update_climate(dt: float) -> void:
 		_climate_timer -= dt
 		if _climate_timer <= 0.0:
 			_climate_timer = Balance.CLIMATE_CHANGE_TIME * _rng.randf_range(0.6, 1.5)
-			_climate = Balance.MOISTURE_BASE + _rng.randf_range(-1.0, 1.0) * Balance.CLIMATE_SWING
+			_climate = clampf(Balance.MOISTURE_BASE + _rng.randf_range(-1.0, 1.0) * Balance.CLIMATE_SWING + Seasons.climate_shift(), 0.05, 0.95)
 	moisture += raining * Balance.MOISTURE_PER_RAIN * dt
 	moisture = lerpf(moisture, _climate, 1.0 - exp(-dt / Balance.MOISTURE_RELAX_TIME))
 	if _heat_time > 0.0:

@@ -28,6 +28,8 @@ uniform float cloud_altitude = 38.0;
 uniform vec2 sun_slope = vec2(0.0);
 // A cold snap's frost on open, level ground, 0 (none) to 1 (hard frost).
 uniform float frost = 0.0;
+// The season's tint over the grass (roadmap 64): rgb, and how much.
+uniform vec4 season = vec4(1.0, 1.0, 1.0, 0.0);
 uniform vec3 frost_color = vec3(0.86, 0.89, 0.92);
 // Corruption (UV.x per vertex): mauve ash at its edge, purple-black scorch where it is thick.
 uniform vec3 corrupt_ash = vec3(0.55, 0.44, 0.53);
@@ -118,6 +120,11 @@ void fragment() {
 	// Overlapping clouds deepen the shade only so far: the shadow takes the
 	// sun, not the sky's light, so it never goes to a black pit.
 	lit = max(lit, 0.6);
+	// The season browns or golds the grass layers (the soil and rock keep
+	// their colour), patchy with the variation so it never turns at once.
+	float grassy = (w[3] + w[4]) * season.a * smoothstep(0.1, 0.6, v + 0.25);
+	float lum = dot(albedo, vec3(0.3, 0.55, 0.15));
+	albedo = mix(albedo, lum * season.rgb * 1.15, grassy);
 	// Frost settles on the flat and the open first, patchy with the variation.
 	// Fine grain from the near texture keeps it rime, not a blanket of snow.
 	float grain = texture(variation, world_pos.xz * 0.11).r;

@@ -168,6 +168,8 @@ func _process(delta: float) -> void:
 		var sky_line: Array[String] = []
 		if DayNight.current:
 			sky_line.append(DayNight.current.describe())
+		if Seasons.current:
+			sky_line.append(Seasons.current.describe())
 		if Weather.current and is_instance_valid(settlement.storehouse):
 			sky_line.append(Weather.current.describe(settlement.storehouse.global_position))
 		if not sky_line.is_empty():

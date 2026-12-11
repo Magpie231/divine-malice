@@ -20,6 +20,21 @@ var moisture := Balance.MOISTURE_BASE
 var frosted := false
 
 var _crops: Node3D
+## The artist's ripe and stubble crops, shown at harvest and in the hungry
+## months in place of Crops, if the model has them (WI-74).
+var _ripe: Node3D
+var _stubble: Node3D
+## The season the crops show.
+var _season := -1
+## The crops by season, where the model has no ripe or stubble crops of
+## its own: green in the rains, gold at harvest, straw in the dry, cut to
+## stubble in the hungry months (a tint over the crops' own colour, and
+## their height).
+const CROP_TINTS := [Color(0.6, 1.05, 0.55), Color(1.0, 1.0, 1.0), Color(1.0, 0.92, 0.75), Color(0.78, 0.7, 0.58)]
+const CROP_HEIGHTS := [0.85, 1.0, 0.9, 0.3]
+## The crops' own materials (made the field's own) and their colours.
+var _crop_materials: Dictionary[StandardMaterial3D, Color] = {}
+var _crops_scale := Vector3.ONE
 var _soil_materials: Dictionary[StandardMaterial3D, Color] = {}
 var _visuals: Array[Node] = []  # What _build_placeholder made, to lay again.
 
@@ -57,8 +72,7 @@ func trample() -> bool:
 	if fallow_time > 0.0:
 		return false
 	fallow_time = Balance.FIELD_TRAMPLE_TIME
-	if _crops:
-		_crops.visible = false
+	_show_crops()
 	_tint_soil()
 	return true
 
@@ -67,7 +81,7 @@ func trample() -> bool:
 func yield_factor() -> float:
 	var blight := 1.0 - (Corruption.current.at(global_position) * Balance.CORRUPT_FIELD_CUT if Corruption.current else 0.0)
 	var barren := Balance.CURSE_BARREN_YIELD if Curse.of(self, Curse.Kind.BARREN) else 1.0
-	return _weather_yield() * blight * barren * Granary.yield_for(self)
+	return _weather_yield() * blight * barren * Granary.yield_for(self) * Seasons.yield_for(self)
 
 
 ## The weather's part of the harvest: frost, drought and rain.
@@ -102,8 +116,7 @@ func _physics_process(delta: float) -> void:
 	fallow_time -= delta
 	if fallow_time <= 0.0:
 		fallow_time = 0.0
-		if _crops:
-			_crops.visible = true
+		_show_crops()
 		_tint_soil()
 
 
@@ -160,12 +173,20 @@ func _build_placeholder() -> void:
 		_visuals.append(custom)
 		# The artist's crops are a child named "Crops" (see AGENTS.md, WI-08).
 		_crops = custom.find_child("Crops", true, false) as Node3D
+		_ripe = custom.find_child("Crops_ripe", true, false) as Node3D
+		_stubble = custom.find_child("Crops_stubble", true, false) as Node3D
 		if _crops:
-			_crops.visible = fallow_time <= 0.0
+			_crops_scale = _crops.scale
 		for instance: MeshInstance3D in custom.find_children("*", "MeshInstance3D", true, false):
 			if terrain:
 				_drape_mesh(instance)
-			if instance == _crops or (_crops != null and _crops.is_ancestor_of(instance)):
+			if _is_crop(instance):
+				for surface: int in instance.get_surface_override_material_count():
+					var crop := instance.mesh.surface_get_material(surface) as StandardMaterial3D
+					if crop:
+						var own := crop.duplicate() as StandardMaterial3D
+						instance.set_surface_override_material(surface, own)
+						_crop_materials[own] = own.albedo_color
 				continue
 			for surface: int in instance.get_surface_override_material_count():
 				var material := instance.mesh.surface_get_material(surface) as StandardMaterial3D
@@ -174,6 +195,7 @@ func _build_placeholder() -> void:
 					instance.set_surface_override_material(surface, local)
 					_soil_materials[local] = local.albedo_color
 		_tint_soil()
+		_show_crops()
 		return
 	# Soil: a grid that follows the ground, lifted slightly.
 	var st := SurfaceTool.new()
@@ -220,10 +242,13 @@ func _build_placeholder() -> void:
 			k += 1
 	var crop_instance := MultiMeshInstance3D.new()
 	crop_instance.multimesh = crops
-	crop_instance.material_override = _material(Color(0.62, 0.50, 0.24))
+	var crop_material := _material(Color(0.62, 0.50, 0.24))
+	crop_instance.material_override = crop_material
+	_crop_materials[crop_material] = crop_material.albedo_color
 	add_child(crop_instance)
 	_visuals.append(crop_instance)
 	_crops = crop_instance
+	_show_crops()
 
 
 ## Lays the field over the ground again, after the land under it moved.
@@ -266,3 +291,49 @@ func _material(color: Color) -> StandardMaterial3D:
 	m.albedo_color = color
 	m.roughness = 1.0
 	return m
+
+
+# --- The seasons ----------------------------------------------------------
+
+## Shows the crops as they are in [param season] (roadmap 64).
+func show_season(season: int) -> void:
+	_season = season
+	_show_crops()
+
+
+## Which crops show: none while the field lies fallow; otherwise the
+## artist's ripe or stubble crops in their season, or the placeholder's
+## coloured and cut down for it.
+func _show_crops() -> void:
+	if _season < 0:
+		_season = Seasons.current.season() if Seasons.current else 0
+	var growing := fallow_time <= 0.0
+	var ripe := growing and _ripe != null and _season == Seasons.Season.HARVEST
+	var stubble := growing and _stubble != null and _season == Seasons.Season.HUNGRY
+	if _ripe:
+		_ripe.visible = ripe
+	if _stubble:
+		_stubble.visible = stubble
+	if _crops == null:
+		return
+	_crops.visible = growing and not ripe and not stubble
+	var tint: Color = CROP_TINTS[_season] if _ripe == null or _season != Seasons.Season.HARVEST else Color.WHITE
+	for material: StandardMaterial3D in _crop_materials:
+		material.albedo_color = _crop_materials[material] * tint
+	var height: float = CROP_HEIGHTS[_season] if _stubble == null else 1.0
+	_crops.scale = Vector3(_crops_scale.x, _crops_scale.y * height, _crops_scale.z)
+
+
+func _is_crop(node: Node) -> bool:
+	for crops: Node3D in [_crops, _ripe, _stubble]:
+		if crops and (node == crops or crops.is_ancestor_of(node)):
+			return true
+	return false
+
+
+## The crops' colour now (the first of their materials), for tests.
+func crop_color() -> Color:
+	for material: StandardMaterial3D in _crop_materials:
+		return material.albedo_color
+	return Color.BLACK
+

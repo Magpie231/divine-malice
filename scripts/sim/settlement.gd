@@ -383,6 +383,12 @@ func _feel(villager: Villager, delta: float) -> void:
 		villager.despair = minf(villager.despair + over * rate * delta, 1.0)
 	else:
 		villager.despair = maxf(villager.despair - Balance.DESPAIR_RECOVERY * delta, 0.0)
+	# In the lean seasons an empty belly breeds despair (roadmap 64).
+	var famine := Seasons.famine()
+	if famine > 0.0 and villager.hunger >= 1.0:
+		var pang := Balance.FAMINE_DESPAIR * famine * minf(villager.hunger, 3.0)
+		pang *= 1.0 - villager.hope * Balance.HOPE_DESPAIR_SHIELD
+		villager.despair = minf(villager.despair + pang * delta, 1.0)
 	villager.fear = maxf(villager.fear - Balance.FEAR_DECAY * delta, 0.0)
 	_hope_for(villager, delta)
 	_devote(villager, delta)
@@ -1393,6 +1399,14 @@ func idols() -> Array[Idol]:
 
 
 ## The village's wells.
+func granaries() -> Array[Granary]:
+	var list: Array[Granary] = []
+	for building in buildings:
+		if building is Granary and is_instance_valid(building) and not building.is_queued_for_deletion():
+			list.append(building)
+	return list
+
+
 func wells() -> Array[Well]:
 	var list: Array[Well] = []
 	for building in buildings:

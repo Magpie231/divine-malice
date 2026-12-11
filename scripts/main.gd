@@ -138,6 +138,10 @@ func _start_systems(home: Vector3) -> void:
 	sky.sun = sun
 	sky.world_environment = $WorldEnvironment
 	add_child(sky)
+	var seasons := Seasons.new()
+	seasons.name = "Seasons"
+	seasons.terrain = terrain
+	add_child(seasons)
 	var shaper := LandShaper.new()
 	shaper.name = "LandShaper"
 	shaper.terrain = terrain

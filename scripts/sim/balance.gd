@@ -1831,3 +1831,27 @@ const SPY_CHANGED_HOPE := 0.9
 ## A spy whose own hope climbs this high stops reporting.
 const SPY_TURN_HOPE := 0.85
 
+# --- The seasons (roadmap 64) ---------------------------------------------
+## Each season lasts this many seconds of play (a day, as the sun goes), so
+## a year is four days. The land's colour eases from one season's into the
+## next over this share of the season.
+const SEASON_LENGTH := 720.0
+const SEASON_BLEND := 0.3
+## At harvest the good god blesses its own people's fields (this many times
+## more) and they give thanks (this much hope each).
+const GOOD_HARVEST_BLESSING := 1.25
+const GOOD_HARVEST_HOPE := 0.1
+## The hungry months bring a cold snap with this chance, this share of an
+## ordinary one's length.
+const HUNGRY_COLD_CHANCE := 0.5
+const HUNGRY_COLD_SHARE := 0.6
+## At every turn of the season but the harvest, rats and damp take this
+## share of a village's food beyond what its granaries keep (this much
+## each).
+const SPOIL_SHARE := 0.2
+const GRANARY_KEEPS := 150
+## In a lean season a hungry villager (a meal overdue) gains this much
+## despair a second for each meal missed (up to three), times the season's
+## famine (half in the dry, all of it in the hungry months).
+const FAMINE_DESPAIR := 0.003
+

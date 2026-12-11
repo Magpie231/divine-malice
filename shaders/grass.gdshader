@@ -20,6 +20,8 @@ uniform float sway = 1.0;
 uniform vec4 hand = vec4(0.0, -1000.0, 0.0, 0.0);
 uniform float hand_radius = 6.0;
 uniform float frost = 0.0;
+// The season's tint (roadmap 64): rgb, and how much.
+uniform vec4 season = vec4(1.0, 1.0, 1.0, 0.0);
 uniform vec3 frost_color : source_color = vec3(0.86, 0.89, 0.92);
 // Tufts shrink away, and take on the ground's colour, between these
 // distances from the middle of the drawn grass (metres, flat).
@@ -92,6 +94,10 @@ void fragment() {
 			discard;
 		}
 		colour *= t.rgb * 1.6;
+	}
+	if (!flowers || UV.y > 0.05) {
+		float lum = dot(colour, vec3(0.3, 0.55, 0.15));
+		colour = mix(colour, lum * season.rgb * 1.15, season.a);
 	}
 	colour = mix(colour, frost_color, frost * smoothstep(0.2, 0.9, tipness) * 0.75);
 	ALBEDO = colour;

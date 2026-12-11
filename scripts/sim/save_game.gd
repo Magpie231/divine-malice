@@ -179,6 +179,8 @@ static func capture(main: Node) -> Dictionary:
 	data["fissures"] = fissures
 	if DayNight.current:
 		data["day_night"] = DayNight.current.capture()
+	if Seasons.current:
+		data["seasons"] = Seasons.current.capture()
 	if Herds.current:
 		data["animals"] = Herds.current.capture()
 	if Wildlife.current:
@@ -524,6 +526,8 @@ static func restore_late(data: Dictionary) -> void:
 		LandShaper.current.restore(data.land_shapings)
 	if DayNight.current and data.has("day_night"):
 		DayNight.current.restore(data.day_night)
+	if Seasons.current and data.has("seasons"):
+		Seasons.current.restore(data.seasons)
 	if LandShaper.current:
 		for entry: Dictionary in data.get("fissures", []):
 			LandShaper.current.get_parent().add_child(Fissure.restore(entry, LandShaper.current.terrain))
