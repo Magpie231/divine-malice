@@ -665,6 +665,19 @@ const TORCH_NEWS_GAP := 25.0
 const ARMED_NEWS_GAP := 20.0
 ## The granary (Magpie's call): fields of its village within GRANARY_REACH
 ## metres of one yield GRANARY_YIELD times as much (several don't stack).
+## The watchtower (roadmap step 47): one archer posted on top shoots enemy
+## soldiers and raiders within WATCHTOWER_RANGE (further than from the
+## ground), sees them coming within WATCHTOWER_SIGHT so the village's
+## soldiers turn out before they arrive, and cries out at most every
+## WATCHTOWER_ALARM_GAP seconds. Its influence reaches
+## WATCHTOWER_INFLUENCE_RADIUS.
+const WATCHTOWER_WOOD := 70
+const WATCHTOWER_STONE := 30
+const WATCHTOWER_BUILD_TIME := 16.0
+const WATCHTOWER_RANGE := 28.0
+const WATCHTOWER_SIGHT := 75.0
+const WATCHTOWER_ALARM_GAP := 40.0
+const WATCHTOWER_INFLUENCE_RADIUS := 50.0
 const GRANARY_WOOD := 60
 const GRANARY_STONE := 40
 const GRANARY_BUILD_TIME := 14.0
@@ -827,7 +840,7 @@ const LIGHTNING_STRUCTURE_DAMAGE := 0.15
 const MAX_DEBRIS := 220
 const DEBRIS_LIFETIME := 30.0
 ## Toughness of each building, relative to a house.
-const TOUGHNESS := {"house": 1.0, "nursery": 1.1, "pest_house": 0.8, "barracks": 1.6, "storehouse": 2.0, "altar": 3.0, "temple": 4.0, "well": 1.5, "idol": 2.0, "camp": 0.9, "quarry": 3.0, "range": 1.0, "brazier": 2.0, "granary": 1.2, "morgue": 1.4}
+const TOUGHNESS := {"house": 1.0, "nursery": 1.1, "pest_house": 0.8, "barracks": 1.6, "storehouse": 2.0, "altar": 3.0, "temple": 4.0, "well": 1.5, "idol": 2.0, "camp": 0.9, "quarry": 3.0, "range": 1.0, "brazier": 2.0, "granary": 1.2, "morgue": 1.4, "watchtower": 0.9}
 ## Mending: integrity restored per second of a builder's work, and the wood
 ## each tenth of a building's integrity costs.
 const REPAIR_RATE := 0.04

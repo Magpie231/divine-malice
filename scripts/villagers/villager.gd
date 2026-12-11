@@ -2111,6 +2111,55 @@ static func _reach_of(node: Node3D) -> float:
 	return node.footprint_radius() if node.has_method("footprint_radius") else 3.0
 
 
+## The watchman up on [param tower]: looks out, and shoots at any enemy
+## soldier or raider within WATCHTOWER_RANGE of it.
+func _keep_watch(tower: Watchtower, delta: float) -> void:
+	var post := tower.platform_point()
+	global_position = Vector3(post.x, post.y, post.z)
+	_scan_timer -= delta
+	if _scan_timer <= 0.0 or (_foe != null and not _foe_valid(_foe)):
+		_scan_timer = 0.5
+		_foe = _watch_foe(tower)
+	if _foe != null and _foe_valid(_foe):
+		_shoot_at(_foe, delta)
+		return
+	_model.working = false
+	# Looking slowly round the country.
+	var look := Time.get_ticks_msec() * 0.00025 + float(get_instance_id() % 97)
+	_face(post + Vector3(cos(look), 0.0, sin(look)) * 10.0)
+
+
+## The nearest enemy soldier or raider within WATCHTOWER_RANGE of [param tower].
+func _watch_foe(tower: Watchtower) -> Villager:
+	var best: Villager = null
+	var best_d := Balance.WATCHTOWER_RANGE
+	for node in get_tree().get_nodes_in_group("villagers"):
+		var v := node as Villager
+		if v == null or not _foe_valid(v) or not (v.is_armed_soldier() or v.is_raiding()):
+			continue
+		if settlement.good and v.settlement.good:
+			continue  # The good gods' people don't shoot at one another.
+		var d := _flat(v.global_position, tower.global_position)
+		if d < best_d:
+			best_d = d
+			best = v
+	return best
+
+
+## Whether they are up a watchtower keeping watch.
+func is_on_watch() -> bool:
+	return is_alive() and job == Jobs.Job.SOLDIER and not recruit and state == State.WORKING and work_target is Watchtower
+
+
+## Back down to the ground (a watchman whose tower has gone).
+func _climb_down() -> void:
+	if terrain == null or not is_alive() or is_held:
+		return
+	var ground := terrain.height_at(global_position.x, global_position.z)
+	if global_position.y - ground > 0.5:
+		global_position.y = ground
+
+
 ## An archer at the range looses at the butts now and then.
 func _practise(range_site: ArcheryRange, delta: float) -> void:
 	var butt := range_site.butt_point(get_instance_id())
@@ -2201,7 +2250,7 @@ func _pick_foe() -> Villager:
 	if _defending:
 		for node in get_tree().get_nodes_in_group("villagers"):
 			var v := node as Villager
-			if not _foe_valid(v) or not v.is_armed_intruder_in(settlement):
+			if not _foe_valid(v) or not (v.is_armed_intruder_in(settlement) or settlement.sighted_from_watch(v)):
 				continue
 			var d := _flat(v.global_position, global_position)
 			if d <= Balance.RAID_CHASE and d < best_d:
@@ -2383,8 +2432,11 @@ func tick(delta: float) -> void:
 				if recruit and job == Jobs.Job.SOLDIER and Jobs.arms_at(work_target) >= 0:
 					arms = Jobs.arms_at(work_target) as Jobs.Arms
 					_take_up_arms()
+				if work_target is Watchtower and job == Jobs.Job.SOLDIER:
+					global_position = (work_target as Watchtower).platform_point()  # Up the ladder.
 		State.WORKING:
 			if broken or (job != Jobs.Job.FISHER and not _site_valid()):
+				_climb_down()
 				_next_task()
 				return
 			_model.working = true
@@ -2397,6 +2449,9 @@ func tick(delta: float) -> void:
 					return
 				if work_target is ArcheryRange:
 					_practise(work_target as ArcheryRange, delta)
+					return
+				if work_target is Watchtower:
+					_keep_watch(work_target as Watchtower, delta)
 					return
 				_face(work_target.global_position + work_target.global_basis.z * 20.0)
 				return  # Drilling.

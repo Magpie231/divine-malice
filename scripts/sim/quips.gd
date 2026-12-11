@@ -291,6 +291,8 @@ static func knocked_down(building_word: String) -> String:
 			return "The nursery has come down. The children are fine. Mostly. Some of them."
 		"barracks":
 			return "The barracks has been knocked flat. The soldiers stood well back, bravely."
+		"watchtower":
+			return "The watchtower has been knocked over. The watchman saw it coming, from closer than he liked."
 		"pest house":
 			return "The pest house has come down on the sick. It has saved them a lot of waiting."
 		"woodcutter's camp":
@@ -345,6 +347,8 @@ static func burned_down(building_name: String) -> String:
 			return "The nursery has burned down. The children are now everyone's problem."
 		"Woodcutter's camp":
 			return "The woodcutter's camp has burned down. It was a pile of firewood with a roof, so nobody is surprised."
+		"Watchtower":
+			return "The watchtower has burned down. The watchman had an excellent view of it, briefly."
 	return "%s has burned down." % building_name
 
 
@@ -778,6 +782,15 @@ static func good_builds(building: String) -> String:
 
 static func good_volunteers(count: int) -> String:
 	return "A new house has appeared, freshly whitewashed. %d volunteers have moved in, eager to help." % count
+
+
+## A watchman sees soldiers or raiders coming, before they arrive.
+static func watch_alarm() -> String:
+	return [
+		"The watchman has seen something coming and is shouting about it. Probably soldiers. Possibly a goat.",
+		"From the watchtower: armed visitors on the way. The soldiers are told to look busy.",
+		"The watchman bangs on the rail. Company is coming, and it's carrying weapons.",
+	].pick_random()
 
 
 static func soldiers_rally() -> String:

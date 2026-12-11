@@ -813,5 +813,14 @@ Each item below has a slot path: when the file appears at that path, the game us
   10. Effects as flipbook sprite sheets: fire, explosion, lightning, rain, snow, splash, sacrifice, miasma, raising, blessing (WI-12, 15, 17 to 19, 21, 30, 31), and the fireball and cloud (WI-13, 14).
 - **Done when:** each item above loads at its slot and behaves as before (rocks, burns, breaks, tints, animates), and a screenshot of the village from the game's usual camera ("Running the project") reads as 2003–2004 PC art beside the approved frames.
 
+### WI-57 · Watchtower
+- **Status:** open
+- **Asked for by Magpie (2026-12-11):** a watchtower an archer is posted on (design, "War", Watchtowers; roadmap step 47; bible log). It has a procedural placeholder (`Watchtower.make_visual`). Its alarm uses the existing `war_drum` sound.
+- **Slot:** `assets/models/buildings/watchtower.glb`
+- **What:** a tall lookout of four leaning bark posts lashed with fibre and braced with crossed poles, a plank platform with a waist-high rail about 6 m up, a pointed reed roof over it, a ladder up the front, and a pennant in the god's red (`#F2334D`) on a pole above the roof. A stone footing round the post feet; perhaps a drum or a horn hanging from the rail, a water jar on the platform. The village's bark, fibre and reed, a little rickety and patched, the tallest thing in a young village. From the high camera it must read as a lookout, not a house or a granary: the height, the open platform and the pennant carry it.
+- **Spec:** footprint 4 × 4 m, origin at ground level in the centre, facing −Z, about 9 m to the top of the roof. The collision is a 2.6 × 9 × 2.6 m box in the middle. The watchman stands on the platform at **(0, 6, 0)** from the origin, so keep the platform's floor at 6 m and its middle clear, with the rail low enough (about 1 m) that a villager standing there shows from above and from the side. The foot of the ladder is at (0, 0, 2.2), where he arrives. Keep the roof (and the pennant pole, if it should fall with it) under a node named `roof` (WI-45). It burns, breaks and can be knocked over: standard PBR materials only.
+- **Fidelity:** the 2003–2004 target in the general specs: sculpted bark and lashings baked to normal and AO maps, round posts that read as round, frayed reed at the eaves.
+- **Budget:** see the bible (small building row).
+
 ### Coming later (not ready yet)
 Further miracle effects and the rest of the interface art (menus, panels, the end screen). Each gets a work item with a slot and specs once its system exists in code.

@@ -135,6 +135,7 @@ func simulate_life(delta: float) -> void:
 		# A good village's god does this itself, and has its own things to say.
 		_guard_timer = 0.5
 		var intruders := armed_intruders()
+		_watch_alarm(intruders)
 		if not intruders.is_empty():
 			if call_to_arms(intruders) > 0 and _rally_quiet > 30.0:
 				say(Quips.soldiers_rally())
@@ -190,9 +191,37 @@ func armed_intruders() -> Array[Villager]:
 		return out
 	for node in get_tree().get_nodes_in_group("villagers"):
 		var v := node as Villager
-		if v and v.is_armed_intruder_in(self):
+		if v and (v.is_armed_intruder_in(self) or sighted_from_watch(v)):
 			out.append(v)
 	return out
+
+
+## Whether one of the village's manned watchtowers sees [param v], another
+## village's soldier or raider, coming.
+func sighted_from_watch(v: Villager) -> bool:
+	if v.settlement == self or v.settlement == null or not v.is_alive() or v.is_held:
+		return false
+	if not v.is_armed_soldier() and not v.is_raiding():
+		return false
+	if good and v.settlement.good:
+		return false
+	for building in buildings:
+		if building is Watchtower and is_instance_valid(building) and (building as Watchtower).sees(v.global_position):
+			return true
+	return false
+
+
+## A watchman who sees [param intruders] coming before they reach the
+## village's land cries out (each tower now and then at most).
+func _watch_alarm(intruders: Array[Villager]) -> void:
+	for v in intruders:
+		if in_influence(v.global_position):
+			continue
+		for building in buildings:
+			var tower := building as Watchtower
+			if tower and is_instance_valid(tower) and tower.sees(v.global_position):
+				tower.sound_alarm()
+				return
 
 
 ## Sends every soldier at home (not already out raiding or fighting) after
@@ -207,6 +236,8 @@ func call_to_arms(intruders: Array[Villager] = []) -> int:
 	for soldier in villagers:
 		if soldier.job != Jobs.Job.SOLDIER or not soldier.is_alive() or soldier.is_raiding() or soldier.is_held:
 			continue
+		if soldier.is_on_watch():
+			continue  # They shoot from up there.
 		var nearest := intruders[0]
 		for v in intruders:
 			if _flat_distance(v.global_position, soldier.global_position) < _flat_distance(nearest.global_position, soldier.global_position):
@@ -497,7 +528,11 @@ func influence_circles() -> Array[Vector3]:
 	for building in sources:
 		if not is_instance_valid(building) or building.is_queued_for_deletion():
 			continue
-		var r := Balance.TEMPLE_INFLUENCE_RADIUS if building is Temple else Balance.INFLUENCE_RADIUS
+		var r := Balance.INFLUENCE_RADIUS
+		if building is Temple:
+			r = Balance.TEMPLE_INFLUENCE_RADIUS
+		elif building is Watchtower:
+			r = Balance.WATCHTOWER_INFLUENCE_RADIUS
 		circles.append(Vector3(building.global_position.x, building.global_position.z, r))
 	return circles
 
@@ -1185,6 +1220,8 @@ static func building_word(node: Node) -> String:
 		return "granary"
 	if node is Morgue:
 		return "morgue"
+	if node is Watchtower:
+		return "watchtower"
 	if node is Temple:
 		return "temple"
 	if node is Altar:
