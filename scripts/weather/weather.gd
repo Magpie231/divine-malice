@@ -93,6 +93,10 @@ func _ready() -> void:
 	wind = _base_wind
 	if natural:
 		_scatter_clouds.call_deferred()
+	if not Engine.is_editor_hint() and DisplayServer.get_name() != "headless":
+		var fx := WeatherFx.new()
+		fx.weather = self
+		add_child(fx)
 
 
 func _physics_process(delta: float) -> void:
@@ -470,13 +474,16 @@ func _update_light(dt: float) -> void:
 	var dim := lerpf(1.0, 0.45, overcast) * heat * lerpf(1.0, 0.55, fog)
 	var sky := DayNight.current
 	if sky:
+		sky.sky_cover = clampf(0.25 + overcast * 0.75 + fog * 0.3, 0.0, 1.0)
 		sky.apply_light(dim * _sun_energy, cold)  # The sun or moon, wherever it is.
 	elif sun:
 		sun.light_energy = _sun_energy * dim
 		sun.light_color = Color.WHITE.lerp(COLD_LIGHT, cold * 0.6)
 	if world_environment and world_environment.environment:
 		var env := world_environment.environment
-		env.ambient_light_energy = _ambient * lerpf(1.0, 0.8, overcast) * lerpf(1.0, 1.25, fog)
+		# DayNight has just set the hour's fill light; the weather dims it.
+		var base := env.ambient_light_energy if sky else _ambient
+		env.ambient_light_energy = base * lerpf(1.0, 0.8, overcast) * lerpf(1.0, 1.25, fog)
 		env.fog_density = _fog * lerpf(1.0, 2.2, overcast) * lerpf(1.0, Balance.FOG_DENSITY, fog)
 		var fog_color := _fog_color.lerp(FOG_COLOR, fog).lerp(COLD_LIGHT, cold * 0.3)
 		env.fog_light_color = sky.tint_fog(fog_color) if sky else fog_color

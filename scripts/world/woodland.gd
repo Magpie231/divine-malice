@@ -26,6 +26,23 @@ var _rain_seed_timer := Balance.RAIN_SEED_TICK
 var _rng := RandomNumberGenerator.new()
 
 
+## How thickly wooded the island is at ([param x], [param z]) for a map of
+## [param map_seed], 0 (open ground) to 1 (the heart of a wood). The trees
+## are scattered by it, and the undergrowth grows in it (environment pass,
+## roadmap 60).
+static func forest_at(map_seed: int, x: float, z: float) -> float:
+	if _forest == null or _forest_seed != map_seed:
+		_forest = FastNoiseLite.new()
+		_forest.seed = map_seed + 404
+		_forest.frequency = 0.012
+		_forest_seed = map_seed
+	return smoothstep(-0.05, 0.3, _forest.get_noise_2d(x, z))
+
+
+static var _forest: FastNoiseLite
+static var _forest_seed := -1
+
+
 func _enter_tree() -> void:
 	current = self
 

@@ -129,6 +129,12 @@ const TERRAIN_TEXTURE := "res://assets/textures/terrain/%s_%s.png"
 const TERRAIN_LAYERS: Array[String] = ["sea_bed", "sand", "soil", "grass", "lush_grass", "rock"]
 ## The moon's face (WI-34), drawn by the sky shader.
 const MOON_TEXTURE := "res://assets/textures/sky/moon.png"
+## The environment pass (roadmap 60, WI-71).
+const SKY_CLOUDS_TEXTURE := "res://assets/textures/sky/high_clouds.png"
+const RAIN_STREAKS_TEXTURE := "res://assets/textures/fx/rain_streaks.png"
+const HEAT_HAZE_TEXTURE := "res://assets/textures/fx/heat_haze.png"
+const FX_GALE := "res://assets/effects/gale_debris.tscn"
+const BUSH := "res://assets/models/props/bush.glb"
 
 var _cache := {}
 

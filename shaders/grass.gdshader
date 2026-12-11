@@ -32,6 +32,9 @@ uniform bool has_blades = false;
 // Drawn as wildflowers (roadmap 53): stalks in the grass colours, the heads
 // (UV.y near 0) in the instance's colour.
 uniform bool flowers = false;
+// Drawn as undergrowth (roadmap 60): lit by its own rounded shape rather
+// than the ground's, so a bush reads as a bush.
+uniform bool keep_normals = false;
 
 varying float tipness;
 varying vec3 tint;
@@ -62,7 +65,9 @@ void vertex() {
 	lean += (length(away) > 0.01 ? normalize(away) : vec2(0.0)) * near * 0.9;
 	VERTEX.xz += lean * bend * height;
 	VERTEX.y -= length(lean) * bend * height * 0.35;
-	NORMAL = vec3(0.0, 1.0, 0.0);
+	if (!keep_normals) {
+		NORMAL = vec3(0.0, 1.0, 0.0);
+	}
 }
 
 void fragment() {

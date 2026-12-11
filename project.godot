@@ -30,6 +30,21 @@ Music="*res://scripts/autoload/music.gd"
 window/size/viewport_width=1600
 window/size/viewport_height=900
 
+[shader_globals]
+
+sun_direction={
+"type": "vec3",
+"value": Vector3(0, 0.7, 0.7)
+}
+sun_light={
+"type": "color",
+"value": Color(1, 0.95, 0.85, 1)
+}
+sky_light={
+"type": "color",
+"value": Color(0.46, 0.52, 0.64, 1)
+}
+
 [layer_names]
 
 3d_physics/layer_1="terrain"

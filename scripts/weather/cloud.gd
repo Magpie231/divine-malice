@@ -42,6 +42,8 @@ var shadow_strength := 0.0
 ## Thins the cloud when the camera is close above it, so it doesn't hide
 ## the ground the player is looking at. Set by the weather.
 var view_alpha := 1.0
+## The curtain of rain hanging under it while it rains.
+var _curtain: MeshInstance3D
 
 
 func _ready() -> void:
@@ -131,6 +133,8 @@ func advance(dt: float, wind: Vector2, evaporation: float) -> bool:
 	var tint := color_of(kind)
 	tint.a *= view_alpha * fade
 	_set_tint(tint)
+	if _curtain and is_instance_valid(_curtain):
+		(_curtain.material_override as ShaderMaterial).set_shader_parameter("fade", view_alpha * fade * clampf(water * 3.0, 0.0, 1.0))
 	shadow_strength = SHADOW_DARKNESS[kind] * fade
 	return not _fading or age < FADE_TIME
 
@@ -291,11 +295,16 @@ func _update_rain() -> void:
 	if _rain and (not raining or _snowing != freezing):
 		_rain.queue_free()
 		_rain = null
+		if is_instance_valid(_curtain):
+			_curtain.queue_free()
+		_curtain = null
 	if raining and _rain == null and is_inside_tree():
 		# In a cold snap it falls as snow, silently.
 		_snowing = freezing
 		_rain = Effects.snow(radius, kind == Kind.STORM) if freezing else Effects.rain(radius, kind == Kind.STORM)
 		_rain.position.y = -2.0
 		add_child(_rain)
+		_curtain = Effects.rain_curtain(radius, kind == Kind.STORM, freezing)
+		add_child(_curtain)
 		if not freezing:
 			Sound.attach_loop(_rain, &"rain_loop", 3.0 if kind == Kind.STORM else 0.0)

@@ -40,6 +40,11 @@ const SUN_LOW := Color(1.0, 0.56, 0.32)
 const SUN_HIGH := Color(1.0, 1.0, 1.0)
 const MOON_LIGHT := Color(0.62, 0.72, 1.0)
 const NIGHT_AMBIENT := Color(0.24, 0.28, 0.46)
+## The day's fill light in the shadows (environment pass, roadmap 60): a cool
+## blue-grey, so a hill's shadow reads as shade rather than a black hole.
+const DAY_AMBIENT := Color(0.52, 0.58, 0.72)
+const AMBIENT_ENERGY_DAY := 1.25
+const AMBIENT_ENERGY_NIGHT := 0.5
 ## The ambient light at sunrise and sunset, and how far the sun's warm haze
 ## spreads in the fog then (roadmap 53).
 const DUSK_AMBIENT := Color(0.62, 0.42, 0.36)
@@ -116,10 +121,26 @@ func _ready() -> void:
 		if tex:
 			_sky.set_shader_parameter("moon_texture", tex)
 			_sky.set_shader_parameter("has_moon_texture", true)
+		var clouds: Texture2D = Assets.texture_or_null(Assets.SKY_CLOUDS_TEXTURE)
+		if clouds:
+			_sky.set_shader_parameter("cloud_texture", clouds)
+			_sky.set_shader_parameter("has_cloud_texture", true)
 		if env.sky == null:
 			env.sky = Sky.new()
 		env.sky.sky_material = _sky
 		env.sky.process_mode = Sky.PROCESS_MODE_REALTIME
+		# The fill light is set here, hour by hour, rather than taken from
+		# the dark storm sky, which left shadows black.
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		if RenderingServer.get_current_rendering_method() == "forward_plus":
+			# Real shafts of light, where the renderer can draw them.
+			env.volumetric_fog_enabled = true
+			env.volumetric_fog_anisotropy = 0.7
+			env.volumetric_fog_length = 320.0
+			env.volumetric_fog_detail_spread = 2.5
+			env.volumetric_fog_gi_inject = 0.0
+			env.volumetric_fog_ambient_inject = 0.15
+			env.volumetric_fog_sky_affect = 0.0
 	if sun:
 		moon = DirectionalLight3D.new()
 		moon.name = "Moon"
@@ -153,6 +174,9 @@ func step(dt: float) -> void:
 
 ## 0 to 1: how red the moon has turned (a Blood Night; see Ceremony).
 var blood := 0.0
+## How much of the sky the high cloud layer covers, 0 to 1. The weather
+## sets it from how overcast it is.
+var sky_cover := 0.35
 
 
 func _process(delta: float) -> void:
@@ -275,6 +299,8 @@ func _apply() -> void:
 		_sky.set_shader_parameter("moon_color", Color(0.85, 0.88, 1.0).lerp(BLOOD_MOON, blood))
 		_sky.set_shader_parameter("moon_strength", smoothstep(-0.03, 0.05, m.y) * lerpf(0.25, 1.0, darkness()))
 		_sky.set_shader_parameter("stars", smoothstep(0.55, 0.95, darkness()))
+		_sky.set_shader_parameter("haze", clampf(0.15 + warm * 0.85, 0.0, 1.0))
+		_sky.set_shader_parameter("cloud_cover", sky_cover)
 
 
 ## Sets the lights and the environment, with the weather's [param dim]
@@ -295,9 +321,22 @@ func apply_light(dim: float, cold: float) -> void:
 		var light := daylight()
 		# The sky lights the island by day; by night a cold blue does.
 		var warm := dusk() * light
-		env.ambient_light_color = NIGHT_AMBIENT.lerp(BLOOD_AMBIENT, blood).lerp(DUSK_AMBIENT, warm * 0.6)
+		var fill := NIGHT_AMBIENT.lerp(DAY_AMBIENT, light).lerp(BLOOD_AMBIENT, blood).lerp(DUSK_AMBIENT, warm * 0.6)
+		env.ambient_light_color = fill
+		env.ambient_light_energy = lerpf(AMBIENT_ENERGY_NIGHT, AMBIENT_ENERGY_DAY, light)
 		env.fog_sun_scatter = 0.06 + DUSK_SCATTER * warm * dim
-		env.ambient_light_sky_contribution = lerpf(0.3, 1.0, light)
+		env.ambient_light_sky_contribution = lerpf(0.3, 0.45, light)
+		if env.volumetric_fog_enabled:
+			# Shafts of sun through the haze, thickest at dawn and dusk, and a
+			# mist lying in the hollows in the early morning.
+			var morning := clampf(1.0 - absf(hour() - 6.5) / 2.5, 0.0, 1.0)
+			env.volumetric_fog_density = 0.0015 + 0.006 * warm * dim + 0.004 * morning
+			env.volumetric_fog_albedo = Color(1.0, 0.92, 0.82).lerp(Color(0.7, 0.75, 0.9), darkness())
+		# The clouds, the sky's cloud layer and the rain share this light.
+		var sun_c: Color = l[1]
+		RenderingServer.global_shader_parameter_set(&"sun_direction", sun_direction() if light > 0.02 else moon_direction())
+		RenderingServer.global_shader_parameter_set(&"sun_light", sun_c * float(l[0]) * dim + MOON_LIGHT * float(l[2]))
+		RenderingServer.global_shader_parameter_set(&"sky_light", fill * lerpf(0.55, 1.0, light))
 
 
 ## How the fog's colour changes with the light: [param color] darkened

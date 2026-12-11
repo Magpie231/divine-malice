@@ -169,6 +169,40 @@ static func rain(radius: float, heavy: bool) -> Node3D:
 
 ## Snow falling from a cloud of [param radius] metres in a cold snap, in
 ## place of its rain: slow, drifting flakes. Heavier from storm clouds.
+## A curtain of rain (or snow) hanging under a cloud of [param radius], down
+## to about the ground 36 m below (environment pass, roadmap 60), so a shower
+## reads from across the island. Drawn by shaders/rain_curtain.gdshader with
+## the artist's streaks (WI-71) if there are any.
+static func rain_curtain(radius: float, heavy: bool, snowing: bool) -> MeshInstance3D:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius * 0.7
+	mesh.bottom_radius = radius * 0.85
+	mesh.height = 36.0
+	mesh.cap_top = false
+	mesh.cap_bottom = false
+	mesh.radial_segments = 20
+	mesh.rings = 1
+	var material := ShaderMaterial.new()
+	material.shader = load("res://shaders/rain_curtain.gdshader")
+	var tex := Assets.texture_or_null(Assets.RAIN_STREAKS_TEXTURE)
+	if tex:
+		material.set_shader_parameter("streaks", tex)
+		material.set_shader_parameter("has_streaks", true)
+	if snowing:
+		material.set_shader_parameter("tint", Color(0.9, 0.92, 0.96, 0.2 if heavy else 0.14))
+		material.set_shader_parameter("fall_speed", 0.35)
+	else:
+		material.set_shader_parameter("tint", Color(0.55, 0.6, 0.68, 0.3 if heavy else 0.2))
+		material.set_shader_parameter("fall_speed", 2.2 if heavy else 1.6)
+	var curtain := MeshInstance3D.new()
+	curtain.name = "RainCurtain"
+	curtain.mesh = mesh
+	curtain.material_override = material
+	curtain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	curtain.position.y = -18.0
+	return curtain
+
+
 static func snow(radius: float, heavy: bool) -> Node3D:
 	var amount := clampi(roundi(radius * radius * (0.9 if heavy else 0.5)), 40, 280)
 	var custom := Assets.instance_or_null(Assets.FX_SNOW)

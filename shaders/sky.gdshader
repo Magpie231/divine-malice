@@ -18,6 +18,14 @@ uniform bool has_moon_texture = false;
 uniform sampler2D moon_texture : source_color, filter_linear_mipmap;
 // Half-widths of the discs, as cosines of the angle (bigger than life).
 uniform float sun_size = 0.99935;
+// The high cloud layer (environment pass, roadmap 60): how much of the sky
+// it covers (0 to 1), and the artist's texture for it (WI-71), if any.
+uniform float cloud_cover = 0.35;
+uniform vec2 cloud_drift = vec2(0.004, 0.002);
+uniform bool has_cloud_texture = false;
+uniform sampler2D cloud_texture : source_color, filter_linear_mipmap, repeat_enable;
+// How much the low sun's haze and glare spread, 0 to 1 (more at dawn and dusk).
+uniform float haze = 0.3;
 uniform float moon_size = 0.99905;
 
 float hash3(vec3 p) {
@@ -47,11 +55,34 @@ void sky() {
 		col = mix(horizon_color, ground_color, smoothstep(0.0, 0.25, -up));
 	}
 
-	// The sun: a hot disc, a tight glow and a wide haze, brighter low down.
+	// The sun: a hot disc, a tight glow, a wider glare and, low down, a haze
+	// that floods the horizon on its side of the sky.
 	vec3 s = normalize(sun_dir);
 	float sd = max(dot(d, s), 0.0);
 	float disc = smoothstep(sun_size - 0.00012, sun_size + 0.00006, sd);
-	col += sun_color * sun_strength * (disc * 6.0 + pow(sd, 350.0) * 0.8 + pow(sd, 12.0) * 0.12);
+	float near_horizon = 1.0 - smoothstep(0.0, 0.45, abs(up));
+	col += sun_color * sun_strength * (disc * 6.0 + pow(sd, 350.0) * 0.8 + pow(sd, 40.0) * (0.25 + haze * 0.35) + pow(sd, 6.0) * (0.06 + haze * 0.22 * near_horizon));
+	col = mix(col, col + sun_color * 0.18 * sun_strength * haze, near_horizon * pow(sd, 2.0));
+
+	// High cloud: streaks of thin cloud on a dome, drifting, lit by the sun
+	// (gold and rose at its rising and setting) and grey against the night.
+	float cloud_amount = 0.0;
+	if (up > 0.0 && cloud_cover > 0.0) {
+		vec2 p = d.xz / (up + 0.12) * 0.35 + TIME * cloud_drift;
+		float c;
+		if (has_cloud_texture) {
+			c = texture(cloud_texture, p * 0.5).r;
+		} else {
+			vec2 q = p * vec2(1.0, 3.2);
+			c = noise2(q * 2.0) * 0.5 + noise2(q * 4.3 + 1.7) * 0.3 + noise2(q * 9.1 + 4.2) * 0.2;
+		}
+		float amount = smoothstep(1.0 - cloud_cover, 1.0 - cloud_cover + 0.35, c) * smoothstep(0.0, 0.12, up) * (1.0 - smoothstep(0.75, 1.0, up) * 0.5);
+		vec3 lit = mix(horizon_color * 1.15, sun_color, 0.55 * sun_strength) * (0.7 + 0.6 * pow(sd, 3.0) * sun_strength);
+		vec3 dark = top_color * 0.8 + moon_color * moon_strength * 0.12;
+		vec3 cloud_col = mix(dark, lit, clamp(sun_strength + 0.1, 0.0, 1.0));
+		cloud_amount = amount * 0.75;
+		col = mix(col, cloud_col, cloud_amount);
+	}
 
 	// The moon: a pale, pocked disc with a faint halo.
 	vec3 m = normalize(moon_dir);
@@ -90,7 +121,7 @@ void sky() {
 			float near = 1.0 - smoothstep(0.0, 0.0028, length(d - normalize(centre)));
 			float twinkle = 0.65 + 0.35 * sin(TIME * (1.5 + h * 40.0) + h * 300.0);
 			float bright = (h - 0.9955) / 0.0045;
-			col += vec3(0.85, 0.88, 1.0) * near * twinkle * (0.4 + bright * 1.4) * stars * smoothstep(0.0, 0.18, up);
+			col += vec3(0.85, 0.88, 1.0) * near * twinkle * (0.4 + bright * 1.4) * stars * smoothstep(0.0, 0.18, up) * (1.0 - cloud_amount);
 		}
 	}
 	COLOR = col;

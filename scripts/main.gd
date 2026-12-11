@@ -4,8 +4,10 @@ extends Node3D
 ## populates the island with trees and boulders, and points the camera at
 ## the player's village.
 
-@export var tree_attempts := 2500
+@export var tree_attempts := 3600
 @export var boulder_count := 90
+## Screes: heaps of stones lying under steep slopes (environment pass).
+@export var scree_count := 16
 ## Kept clear of trees and rocks for the player's first village.
 @export var village_clearing_radius := 30.0
 @export var hide_os_cursor := true
@@ -393,24 +395,28 @@ func _build_starting_houses(village: Settlement, start: Vector3, count: int) -> 
 func _populate() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = terrain.map_seed
-	var forest := FastNoiseLite.new()
-	forest.seed = terrain.map_seed + 404
-	forest.frequency = 0.012
 	var extent := terrain.half_extent
 	for _k: int in tree_attempts:
 		var p := _random_land_point(rng, extent)
 		if p == Vector3.INF or _in_clearing(p):
 			continue
-		var dense := forest.get_noise_2d(p.x, p.z) > 0.1
-		if not dense and rng.randf() > 0.06:
+		# Woods: thick in their hearts, thinning to single trees at the edge
+		# and the odd one standing alone in the open.
+		var dense := Woodland.forest_at(terrain.map_seed, p.x, p.z)
+		if rng.randf() > 0.035 + dense * 0.9:
 			continue
 		if p.y < 1.8 or p.y > 38.0 or terrain.normal_at(p.x, p.z).y < 0.86:
 			continue
 		var tree := TreeProp.new()
 		tree.kind = TreeProp.Kind.PINE if p.y > 14.0 or rng.randf() < 0.35 else TreeProp.Kind.BROADLEAF
-		tree.size = rng.randf_range(0.8, 1.25)
+		# Old giants in the heart of a wood, young and stunted ones at its edge.
+		tree.size = rng.randf_range(0.65, 1.1) + dense * rng.randf_range(0.0, 0.35)
 		tree.position = p + Vector3.DOWN * 0.2
-		tree.rotation.y = rng.randf() * TAU
+		# Each leans a little, more on a slope and in the open, away from the
+		# wind off the sea.
+		var lean := deg_to_rad(rng.randf_range(0.0, 3.0) + (1.0 - dense) * rng.randf_range(0.0, 3.5))
+		var axis := Vector3(rng.randf_range(-1.0, 1.0), 0.0, rng.randf_range(-1.0, 1.0)).normalized()
+		tree.basis = Basis(axis, lean) * Basis(Vector3.UP, rng.randf() * TAU)
 		props.add_child(tree)
 	var placed := 0
 	var guard := 0
@@ -427,6 +433,35 @@ func _populate() -> void:
 		props.add_child(boulder)
 		boulder.sleeping = true
 		placed += 1
+	_scree(rng, extent)
+
+
+## Heaps of fallen stones at the foot of the steepest slopes.
+func _scree(rng: RandomNumberGenerator, extent: float) -> void:
+	var heaps := 0
+	var guard := 0
+	while heaps < scree_count and guard < scree_count * 60:
+		guard += 1
+		var p := _random_land_point(rng, extent)
+		if p == Vector3.INF or p.y < 3.0 or _in_clearing(p):
+			continue
+		var n := terrain.normal_at(p.x, p.z)
+		if n.y > 0.8:
+			continue  # Only under steep ground.
+		heaps += 1
+		var downhill := Vector3(n.x, 0.0, n.z).normalized()
+		for k: int in rng.randi_range(4, 8):
+			var q := p + downhill * rng.randf_range(2.0, 9.0) + Vector3(rng.randf_range(-3.5, 3.5), 0.0, rng.randf_range(-3.5, 3.5))
+			q.y = terrain.height_at(q.x, q.z)
+			if q.y <= Terrain.SEA_LEVEL or _in_clearing(q):
+				continue
+			var boulder := Boulder.new()
+			boulder.radius = rng.randf_range(0.45, 1.1)
+			boulder.variant = rng.randi_range(0, Boulder.VARIANTS - 1)
+			boulder.position = q + Vector3.UP * boulder.radius * 0.35
+			boulder.rotation = Vector3(rng.randf_range(-0.4, 0.4), rng.randf() * TAU, rng.randf_range(-0.4, 0.4))
+			props.add_child(boulder)
+			boulder.sleeping = true
 
 
 func _random_land_point(rng: RandomNumberGenerator, extent: float) -> Vector3:
