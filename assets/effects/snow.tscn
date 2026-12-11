@@ -1,0 +1,56 @@
+[gd_scene load_steps=6 format=3]
+
+[sub_resource type="Gradient" id="Gradient_flake"]
+offsets = PackedFloat32Array(0, 0.36, 0.68, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.96, 0.98, 1, 0.86, 0.89, 0.93, 0.98, 0.35, 0.83, 0.89, 0.96, 0)
+
+[sub_resource type="GradientTexture2D" id="Texture_flake"]
+gradient = SubResource("Gradient_flake")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.48, 0.51)
+fill_to = Vector2(0.96, 0.51)
+
+[sub_resource type="StandardMaterial3D" id="Material_flake"]
+shading_mode = 0
+transparency = 1
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("Texture_flake")
+billboard_mode = 3
+
+[sub_resource type="QuadMesh" id="Mesh_flake"]
+material = SubResource("Material_flake")
+size = Vector2(0.28, 0.19)
+
+[sub_resource type="Gradient" id="Gradient_fall"]
+offsets = PackedFloat32Array(0, 0.08, 0.65, 0.88, 1)
+colors = PackedColorArray(0.862745, 0.890196, 0.921569, 0, 0.862745, 0.890196, 0.921569, 0.88, 0.862745, 0.890196, 0.921569, 0.94, 0.862745, 0.890196, 0.921569, 0.78, 0.862745, 0.890196, 0.921569, 0)
+
+[node name="Snow" type="Node3D"]
+
+[node name="Flakes" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = true
+amount = 135
+lifetime = 8.65
+preprocess = 8.65
+lifetime_randomness = 0.07
+fixed_fps = 30
+local_coords = false
+draw_order = 2
+mesh = SubResource("Mesh_flake")
+emission_shape = 1
+emission_sphere_radius = 0.91
+direction = Vector3(0.012, -1, 0.018)
+spread = 2.8
+gravity = Vector3(0, -0.035, 0)
+initial_velocity_min = 4.15
+initial_velocity_max = 4.55
+angle_min = -180.0
+angle_max = 180.0
+angular_velocity_min = -44.0
+angular_velocity_max = 44.0
+scale_amount_min = 0.52
+scale_amount_max = 1.2
+color_ramp = SubResource("Gradient_fall")

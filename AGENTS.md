@@ -363,7 +363,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** cheap, like WI-12. It must work on the Compatibility renderer.
 
 ### WI-31 · Snow
-- **Status:** open
+- **Status:** done (flurries drift just over eight seconds, with denser storm snowfall)
 - **Slot:** `assets/effects/snow.tscn`
 - **What:** snow falling from under a cloud in a cold snap, in place of the rain (WI-15), looping. Slow, drifting, slightly tumbling flakes in the bible's ice and snow colour, falling about 36 m to the ground in seven to nine seconds. Same rules as WI-15: built for a **1 m** radius and scaled on X and Z to the cloud's radius (11 to 17 m), added 2 m below the cloud's centre, not scaled on Y. It must work on the Compatibility renderer.
 - **Budget:** a few hundred particles per cloud at most.
@@ -377,7 +377,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 **Building damage art notes:** rubble (the pieces knocked off buildings) and the dust of a collapse are procedural, coloured from the bible's clay, reed, stone and burnt colours. If the art wants real rubble pieces, propose a slot here.
 
 ### WI-32 · Idol
-- **Status:** open
+- **Status:** done (leaning basalt figure, one emissive eye and seven crooked stakes)
 - **Slot:** `assets/models/buildings/idol.glb`
 - **What:** a small idol of the evil god that spreads corruption (design, "Corruption"). Footprint 3 × 3 m, origin at ground level in the centre, facing −Z, about 2.6 m tall. A squat, leaning basalt figure on a low stone plinth, roughly hewn, with a crude carved face (the followers have only ever seen the god's hand, so the likeness is a guess) and one eye glowing in the god's red (`#F2334D`, emissive). A ring of six or seven crooked wooden stakes around the plinth, some with scraps of cloth. It stands on rotting ground, so dark basalt and weathered wood rather than anything bright. Sinister and a little silly, like something carved by a committee of the frightened.
 - **Construction:** shown squashed from 0 to full height while being built, like the house.
@@ -438,7 +438,7 @@ Each item below has a slot path: when the file appears at that path, the game us
   - The smoke bends with the wind.
 
 ### WI-34 · The moon
-- **Status:** open (optional)
+- **Status:** done (pocked lunar disc with a transparent edge)
 - **Slot:** `assets/textures/sky/moon.png`
 - **What:** the face of the moon, which the sky shader (`shaders/sky.gdshader`) draws as a disc about 5° across on the night sky. The god can grab the sky and drag the moon round, so it will be looked at.
 - **Spec:**

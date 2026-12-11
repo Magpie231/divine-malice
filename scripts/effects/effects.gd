@@ -166,13 +166,17 @@ static func rain(radius: float, heavy: bool) -> Node3D:
 ## Snow falling from a cloud of [param radius] metres in a cold snap, in
 ## place of its rain: slow, drifting flakes. Heavier from storm clouds.
 static func snow(radius: float, heavy: bool) -> Node3D:
+	var amount := clampi(roundi(radius * radius * (0.9 if heavy else 0.5)), 40, 280)
 	var custom := Assets.instance_or_null(Assets.FX_SNOW)
 	if custom:
 		custom.scale = Vector3(radius, 1.0, radius)
+		var emitter := custom.get_node_or_null("Flakes") as CPUParticles3D
+		if emitter:
+			emitter.amount = amount
 		return custom
 	var flakes := CPUParticles3D.new()
 	flakes.name = "Snow"
-	flakes.amount = clampi(roundi(radius * radius * (0.9 if heavy else 0.5)), 40, 360)
+	flakes.amount = amount
 	flakes.lifetime = 9.0
 	flakes.preprocess = 9.0
 	flakes.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
