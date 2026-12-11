@@ -363,6 +363,7 @@ func drag_to(ray: Vector3, delta: float) -> void:
 		return
 	clock += days
 	_drag_hours += days * 24.0
+	Events.feel_dread(Balance.MUSIC_DREAD_SKY)
 	_fright += hours * Balance.SKY_FEAR_PER_HOUR / (1.0 + jaded / Balance.SKY_JADED_HOURS)
 	jaded += hours
 	if _fright >= Balance.SKY_FEAR_LUMP:

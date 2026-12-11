@@ -70,7 +70,13 @@ func test_the_director_hears_calm_unease_and_war() -> void:
 	a.fear = 0.0
 	b.fear = 0.0
 	a.health = Villager.Health.SICK
-	check(director.wanted_mood() == &"unease", "so is a sick one")
+	check(director.wanted_mood() == &"plague", "half the village sick is plague")
+	var crowd: Array[Villager] = []
+	for k: int in 8:
+		crowd.append(_person(player, Vector3(k - 4, 5, -3), "Extra %d" % k))
+	check(director.wanted_mood() == &"unease", "one sick in ten is unease")
+	for v in crowd:
+		v.free()
 	a.health = Villager.Health.WELL
 	b.state = Villager.State.RAIDING
 	check(director.wanted_mood() == &"war", "anyone raiding means war")
@@ -131,3 +137,54 @@ func test_the_verdict_plays_a_sting() -> void:
 	check(_music().mood == &"", "the mood stops for the verdict")
 	check(director.mood() == &"", "and the director rests")
 	_music().set_mood(&"")
+
+
+func test_night_dread_and_the_menu_have_their_own_music() -> void:
+	var player := _village()
+	var director := _director()
+	_person(player, Vector3(3, 5, 3), "Ama")
+	await tree.process_frame
+	var sky := DayNight.new()
+	sky.clock = 12.0 / 24.0
+	add(sky)
+	sky.set_process(false)
+	check(director.wanted_mood() == &"calm", "calm by day")
+	sky.clock = 0.0
+	check(director.wanted_mood() == &"night", "night after dark")
+	director.step(1.0)
+	check(director.mood() == &"night", "night plays")
+	Events.feel_dread(10.0)
+	check(director.wanted_mood() == &"dread", "a great miracle brings dread")
+	director.step(1.0)
+	check(director.mood() == &"dread", "at once")
+	# The menu takes over while it is open, whatever the island is doing.
+	var menu_script := GDScript.new()
+	menu_script.source_code = "extends Node\nvar open := true\nfunc is_open() -> bool:\n\treturn open\n"
+	menu_script.reload()
+	var menu := Node.new()
+	menu.set_script(menu_script)
+	menu.name = "GameMenu"
+	director.get_parent().add_child(menu)
+	director._process(0.1)
+	check(director.mood() == &"menu", "the menu has its own music")
+	menu.set("open", false)
+	director._dread = 0.0
+	director._check = 0.0
+	director._process(0.1)
+	check(director.mood() == &"night", "closing the menu goes straight back")
+	menu.queue_free()
+	sky.clock = 0.5
+	director.step(1.0)
+	check(director.mood() == &"night", "quiet moods don't flicker")
+	director.step(Balance.MUSIC_SWAP)
+	check(director.mood() == &"calm", "but give way after a moment")
+	_music().set_mood(&"")
+
+
+func test_every_mood_has_a_piece_and_a_level() -> void:
+	var music := _music()
+	for m: StringName in music.MOODS:
+		var piece: StringName = music.MOODS[m]
+		check(piece in MusicSynth.NAMES, "%s has a piece" % m)
+		check(music.MIX.has(piece), "%s has a level" % piece)
+		check((m in music.SPARSE) != String(piece).ends_with("_loop"), "%s is sparse or loops, not both" % m)

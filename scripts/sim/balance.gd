@@ -770,6 +770,15 @@ const MUSIC_HOLD := 20.0
 const MUSIC_FEAR := 0.35
 const MUSIC_DESPAIR := 0.35
 const MUSIC_STING_REST := 20.0
+## Dread plays for at least MUSIC_DREAD_GREAT seconds after a great
+## miracle, and MUSIC_DREAD_SKY after the sky last moved. The village's
+## unease turns to plague once MUSIC_PLAGUE_SHARE of its people are sick.
+## Moods of equal weight (calm, night, the rival's village) give way to each
+## other after MUSIC_SWAP seconds, so panning along a border doesn't flicker.
+const MUSIC_DREAD_GREAT := 40.0
+const MUSIC_DREAD_SKY := 12.0
+const MUSIC_PLAGUE_SHARE := 0.15
+const MUSIC_SWAP := 6.0
 
 # --- The land moving ----------------------------------------------------
 ## A shaping of the land moves it every LAND_STEP seconds. Each time the
