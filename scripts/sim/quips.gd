@@ -344,6 +344,34 @@ static func roof_fallen() -> String:
 	].pick_random()
 
 
+static func zealot(villager_name: String) -> String:
+	return ["%s has stopped being merely frightened of you. Their eyes have gone strange. They want to help." % villager_name,
+		"%s worships you properly now: with fear, awe, and a worrying amount of initiative." % villager_name,
+		"%s has become a zealot. Nobody else is quite sure where to look." % villager_name][randi() % 3]
+
+
+static func zealot_cuffed(villager_name: String, child_name: String) -> String:
+	return ["%s cuffed little %s round the head, for the god. %s will be very devout one day." % [villager_name, child_name, child_name],
+		"%s gave %s a clip round the ear to teach them fear. It worked." % [villager_name, child_name]][randi() % 2]
+
+
+static func zealot_butchered(villager_name: String) -> String:
+	return ["%s killed a goat for you. You didn't ask. It was the thought that counts." % villager_name,
+		"%s has slaughtered a goat in your name, and left it there." % villager_name][randi() % 2]
+
+
+static func zealot_arson(villager_name: String, building_word: String, village_name: String) -> String:
+	if village_name == "":
+		return "%s crept off and set a %s alight, for you." % [villager_name, building_word]
+	return ["%s crept into %s and set a %s alight, for you." % [villager_name, village_name, building_word],
+		"Something of %s's is on fire. %s came home smelling of smoke and looking pleased." % [village_name, villager_name]][randi() % 2]
+
+
+static func zealot_kidnap(villager_name: String, victim_name: String, village_name: String) -> String:
+	return ["%s crept into %s and came back with %s, who is now yours and very quiet." % [villager_name, village_name, victim_name],
+		"%s has dragged %s home from %s. Say hello to your newest follower." % [villager_name, victim_name, village_name]][randi() % 2]
+
+
 static func boat_launched(good: bool) -> String:
 	if good:
 		return "The good folk have built a boat, and blessed it, and painted a little sun on it."
@@ -1102,6 +1130,12 @@ static func avatar_gone(killed: int) -> String:
 ## sometimes smug; the joke is in the gap between them and the god. A %s
 ## is a building's name, or for "mourning" the one they lost.
 const THOUGHTS := {
+	"zealot": ["It sees everything. Good.", "The others don't pray hard enough.", "I would do anything for it. Anything.", "Someone should be punished. Who's nearest?"],
+	"devout": ["It is terrible. It is wonderful.", "I saw what it did. I'll pray harder.", "Fear is a kind of love, isn't it?"],
+	"deed_cuff": ["That child needs fear in it.", "Spare the hand, spoil the child."],
+	"deed_butcher": ["The god likes blood. Here's some.", "Sorry, goat. Not sorry."],
+	"deed_arson": ["Their little sun won't save them.", "Quietly now. Quietly.", "Whitewash burns, I bet."],
+	"deed_kidnap": ["One of theirs. For it.", "Quietly now. Quietly.", "They won't miss one."],
 	"aboard": ["The sea is very large.", "Don't look down.", "Is it meant to leak?", "Land. Any land."],
 	"boat_wait": ["Where's that boat?", "Waiting for the boat.", "I'll swim. No I won't."],
 	"held": ["Put me down. Please put me down.", "I can see my house from here.", "Don't drop me. Don't drop me.", "This is it. This is how it ends."],

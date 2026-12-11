@@ -35,6 +35,16 @@ var _glow: OmniLight3D
 var _dragging := false
 var _drag_from := Vector3.ZERO
 var _arrow: MeshInstance3D
+## The miracle's reach on the ground under the hand.
+var _ring: TargetRing
+## Why the miracle in hand can't be cast where the hand points, if it can't.
+var _why: Label
+var _reason := ""
+var _aim_timer := 0.0
+
+## How often the reason under the hand is looked at again, in seconds.
+const AIM_CHECK := 0.25
+const WHY_COLOR := Color(1.0, 0.62, 0.55)
 
 
 func _ready() -> void:
@@ -58,6 +68,19 @@ func _ready() -> void:
 	_hint.position.y -= 104  # Above the bar.
 	_hint.visible = false
 	layer.add_child(_hint)
+	_why = Label.new()
+	_why.add_theme_font_size_override("font_size", 15)
+	_why.add_theme_color_override("font_color", WHY_COLOR)
+	_why.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.8))
+	_why.add_theme_constant_override("outline_size", 4)
+	_why.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_why.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_why.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_why.position.y -= 128  # Over the hint.
+	_why.visible = false
+	layer.add_child(_why)
+	_ring = TargetRing.new()
+	add_child(_ring)
 	_influence = InfluenceView.new()
 	_influence.settlement = settlement
 	add_child(_influence)
@@ -124,6 +147,7 @@ func select(index: int) -> void:
 					verb = "cast it here"
 	_hint.text = "%s   ·   Left click: %s   ·   Right click / Esc: put it away" % [MiracleDefs.display_name(kind), verb]
 	_hint.visible = true
+	_aim_timer = 0.0  # Look at the hand's spot straight away.
 	_influence.show_influence(true)
 	_glow.light_color = MiracleDefs.color(kind)
 	_glow.light_energy = 2.5
@@ -143,6 +167,9 @@ func deselect() -> void:
 	_dragging = false
 	_arrow.visible = false
 	_hint.visible = false
+	_why.visible = false
+	_reason = ""
+	_ring.hide_ring()
 	_influence.show_influence(false)
 	_glow.light_energy = 0.0
 	_refresh_bar()
@@ -377,6 +404,11 @@ func _process(delta: float) -> void:
 	if build_placer and (build_placer.placing or build_placer.menu_open):
 		deselect()
 		return
+	if god_hand and not god_hand.pointer_in_sky:
+		update_aim(god_hand.pointer, delta)
+	elif god_hand:
+		_ring.hide_ring()  # Pointing at the sky: nowhere to cast.
+		_why.visible = false
 	if _dragging and god_hand:
 		var to := god_hand.pointer
 		var span := Vector3(to.x - _drag_from.x, 0.0, to.z - _drag_from.z)
@@ -391,6 +423,30 @@ func _process(delta: float) -> void:
 			_strike_timer = Balance.LIGHTNING_REPEAT
 			if cast(god_hand.pointer if god_hand else Vector3.ZERO) == null:
 				_striking = false
+
+
+## Shows the miracle in hand aimed at [param point]: its reach as a ring
+## on the ground, in its colour or grey where it can't be cast, and over
+## the hint, why not. The reason is looked at again every AIM_CHECK
+## seconds, not every frame.
+func update_aim(point: Vector3, delta: float) -> void:
+	if selected < 0:
+		return
+	var kind: MiracleDefs.Kind = MiracleDefs.PICK[selected]
+	_aim_timer -= delta
+	if _aim_timer <= 0.0:
+		_aim_timer = AIM_CHECK
+		# A fireball already in the hand has been paid for: nothing to refuse.
+		_reason = "" if god_hand and god_hand.held else check(point)
+		_why.text = _reason
+		_why.visible = _reason != ""
+	var reach := 0.0 if _dragging else MiracleDefs.reach(kind)
+	_ring.show_at(point, reach, MiracleDefs.color(kind), _reason == "", settlement.terrain if settlement else null, delta)
+
+
+## Why the miracle in hand can't be cast where the hand last pointed, or "".
+func aim_reason() -> String:
+	return _reason
 
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -146,7 +146,7 @@ func _process(delta: float) -> void:
 		var hungry := settlement.hungry_count()
 		if hungry > 0:
 			text += "     Hungry %d" % hungry
-		text += "\nFear %d%%     Despair %d%%" % [roundi(settlement.average_fear() * 100.0), roundi(settlement.average_despair() * 100.0)]
+		text += "\nFear %d%%     Despair %d%%     Devotion %d%%" % [roundi(settlement.average_fear() * 100.0), roundi(settlement.average_despair() * 100.0), roundi(settlement.average_devotion() * 100.0)]
 		var hope := settlement.average_hope()
 		if hope >= 0.05:
 			text += "     Hope %d%%" % roundi(hope * 100.0)

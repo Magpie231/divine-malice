@@ -107,6 +107,9 @@ func _start_systems(home: Vector3) -> void:
 	var life := VillageLife.new()
 	life.name = "VillageLife"
 	add_child(life)
+	var zealotry := Zealotry.new()
+	zealotry.name = "Zealotry"
+	add_child(zealotry)
 	var corruption := Corruption.new()
 	corruption.name = "Corruption"
 	corruption.terrain = terrain

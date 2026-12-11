@@ -926,5 +926,23 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Proposals welcome:** a wake effect behind a sailing boat (`assets/effects/boat_wake.tscn`, looping, `CPUParticles3D` with `local_coords` off), a bigger war canoe for raids, or driftwood and wreckage left where a boat sank. Say so here, with a slot, and they will be wired in.
 - **Everything must work on the Compatibility renderer.**
 
+### WI-65 · Zealots
+- **Status:** open
+- **Asked for by Magpie (2026-12-11):** the most devoted followers turn malevolent in look and deed: they hit children, kill animals and sneak to the good villages to start fires or kidnap (design, "Awe and devotion"; roadmap step 56; bible log and palette row "Zealots"). The game already darkens a zealot's tunic towards dried blood (`#4D0F14`) and makes it smoulder faintly with the god's red (`#F2334D`); the deeds reuse the `strike` clip and existing sounds. Everything below is optional, in `villager.glb` (WI-06).
+- **Body paint (`zealot_paint`):** a mesh named `zealot_paint`, rigged to the villager's skeleton like the head wrap, holding the zealot's marks: smeared handprints and stripes of red-black clay on the face, chest and forearms, a strip of red cloth tied round the brow or upper arm, maybe a necklace of goat teeth. The game hides it and shows it only on zealots. Paint, not scars: crude, done by their own hands for the god, in the same scratchy family as the sigil (WI-39). Standard PBR material, a faint emission on the red welcome. It must read from the high camera on a walking villager, so put the boldest marks on the shoulders and the top of the head.
+- **Clips** (proposals; say so here when added and they will be wired in): `cuff` (a quick backhand swing at child height, about 0.6 s), `sneak` (a crouched, quick, looking-about walk, made for about 1.2 m/s, looping), `zealot_idle` (standing too still, staring, a twitch of the head now and then; looping).
+- **Fidelity:** the 2003–2004 target in the general specs.
+- **Everything must work on the Compatibility renderer.**
+
+### WI-66 · Targeting ring and blast scorch
+- **Status:** open
+- **Asked for by Magpie (2026-12-11):** a quality pass on the miracles (design, "Controls", the targeting ring; design, "Miracles (first set)", Fireball; bible log). While a miracle is in hand, a ring on the ground under the hand shows its reach; fireballs and lightning leave a round burn. Both are drawn in code (`TargetRing`, `Effects.blast_scorch`) and work without art; the textures below make them hand-made.
+- **Slots** (both optional; each replaces its placeholder on its own):
+  - `assets/textures/fx/target_ring.png`: the ring's band.
+  - `assets/textures/fx/scorch.png`: the burn mark.
+- **The band (`target_ring.png`):** 256 × 64, RGBA, white (or greyscale) marks on transparent, tiling along U. The game wraps it round the ring with U running round (one tile about every 6 m, so 4 tiles round a lightning strike and about 40 round Bloodlust's 40 m) and V across the band from its **outer edge (V = 0) to its inner edge (V = 1)**. It tints it with the miracle's own colour (or ash-dark where it can't be cast) and fades the inner edge, so paint flat and bold: a scratchy, hand-drawn line along the outer edge with crooked ticks or glyph fragments hanging inward, in the same family as the sigil (WI-39) and the curse marks (WI-41). It is drawn over everything and must read on grass, red earth, sand and the sea from 40 to 120 m up; the band is 0.35 to 1.4 m wide on the ground. Nothing that reads as a modern UI reticle or another game's spell circle.
+- **The burn (`scorch.png`):** 512 × 512, RGBA, a round scorch mark seen from above: black and soot-brown at the heart, ragged and blotched towards the edge, with streaks thrown outward and fully transparent past them. The game lays it flat on the ground at a random turn, 9 m across for a fireball, about 6 m for a Hellfire stone and 4 m for lightning, and fades it out over a minute. Paint it in its own colours: the game draws it as it is.
+- **Everything must work on the Compatibility renderer.**
+
 ### Coming later (not ready yet)
 Further miracle effects and the rest of the interface art (menus, panels, the end screen). Each gets a work item with a slot and specs once its system exists in code.

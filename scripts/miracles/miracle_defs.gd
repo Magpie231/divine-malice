@@ -77,6 +77,42 @@ static func color(kind: Kind) -> Color:
 	return DEFS[kind].color
 
 
+## How far round the hand a miracle reaches, in metres: the targeting ring
+## drawn under the hand while it is in hand. 0 for miracles with no reach
+## to show: the weather that covers the whole island, and the ones dragged
+## across the land (the drag shows itself). A rain or storm cloud's size
+## varies; the ring shows a middling one.
+static func reach(kind: Kind) -> float:
+	match kind:
+		Kind.FIREBALL:
+			return Balance.FIREBALL_RADIUS
+		Kind.LIGHTNING:
+			return Balance.LIGHTNING_IGNITE_RADIUS
+		Kind.RAIN, Kind.STORM:
+			return 14.0
+		Kind.PESTILENCE:
+			return Balance.MIASMA_RADIUS
+		Kind.RAISE_DEAD:
+			return Balance.RAISE_RADIUS
+		Kind.HELLFIRE:
+			return Balance.HELLFIRE_RADIUS
+		Kind.OPEN_GRAVES:
+			return Balance.OPEN_GRAVES_RADIUS
+		Kind.BLOODLUST:
+			return Balance.BLOODLUST_RADIUS
+		Kind.SOUL_HOST:
+			return Balance.HOST_SPREAD
+		Kind.VOLCANO:
+			return Balance.VOLCANO_RADIUS
+		Kind.AVATAR:
+			return Balance.AVATAR_STOMP_RADIUS
+		Kind.CURSE_BARREN:
+			return Balance.CURSE_BARREN_RADIUS
+		Kind.CURSE_ILL_LUCK, Kind.CURSE_MADNESS:
+			return Balance.CURSE_REACH
+	return 0.0
+
+
 ## Banked souls a miracle spends (for the Soul Host, the price of one
 ## shade; 0 for miracles paid in belief alone).
 static func harvest(kind: Kind) -> int:

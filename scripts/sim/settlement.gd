@@ -377,16 +377,45 @@ func _feel(villager: Villager, delta: float) -> void:
 	if over > 0.0:
 		var rate := Balance.DESPAIR_RATE * (Balance.FEAST_DESPAIR if feast_time > 0.0 else 1.0)
 		rate *= 1.0 - villager.hope * Balance.HOPE_DESPAIR_SHIELD  # Hope holds it off.
+		rate *= 1.0 - villager.devotion * Balance.DEVOTION_DESPAIR_SHIELD  # So does faith.
 		villager.despair = minf(villager.despair + over * rate * delta, 1.0)
 	else:
 		villager.despair = maxf(villager.despair - Balance.DESPAIR_RECOVERY * delta, 0.0)
 	villager.fear = maxf(villager.fear - Balance.FEAR_DECAY * delta, 0.0)
 	_hope_for(villager, delta)
+	_devote(villager, delta)
 	if not villager.broken and villager.despair >= Balance.BROKEN_DESPAIR:
 		villager.set_broken(true)
 		say(Quips.broken(villager.villager_name))
 	elif villager.broken and villager.despair <= Balance.BROKEN_RECOVERY:
 		villager.set_broken(false)
+
+
+## The god's own people: awe fades; awe and fear together grow devotion,
+## despair and hope eat it. At its height they turn zealot.
+func _devote(villager: Villager, delta: float) -> void:
+	if good and not is_converted:
+		villager.awe = 0.0
+		villager.devotion = 0.0
+		villager.zealot = false
+		return
+	villager.awe = maxf(villager.awe - Balance.AWE_FADE * delta, 0.0)
+	var grip := minf(villager.awe, villager.fear)
+	var gain := grip * Balance.DEVOTION_RATE * (1.0 - villager.hope)
+	var loss := Balance.DEVOTION_FADE + maxf(villager.despair - Balance.DEVOTION_DESPAIR, 0.0) * Balance.DEVOTION_DESPAIR_EROSION \
+		+ villager.hope * Balance.DEVOTION_HOPE_EROSION
+	villager.devotion = clampf(villager.devotion + (gain - loss) * delta, 0.0, 1.0)
+	if villager.is_child or villager.undead:
+		villager.zealot = false
+	elif not villager.zealot and villager.devotion >= Balance.ZEALOT:
+		villager.zealot = true
+		say(Quips.zealot(villager.villager_name))
+	elif villager.zealot and villager.devotion <= Balance.ZEALOT_RECOVERY:
+		villager.zealot = false
+
+
+func average_devotion() -> float:
+	return _average("devotion")
 
 
 ## A good village's hope drifts back to where it rests, and its worshippers
@@ -469,7 +498,8 @@ func worship_multiplier(villager: Villager) -> float:
 	var ground := 1.0 - rot * Balance.CORRUPT_WORSHIP if good and not is_converted else 1.0 + rot * Balance.CORRUPT_WORSHIP
 	# The evil god's hopeful pray with half a heart.
 	var doubt := 1.0 - villager.hope * Balance.HOPE_WORSHIP_CUT if not good or is_converted else 1.0
-	return (1.0 + villager.fear * Balance.FEAR_WORSHIP_BONUS) * ground * doubt
+	var faith := 1.0 + villager.devotion * Balance.DEVOTION_WORSHIP_BONUS
+	return (1.0 + villager.fear * Balance.FEAR_WORSHIP_BONUS) * ground * doubt * faith
 
 
 ## How much faster [param villager] works and walks than a calm villager.
@@ -1913,7 +1943,7 @@ func _riot_check(dt: float) -> void:
 		return
 	var crowd: Array[Villager] = []
 	for villager in villagers:
-		if villager.despair >= Balance.RIOT_DESPAIR and not villager.broken and not villager.is_child and not villager.undead:
+		if villager.despair >= Balance.RIOT_DESPAIR and not villager.broken and not villager.is_child and not villager.undead and not villager.is_devout():
 			crowd.append(villager)
 	if crowd.size() < Balance.RIOT_MIN_CROWD or crowd.size() < adult_count() * Balance.RIOT_SHARE:
 		return
@@ -1948,7 +1978,7 @@ func _desertions(dt: float) -> void:
 	if refuge == null:
 		return
 	for villager in villagers.duplicate():
-		if villager.despair < Balance.DESERT_DESPAIR or villager.broken or villager.is_child or villager.undead:
+		if villager.despair < Balance.DESERT_DESPAIR or villager.broken or villager.is_child or villager.undead or villager.is_devout():
 			continue
 		if not villager.is_on_foot() or villager.is_rioting() or villager.state == Villager.State.RAIDING or villager.is_held:
 			continue

@@ -292,6 +292,7 @@ static func _capture_people(village: Settlement, villages: Array, id: Callable) 
 			"job": v.job, "arms": v.arms, "recruit": v.recruit, "center": v.work_center, "target": id.call(v.work_target),
 			"home": id.call(v.home) if v.has_home() else -1, "sickbed": id.call(v.sickbed),
 			"hunger": v.hunger, "rations": v.rations, "fear": v.fear, "despair": v.despair, "hope": v.hope, "broken": v.broken,
+			"awe": v.awe, "devotion": v.devotion, "zealot": v.zealot,
 			"prophet": (2 if Prophet.of(v).good else 1) if Prophet.of(v) else 0,
 			"health": v.health, "health_time": v.health_time, "undead": v.undead, "undead_time": v.undead_time, "spectral": v.spectral, "spectre_hits": v.spectre_hits,
 			"carrying": v.carrying, "carry_amount": v.carry_amount, "fear_before_hand": v.fear_before_hand,
@@ -660,6 +661,9 @@ static func _make_person(village: Settlement, p: Dictionary) -> Villager:
 	v.fear = p.fear
 	v.despair = p.despair
 	v.hope = p.get("hope", 0.0)
+	v.awe = float(p.get("awe", 0.0))
+	v.devotion = float(p.get("devotion", 0.0))
+	v.zealot = bool(p.get("zealot", false))
 	v.fear_before_hand = p.fear_before_hand
 	v._since_handled = INF if float(p.since_handled) < 0.0 else float(p.since_handled)
 	if p.get("spectral", false):
