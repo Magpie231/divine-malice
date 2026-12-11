@@ -265,7 +265,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-26 · Sound effects
-- **Status:** done (47 mastered Ogg Vorbis cues, including seven seamless loops); thirty-three new rows open (`soul`, `summon`, `banish`, `quake`, `fissure`, `eruption`, `bomb`, `steam`, `ritual_flare`, `blood_moon`, `hope_breaks`, `curse_barren`, `curse_ill_luck`, `curse_madness`, `anoint`, `avatar_rise`, `avatar_stomp`, `avatar_roar`, `avatar_dissolve`, `chant_loop`, `drum_loop`, `sermon_loop`, `homily_loop`, `bleat`, `stampede`, `slap`, `bow`, `stitch`, `abomination_roar`, `gibbet_creak`, `bear_roar`, `whale_blow`, `wings`, still synthesised placeholders)
+- **Status:** done (47 mastered Ogg Vorbis cues, including seven seamless loops); thirty-seven new rows open (`soul`, `summon`, `banish`, `quake`, `fissure`, `eruption`, `bomb`, `steam`, `ritual_flare`, `blood_moon`, `hope_breaks`, `curse_barren`, `curse_ill_luck`, `curse_madness`, `anoint`, `avatar_rise`, `avatar_stomp`, `avatar_roar`, `avatar_dissolve`, `chant_loop`, `drum_loop`, `sermon_loop`, `homily_loop`, `bleat`, `stampede`, `slap`, `bow`, `stitch`, `abomination_roar`, `gibbet_creak`, `bear_roar`, `whale_blow`, `wings`, `laugh`, `hand_drum_loop`, `story_loop`, `children_loop`, still synthesised placeholders)
 - **Slots:** `assets/audio/sfx/<name>.ogg` (or `.wav`), one file per name below. Every slot already has a synthesised placeholder, so they can be replaced one at a time, in any order.
 - **Direction:** follow the bible's "Sound" section: small, dry, handmade sounds for the mortals; enormous and slightly ridiculous for the god; real screams when villagers burn or fall; saccharine for the good god; wooden tines for the interface.
 - **Format:** Ogg Vorbis (quality 5 or better) or 16-bit WAV, mono, 44.1 or 48 kHz. Peaks at −1 dBFS at most. Trim silence at the start so sounds land on cue. Loops (`_loop`) must loop seamlessly with no click at the seam. One-shots don't loop.
@@ -329,6 +329,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 | `bear_roar` | about 1.8 s | A bear rearing up and bellowing: deep, rough and rolling, with a growl under it. Played when it is grabbed, roused and every few seconds in a rage, so it must not tire. Frightening, not comic. **Open.** |
 | `whale_blow` | about 1.6 s | A whale breathing out at the surface: a long, wet whoosh of spray with a low, hollow breath under it. Heard from far off, quietly. **Open.** |
 | `wings` | about 1.5 s | A flock of birds taking off in fright: a burst of many wings flapping that thins as they rise, with two or three harsh calls. **Open.** |
+| `laugh` | about 1.2 s | A small crowd laughing at a story: three or four voices, men and women, "ha-ha-ha" out of step with each other. Warm, a little silly, quiet; it plays at a show every ten seconds or so, so it must not tire. **Open.** |
 | `birth` | 0.6 s | A child arriving: a small pop and a bright tine. |
 | `fireball` | 0.7 s | A fireball igniting in the hand: a rising, roaring whoosh. |
 | `explosion` | 2.0 s | A fireball bursting: a heavy boom with a long tail. |
@@ -354,6 +355,9 @@ Each item below has a slot path: when the file appears at that path, the game us
 | `drum_loop` | about 2.4 s, seamless loop | A ceremony's drums: a slow, heavy beat and a quicker answer, for the procession round the altar. Island drums (bible, "Sound"). **Open.** |
 | `sermon_loop` | about 4 s, seamless loop | The evil prophet preaching: one voice ranting in invented words (rising, jabbing phrases, no real language), over a low murmur of a frightened crowd. Played at the prophet while they preach. Same voice rule as `scream`. **Open.** |
 | `homily_loop` | about 4 s, seamless loop | The good god's prophet preaching: a sweet, sing-song voice on a little rising and falling tune, invented words, a faint bell now and then. Saccharine; a little irritating. **Open.** |
+| `hand_drum_loop` | about 2.4 s, seamless loop | Someone drumming for fun in the village: a small hand drum, a low open note and bright slaps, quick and bouncing with a little swing. Island drums (bible, "Sound"), lighter and happier than the ceremony's `drum_loop`. **Open.** |
+| `story_loop` | about 4 s, seamless loop | A storyteller to a ring of listeners: one warm voice in invented words (no real language), rising and falling, slower than a sermon, with pauses for effect and a faint murmur round it. Same voice rule as `scream`. **Open.** |
+| `children_loop` | about 3 s, seamless loop | Children playing chase: giggles and shrieks, two or three voices, running feet on dry earth. Distant and small. **Open.** |
 | `sky_loop` | about 3 s, seamless loop | The god dragging the sky round: the heavens grinding like a millstone the size of the world, a deep stony rumble with slow groans. Enormous and slightly ridiculous. The game raises its volume with how fast the sky is turned. |
 
 **WI-06 work tools:** the `beat` loop equips a sack and the `dig` loop equips a spade. The tools are visible only during their matching clip. Saplings (WI-02) use the same trees scaled down to 15% before growing to full size.
@@ -864,6 +868,20 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **The spout (`whale_spout.tscn`):** a one-shot, about 2 seconds, origin at the blowhole on the surface: a tall, pale column of mist about 6 m high, spreading and drifting as it falls. The game frees it after 3 seconds. Under about 40 particles.
 - **The splash (`sea_splash.tscn`):** a one-shot, about 1.5 seconds, origin on the water's surface: a ring of white drops and spray thrown up and falling back. Built for a dolphin's leap at scale 1 (about 1 m across); the game scales it up to about 3 for a whale falling back, and frees it after 2 seconds. Under about 40 particles.
 - **Everything must work on the Compatibility renderer.**
+
+### WI-61 · Village life: shows, games and explorers
+- **Status:** open
+- **Asked for by Magpie (2026-12-11):** livelier villagers who decide for themselves, wander off to explore, and gather round someone entertaining the rest (a drummer, a storyteller, children playing), with new animations, behaviours and sounds (design, "Village life"; roadmap step 52; bible log). The game already does the behaviour; the placeholders pose the villager's arms in code and build a little drum. The sounds are the WI-26 rows `laugh`, `hand_drum_loop`, `story_loop` and `children_loop`.
+- **Slot:** `assets/models/props/hand_drum.glb`, plus five new clips in `villager.glb` (WI-06).
+- **Villager clips (WI-06)** in the `AnimationPlayer`, played by these names; until each exists the game falls back to an older clip:
+  - `drum`: sitting or squatting with a drum between the knees, both hands beating it, the head nodding; about 1 s, looping, at about 150 beats a minute. Fallback `beat`.
+  - `tell`: standing, telling a story with big gestures: arms out wide, a hand to the chest, pointing off at something, leaning in to the listeners; about 4 s, looping. Fallback `preach` (WI-42 proposal), then `idle`.
+  - `listen`: sitting cross-legged on the ground (or squatting), chin on a hand, rocking a little; about 3 s, looping. Fallback `idle`.
+  - `cheer`: the listener laughing or cheering: a quick clap, head thrown back, shoulders shaking; about 1.3 s. Fallback `idle`.
+  - `play`: a child running and dodging in chase, arms out, a skip and a quick turn; made for about 2.6 m/s, looping. Fallback `walk`.
+  - Fidelity: the 2003–2004 target in the general specs: anticipation and follow-through, the wrap and cloth moving.
+- **The drum (`hand_drum.glb`):** a small goblet hand drum about 0.6 m tall, a carved wooden body stained dark, a pale hide head laced down with fibre cords, maybe a strip of the god's red or a few cowrie-like shells tied on. Origin at the centre of its base, upright along Y. The game parents it to the drummer about 0.35 m in front of their feet and shows it only while they drum. Under about 800 triangles, a 512² set. Standard PBR materials.
+- **Proposals welcome:** a storyteller's prop (a fly-whisk or a carved stick), a mat or a log for the audience to sit on, or toys for the children (a hoop, a rag ball), each with a slot. Say so here and they will be wired in.
 
 ### Coming later (not ready yet)
 Further miracle effects and the rest of the interface art (menus, panels, the end screen). Each gets a work item with a slot and specs once its system exists in code.

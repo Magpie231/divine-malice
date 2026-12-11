@@ -15,11 +15,11 @@ const NAMES: Array[StringName] = [
 	&"place", &"built", &"collapse", &"birth", &"crumble", &"splash",
 	&"fireball", &"explosion", &"thunder", &"cast", &"no_belief",
 	&"sacrifice", &"raise", &"blessing", &"miasma", &"freeze", &"soul", &"summon", &"banish", &"quake", &"fissure", &"eruption", &"bomb", &"steam", &"ritual_flare", &"blood_moon", &"hope_breaks", &"curse_barren", &"curse_ill_luck", &"curse_madness", &"anoint", &"avatar_rise", &"avatar_stomp", &"avatar_roar", &"avatar_dissolve",
-	&"bleat", &"stampede", &"stitch", &"abomination_roar", &"gibbet_creak", &"bear_roar", &"whale_blow", &"wings",
+	&"bleat", &"stampede", &"stitch", &"abomination_roar", &"gibbet_creak", &"bear_roar", &"whale_blow", &"wings", &"laugh",
 	&"strike", &"good_horn", &"war_drum", &"slap", &"bow",
 	&"click", &"message",
 	&"fire_loop", &"rain_loop", &"wind_loop", &"sea_loop", &"creak_loop",
-	&"night_loop", &"sky_loop", &"chant_loop", &"drum_loop", &"sermon_loop", &"homily_loop",
+	&"night_loop", &"sky_loop", &"hand_drum_loop", &"story_loop", &"children_loop", &"chant_loop", &"drum_loop", &"sermon_loop", &"homily_loop",
 ]
 
 
@@ -356,6 +356,16 @@ static func make(sound: StringName) -> AudioStreamWAV:
 			for k: int in 3:
 				var at := 0.1 + k * 0.3 + rng.randf() * 0.1
 				_voice(b, rng, at, 0.18, [0.0, 820.0, 1.0, 640.0], AH, 0.12, 0.9)
+		&"laugh":
+			# A small crowd laughing at a story: a few voices, "ha-ha-ha", out
+			# of step.
+			b = _buf(1.4)
+			for k: int in 4:
+				var f := rng.randf_range(150.0, 320.0)
+				var at := rng.randf() * 0.25
+				for n: int in 4:
+					_voice(b, rng, at + n * 0.17, 0.11, [0.0, f * 1.1, 1.0, f], AH, 0.14, 0.3)
+			return _stream(b, false)
 		&"abomination_roar":
 			# An Abomination bellowing: two voices that don't agree, a man's
 			# and a goat's, through a throat sewn up wrong.
@@ -539,6 +549,41 @@ static func make(sound: StringName) -> AudioStreamWAV:
 			_bell(b, 0.0, 1046.5, 0.05)
 			_bell(b, 1.84, 1318.5, 0.05)
 			return _stream(_loopify(b, 0.35), true)
+		&"hand_drum_loop":
+			# Someone drumming for fun: a quick, bouncing hand-drum rhythm,
+			# a low open note and bright slaps, with a little swing.
+			b = _buf(2.4)
+			var hits := [[0.0, 0], [0.3, 1], [0.45, 1], [0.6, 0], [0.9, 1], [1.2, 0], [1.35, 1], [1.5, 0], [1.8, 1], [1.95, 1], [2.1, 1]]
+			for hit: Array in hits:
+				var at: float = hit[0]
+				if hit[1] == 0:
+					_tone(b, at, 0.25, 110.0, 85.0, 0.6, 14.0, "sine", 0.002)
+				else:
+					_tone(b, at, 0.08, 330.0, 280.0, 0.25, 40.0, "sine", 0.001)
+					_noise(b, rng, at, 0.05, 0.3, 60.0, 3500.0)
+			return _stream(_loopify(b, 0.05), true)
+		&"story_loop":
+			# A storyteller: one voice rising and falling in made-up words,
+			# slower and warmer than a sermon, with pauses.
+			b = _buf(4.0)
+			var at := 0.1
+			while at < 3.5:
+				var span := rng.randf_range(0.2, 0.55)
+				var f := rng.randf_range(120.0, 175.0)
+				_voice(b, rng, at, span, [0.0, f, 0.5, f * rng.randf_range(1.0, 1.3), 1.0, f * 0.9], AH if rng.randf() < 0.6 else EH, 0.22, 0.25)
+				at += span + rng.randf_range(0.08, 0.4)
+			_band(b, rng, 0.0, 4.0, 0.03, 0.0, 300.0, 1200.0)
+			return _stream(_loopify(b, 0.15), true)
+		&"children_loop":
+			# Children at play: shrieks, giggles and running feet.
+			b = _buf(3.0)
+			for k: int in 9:
+				var at := rng.randf() * 2.6
+				var f := rng.randf_range(420.0, 620.0)
+				_voice(b, rng, at, rng.randf_range(0.12, 0.3), [0.0, f, 0.5, f * 1.35, 1.0, f * 1.1], EH, 0.12, 0.3)
+			for k: int in 24:
+				_click(b, rng, rng.randf() * 3.0, 0.08, 1200.0)
+			return _stream(_loopify(b, 0.1), true)
 		&"drum_loop":
 			# A ceremony's drums: a slow, heavy beat and a quicker answer.
 			b = _buf(2.4)

@@ -17,6 +17,10 @@ signal risen(villager: Villager)
 
 enum State { IDLE, TO_WORK, WORKING, TO_STORE, MOVING, FETCHING, DELIVERING, PLACING, HELD, AIRBORNE, OFFERED, RAIDING, FIREFIGHTING, BURYING, TRYST, DEAD, REPAIRING, MOURNING, RIOTING, VOLUNTEERING, SLEEPING, CEREMONY, SHELTERING, SLAUGHTERING, HAULING }
 
+## What an idle villager is doing for themselves (VillageLife): nothing,
+## off exploring, performing a show, watching one, or (children) playing.
+enum Leisure { NONE, EXPLORE, PERFORM, WATCH, PLAY }
+
 ## Plague: well, carrying it unknowing, sick, or recovered for good.
 enum Health { WELL, INCUBATING, SICK, IMMUNE }
 
@@ -127,6 +131,18 @@ var _drop_at: Node3D
 var _fetch_amount := 0
 var _timer := 0.0
 var _search_cooldown := 0.0
+## What they are doing with their idleness (see VillageLife).
+var leisure := Leisure.NONE
+## The show or game they are in, if any.
+var gathering: VillageLife.Gathering
+## Seconds standing idle with no job.
+var idle_for := 0.0
+## Seconds before a child will play again.
+var play_rest := 0.0
+var _leisure_spot := Vector3.ZERO
+var _leisure_phase := 0
+var _leisure_timer := 0.0
+var _cheer := 0.0
 var _shun_cooldown := 0.0
 var _wandering := false
 ## Hurrying home out of the rain (a kind of wandering).
@@ -2420,6 +2436,12 @@ func tick(delta: float) -> void:
 	_model.work_animation = &"work"
 	_model.set_mood(fear, despair, broken)
 	_model.set_hope(1.0 if missionary else hope)
+	_model.leisure = &""
+	if leisure != Leisure.NONE and (state != State.IDLE or job != Jobs.Job.NONE or broken or burning or is_held):
+		end_leisure()  # Taken away from it: an order, a fire, the hand.
+	idle_for = idle_for + delta if state == State.IDLE and job == Jobs.Job.NONE else 0.0
+	play_rest = maxf(play_rest - delta, 0.0)
+	_cheer = maxf(_cheer - delta, 0.0)
 	if _sleeping_rough and (state != State.SLEEPING or burning):
 		_rouse()  # Grabbed, set alight, or sent off: up they get.
 	if burning and state == State.SLEEPING:
@@ -2800,6 +2822,9 @@ func _tick_idle(delta: float) -> void:
 		if _search_cooldown <= 0.0:
 			_next_task()  # Back by the door if they wandered off.
 		return  # Lies about coughing.
+	if leisure != Leisure.NONE:
+		_tick_leisure(delta)
+		return
 	if job != Jobs.Job.NONE:
 		_search_cooldown -= delta
 		if _search_cooldown <= 0.0:
@@ -2826,6 +2851,99 @@ func _tick_idle(delta: float) -> void:
 		if terrain.height_at(p.x, p.z) > 0.2:
 			_dest = p
 			_wandering = true
+
+
+# --- Leisure (VillageLife) ----------------------------------------------
+
+## Starts [param kind] of leisure in [param g] (or alone), at or towards
+## [param spot].
+func begin_leisure(kind: Leisure, g: VillageLife.Gathering, spot: Vector3) -> void:
+	if leisure != Leisure.NONE:
+		end_leisure()
+	leisure = kind
+	gathering = g
+	_leisure_spot = spot
+	_leisure_phase = 0
+	_leisure_timer = 0.0
+	_wandering = false
+	_dest = spot
+
+
+## Back to plain idleness (the show is over, or they were called away).
+func end_leisure() -> void:
+	if leisure == Leisure.NONE:
+		return
+	if leisure == Leisure.PLAY:
+		play_rest = Balance.PLAY_REST
+	leisure = Leisure.NONE
+	gathering = null
+	_wandering = false
+	_timer = _rng.randf_range(1.0, 3.0)
+
+
+## Drumming or telling, in place in front of an audience.
+func is_performing() -> bool:
+	return leisure == Leisure.PERFORM and _leisure_phase == 1
+
+
+## In an audience, laughing or cheering for a moment.
+func cheer() -> void:
+	_cheer = 1.3
+
+
+func _tick_leisure(delta: float) -> void:
+	match leisure:
+		Leisure.PERFORM:
+			if _leisure_phase == 0:
+				if _walk(delta, Balance.WALK_SPEED):
+					_leisure_phase = 1
+				return
+			var kind := gathering.kind if gathering else VillageLife.Gathering.Kind.STORY
+			_model.leisure = &"drum" if kind == VillageLife.Gathering.Kind.DRUM else &"tell"
+			# Playing to the crowd: turning slowly from one side to the other.
+			_leisure_timer += delta
+			rotation.y += sin(_leisure_timer * 0.6) * 0.4 * delta
+		Leisure.WATCH:
+			if _leisure_phase == 0:
+				if _walk(delta, Balance.WALK_SPEED):
+					_leisure_phase = 1
+				return
+			if gathering:
+				_face(gathering.spot)
+				if gathering.performer and is_instance_valid(gathering.performer) and gathering.performer.is_performing():
+					fear = maxf(fear - Balance.SHOW_FEAR_RELIEF * delta, 0.0)
+					despair = maxf(despair - Balance.SHOW_DESPAIR_RELIEF * delta, 0.0)
+			_model.leisure = &"cheer" if _cheer > 0.0 else &"listen"
+		Leisure.PLAY:
+			# Chase: dashing from spot to spot round their playground.
+			_leisure_timer -= delta
+			if _leisure_timer <= 0.0:
+				_leisure_timer = _rng.randf_range(0.8, 1.8)
+				var a := _rng.randf() * TAU
+				var p := _leisure_spot + Vector3(cos(a), 0.0, sin(a)) * _rng.randf_range(1.5, 6.0)
+				if terrain.height_at(p.x, p.z) > 0.3:
+					_dest = p
+			_walk(delta, Balance.PLAY_SPEED)
+			_model.leisure = &"play"
+		Leisure.EXPLORE:
+			match _leisure_phase:
+				0:
+					if _walk(delta, Balance.WALK_SPEED):
+						_leisure_phase = 1
+						_leisure_timer = _rng.randf_range(6.0, 10.0)
+				1:
+					# Looking about at the view.
+					_leisure_timer -= delta
+					rotation.y += delta * 0.9
+					if _leisure_timer <= 0.0:
+						_leisure_phase = 2
+						var back := settlement.storehouse.global_position if settlement and settlement.storehouse else work_center
+						_dest = back + Vector3(_rng.randf_range(-6.0, 6.0), 0.0, _rng.randf_range(-6.0, 6.0))
+				2:
+					if _walk(delta, Balance.WALK_SPEED):
+						if VillageLife.current:
+							VillageLife.current.explorer_back(self)
+						end_leisure()
 
 
 func _tick_placing(delta: float) -> void:

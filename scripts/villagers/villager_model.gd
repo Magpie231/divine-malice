@@ -33,6 +33,20 @@ const HEAD_WRAP := Color(0.20, 0.23, 0.50)
 var walking := false
 var working := false
 var work_animation: StringName = &"work"
+## A pastime (VillageLife): drum, tell, listen, cheer or play; empty for
+## none. Reset every tick by the villager.
+var leisure: StringName = &""
+## The artist's clips each pastime looks for, best first.
+const LEISURE_CLIPS := {
+	&"drum": [&"drum", &"beat", &"work"],
+	&"tell": [&"tell", &"preach", &"idle"],
+	&"listen": [&"listen", &"idle"],
+	&"cheer": [&"cheer", &"idle"],
+	&"play": [&"play", &"walk"],
+}
+var _drum: Node3D
+var _arms_posed := false
+var _carrying_kind := ""
 var pose := Pose.NORMAL
 var _hanging := false
 var fear := 0.0
@@ -506,6 +520,7 @@ func set_undead() -> void:
 
 
 func set_carry(kind: String) -> void:
+	_carrying_kind = kind
 	for k: String in _carry:
 		_carry[k].visible = (k == kind)
 	# Arms up to hold the load overhead, or down at their sides (out in
@@ -583,6 +598,7 @@ func _bind_custom_materials() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	_show_drum(leisure == &"drum" and pose == Pose.NORMAL)
 	if _hope_glow != null and pose == Pose.DEAD:
 		set_hope(0.0)
 	_flinch = maxf(_flinch - delta, 0.0)
@@ -646,6 +662,12 @@ func _process(delta: float) -> void:
 			if _elder and not working and not broken:
 				_rig.rotation.x -= 0.2  # A stoop.
 			_rig.rotation.x -= _slump()  # Despair bows the head.
+			if leisure != &"":
+				_leisure_rig()
+				_arms_posed = true
+			elif _arms_posed:
+				_arms_posed = false
+				set_carry(_carrying_kind)  # Arms back as they were.
 		# Legs stride while walking and stand still otherwise.
 	var stride := sin(_phase) * 0.6 if walking and pose == Pose.NORMAL else 0.0
 	for k: int in _legs.size():
@@ -672,6 +694,8 @@ func _play_custom() -> void:
 				anim_name = "cough"
 			elif broken and not walking and _anim.has_animation("mope"):
 				anim_name = "mope"
+			elif leisure != &"" and (not walking or leisure == &"play"):
+				anim_name = String(_leisure_clip())
 			elif working:
 				var ritual := _job in [Jobs.Job.WORSHIPPER, Jobs.Job.CELEBRANT]
 				if work_animation != &"work" and _anim.has_animation(work_animation):
@@ -691,6 +715,74 @@ func _play_custom() -> void:
 		return
 	if _anim.has_animation(anim_name) and _anim.current_animation != anim_name:
 		_anim.play(anim_name)
+
+
+func _leisure_clip() -> StringName:
+	for clip: StringName in LEISURE_CLIPS.get(leisure, [&"idle"]):
+		if _anim.has_animation(clip):
+			return clip
+	return &"idle"
+
+
+## A hand drum held between the knees, shown while drumming.
+func _show_drum(on: bool) -> void:
+	if not on and _drum == null:
+		return
+	if _drum == null:
+		var custom := Assets.instance_or_null(Assets.HAND_DRUM)
+		_drum = custom if custom else _make_drum()
+		add_child(_drum)
+		_drum.position = Vector3(0.0, 0.0, -0.32)
+	_drum.visible = on
+
+
+static func _make_drum() -> Node3D:
+	var root := Node3D.new()
+	var wood := VillageStyle.material(Color(0.36, 0.22, 0.12))
+	var skin := VillageStyle.material(Color(0.80, 0.70, 0.52))
+	var body := CylinderMesh.new()
+	body.top_radius = 0.2
+	body.bottom_radius = 0.13
+	body.height = 0.62
+	body.radial_segments = 10
+	VillageStyle._add(root, body, Vector3(0.0, 0.31, 0.0), wood)
+	var head := CylinderMesh.new()
+	head.top_radius = 0.21
+	head.bottom_radius = 0.21
+	head.height = 0.03
+	head.radial_segments = 10
+	VillageStyle._add(root, head, Vector3(0.0, 0.63, 0.0), skin)
+	return root
+
+
+## The placeholder rig's pastimes: beating a drum, waving the arms over a
+## story, swaying and clapping, arms out at a run.
+func _leisure_rig() -> void:
+	if _arms.size() < 2:
+		return
+	match leisure:
+		&"drum":
+			for k: int in 2:
+				_arms[k].rotation.x = -0.9 + sin(_time * 11.0 + k * PI) * 0.4
+				_arms[k].rotation.z = 0.12 * (1.0 if k == 0 else -1.0)
+			_rig.rotation.x = -0.25
+		&"tell":
+			for k: int in 2:
+				var side := 1.0 if k == 0 else -1.0
+				_arms[k].rotation.z = (0.7 + sin(_time * 2.4 + k * 1.7) * 0.5) * side
+				_arms[k].rotation.x = -0.5 + sin(_time * 1.9 + k) * 0.3
+		&"cheer":
+			for k: int in 2:
+				_arms[k].rotation.z = (2.6 + sin(_time * 14.0) * 0.15) * (1.0 if k == 0 else -1.0)
+			_rig.position.y = absf(sin(_time * 9.0)) * 0.1
+		&"listen":
+			_rig.rotation.z = sin(_time * 1.3 + _phase) * 0.05
+			for k: int in 2:
+				_arms[k].rotation.z = 0.12 * (1.0 if k == 0 else -1.0)
+				_arms[k].rotation.x = 0.0
+		&"play":
+			for k: int in 2:
+				_arms[k].rotation.z = 1.2 * (1.0 if k == 0 else -1.0)
 
 
 func _any_carry_visible() -> bool:

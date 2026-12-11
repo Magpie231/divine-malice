@@ -101,6 +101,9 @@ func _start_systems(home: Vector3) -> void:
 	wildlife.terrain = terrain
 	wildlife.props = props
 	add_child(wildlife)
+	var life := VillageLife.new()
+	life.name = "VillageLife"
+	add_child(life)
 	var corruption := Corruption.new()
 	corruption.name = "Corruption"
 	corruption.terrain = terrain

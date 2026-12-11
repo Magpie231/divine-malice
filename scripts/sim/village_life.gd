@@ -1,0 +1,392 @@
+class_name VillageLife
+extends Node
+## Villagers deciding for themselves (roadmap 52, Magpie's call; designed
+## by Claude). Your jobless take up whatever work the village is shortest
+## of; when it is short of nothing, the idle amuse themselves: someone
+## drums or tells a story and the rest gather round, children play chase,
+## and now and then someone wanders off to see what is over the hill. A
+## gathering is a crowd in one place, and easy to frighten. See the
+## design's "Village life".
+
+## A show or a game: who is in it, where, and for how long.
+class Gathering:
+	extends RefCounted
+	enum Kind { DRUM, STORY, PLAY }
+	var kind := Kind.DRUM
+	var village: Settlement
+	var spot := Vector3.ZERO
+	## The drummer or storyteller (null for children at play).
+	var performer: Villager
+	var members: Array[Villager] = []
+	var time_left := 0.0
+	var sound: AudioStreamPlayer3D
+	var laugh_in := 8.0
+
+	func is_show() -> bool:
+		return kind != Kind.PLAY
+
+	## Where member [param index] of the audience stands: a ring round the
+	## performer, two deep.
+	func slot(index: int) -> Vector3:
+		var a := index * TAU / 7.0 + 0.4
+		var r := 3.4 + floorf(index / 7.0) * 1.4
+		return spot + Vector3(cos(a) * r, 0.0, sin(a) * r)
+
+	func living() -> Array[Villager]:
+		var out: Array[Villager] = []
+		for v in members:
+			if is_instance_valid(v) and v.is_alive() and v.gathering == self:
+				out.append(v)
+		return out
+
+
+static var current: VillageLife
+
+var gatherings: Array[Gathering] = []
+
+var _timer := 0.0
+var _rng := RandomNumberGenerator.new()
+## Village -> seconds until its next show may start.
+var _show_wait := {}
+## Village -> seconds until it next tells the feed about its idle.
+var _news_wait := {}
+
+
+func _enter_tree() -> void:
+	current = self
+	if not Events.terror.is_connected(_on_terror):
+		Events.terror.connect(_on_terror)
+
+
+func _exit_tree() -> void:
+	if current == self:
+		current = null
+	if Events.terror.is_connected(_on_terror):
+		Events.terror.disconnect(_on_terror)
+	for g in gatherings.duplicate():
+		end(g)
+
+
+func _ready() -> void:
+	_rng.randomize()
+
+
+func _physics_process(delta: float) -> void:
+	step(delta)
+
+
+## Advances the gatherings by [param dt], and every LIFE_TICK looks over
+## each village's idle.
+func step(dt: float) -> void:
+	for g in gatherings.duplicate():
+		_tick_gathering(g, dt)
+	for key in _show_wait.keys():
+		_show_wait[key] -= dt
+	for key in _news_wait.keys():
+		_news_wait[key] -= dt
+	_timer -= dt
+	if _timer > 0.0:
+		return
+	_timer = Balance.LIFE_TICK
+	for node in get_tree().get_nodes_in_group("settlements"):
+		var village := node as Settlement
+		if village and not village.is_queued_for_deletion():
+			look_over(village)
+
+
+## The idle of [param village] find something to do.
+func look_over(village: Settlement) -> void:
+	if not village.good:
+		_self_work(village)
+	_join_shows(village)
+	_start_show(village)
+	_start_play(village)
+	_explore(village)
+
+
+# --- Work ---------------------------------------------------------------
+
+## Whether [param v] stands idle with no job and nothing else to do: free
+## for work or play.
+static func at_leisure(v: Villager) -> bool:
+	if v == null or not v.is_alive() or v.is_held or v.state != Villager.State.IDLE or v.indoors:
+		return false
+	if v.job != Jobs.Job.NONE or v.broken or v.is_bedridden() or v.is_preacher() or v.missionary:
+		return false
+	return v.carrying == ""
+
+
+## Your jobless, idle a while, take up what the village is shortest of.
+func _self_work(village: Settlement) -> void:
+	for v in village.villagers.duplicate():
+		if not at_leisure(v) or v.is_child or v.undead or v.idle_for < Balance.SELF_WORK_DELAY:
+			continue
+		if v.leisure == Villager.Leisure.PERFORM:
+			continue  # The show goes on.
+		var want := pick_work(village)
+		if want.is_empty():
+			return  # Short of nothing: the rest may amuse themselves.
+		v.end_leisure()
+		v.set_job(want.job, want.center, want.get("site"))
+		if _news_wait.get(village, 0.0) <= 0.0:
+			_news_wait[village] = 60.0
+			village.say(Quips.took_up_work(v.villager_name, Jobs.job_name(want.job)))
+
+
+## What [param village] is shortest of, as {job, center[, site]}, or {} if
+## nothing.
+static func pick_work(village: Settlement) -> Dictionary:
+	var count := {}
+	for v in village.villagers:
+		if v.is_alive():
+			count[v.job] = count.get(v.job, 0) + 1
+	var home := village.storehouse.global_position if village.storehouse else Vector3.ZERO
+	var short := {"wood": 0, "stone": 0}
+	for site in village.sites:
+		if not is_instance_valid(site):
+			continue
+		var builders := 0
+		for v in village.villagers:
+			if v.is_alive() and v.job == Jobs.Job.BUILDER and v.work_target == site:
+				builders += 1
+		if builders == 0 and count.get(Jobs.Job.BUILDER, 0) < village.sites.size():
+			return {"job": Jobs.Job.BUILDER, "center": site.global_position, "site": site}
+		for kind: String in short:
+			short[kind] += site.missing(kind)
+	if short.wood > village.stock.get("wood", 0) and count.get(Jobs.Job.WOODCUTTER, 0) < 4:
+		return {"job": Jobs.Job.WOODCUTTER, "center": home}
+	if short.stone > village.stock.get("stone", 0) and count.get(Jobs.Job.QUARRIER, 0) < 4:
+		return {"job": Jobs.Job.QUARRIER, "center": home}
+	if village.stock.get("food", 0) < village.living_count() * Balance.SELF_FOOD_PER_HEAD:
+		var fields: Array[Field] = []
+		for child in village.get_children():
+			if child is Field and not child.is_queued_for_deletion():
+				fields.append(child)
+		if count.get(Jobs.Job.FARMER, 0) < fields.size() * Balance.FIELD_WORKERS:
+			var field := fields[count.get(Jobs.Job.FARMER, 0) % fields.size()]
+			return {"job": Jobs.Job.FARMER, "center": field.global_position}
+		var shore := village.shore_near(village.storehouse) if village.storehouse else Vector3.INF
+		if shore != Vector3.INF and shore.distance_to(home) < 90.0:
+			return {"job": Jobs.Job.FISHER, "center": shore}
+	if village.stock.get("wood", 0) < Balance.SELF_WOOD_LOW and count.get(Jobs.Job.WOODCUTTER, 0) < 3:
+		return {"job": Jobs.Job.WOODCUTTER, "center": home}
+	if village.stock.get("stone", 0) < Balance.SELF_STONE_LOW and count.get(Jobs.Job.QUARRIER, 0) < 2:
+		return {"job": Jobs.Job.QUARRIER, "center": home}
+	return {}
+
+
+# --- Shows --------------------------------------------------------------
+
+func show_of(village: Settlement) -> Gathering:
+	for g in gatherings:
+		if g.village == village and g.is_show():
+			return g
+	return null
+
+
+## Idle grown-ups with nothing on (not already in a show or a game).
+func _free_adults(village: Settlement) -> Array[Villager]:
+	var out: Array[Villager] = []
+	for v in village.villagers:
+		if at_leisure(v) and not v.is_child and not v.undead and v.leisure == Villager.Leisure.NONE and v.idle_for >= 3.0:
+			out.append(v)
+	return out
+
+
+func _start_show(village: Settlement) -> void:
+	if show_of(village) or _show_wait.get(village, 0.0) > 0.0 or village.storehouse == null:
+		return
+	var idle := _free_adults(village)
+	if idle.size() < Balance.SHOW_MIN_PEOPLE:
+		return
+	var spot := _gathering_spot(village)
+	if spot == Vector3.INF:
+		return
+	idle.sort_custom(func(a: Villager, b: Villager) -> bool: return a.global_position.distance_to(spot) < b.global_position.distance_to(spot))
+	var performer := idle[0]
+	for v in idle:
+		if v.is_elder():
+			performer = v  # The old tell the stories.
+			break
+	var g := Gathering.new()
+	g.village = village
+	g.spot = spot
+	g.kind = Gathering.Kind.STORY if performer.is_elder() or _rng.randf() < 0.5 else Gathering.Kind.DRUM
+	g.performer = performer
+	g.time_left = Balance.SHOW_TIME
+	g.laugh_in = _rng.randf_range(8.0, 14.0)
+	gatherings.append(g)
+	_show_wait[village] = Balance.SHOW_TIME + Balance.SHOW_COOLDOWN
+	performer.begin_leisure(Villager.Leisure.PERFORM, g, spot)
+	g.members.append(performer)
+	g.sound = Sound.attach_loop(performer, &"hand_drum_loop" if g.kind == Gathering.Kind.DRUM else &"story_loop")
+	_join_shows(village)
+	if _news_wait.get(village, 0.0) <= 0.0:
+		_news_wait[village] = 60.0
+		village.say(Quips.show_started(performer.villager_name, g.kind == Gathering.Kind.DRUM))
+
+
+## The idle within SHOW_REACH of a show go and watch it.
+func _join_shows(village: Settlement) -> void:
+	var g := show_of(village)
+	if g == null:
+		return
+	for v in _free_adults(village):
+		if g.living().size() > Balance.SHOW_AUDIENCE:
+			return
+		if v.global_position.distance_to(g.spot) > Balance.SHOW_REACH:
+			continue
+		g.members.append(v)
+		v.begin_leisure(Villager.Leisure.WATCH, g, g.slot(g.members.size() - 2))
+	for v in village.villagers:
+		if v.is_child and at_leisure(v) and v.leisure == Villager.Leisure.NONE and v.global_position.distance_to(g.spot) < 25.0 and g.living().size() <= Balance.SHOW_AUDIENCE:
+			g.members.append(v)
+			v.begin_leisure(Villager.Leisure.WATCH, g, g.slot(g.members.size() - 2))
+
+
+## Open ground near the village's store, on land, not inside anything.
+func _gathering_spot(village: Settlement) -> Vector3:
+	var store := village.storehouse
+	var terrain := village.terrain
+	if terrain == null:
+		return store.global_position + Vector3(9.0, 0.0, 0.0)
+	var nav := terrain.nav()
+	for _try: int in 16:
+		var a := _rng.randf() * TAU
+		var p := store.global_position + Vector3(cos(a), 0.0, sin(a)) * _rng.randf_range(9.0, 16.0)
+		if terrain.height_at(p.x, p.z) < 0.5:
+			continue
+		if nav and not nav.is_walkable(nav.cell_of(p)):
+			continue
+		p.y = terrain.height_at(p.x, p.z)
+		return p
+	return Vector3.INF
+
+
+# --- Children -----------------------------------------------------------
+
+func _start_play(village: Settlement) -> void:
+	var free: Array[Villager] = []
+	for v in village.villagers:
+		if v.is_child and at_leisure(v) and v.leisure == Villager.Leisure.NONE and v.play_rest <= 0.0:
+			free.append(v)
+	while free.size() >= 2:
+		var first: Villager = free.pop_back()
+		var group: Array[Villager] = [first]
+		for other in free.duplicate():
+			if other.global_position.distance_to(first.global_position) < Balance.PLAY_REACH:
+				group.append(other)
+				free.erase(other)
+		if group.size() < 2:
+			continue
+		var middle := Vector3.ZERO
+		for v in group:
+			middle += v.global_position
+		middle /= group.size()
+		var g := Gathering.new()
+		g.kind = Gathering.Kind.PLAY
+		g.village = village
+		g.spot = middle
+		g.time_left = Balance.PLAY_TIME * _rng.randf_range(0.8, 1.2)
+		gatherings.append(g)
+		for v in group:
+			g.members.append(v)
+			v.begin_leisure(Villager.Leisure.PLAY, g, middle)
+		g.sound = Sound.attach_loop(group[0], &"children_loop")
+
+
+# --- Explorers ----------------------------------------------------------
+
+func _explore(village: Settlement) -> void:
+	for v in _free_adults(village):
+		if _rng.randf() >= Balance.EXPLORE_CHANCE:
+			continue
+		var to := explore_point(village, v)
+		if to == Vector3.INF:
+			continue
+		v.begin_leisure(Villager.Leisure.EXPLORE, null, to)
+		if _news_wait.get(village, 0.0) <= 0.0:
+			_news_wait[village] = 90.0
+			village.say(Quips.gone_exploring(v.villager_name))
+		return  # One at a time.
+
+
+## Somewhere past the edge of [param village]'s influence, out from
+## [param v], on dry ground.
+func explore_point(village: Settlement, v: Villager) -> Vector3:
+	var terrain := village.terrain
+	var middle := village.storehouse.global_position if village.storehouse else v.global_position
+	var out := Vector3(v.global_position.x - middle.x, 0.0, v.global_position.z - middle.z)
+	var base := atan2(out.z, out.x) if out.length() > 1.0 else _rng.randf() * TAU
+	for _try: int in 12:
+		var a := base + _rng.randf_range(-1.2, 1.2)
+		var dir := Vector3(cos(a), 0.0, sin(a))
+		# Walk out until past the influence, then on a little further.
+		var reach := 20.0
+		while reach < 250.0 and village.in_influence(middle + dir * reach):
+			reach += 10.0
+		var p := middle + dir * (reach + _rng.randf_range(Balance.EXPLORE_MIN, Balance.EXPLORE_MAX))
+		if terrain == null:
+			return p
+		if not terrain.is_inside(p.x, p.z) or terrain.height_at(p.x, p.z) < 0.6:
+			continue
+		var nav := terrain.nav()
+		if nav and not nav.is_walkable(nav.cell_of(p)):
+			continue
+		p.y = terrain.height_at(p.x, p.z)
+		return p
+	return Vector3.INF
+
+
+## An explorer is home: now and then with something to eat.
+func explorer_back(v: Villager) -> void:
+	if v.settlement and _rng.randf() < Balance.EXPLORE_FIND:
+		v.settlement.add_resource("food", Balance.EXPLORE_FOOD)
+		if _news_wait.get(v.settlement, 0.0) <= 0.0:
+			_news_wait[v.settlement] = 90.0
+			v.settlement.say(Quips.explorer_found(v.villager_name))
+
+
+# --- Running gatherings -------------------------------------------------
+
+func _tick_gathering(g: Gathering, dt: float) -> void:
+	g.time_left -= dt
+	if g.is_show():
+		if g.performer == null or not is_instance_valid(g.performer) or not g.performer.is_alive() or g.performer.gathering != g:
+			end(g)
+			return
+		if g.performer.is_performing():
+			g.laugh_in -= dt
+			if g.laugh_in <= 0.0:
+				g.laugh_in = _rng.randf_range(9.0, 16.0)
+				if g.living().size() > 2:
+					if g.kind == Gathering.Kind.STORY:
+						Sound.play(&"laugh", g.spot)
+					for v in g.living():
+						if v != g.performer:
+							v.cheer()
+	elif g.living().size() < 2:
+		end(g)
+		return
+	if g.time_left <= 0.0:
+		end(g)
+
+
+## Ends [param g]: everyone in it goes back to whatever they were doing.
+func end(g: Gathering) -> void:
+	gatherings.erase(g)
+	if g.sound and is_instance_valid(g.sound):
+		g.sound.queue_free()
+	g.sound = null
+	for v in g.members:
+		if is_instance_valid(v) and v.gathering == g:
+			v.end_leisure()
+
+
+## A fright near a gathering breaks it up.
+func _on_terror(point: Vector3, amount: float, radius: float, _signed: bool) -> void:
+	if amount < Balance.SHOW_BREAK_FEAR:
+		return
+	for g in gatherings.duplicate():
+		if Vector2(g.spot.x - point.x, g.spot.z - point.z).length() < radius + 6.0:
+			end(g)

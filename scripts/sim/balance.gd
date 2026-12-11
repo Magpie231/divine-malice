@@ -1513,3 +1513,43 @@ const SEA_SHY_RADIUS := 14.0
 const SEA_STORM_MARGIN := 25.0
 ## Birds on the ground take off when the hand comes within BIRD_SHY_RADIUS.
 const BIRD_SHY_RADIUS := 9.0
+
+# --- Village life (roadmap 52) -------------------------------------------------
+
+## How often the village looks over its idle (seconds).
+const LIFE_TICK := 2.0
+## Your jobless take up work themselves after standing idle this long, if
+## the village is short of something: a builder for a site nobody builds,
+## wood or stone a site is waiting for, food under SELF_FOOD_PER_HEAD a
+## head, or wood and stone under SELF_WOOD_LOW and SELF_STONE_LOW.
+const SELF_WORK_DELAY := 40.0
+const SELF_FOOD_PER_HEAD := 6
+const SELF_WOOD_LOW := 40
+const SELF_STONE_LOW := 20
+## A show (a drummer or a storyteller) starts when SHOW_MIN_PEOPLE are idle
+## with nothing to do, at most every SHOW_COOLDOWN seconds in a village, and
+## lasts SHOW_TIME. Up to SHOW_AUDIENCE gather round from SHOW_REACH metres.
+const SHOW_MIN_PEOPLE := 3
+const SHOW_COOLDOWN := 90.0
+const SHOW_TIME := 75.0
+const SHOW_AUDIENCE := 10
+const SHOW_REACH := 45.0
+## Watching eases fear and despair, a little a second.
+const SHOW_FEAR_RELIEF := 0.004
+const SHOW_DESPAIR_RELIEF := 0.006
+## A fright of at least SHOW_BREAK_FEAR near a show breaks it up.
+const SHOW_BREAK_FEAR := 0.1
+## Children within PLAY_REACH of each other play together for PLAY_TIME
+## seconds, then rest at least PLAY_REST.
+const PLAY_REACH := 20.0
+const PLAY_TIME := 55.0
+const PLAY_REST := 40.0
+const PLAY_SPEED := 2.6
+## An idle adult with nothing to do goes off exploring with EXPLORE_CHANCE
+## each look, EXPLORE_MIN to EXPLORE_MAX metres past the edge of the
+## village's influence; EXPLORE_FIND of them come back with EXPLORE_FOOD.
+const EXPLORE_CHANCE := 0.06
+const EXPLORE_MIN := 20.0
+const EXPLORE_MAX := 60.0
+const EXPLORE_FIND := 0.25
+const EXPLORE_FOOD := 3

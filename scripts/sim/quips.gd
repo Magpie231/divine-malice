@@ -490,6 +490,32 @@ static func abomination_born() -> String:
 	].pick_random()
 
 
+static func took_up_work(villager_name: String, job_name: String) -> String:
+	return [
+		"%s, with nothing to do, has made themselves useful as a %s. Nobody told them to. Nobody stopped them.",
+		"%s got bored of standing about and has become a %s. It is a start.",
+		"%s noticed the village was short of a %s and took it on. Initiative: worrying, in a follower.",
+	].pick_random() % [villager_name, job_name.to_lower()]
+
+
+static func show_started(villager_name: String, drum: bool) -> String:
+	if drum:
+		return "%s has found a drum, and the idle are gathering round. Something is being celebrated. It isn't you." % villager_name
+	return "%s is telling a story to anyone with nothing better to do. It is about you, and it is not flattering." % villager_name
+
+
+static func gone_exploring(villager_name: String) -> String:
+	return [
+		"%s has gone off to see what is over the hill.",
+		"%s has wandered off into the countryside, alone. The bears approve.",
+		"%s has gone exploring. They said they would be back. They usually say that.",
+	].pick_random() % villager_name
+
+
+static func explorer_found(villager_name: String) -> String:
+	return "%s is back from the hills with an armful of wild figs, and a story nobody believes." % villager_name
+
+
 static func bear_set_down() -> String:
 	return [
 		"A bear has been set down among them, wide awake and very cross about it.",
