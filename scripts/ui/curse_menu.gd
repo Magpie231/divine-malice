@@ -28,7 +28,7 @@ func _ready() -> void:
 	_menu.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_menu.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_menu.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_menu.position.y -= 52  # Above the miracle bar
+	_menu.position.y -= 104  # Above the miracle bar
 	_menu.visible = false
 	layer.add_child(_menu)
 	var box := VBoxContainer.new()

@@ -401,8 +401,14 @@ func _average(property: String) -> float:
 
 # --- Faith --------------------------------------------------------------
 
+## Belief gained over the whole game (the gauge's rate).
+var belief_earned := 0.0
+
+
 func add_belief(amount: float) -> void:
 	belief += amount
+	if amount > 0.0:
+		belief_earned += amount
 	if good:
 		belief = minf(belief, Balance.GOOD_BELIEF_MAX)  # A good god doesn't hoard.
 

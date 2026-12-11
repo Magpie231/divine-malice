@@ -625,5 +625,35 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **The coming apart (`avatar_dissolve.tscn`):** one-shot, about 4 seconds, origin at the Avatar's feet; it is 14 m tall. Ash and embers falling off it from the head down as the shader burns it away, and its souls rising off it and away, freed (pale violet-white, a little relieved). The game stops it by setting `emitting` off on every particle node, and frees it 3.5 seconds after that. Under about 200 particles.
 - **Everything must work on the Compatibility renderer.**
 
+### WI-44 · Miracle icons and the belief gauge
+- **Status:** open
+- **Asked for by Magpie (2026-12-11):** a gauge for belief and souls, icons for the miracles and an overhaul of the long miracle bar (design, "Controls"; bible log). The bar is now a row of round badges, each holding an icon, its key and its price, led by a red vessel of belief and an orb of banked souls. Every icon has a procedural placeholder (`scripts/ui/miracle_icons.gd`); the gauge is drawn in code (`scripts/ui/belief_gauge.gd`).
+- **Slots:** `assets/ui/miracles/<name>.png`, one per miracle: `fireball.png`, `lightning.png`, `rain.png`, `storm.png`, `wind.png`, `heatwave.png`, `pestilence.png`, `raise_the_dead.png`, `hellfire.png`, `open_the_graves.png`, `bloodlust.png`, `fog.png`, `cold_snap.png`, `soul_host.png`, `earthquake.png`, `volcano.png`, `avatar.png`. Each replaces its placeholder on its own, so they can arrive one at a time.
+- **Spec:**
+  - 128 × 128 PNG, transparent background, the glyph filling about 80% of the square, centred.
+  - Drawn **in full colour**, in the miracle's own colour (the placeholders show it: the bar's badge edge is the same colour), with a dark outline so it reads on the badge. The game doesn't tint it; it dims it when the miracle can't be paid for.
+  - The game draws it about **38 px** across (down to about 21 px in a narrow window) on a near-black round badge, with the key in the bottom-right corner, so keep it flat and bold: thick shapes, two or three values, no fine detail, nothing important in the bottom-right corner.
+  - Crude and hand-scratched, like the sigil (WI-39) and the curse marks (WI-41): one family with them. No real-world religious or occult symbols, and nothing that looks like another game's spell icons.
+- **What each one shows** (the placeholder's idea; better ideas welcome):
+  - Fireball: a ball of flame.
+  - Lightning: a jagged bolt.
+  - Rain: a cloud and falling drops.
+  - Storm: a dark cloud with a bolt.
+  - Wind: streaming lines.
+  - Heatwave: a sun with wavering rays.
+  - Pestilence: blobs of miasma.
+  - Raise the Dead: a hand clawing out of the ground.
+  - Hellfire: burning stones falling.
+  - Open the Graves: a grave mound split open, with its stake.
+  - Bloodlust: a spear dripping red.
+  - Fog: low bands of mist.
+  - Cold Snap: a snowflake or ice crystal of the island's own shape.
+  - Soul Host: three shades.
+  - Earthquake: the ground cracked open.
+  - Volcano: a cone with a plume.
+  - Avatar: the long-armed giant, black and red.
+- **The gauge (proposal, optional):** the vessel is a round red flask that fills with a wavering level, and the souls are a dark orb ringed with pale motes. If you want to paint them, propose slots here (for example `assets/ui/belief_vessel.png` and `assets/ui/soul_orb.png`, each a frame drawn over the code's fill), and they will be wired in. Bible colours: the god's red `#F2334D`, souls `#DBCCFF`.
+- **Curse and ceremony menus (proposal):** the curse menu (V) and the ceremony menu (C) are still text. If icons there would help, propose `assets/ui/curses/<name>.png` and `assets/ui/ceremonies/<name>.png` on the same spec, and they will be wired in.
+
 ### Coming later (not ready yet)
-The quarry, the woodcutter's camp, animals, further miracle effects and interface art (including miracle icons for the bar). Each gets a work item with a slot and specs once its system exists in code.
+The quarry, the woodcutter's camp, animals, further miracle effects and the rest of the interface art (menus, panels, the end screen). Each gets a work item with a slot and specs once its system exists in code.

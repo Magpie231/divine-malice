@@ -69,14 +69,14 @@ func _ready() -> void:
 	_selection = _label("", 16)
 	_selection.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	_selection.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_selection.position += Vector2(16, -16)
+	_selection.position += Vector2(16, -104)  # Above the miracle bar.
 	add_child(_selection)
 
 	_feed = VBoxContainer.new()
 	_feed.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	_feed.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_feed.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_feed.position += Vector2(-16, -84)  # Above the miracle bar and its hint.
+	_feed.position += Vector2(-16, -132)  # Above the miracle bar and its hint.
 	_feed.alignment = BoxContainer.ALIGNMENT_END
 	add_child(_feed)
 
@@ -107,8 +107,9 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if settlement:
-		var text := "Belief %d     Souls %d     Wood %d     Stone %d     Food %d     Followers %d" % [
-			floori(settlement.belief), settlement.souls, settlement.stock.wood, settlement.stock.stone, settlement.stock.food, settlement.living_count()]
+		# Belief and souls are on the gauge at the left of the miracle bar.
+		var text := "Wood %d     Stone %d     Food %d     Followers %d" % [
+			settlement.stock.wood, settlement.stock.stone, settlement.stock.food, settlement.living_count()]
 		var children := settlement.child_count()
 		var undead := settlement.undead_count()
 		var kinds: Array[String] = ["%d women" % settlement.women_count()]

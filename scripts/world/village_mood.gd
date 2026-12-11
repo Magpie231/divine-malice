@@ -1,9 +1,10 @@
 class_name VillageMood
 extends Node
-## Shows each village's mood on the land and on its shrine (design, "Hope"):
-## hope warms the ground round a village towards the good god's gold,
-## despair drains it grey, and a good village's shrine glows as brightly as
-## its people hope. Eased, so a blessing or a massacre shows over seconds.
+## Shows each village's mood on the land and on its shrine (design, "Hope"
+## and "Fear and despair"): hope warms the ground round a village towards
+## the good god's gold, despair drains it grey, fear darkens it under a cold
+## shade, and a good village's shrine glows as brightly as its people hope.
+## Eased, so a blessing or a massacre shows over seconds.
 
 const UPDATE := 0.25
 const EASE := 1.2  # Per second.
@@ -14,11 +15,18 @@ const SHRINE_LIGHT_ENERGY := 4.0
 var terrain: Terrain
 var _timer := 0.0
 var _shown := {}  # Settlement -> the mood drawn now
+var _fear_shown := {}  # Settlement -> the fear drawn now
 var _lights := {}  # Temple -> OmniLight3D
 
 
 static func mood_of(settlement: Settlement) -> float:
 	return clampf((settlement.average_hope() - settlement.average_despair()) * STRENGTH, -1.0, 1.0)
+
+
+## How dark the land round [param settlement] is: nothing below
+## FEAR_SHOWS_FROM average fear, full at FEAR_SHOWS_FULL.
+static func fear_of(settlement: Settlement) -> float:
+	return smoothstep(Balance.FEAR_SHOWS_FROM, Balance.FEAR_SHOWS_FULL, settlement.average_fear())
 
 
 func _process(delta: float) -> void:
@@ -28,6 +36,7 @@ func _process(delta: float) -> void:
 	var dt := UPDATE - _timer
 	_timer = UPDATE
 	var zones := PackedVector4Array()
+	var fears := PackedFloat32Array()
 	var alive := {}
 	for node in get_tree().get_nodes_in_group("settlements"):
 		var settlement := node as Settlement
@@ -42,17 +51,21 @@ func _process(delta: float) -> void:
 		_shown[settlement] = shown
 		var at := settlement.storehouse.global_position
 		zones.append(Vector4(at.x, at.z, Balance.MOOD_RADIUS, shown))
+		var fear := move_toward(float(_fear_shown.get(settlement, 0.0)), fear_of(settlement), EASE * dt)
+		_fear_shown[settlement] = fear
+		fears.append(fear)
 		_light_shrine(settlement, dt)
 	for settlement in _shown.keys():
 		if not alive.has(settlement):
 			_shown.erase(settlement)
+			_fear_shown.erase(settlement)
 	for temple in _lights.keys():
 		if not is_instance_valid(temple) or not temple.good:
 			if is_instance_valid(_lights[temple]):
 				_lights[temple].queue_free()
 			_lights.erase(temple)
 	if terrain:
-		terrain.set_moods(zones)
+		terrain.set_moods(zones, fears)
 
 
 ## A good village's shrine glows gold with its people's hope.

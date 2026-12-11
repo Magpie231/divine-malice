@@ -521,6 +521,11 @@ const HOPE_WORSHIP_CUT := 0.5
 ## The colour of the land under a village: hope warms it gold, despair
 ## drains it grey, within MOOD_RADIUS metres of its store.
 const MOOD_RADIUS := 55.0
+## Fear shows on the land too: the ground within MOOD_RADIUS of a village's
+## store darkens and loses its colour as its average fear climbs from
+## FEAR_SHOWS_FROM to FEAR_SHOWS_FULL.
+const FEAR_SHOWS_FROM := 0.15
+const FEAR_SHOWS_FULL := 0.7
 ## Fear felt by a villager stolen from their village.
 const FEAR_OF_KIDNAP := 0.6
 ## The good god's healing of the visibly sick (it can't see the plague while it

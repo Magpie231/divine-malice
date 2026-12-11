@@ -680,13 +680,15 @@ func set_frost(amount: float) -> void:
 
 ## Tints the land round each village by its mood: one (x, z, radius, mood)
 ## per village, mood from -1 (despair, grey) to 1 (hope, gold).
-func set_moods(zones: PackedVector4Array) -> void:
+func set_moods(zones: PackedVector4Array, fears := PackedFloat32Array()) -> void:
 	var shader := _material as ShaderMaterial
 	if shader == null:
 		return
 	var count := mini(zones.size(), 8)
 	zones.resize(8)
+	fears.resize(8)
 	shader.set_shader_parameter("moods", zones)
+	shader.set_shader_parameter("mood_fear", fears)
 	shader.set_shader_parameter("mood_count", count)
 
 

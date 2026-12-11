@@ -14,7 +14,6 @@ extends Node3D
 
 const TEXT_COLOR := Color(0.96, 0.92, 0.86)
 const DIM_COLOR := Color(0.55, 0.52, 0.50)
-const BAR_FONT_SIZE := 14
 
 @export var god_camera: GodCamera
 @export var god_hand: GodHand
@@ -29,8 +28,7 @@ var _striking := false
 var _strike_timer := 0.0
 var _took_primary := false
 var _took_command := false
-var _bar: HBoxContainer
-var _bar_labels: Array[Label] = []
+var _bar: MiracleBar
 var _hint: Label
 var _influence: InfluenceView
 var _glow: OmniLight3D
@@ -43,23 +41,12 @@ func _ready() -> void:
 	_rng.randomize()
 	var layer := CanvasLayer.new()
 	add_child(layer)
-	_bar = HBoxContainer.new()
-	# Bottom centre: the selection panel has the bottom left, messages the right.
-	_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	_bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_bar.position.y -= 16
-	_bar.add_theme_constant_override("separation", 12)
+	_bar = MiracleBar.new()
+	_bar.settlement = settlement
+	# Bottom centre (it places itself): the selection panel has the bottom
+	# left, messages the right.
+	_bar.picked.connect(select)
 	layer.add_child(_bar)
-	for k: int in MiracleDefs.BAR.size():
-		var label := Label.new()
-		label.add_theme_font_size_override("font_size", BAR_FONT_SIZE)
-		label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.8))
-		label.add_theme_constant_override("outline_size", 4)
-		label.mouse_filter = Control.MOUSE_FILTER_STOP  # Click to take it up.
-		label.gui_input.connect(_on_bar_input.bind(k))
-		_bar.add_child(label)
-		_bar_labels.append(label)
 	_hint = Label.new()
 	_hint.add_theme_font_size_override("font_size", 15)
 	_hint.add_theme_color_override("font_color", TEXT_COLOR)
@@ -68,7 +55,7 @@ func _ready() -> void:
 	_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_hint.position.y -= 52  # Above the bar.
+	_hint.position.y -= 104  # Above the bar.
 	_hint.visible = false
 	layer.add_child(_hint)
 	_influence = InfluenceView.new()
@@ -460,13 +447,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
-func _on_bar_input(event: InputEvent, k: int) -> void:
-	var click := event as InputEventMouseButton
-	if click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
-		select(k)
-		get_viewport().set_input_as_handled()
-
-
 ## Keys whose names read badly on the bar, as the player sees them.
 const KEY_NAMES := {KEY_QUOTELEFT: "`", KEY_BRACKETLEFT: "[", KEY_BRACKETRIGHT: "]", KEY_BACKSLASH: "\\", KEY_SEMICOLON: ";", KEY_APOSTROPHE: "'", KEY_SLASH: "/"}
 
@@ -484,46 +464,29 @@ static func key_label(k: int) -> String:
 
 
 func _refresh_bar() -> void:
-	if _bar_labels.is_empty():
+	if _bar == null or _bar.slots.is_empty():
 		return
 	var belief := settlement.belief if settlement else 0.0
 	var ring := 0
 	if settlement:
 		var altar := settlement.ritual_altar()
 		ring = altar.celebrants().size() if altar else 0
-	for k: int in _bar_labels.size():
+	var banked := settlement.souls if settlement else 0
+	for k: int in MiracleDefs.BAR.size():
 		var kind: MiracleDefs.Kind = MiracleDefs.BAR[k]
-		var label := _bar_labels[k]
 		var cost := MiracleDefs.cost(kind) * ring_discount(kind)
 		if k == selected and god_hand:
 			cost = cost_at(god_hand.pointer)
-		var key := key_label(k)
-		var text := "%s  %s  (%d)" % [key, MiracleDefs.display_name(kind), roundi(cost)]
-		var souls := MiracleDefs.souls(kind)
-		var harvest := MiracleDefs.harvest(kind)
-		if souls > 0 and harvest > 0:
-			text = "%s  %s  (%d + %d + %d souls)" % [key, MiracleDefs.display_name(kind), roundi(cost), souls, harvest]
-		elif souls > 0:
-			text = "%s  %s  (%d + %d)" % [key, MiracleDefs.display_name(kind), roundi(cost), souls]
-		elif harvest > 0 and MiracleDefs.harvest_each(kind):
-			text = "%s  %s  (%d, %d souls each)" % [key, MiracleDefs.display_name(kind), roundi(cost), harvest]
-		elif harvest > 0:
-			text = "%s  %s  (%d + %d souls)" % [key, MiracleDefs.display_name(kind), roundi(cost), harvest]
-		label.text = "[ %s ]" % text if k == selected else text
-		var color := MiracleDefs.color(kind) if k == selected else TEXT_COLOR
-		var banked := settlement.souls if settlement else 0
-		var ready := belief >= cost and ring >= MiracleDefs.souls(kind) and banked >= MiracleDefs.harvest(kind)
-		label.add_theme_color_override("font_color", color if ready else DIM_COLOR)
-	_fit_bar()
+		_bar.show_slot(k, key_label(k), price_text(kind, cost), belief >= cost and ring >= MiracleDefs.souls(kind) and banked >= MiracleDefs.harvest(kind), k == selected)
 
 
-## Shrinks the bar's text until it fits across a narrow window.
-func _fit_bar() -> void:
-	var room := get_viewport().get_visible_rect().size.x - 40.0
-	for font_size: int in range(BAR_FONT_SIZE, 8, -1):
-		var width := float(_bar.get_theme_constant("separation")) * (_bar_labels.size() - 1)
-		for label in _bar_labels:
-			label.add_theme_font_size_override("font_size", font_size)
-			width += label.get_minimum_size().x
-		if width <= room:
-			return
+## A miracle's price, short enough to sit under its badge: belief, then
+## celebrants, then souls ("90+6+40s"; "30, 5s each" for the Soul Host).
+static func price_text(kind: MiracleDefs.Kind, cost: float) -> String:
+	var text := str(roundi(cost))
+	if MiracleDefs.souls(kind) > 0:
+		text += "+%d" % MiracleDefs.souls(kind)
+	var harvest := MiracleDefs.harvest(kind)
+	if harvest > 0:
+		text += (", %ds each" if MiracleDefs.harvest_each(kind) else "+%ds") % harvest
+	return text

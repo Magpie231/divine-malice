@@ -39,6 +39,10 @@ uniform vec4 moods[MAX_MOODS];
 uniform int mood_count = 0;
 uniform vec3 hope_warm = vec3(1.22, 1.06, 0.72);
 uniform vec3 despair_grey = vec3(0.88, 0.88, 0.93);
+// Each village's fear, matching moods: the land round a frightened village
+// darkens and loses its colour, as if a shadow stood over it.
+uniform float mood_fear[MAX_MOODS];
+uniform vec3 fear_shadow = vec3(0.58, 0.52, 0.66);
 
 varying vec3 world_pos;
 varying vec3 world_normal;
@@ -110,15 +114,24 @@ void fragment() {
 	albedo = mix(albedo, frost_color, rime * 0.7);
 	// A village's mood, ragged at the edge like the cloud shadows.
 	float mood = 0.0;
+	float dread = 0.0;
 	for (int k = 0; k < mood_count; k++) {
 		vec4 m = moods[k];
 		float d = length(world_pos.xz - m.xy) + (v - 0.5) * m.z * 0.3;
-		mood += m.w * smoothstep(m.z, m.z * 0.45, d);
+		float inside = smoothstep(m.z, m.z * 0.45, d);
+		mood += m.w * inside;
+		dread += mood_fear[k] * inside;
 	}
 	mood = clamp(mood, -1.0, 1.0);
+	dread = clamp(dread, 0.0, 1.0);
 	float grey = dot(albedo, vec3(0.3, 0.59, 0.11));
 	albedo = mix(albedo, vec3(grey) * despair_grey, max(-mood, 0.0) * 0.75);
 	albedo = mix(albedo, albedo * hope_warm, max(mood, 0.0) * 0.5);
+	// Fear: the colour drains out and a cold shade settles, patchy, worst
+	// where the variation is low (the hollows).
+	float fear_shade = dread * smoothstep(0.0, 0.7, 1.15 - v * 0.6 - grain * 0.3);
+	float drained = dot(albedo, vec3(0.3, 0.59, 0.11));
+	albedo = mix(albedo, vec3(drained) * fear_shadow, fear_shade * 0.8);
 	// Corruption: the grass greys to ash, then chars to purple-black, ragged at the edge.
 	// The ground's own light and shade show through, so it stays ground.
 	float rot = corrupt + (v - 0.5) * 0.3 + (grain - 0.5) * 0.2;
