@@ -140,7 +140,11 @@ func test_the_good_give_thanks_and_the_land_and_crops_change_colour() -> void:
 	seasons.step(Balance.SEASON_LENGTH * 0.5)
 	check(terrain._season.w > 0.2, "the land golds over (%.2f)" % terrain._season.w)
 	seasons.step(Balance.SEASON_LENGTH * 1.5)
-	check(seasons.season() == Seasons.Season.HUNGRY and field._crops.scale.y < 0.5, "cut to stubble in the hungry months")
+	check(seasons.season() == Seasons.Season.HUNGRY, "the hungry months begin")
+	if field._stubble:
+		check(field._stubble.visible and not field._crops.visible, "cut stubble replaces standing crops")
+	else:
+		check(field._crops.scale.y < 0.5, "the fallback crop is cut to stubble")
 	var saved := seasons.capture()
 	seasons.time = 0.0
 	seasons.restore(saved)
