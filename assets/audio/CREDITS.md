@@ -26,4 +26,6 @@ The game files use edited mono excerpts. They may be layered with original sound
 | [Water Pouring Out of Bucket](https://freesound.org/people/Breviceps/sounds/508178/) | Breviceps | CC0 1.0 | `splash` |
 | [Crying man](https://freesound.org/people/SPAudiobooks/sounds/776565/) | SPAudiobooks | CC0 1.0 | `wail` |
 
-Original sound design fills the other WI-26 slots.
+Original sound design fills the other WI-26 slots, including the cold snap, night insects and frogs, and the grinding sky.
+
+All five WI-27 pieces are original compositions and performances made with modelled tines, tuned wood, drums and seed rattles.
