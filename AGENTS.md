@@ -708,7 +708,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-47 · Goats and the goat pen
-- **Status:** open
+- **Status:** done (2,354-triangle tintable island goat with six clips and a bark-rail pen)
 - **Asked for by Magpie (2026-12-11):** animals to eat, frighten, sacrifice, stampede and spread plague through, the design left to Claude (design, "Animals"; bible log). Goats run wild in herds and live in the village's pens. Both have procedural placeholders in code (`Goat._build_visual`, `GoatPen.make_visual`). Sounds are WI-26 rows `bleat` and `stampede`.
 - **Slots:** `assets/models/animals/goat.glb`, `assets/models/buildings/goat_pen.glb`.
 - **The goat (`goat.glb`):**
@@ -725,7 +725,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Proposal welcome:** another beast or two on the same rules (a bush pig in the woods, a flightless bird on the shore) would only need a model like the goat's and a line in the design. Say so here.
 
 ### WI-48 · The good god's hand
-- **Status:** open
+- **Status:** done (right hand with a 2048² sculpt bake and a one-second spread verified in Godot)
 - **Asked for by Magpie (2026-12-11):** a visible enemy god hand when the good god performs miracles (design, "Rival good gods", The good god's hand; bible log and palette row "Good hand"). The game has a procedural placeholder (`GoodHand._build_placeholder`): a plump pale hand, a gold ring and a white sleeve rising into the sky.
 - **Slot:** `assets/models/hand/good_hand.glb`
 - **What:** the good god's own hand, the evil hand's opposite. A **right** hand: soft, pale, plump and manicured (short rounded nails, no claws), a gold ring on the ring finger, and a pressed white sleeve with a gold hem at the wrist that rises back up and out of frame (it should look like it comes from somewhere above the sky, so let the sleeve run long, 5 m or more, and widen). Smug, saccharine, fussy; never menacing, never majestic. Bible colours: the "Good hand" row (skin `#EDD1B8`, sleeve `#F2EDDB`, gold `#FFD161`).
@@ -851,7 +851,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-60 · Wildlife: bears, caves, whales, dolphins, birds
-- **Status:** open
+- **Status:** done (animated bear, whale and dolphin, cave, flock mesh, spout and splash)
 - **Asked for by Magpie (2026-12-11):** more of the island alive: bears living in caves in the hills that hunt goats and the unwary and can be grabbed, thrown or set down in a village; whales and dolphins in the sea; flocks of birds wheeling over the land (design, "Wildlife"; roadmap step 51; bible palette rows "Bear", "Sea life" and "Birds"). Everything has a procedural placeholder in code. Sounds are the WI-26 rows `bear_roar`, `whale_blow` and `wings`.
 - **Slots:** `assets/models/animals/bear.glb`, `assets/models/props/bear_cave.glb`, `assets/models/animals/whale.glb`, `assets/models/animals/dolphin.glb`, `assets/models/animals/bird.glb`, `assets/effects/whale_spout.tscn`, `assets/effects/sea_splash.tscn`. Each replaces its placeholder on its own.
 - **Order of work:** the bear and its cave first (they are the ones the player handles), then the whale, the dolphin, the bird and the two effects.
