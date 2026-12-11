@@ -964,7 +964,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-67 · Torture pit
-- **Status:** open
+- **Status:** done (stake-lined earth pit and lashed tripod)
 - **Asked for by Magpie (2026-12-11):** a torture pit (roadmap step 57; design, "Spending people", The torture pit; bible log and palette row "Torture pit"). It has a procedural placeholder (`TorturePit.make_visual`). The screams use the existing `scream` sound and the crowd's cheering is the villagers' own `cheer` pose.
 - **Slot:** `assets/models/buildings/torture_pit.glb`
 - **What:** a round hole about 3 m across dug into red earth, its sides shored with stakes and black inside, ringed by sharpened stakes leaning inward, with a frame of three lashed poles over it (a tripod or an A-frame with a rope hanging into the hole), a scrap of the god's red (`#F2334D`) tied to the top. Round the rim: trodden earth stained dark, a rough stone or two to sit on, a discarded wrap. Grim and plain, never gory: no blood pools, no instruments of torture on show. From the high camera it must read as a pit (a black hole in a ring of stakes), not a well or a fire pit.
@@ -974,7 +974,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-68 · Arena and champion
-- **Status:** open
+- **Status:** done (duelling ring, open gate and horn-crowned champion)
 - **Asked for by Magpie (2026-12-11):** a gladiators' arena where one of two contestants walks out a champion, "a x3 capable warrior with his own model" (roadmap step 58; design, "Spending people", The arena; bible log and palette rows "Arena" and "Champion"). Both have procedural placeholders (`Arena.make_visual`, `VillagerModel._dress_champion`). The crowd's roar is the WI-26 row `arena_cheer`; the fight starts with the existing `war_drum`.
 - **Slots:** `assets/models/buildings/arena.glb`, `assets/models/villagers/champion.glb`.
 - **Order of work:** the champion first (the player looks at him every raid), then the arena.
@@ -992,7 +992,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-69 · Prison
-- **Status:** open
+- **Status:** done (yard, removable hut roofs, shackles and labour clip)
 - **Asked for by Magpie (2026-12-11):** a prison where captives are held as hostages and the village's own serve sentences, kept by a jailer (roadmap step 59; design, "Spending people", The prison; bible log and palette rows "Prison" and "Jailer"). It has procedural placeholders (`Prison.make_visual`, `VillagerModel._make_shackles`). The gate's sound is the WI-26 row `prison_gate`; the stone-breaking reuses `quarry`.
 - **Slots:** `assets/models/buildings/prison.glb`, plus a mesh and a clip in `villager.glb` (WI-06).
 - **The prison (`prison.glb`):**
@@ -1007,7 +1007,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-70 · Interface: portraits, animated icons and a hand-made frame
-- **Status:** open
+- **Status:** done (17 miracle flipbooks, 24 model portraits, eight frame textures and curse and ceremony icons)
 - **Asked for by Magpie (2026-12-11):** a major UI pass: an interface that scales with the resolution, portraits of the structures in the build menu, and cooler miracle icons with subtle animations (roadmap step 66; design, "Controls"; bible log). Each slot below has a placeholder in code, so the art can arrive a piece at a time, in any order.
 - **Order of work:** the miracle icons first (the player looks at the bar all game), then the build portraits, then the interface frame, then the curse and ceremony icons.
 - **Resolution:** the interface is laid out for **1600 × 900** and scaled to the window, from 1280 × 720 up to 3840 × 2160, with a UI scale option of 75% to 150% on top. So paint everything at **2×** the size it is shown at 1600 × 900 (the sizes below are already 2×), and keep strokes and outlines thick enough to survive being shown at half that.
@@ -1032,7 +1032,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-71 · The island's look: bushes, high cloud, rain, wind and heat
-- **Status:** open
+- **Status:** done (scrub, seamless high cloud, rain streaks, gale debris and heat noise)
 - **Asked for by Magpie (2026-12-11):** an environment pass bringing what the game draws itself up to the 2003–2004 art (roadmap step 60; design, "The island's look"; bible log). Everything below has a procedural placeholder in code and replaces it on its own, in any order. The rest of the pass (the fill light, the sky's haze and glare, the cloud lighting, the woods, the lean, the screes) is code and needs no art.
 - **Order of work:** the bush first (hundreds are on screen in every wood), then the rain streaks, the high cloud, the gale debris and the heat-haze noise.
 - **Slots:** `assets/models/props/bush.glb`, `assets/textures/sky/high_clouds.png`, `assets/textures/fx/rain_streaks.png`, `assets/effects/gale_debris.tscn`, `assets/textures/fx/heat_haze.png`.
@@ -1048,7 +1048,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-72 · The monument
-- **Status:** open
+- **Status:** done (six independent construction stages through the 26 m finished hand)
 - **Asked for by Magpie (2026-12-11):** a monument to the god, built in stages over a long time from stone, wood and lives (roadmap step 62; design, "Spending people", The monument; bible log and palette rows "Monument" and "Mason"). The followers have only ever seen the god's hand, so the likeness they build is a hand. It has a procedural placeholder (`Monument.make_visual`). The sounds are the WI-26 rows `monument_stage` and `immure`; masons work to the existing `quarry` sound.
 - **Slot:** `assets/models/buildings/monument.glb`
 - **What:** a colossal left hand of grey stone (`#5C5452`) rising out of a stepped basalt plinth (`#211F21`), the forearm standing straight up and the palm turned out towards the village (**+Z**), the fingers a little spread and the black-red claws (`#38121F`) curled over at the top. A handprint in the god's red (`#F2334D`, emissive) daubed across the palm, and smaller red handprints on the plinth where the masons left theirs. Crude in the cutting, huge in scale: chisel marks, blocks that don't quite meet, a stone or two patched in a different grey, offerings and a few wrapped bundles heaped at the plinth's foot. It is the followers' best guess at their god, so it should look like the god hand (WI-01) as remembered by frightened people: right in its menace, slightly wrong in its proportions. From the high camera it must read at once as a hand, and as the tallest thing in the village.
@@ -1067,7 +1067,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** the large-building row of the bible's budgets per stage; one to a village, so up to about 25,000 triangles for the finished stage and a 2048² set.
 
 ### WI-73 · Spies: the mark, the poisoned well and a spy's clips
-- **Status:** open
+- **Status:** done (spy eye, poisoned-well effect and whisper and pour clips)
 - **Asked for by Magpie (2026-12-11):** spies and saboteurs (roadmap step 63; design, "Spending people", Spies; bible log and palette rows "Spy's mark" and "Poisoned well"). A devoted follower lives among a good village in its bleached cloth (the villager model's existing rival tint, WI-06), whispering, poisoning its well and starting fires until they are found out. Everything below has a procedural placeholder (`Effects.spy_mark`, `Effects.poison_well`). The sounds are the WI-26 rows `spy_caught` and `poison`; fires use the existing fire effect, and a hanged spy the existing gibbet (WI-58), which a good village now builds for the occasion.
 - **Slots** (each optional; each replaces its placeholder on its own): `assets/ui/spy_mark.png`, `assets/effects/poison_well.tscn`.
 - **The mark (`spy_mark.png`):** 128 × 128, white (or greyscale) on transparent, with a dark outline round the white, the glyph filling about three quarters of the square. The game tints it the god's red (`#F2334D`), pulses it slowly and floats it as a billboard about 1 m across, 2.6 m up over a spy's head, for the player alone. A crooked, half-shut eye looking sidelong under a heavy lid: sly rather than sinister, readable at 20 px. Same scratchy, hand-drawn family as the curse marks (WI-41); no real-world symbol (no all-seeing eye in a triangle) and nothing from another game's stealth icons.
@@ -1077,7 +1077,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Fidelity:** the 2003–2004 target in the general specs.
 
 ### WI-74 · The year: seasonal crops, ground and trees
-- **Status:** open
+- **Status:** done (ripe and cut millet, dry grass set and four season glyphs)
 - **Asked for by Magpie (2026-12-11):** seasons and famine (roadmap step 64; design, "The year"; bible log and palette row "Seasons"). The year turns through the rains, the harvest, the dry and the hungry months. The game tints the terrain's grass layers and the grass tufts by the season itself (`season` in `shaders/terrain.gdshader` and `shaders/grass.gdshader`) and tints and cuts down the crops in code, so nothing here is required; each item makes a season read better. The turn of a season plays the WI-26 row `season_turn`.
 - **Order of work:** the field's crops first (fields are what the seasons are about), then the terrain's dry grass layer, then the trees.
 - **Seasonal crops (in `field.glb`, WI-08):** two optional siblings of `Crops`, laid out the same way (draped low, the soil a texture):
@@ -1091,7 +1091,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Fidelity:** the 2003–2004 target in the general specs.
 
 ### WI-75 · The chronicle's scroll and title badges
-- **Status:** open
+- **Status:** done (nine-slice barkcloth chronicle and six title glyphs)
 - **Asked for by Magpie (2026-12-11):** the island remembers (roadmap step 65; design, "Village life", The chronicle and Titles; bible log and palette row "Chronicle"). The game menu shows the chronicle as a scroll of the god's worst deeds (K opens it), and villagers earn six titles. The game draws a flat barkcloth panel in code (`GameMenu.scroll_style`), so nothing here is required. The sounds are the WI-26 rows `scroll` and `title`.
 - **Order of work:** the scroll first (the player reads it), then the title badges.
 - **The scroll (`assets/ui/chronicle_scroll.png`):**

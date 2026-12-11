@@ -1,0 +1,107 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/fx/ember_glints.png" id="ember_glints"]
+[ext_resource type="Texture2D" path="res://assets/textures/fx/volcanic_ash.png" id="volcanic_ash"]
+
+[sub_resource type="StandardMaterial3D" id="MatVapour"]
+shading_mode = 0
+transparency = 1
+blend_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("volcanic_ash")
+billboard_mode = 3
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+proximity_fade_enabled = true
+proximity_fade_distance = 0.35
+
+[sub_resource type="QuadMesh" id="MeshVapour"]
+material = SubResource("MatVapour")
+size = Vector2(0.24, 0.32)
+
+[sub_resource type="Gradient" id="FadeVapour"]
+offsets = PackedFloat32Array(0, 0.09, 0.58, 1)
+colors = PackedColorArray(0.349, 0.4196, 0.1412, 0, 0.349, 0.4196, 0.1412, 0.96, 0.349, 0.4196, 0.1412, 0.83, 0.349, 0.4196, 0.1412, 0)
+
+[sub_resource type="Curve" id="GrowVapour"]
+max_value = 3.0
+_data = [Vector2(0, 0.55), 0.0, 0.0, 0, 0, Vector2(0.5, 1.15), 0.0, 0.0, 0, 0, Vector2(1, 1.8), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="StandardMaterial3D" id="MatBubbles"]
+shading_mode = 0
+transparency = 1
+blend_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("ember_glints")
+billboard_mode = 3
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+proximity_fade_enabled = true
+proximity_fade_distance = 0.35
+
+[sub_resource type="QuadMesh" id="MeshBubbles"]
+material = SubResource("MatBubbles")
+size = Vector2(0.07, 0.08)
+
+[sub_resource type="Gradient" id="FadeBubbles"]
+offsets = PackedFloat32Array(0, 0.09, 0.58, 1)
+colors = PackedColorArray(0.5412, 0.5882, 0.2275, 0, 0.5412, 0.5882, 0.2275, 0.96, 0.5412, 0.5882, 0.2275, 0.83, 0.5412, 0.5882, 0.2275, 0)
+
+[sub_resource type="Curve" id="GrowBubbles"]
+max_value = 3.0
+_data = [Vector2(0, 0.55), 0.0, 0.0, 0, 0, Vector2(0.5, 1.15), 0.0, 0.0, 0, 0, Vector2(1, 1.8), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[node name="PoisonWell" type="Node3D"]
+
+[node name="Vapour" type="CPUParticles3D" parent="."]
+amount = 19
+lifetime = 2.45
+cast_shadow = 0
+local_coords = false
+draw_order = 2
+one_shot = true
+explosiveness = 0.89
+mesh = SubResource("MeshVapour")
+emission_shape = 1
+emission_sphere_radius = 0.21
+direction = Vector3(0,1,0)
+spread = 23
+gravity = Vector3(0,0.07,0)
+initial_velocity_min = 0.28
+initial_velocity_max = 0.53
+angle_min = -24.0
+angle_max = 24.0
+anim_speed_min = 0.85
+anim_speed_max = 1.0
+scale_amount_min = 0.85
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("GrowVapour")
+color_ramp = SubResource("FadeVapour")
+
+[node name="Bubbles" type="CPUParticles3D" parent="."]
+amount = 9
+lifetime = 0.65
+cast_shadow = 0
+local_coords = false
+draw_order = 2
+one_shot = true
+explosiveness = 0.89
+mesh = SubResource("MeshBubbles")
+emission_shape = 1
+emission_sphere_radius = 0.24
+direction = Vector3(0,1,0)
+spread = 48
+gravity = Vector3(0,-0.4,0)
+initial_velocity_min = 0.12
+initial_velocity_max = 0.36
+angle_min = -24.0
+angle_max = 24.0
+anim_speed_min = 0.85
+anim_speed_max = 1.0
+scale_amount_min = 0.85
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("GrowBubbles")
+color_ramp = SubResource("FadeBubbles")
+
