@@ -14,6 +14,8 @@ var rooted := true
 var wood := 0
 ## Burnt: a black, leafless snag with a little wood left in it.
 var charred := false
+## Whether corruption killed it rather than fire (purple-black, not black).
+var withered := false
 ## How grown it is, from a sapling (small) to 1 (a full tree).
 var growth := 1.0
 ## Seconds since it burned (snags fall in the end).
@@ -27,6 +29,7 @@ static var _trunk_material: StandardMaterial3D
 static var _pine_material: StandardMaterial3D
 static var _broadleaf_material: StandardMaterial3D
 static var _char_material: StandardMaterial3D
+static var _wither_material: StandardMaterial3D
 
 var _visual: Node3D
 var _collision: CollisionShape3D
@@ -154,6 +157,20 @@ func fire_extent() -> Vector3:
 	return Vector3(4.2, 7.0, 4.2) * size * maxf(growth, 0.3)
 
 
+## Withered by corruption: its leaves drop and it stands dead,
+## purple-black, like a burnt snag (it falls in time, and keeps a third of
+## its wood).
+func wither() -> void:
+	if charred:
+		return
+	withered = true
+	burn_out()
+	for node in find_children("*", "MeshInstance3D", true, false):
+		var mesh_instance := node as MeshInstance3D
+		if mesh_instance.material_override == _char_material:
+			mesh_instance.material_override = _wither_material
+
+
 ## Burnt out: charred black, most of its wood gone.
 func burn_out() -> void:
 	charred = true
@@ -196,6 +213,7 @@ static func _ensure_placeholders() -> void:
 	_pine_material = _flat(Color(0.15, 0.23, 0.14))
 	_broadleaf_material = _flat(Color(0.33, 0.36, 0.15))
 	_char_material = _flat(Color(0.09, 0.07, 0.08))
+	_wither_material = _flat(Color(0.17, 0.10, 0.18))  # Bible: corruption's purple-black.
 
 
 static func _flat(color: Color) -> StandardMaterial3D:

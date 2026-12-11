@@ -9,6 +9,8 @@ render_mode cull_disabled;
 //  - char: walls blackened by fire, spreading in patches.
 //  - burn: the building burned away, the top first, with glowing edges
 //    while it is still alight.
+//  - corruption: a purple-black stain creeping up the walls from the
+//    ground, mauve at its edge (the corrupted ground under it).
 // Must compile on the Compatibility renderer.
 
 uniform vec4 albedo : source_color = vec4(1.0);
@@ -35,10 +37,14 @@ uniform float burn = 0.0;
 uniform vec2 span = vec2(0.0, 5.0);
 // 1 while it is burning: the burned edges glow.
 uniform float embers = 0.0;
+// How corrupted the ground under it is, 0 to 1.
+uniform float corruption = 0.0;
 
 const vec3 BURNT = vec3(0.090, 0.070, 0.078);
 const vec3 INSIDE = vec3(0.045, 0.035, 0.032);
 const vec3 EMBER = vec3(1.0, 0.35, 0.06);
+const vec3 CORRUPT_SCORCH = vec3(0.16, 0.10, 0.18);
+const vec3 CORRUPT_ASH = vec3(0.55, 0.44, 0.53);
 
 varying vec3 world_pos;
 
@@ -101,6 +107,12 @@ void fragment() {
 	charred = max(charred, edge);
 	color = mix(color, BURNT, charred * 0.92);
 	color = mix(color, BURNT, rim * 0.8);
+	// Corruption climbs from the footings, in streaks, mauve where it is thin.
+	float creep = corruption * 0.95 - height01 - noise(world_pos * vec3(1.8, 0.3, 1.8)) * 0.45 + 0.08;
+	float stain = clamp(creep * 4.0, 0.0, 1.0);
+	float bloom = clamp((creep + 0.18) * 4.0, 0.0, 1.0) * (1.0 - stain);
+	color = mix(color, CORRUPT_ASH * (0.8 + 0.4 * rough_n), bloom * 0.6 * step(0.02, corruption));
+	color = mix(color, CORRUPT_SCORCH, stain * 0.88);
 	if (!FRONT_FACING) {
 		// The inside of the walls, seen through a hole.
 		color = INSIDE;

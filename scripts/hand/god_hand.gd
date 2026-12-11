@@ -1,11 +1,13 @@
 class_name GodHand
 extends Node3D
 ## The physical (left mouse) hand. Hovers over whatever is under the cursor,
-## grabs and throws things, and drags the land to move the camera.
+## grabs and throws things, and drags the land to move the camera. Over the
+## sky it can grab the sky itself and drag the sun or moon round, and the
+## time of day with it (see DayNight).
 ## Double-clicking the ground flies the camera there. A villager set down
 ## gently takes the job of whatever they land next to.
 
-enum Mode { HOVER, HOLDING, DRAGGING_LAND }
+enum Mode { HOVER, HOLDING, DRAGGING_LAND, HOLDING_SKY }
 
 const GRAB_MASK := 2 | 4  # props and villagers
 ## How much hand movement history is used to work out a throw, in seconds.
@@ -31,6 +33,8 @@ var pointer := Vector3.ZERO
 var pointer_normal := Vector3.UP
 ## True when the pointer is on the sea rather than land.
 var pointer_on_water := false
+## True when the pointer is on the sky, with no ground under it.
+var pointer_in_sky := false
 var hand_scale := 1.0
 
 var _history: Array[Vector4] = []  # xyz = hold point, w = physics time
@@ -103,12 +107,16 @@ func _process(delta: float) -> void:
 		return
 	var mouse := get_viewport().get_mouse_position()
 	var hit := god_camera.pick_ground(mouse)
+	pointer_in_sky = hit.is_empty()
 	if not hit.is_empty():
 		pointer = hit.position
 		pointer_normal = hit.normal
 		pointer_on_water = hit.water
 	hand_scale = clampf(god_camera.distance / scale_reference_distance, 0.4, 12.0)
 	hover_target = _find_grabbable(mouse) if mode == Mode.HOVER else null
+	var ray := god_camera.camera.project_ray_normal(mouse)
+	if mode == Mode.HOLDING_SKY and DayNight.current:
+		DayNight.current.drag_to(ray, delta)
 
 	var lift := hover_height
 	var curl := 0.35 if hover_target else 0.12
@@ -119,11 +127,18 @@ func _process(delta: float) -> void:
 		Mode.DRAGGING_LAND:
 			lift = 0.7
 			curl = 0.55
+		Mode.HOLDING_SKY:
+			curl = 0.9
 	var goal := pointer + Vector3.UP * lift * hand_scale
+	if pointer_in_sky or mode == Mode.HOLDING_SKY:
+		# Reaching up into the sky: out along the view, beyond the land.
+		var cam := god_camera.camera
+		goal = cam.global_position + ray * god_camera.distance * 1.6
 	global_position = global_position.lerp(goal, 1.0 - exp(-30.0 * delta))
 	rotation = Vector3(0.0, deg_to_rad(god_camera.yaw), 0.0)
 	scale = Vector3.ONE * hand_scale
 	_model.set_curl(curl)
+	_shadow.visible = not (pointer_in_sky or mode == Mode.HOLDING_SKY)
 	_update_shadow()
 
 
@@ -147,18 +162,26 @@ func _unhandled_input(event: InputEvent) -> void:
 		if button and button.double_click and mode == Mode.HOVER:
 			god_camera.fly_to(pointer)
 			return
-		var target := _find_grabbable(get_viewport().get_mouse_position())
+		var mouse := get_viewport().get_mouse_position()
+		var target := _find_grabbable(mouse)
 		if target:
 			grab(target)
-		elif not god_camera.pick_ground(get_viewport().get_mouse_position()).is_empty():
+		elif not god_camera.pick_ground(mouse).is_empty():
 			god_camera.begin_land_drag(pointer)
 			mode = Mode.DRAGGING_LAND
+		elif DayNight.current:
+			DayNight.current.begin_drag(god_camera.camera.project_ray_normal(mouse))
+			mode = Mode.HOLDING_SKY
 	elif event.is_action_released("hand_primary"):
 		match mode:
 			Mode.HOLDING:
 				release()
 			Mode.DRAGGING_LAND:
 				god_camera.end_land_drag()
+				mode = Mode.HOVER
+			Mode.HOLDING_SKY:
+				if DayNight.current:
+					DayNight.current.end_drag()
 				mode = Mode.HOVER
 
 

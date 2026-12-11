@@ -46,6 +46,8 @@ var integrity := 1.0
 var burnt := 0.0
 ## How blackened it is, 0 to 1.
 var charred := 0.0
+## How corrupted the ground under it is (0 to 1): the stain on its walls.
+var corruption := 0.0
 ## Holes knocked in it: Vector4(local x, y, z, radius).
 var holes: Array[Vector4] = []
 ## Whether it is burning now (the burned edges glow).
@@ -65,6 +67,7 @@ var _shader_materials: Array[ShaderMaterial] = []
 var _fallen := false
 var _rng := RandomNumberGenerator.new()
 var _last_crumble := -INF
+var _battered := 0.0  # Blows since the last chip knocked out of the wall.
 
 
 ## Gives [param node] a structure. [param tough] scales how much it takes
@@ -135,6 +138,43 @@ func hit(point: Vector3, velocity: Vector3, mass: float) -> float:
 	return damage
 
 
+## A blow from someone standing at [param from], such as a rioter's stick:
+## a little damage, and every few blows a chip knocked out of the wall.
+func batter(from: Vector3, damage: float) -> float:
+	if _fallen:
+		return 0.0
+	damage /= toughness
+	_battered += damage
+	if _battered >= Balance.BATTER_CHIP:
+		_battered = 0.0
+		var surface := _surface_point(from, center() - from)
+		_add_hole(surface, 0.55)
+		_burst(surface, (from - surface).normalized() * 3.0, 4)
+		var now := Time.get_ticks_msec() / 1000.0
+		if now - _last_crumble > 0.15:
+			_last_crumble = now
+			Sound.play(&"crumble", surface, -6.0)
+	_hurt(damage)
+	return damage
+
+
+## The ground heaved unevenly under it, by [param damage]: the walls
+## crack near the footings, worse the more it heaved.
+func heave(damage: float) -> float:
+	if _fallen:
+		return 0.0
+	damage /= toughness
+	if damage < Balance.STRUCTURE_MIN_DAMAGE * 0.5:
+		return 0.0
+	var low := Vector3(_rng.randf_range(_box.position.x, _box.end.x), _box.position.y + _box.size.y * _rng.randf_range(0.05, 0.35), _rng.randf_range(_box.position.z, _box.end.z))
+	var surface := _surface_point(building.to_global(low), building.to_global(low) - center())
+	_add_hole(surface, clampf(0.5 + damage * 2.0, 0.5, 2.0))
+	_burst(surface, Vector3.UP * 3.0, clampi(roundi(3.0 + damage * 10.0), 3, 10))
+	_crumble(surface)
+	_hurt(damage)
+	return damage
+
+
 ## A blast of [param strength] (the damage at its heart) and
 ## [param radius] metres centred at [param point].
 func blast(point: Vector3, radius: float, strength: float) -> float:
@@ -172,6 +212,15 @@ func set_burn(fraction: float, burning: bool) -> void:
 	if integrity > limit:
 		integrity = limit
 		_note_peak()
+	_refresh()
+
+
+## Stains it with the corruption of the ground it stands on (0 to 1).
+## Mending doesn't wash it off; only the ground clearing does.
+func set_corruption(amount: float) -> void:
+	if _fallen or absf(amount - corruption) < 0.02 and not (amount == 0.0 and corruption > 0.0):
+		return
+	corruption = clampf(amount, 0.0, 1.0)
 	_refresh()
 
 
@@ -362,7 +411,7 @@ static func debris_count() -> int:
 # --- Look ----------------------------------------------------------------
 
 func _refresh() -> void:
-	var damaged := not holes.is_empty() or burnt > 0.0 or charred > 0.0
+	var damaged := not holes.is_empty() or burnt > 0.0 or charred > 0.0 or corruption > 0.02
 	if not damaged:
 		_restore_materials()
 		return
@@ -382,6 +431,7 @@ func _refresh() -> void:
 		m.set_shader_parameter("burn", burnt)
 		m.set_shader_parameter("span", Vector2(base, _box.size.y + 1.5))
 		m.set_shader_parameter("embers", 1.0 if alight else 0.0)
+		m.set_shader_parameter("corruption", corruption)
 
 
 ## Every mesh of the building, but not the flames or anything else that

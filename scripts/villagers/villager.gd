@@ -15,7 +15,7 @@ signal died(villager: Villager, cause: String)
 ## A corpse got up again (Raise the Dead).
 signal risen(villager: Villager)
 
-enum State { IDLE, TO_WORK, WORKING, TO_STORE, MOVING, FETCHING, DELIVERING, PLACING, HELD, AIRBORNE, OFFERED, RAIDING, FIREFIGHTING, BURYING, TRYST, DEAD, REPAIRING, MOURNING }
+enum State { IDLE, TO_WORK, WORKING, TO_STORE, MOVING, FETCHING, DELIVERING, PLACING, HELD, AIRBORNE, OFFERED, RAIDING, FIREFIGHTING, BURYING, TRYST, DEAD, REPAIRING, MOURNING, RIOTING, VOLUNTEERING, SLEEPING }
 
 ## Plague: well, carrying it unknowing, sick, or recovered for good.
 enum Health { WELL, INCUBATING, SICK, IMMUNE }
@@ -74,6 +74,13 @@ var age := 0.0
 var lifespan := Balance.ELDER_AGE + Balance.OLD_AGE_MAX
 ## The names of housemates they have lost, whose graves they visit.
 var bereaved: Array[String] = []
+## The god's building a rioter is beating, where they stand to do it, and
+## the time to their next blow.
+var riot_target: Node3D = null
+var _riot_spot := Vector3.INF
+var _riot_blow := 0.0
+## The altar a broken villager is walking to, to lie down on of their own accord.
+var _volunteer_altar: Altar = null
 ## Where they kneel while mourning, and what they kneel facing.
 var _mourn_at := Vector3.INF
 var _mourn_focus := Vector3.ZERO
@@ -104,6 +111,11 @@ var _sheltering := false
 ## heavy rain.
 var rained_on_frame := -1000
 var _stuck_time := 0.0
+## Asleep outside (no home to go to): curled up by the store.
+var _sleeping_rough := false
+## Hours before or after nightfall (and daybreak) they go to bed (and get
+## up), so the village doesn't move as one.
+var _sleep_offset := 0.0
 var _rest_time := 0.0
 var _landed := false
 var _place_from := Vector3.ZERO
@@ -201,6 +213,7 @@ func _ready() -> void:
 	if not undead:
 		rations = _rng.randi_range(1, Balance.RATION_MEALS)  # Nobody arrives empty-handed.
 	_food_check = _rng.randf() * Balance.FOOD_CHECK_INTERVAL
+	_sleep_offset = _rng.randf_range(-Balance.SLEEP_STAGGER, Balance.SLEEP_STAGGER)
 	if is_child:
 		_apply_size()
 
@@ -232,20 +245,98 @@ func is_woman() -> bool:
 	return female and not is_child
 
 
+# --- Sleep --------------------------------------------------------------------
+
+## Whether it's their bedtime: night has fallen (give or take their own
+## habits) and nothing keeps them up. The undead and soldiers on watch
+## don't sleep, nor do missionaries, the burning, the bedridden sick, the
+## frenzied or anyone in the god's hand.
+func wants_sleep() -> bool:
+	var sky := DayNight.current
+	if sky == null or not sky.is_night(_sleep_offset):
+		return false
+	if not is_alive() or undead or missionary or burning or is_held or _bedridden() or is_frenzied():
+		return false
+	return job != Jobs.Job.SOLDIER
+
+
+func is_asleep() -> bool:
+	return state == State.SLEEPING and is_alive() and (indoors or _sleeping_rough)
+
+
+## Off to bed: home, or, with no home (or a burning one), to curl up by
+## the store.
+func _go_to_bed() -> void:
+	_release_site()
+	_wandering = false
+	if _sleeping_rough:
+		_rouse()
+	state = State.SLEEPING
+	_dest = _bed_spot()
+
+
+func _home_to_sleep_in() -> bool:
+	return has_home() and not (FireSystem.current != null and FireSystem.current.is_burning(home))
+
+
+func _bed_spot() -> Vector3:
+	if _home_to_sleep_in():
+		return home.door_point()
+	var store: Node3D = settlement.store_for(global_position) if settlement else null
+	if store and store.has_method("deposit_point"):
+		var p: Vector3 = store.deposit_point(global_position)
+		return p + Vector3(_rng.randf_range(-2.5, 2.5), 0.0, _rng.randf_range(-2.5, 2.5))
+	return global_position
+
+
+func _tick_sleeping(delta: float) -> void:
+	if not wants_sleep() or (indoors and not _home_to_sleep_in()):
+		wake()
+		return
+	if indoors or _sleeping_rough:
+		return
+	if _flat(global_position, _dest) < 1.0 or _walk(delta, Balance.WALK_SPEED):
+		if _home_to_sleep_in() and _flat(global_position, home.door_point()) < 2.5:
+			_go_inside()
+		else:
+			_sleeping_rough = true
+			_model.set_sleeping(true)
+
+
+## Up and about again (morning, a burning home, or a fire to fight).
+func wake() -> void:
+	_rouse()
+	if state == State.SLEEPING and is_alive():
+		state = State.IDLE
+		_timer = _rng.randf_range(0.5, 3.0)
+		_next_task()
+
+
+func _rouse() -> void:
+	_come_out()
+	if _sleeping_rough:
+		_sleeping_rough = false
+		_model.set_sleeping(false)
+
+
 # --- Making children -------------------------------------------------------
 
 ## Whether they can be called home to make a child: a healthy, living adult
 ## at home or at work, not busy with anything that can't wait.
 func can_tryst() -> bool:
-	if not is_alive() or is_child or undead or is_held or missionary or broken or indoors or is_elder():
+	if not is_alive() or is_child or undead or is_held or missionary or broken or is_elder():
 		return false
 	if health == Health.SICK or burning or carrying != "":
 		return false
+	if indoors:
+		return state == State.SLEEPING  # In bed at home already: no walk needed.
 	return state in [State.IDLE, State.TO_WORK, State.WORKING]
 
 
 ## Drops what they are doing and heads home to [param house].
 func go_tryst(house: House) -> void:
+	if _sleeping_rough:
+		_rouse()
 	_release_site()
 	_wandering = false
 	tryst_house = house
@@ -403,6 +494,8 @@ func describe() -> String:
 		text += ", sick"
 	if state == State.OFFERED:
 		text += ", on the altar"
+	elif state == State.SLEEPING:
+		text += ", asleep" if indoors or _sleeping_rough else ", off to bed"
 	if missionary:
 		text += ", a missionary"
 	if settlement and settlement.good:
@@ -440,7 +533,7 @@ func die(cause: String) -> void:
 	burning = false
 	remove_from_group("flammable")
 	# A quiet death frightens less; a plague death is known for the god's work.
-	Events.terrify(global_position, Balance.FEAR_OF_DEATH * (0.4 if cause in ["starved", "old age"] else 1.0), Balance.WITNESS_RADIUS, cause == "plague")
+	Events.terrify(global_position, Balance.FEAR_OF_DEATH * (0.4 if cause in ["starved", "old age", "cold"] else 1.0), Balance.WITNESS_RADIUS, cause in ["plague", "cold"])
 	carrying = ""
 	carry_amount = 0
 	remove_from_group("villagers")
@@ -660,11 +753,14 @@ func is_quarantined() -> bool:
 	return _sickbed_valid() and sickbed.contains(global_position)
 
 
-## Whether rain is falling here hard enough to send someone idle home.
+## Whether rain is falling here hard enough, or the cold bites hard
+## enough, to send someone idle home.
 func _caught_in_rain() -> bool:
 	# The good god's missionary and anyone's soldiers stay at their posts.
 	if undead or missionary or job == Jobs.Job.SOLDIER or not has_home():
 		return false
+	if Weather.current and Weather.current.is_freezing():
+		return true  # Too cold to stand about: home, to huddle by the door.
 	return Engine.get_physics_frames() - rained_on_frame <= Weather.RAIN_MEMORY_FRAMES
 
 
@@ -921,8 +1017,10 @@ func is_defending() -> bool:
 ## Sends them to beat out the fire on [param target] (one of their
 ## village's buildings). Returns whether they went.
 func fight_fire(target: Node3D) -> bool:
-	if not is_alive() or burning or is_child or broken or _bedridden() or state not in [State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.FETCHING, State.DELIVERING, State.REPAIRING, State.MOURNING]:
+	if not is_alive() or burning or is_child or broken or _bedridden() or state not in [State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.FETCHING, State.DELIVERING, State.REPAIRING, State.MOURNING, State.SLEEPING]:
 		return false
+	if state == State.SLEEPING:
+		_rouse()  # Woken by the shouting.
 	_release_site()
 	repair_target = null
 	_wandering = false
@@ -1204,6 +1302,107 @@ func _tick_mourning(delta: float) -> void:
 		_model.working = false
 		_mourn_at = Vector3.INF
 		_next_task()
+
+
+# --- Despair -------------------------------------------------------------
+
+## Joins a riot against [param target], one of the god's buildings. Returns
+## whether they went.
+func join_riot(target: Node3D) -> bool:
+	if not is_alive() or undead or is_child or broken or missionary or is_held or indoors or burning:
+		return false
+	if state not in [State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.FETCHING, State.MOVING]:
+		return false
+	_release_site()
+	_wandering = false
+	riot_target = target
+	var structure := Structure.of(target)
+	var c := structure.center() if structure else target.global_position
+	var a := _rng.randf() * TAU
+	_riot_spot = c + Vector3(cos(a), 0.0, sin(a)) * ((structure.reach() if structure else 3.0) + 0.5)
+	if terrain:
+		_riot_spot.y = terrain.height_at(_riot_spot.x, _riot_spot.z)
+	_dest = _riot_spot
+	_riot_blow = _rng.randf_range(0.2, 1.5)
+	state = State.RIOTING
+	return true
+
+
+func is_rioting() -> bool:
+	return state == State.RIOTING and is_alive()
+
+
+func _tick_riot(delta: float) -> void:
+	if riot_target == null or not is_instance_valid(riot_target) or riot_target.is_queued_for_deletion() \
+			or fear >= Balance.RIOT_SCATTER_FEAR or despair <= Balance.RIOT_CALM:
+		_stop_rioting()
+		return
+	if _flat(global_position, _riot_spot) > 1.0 and not _walk(delta, Balance.WALK_SPEED * 1.2):
+		return
+	var structure := Structure.of(riot_target)
+	_face(structure.center() if structure else riot_target.global_position)
+	_model.working = true
+	_riot_blow -= delta
+	if _riot_blow > 0.0:
+		return
+	_riot_blow = Balance.RIOT_BLOW_TIME * _rng.randf_range(0.8, 1.2)
+	Sound.play(&"hammer", global_position, -4.0)
+	if structure and structure.integrity > Balance.RIOT_FLOOR:
+		# Past the floor the blows are only for show: a riot vents, it doesn't demolish.
+		structure.batter(global_position + Vector3.UP * 1.2, Balance.RIOT_BLOW_DAMAGE)
+	despair = maxf(despair - Balance.RIOT_RELIEF, 0.0)  # It helps, a little.
+	if FireSystem.current and _rng.randf() < Balance.RIOT_TORCH_CHANCE:
+		FireSystem.current.ignite(riot_target)
+
+
+func _stop_rioting() -> void:
+	riot_target = null
+	_riot_spot = Vector3.INF
+	_model.working = false
+	if state == State.RIOTING:
+		state = State.IDLE
+	_next_task()
+
+
+## A broken villager walks to [param altar] to lie down on it of their own
+## accord. Returns whether they went.
+func volunteer(altar: Altar) -> bool:
+	if not is_alive() or undead or is_child or not broken or is_held or indoors or burning or missionary:
+		return false
+	if state != State.IDLE or carrying != "":
+		return false
+	_volunteer_altar = altar
+	_dest = altar.global_position + (global_position - altar.global_position).normalized() * (altar.footprint_radius() + 0.8)
+	if terrain:
+		_dest.y = terrain.height_at(_dest.x, _dest.z)
+	state = State.VOLUNTEERING
+	return true
+
+
+func is_volunteering() -> bool:
+	return state == State.VOLUNTEERING and is_alive()
+
+
+func _tick_volunteering(delta: float) -> void:
+	var altar := _volunteer_altar
+	if altar == null or not is_instance_valid(altar) or altar.is_queued_for_deletion() or not broken:
+		_volunteer_altar = null
+		state = State.IDLE
+		_next_task()
+		return
+	if _flat(global_position, _dest) > 1.0 and not _walk(delta, Balance.WALK_SPEED * 0.8):
+		return
+	if altar.is_busy():
+		return  # Waiting their turn.
+	_volunteer_altar = null
+	fear_before_hand = fear
+	offer_to(altar)
+	_place_from = global_position
+	_place_to = altar.to_global(Vector3(0.0, Altar.SLAB_TOP + 0.15, -0.95))
+	_timer = PLACE_TIME
+	state = State.PLACING
+	if settlement:
+		settlement.say(Quips.volunteered(villager_name))
 
 
 ## Buried by [param digger]: gone, with a grave where they lay.
@@ -1511,14 +1710,21 @@ func tick(delta: float) -> void:
 	_model.working = false
 	_model.work_animation = &"work"
 	_model.set_mood(fear, despair, broken)
+	if _sleeping_rough and (state != State.SLEEPING or burning):
+		_rouse()  # Grabbed, set alight, or sent off: up they get.
+	if burning and state == State.SLEEPING:
+		state = State.MOVING
 	if burning and _is_on_foot():
 		_tick_burning(delta)
 		return
 	_food_check -= delta
 	if _food_check <= 0.0:
 		_food_check = Balance.FOOD_CHECK_INTERVAL
-		if state in [State.IDLE, State.TO_WORK, State.WORKING] and needs_food():
-			_go_for_food()
+		if state in [State.IDLE, State.TO_WORK, State.WORKING]:
+			if needs_food():
+				_go_for_food()
+			elif wants_sleep():
+				_go_to_bed()
 	match state:
 		State.IDLE:
 			_tick_idle(delta)
@@ -1569,6 +1775,10 @@ func tick(delta: float) -> void:
 			_tick_repairing(delta)
 		State.MOURNING:
 			_tick_mourning(delta)
+		State.RIOTING:
+			_tick_riot(delta)
+		State.VOLUNTEERING:
+			_tick_volunteering(delta)
 		State.MOVING:
 			if _walk(delta, Balance.WALK_SPEED):
 				state = State.IDLE
@@ -1589,6 +1799,8 @@ func tick(delta: float) -> void:
 			_tick_raid(delta)
 		State.TRYST:
 			_tick_tryst(delta)
+		State.SLEEPING:
+			_tick_sleeping(delta)
 		State.OFFERED:
 			if not _altar_valid():
 				# The altar is gone (burned, demolished): climb down, and
@@ -1607,7 +1819,7 @@ func is_on_foot() -> bool:
 func _is_on_foot() -> bool:
 	if indoors:
 		return false
-	return state in [State.TRYST, State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.MOVING, State.FETCHING, State.DELIVERING, State.RAIDING, State.FIREFIGHTING, State.BURYING]
+	return state in [State.TRYST, State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.MOVING, State.FETCHING, State.DELIVERING, State.RAIDING, State.FIREFIGHTING, State.BURYING, State.REPAIRING, State.MOURNING, State.RIOTING, State.VOLUNTEERING, State.SLEEPING]
 
 
 func _next_task() -> void:
@@ -1625,6 +1837,9 @@ func _next_task() -> void:
 		return
 	if needs_food():
 		_go_for_food()
+		return
+	if wants_sleep():
+		_go_to_bed()
 		return
 	if broken and carrying == "":
 		state = State.IDLE
@@ -1672,7 +1887,9 @@ func _finish_work() -> void:
 	var got := 0
 	match job:
 		Jobs.Job.FISHER:
-			got = Balance.FISH_LOAD
+			# The shallows freeze in a cold snap: little or nothing comes up.
+			var ice := Weather.current.cold if Weather.current else 0.0
+			got = roundi(Balance.FISH_LOAD * (1.0 - ice))
 		Jobs.Job.FARMER:
 			var field := work_target as Field
 			got = roundi(Balance.FARM_LOAD * (field.yield_factor() if field and is_instance_valid(field) else 1.0))

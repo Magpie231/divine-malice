@@ -5,6 +5,13 @@ extends Node3D
 ## of the game. Units are metres; the island is centred on the origin and
 ## sea level is y = 0.
 
+## The land changed shape within this world-space rectangle (x, z): see
+## [method reshape] and LandShaper.
+signal reshaped(region: Rect2)
+
+## Corruption's colours on the plain ground (bible: mauve ash, purple-black scorch).
+const CORRUPT_ASH := Color(0.55, 0.44, 0.53)
+const CORRUPT_SCORCH := Color(0.16, 0.10, 0.18)
 const CHUNK_CELLS := 32
 const SEA_LEVEL := 0.0
 const COLLISION_LAYER := 1
@@ -31,19 +38,31 @@ var _shape := HeightMapShape3D.new()
 ## Must match MAX_CLOUD_SHADOWS in shaders/terrain.gdshader.
 const MAX_CLOUD_SHADOWS := 16
 var _material: Material = StandardMaterial3D.new()
+var _frost := 0.0
 ## How worn the ground is at each vertex (0 to 1): bare earth around
 ## buildings. Shown by the textured ground only.
 var wear := PackedFloat32Array()
 ## How trodden the ground is at each vertex (0 to 1): paths worn by feet.
 ## Grass grows back over paths nobody walks.
 var paths := PackedFloat32Array()
+## How corrupted the ground is at each vertex (0 to 1): the god's mark on
+## the land (see Corruption). Drawn as mauve ash, then purple-black scorch.
+var corruption := PackedFloat32Array()
+var _corrupt := {}  # vertex index -> true, for every vertex with any corruption
+var _corrupt_shown := {}  # vertex index -> the value last drawn
 var _dirty_chunks := {}  # chunk index -> true, waiting to be redrawn
 var _redraw_timer := 0.0
 var _regrow_timer := 0.0
 var _regrow_chunk := 0
 var _tint_noise := FastNoiseLite.new()
+const SPREAD_NEIGHBOURS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]
 var _shore_points := PackedVector3Array()
 var _nav: NavGrid
+var _collider_data := PackedFloat32Array()
+var _height_image: Image
+var _height_texture: ImageTexture
+## Chunks to redraw soon because the land under them moved.
+var _reshaped_chunks := {}
 
 
 func _ready() -> void:
@@ -58,6 +77,8 @@ func _ready() -> void:
 		wear = saved.wear
 		if saved.has("paths"):
 			paths = saved.paths
+		if saved.has("corruption"):
+			corruption = saved.corruption
 	if heights.is_empty():
 		generate()
 	build()
@@ -109,6 +130,15 @@ func build() -> void:
 	if paths.size() != heights.size():
 		paths.resize(heights.size())
 		paths.fill(0.0)
+	if corruption.size() != heights.size():
+		corruption.resize(heights.size())
+		corruption.fill(0.0)
+	_corrupt.clear()
+	_corrupt_shown.clear()
+	for k: int in corruption.size():
+		if corruption[k] > 0.0:
+			_corrupt[k] = true
+			_corrupt_shown[k] = corruption[k]
 	var textured := _textured_material()
 	if textured:
 		_material = textured
@@ -264,6 +294,38 @@ func flatten(center: Vector3, radius: float, height: float, margin := 6.0, keep:
 					break
 			if w > 0.0:
 				heights[j * verts_per_side + i] = lerpf(p.y, height, w)
+	_heights_changed(i0, i1, j0, j1, true)
+
+
+## Raises the ground within [param radius] of [param center] by up to
+## [param rise] metres at the centre (lowers it, if negative), easing to
+## nothing at the edge. The ground never sinks below the sea floor.
+## Returns the vertices touched. The land is low resolution (one height
+## every [member cell_size] metres), so shapes narrower than a few cells
+## come out blunt.
+func reshape(center: Vector3, radius: float, rise: float) -> Rect2i:
+	var i0 := clampi(floori((center.x - radius + half_extent) / cell_size), 0, cells)
+	var i1 := clampi(ceili((center.x + radius + half_extent) / cell_size), 0, cells)
+	var j0 := clampi(floori((center.z - radius + half_extent) / cell_size), 0, cells)
+	var j1 := clampi(ceili((center.z + radius + half_extent) / cell_size), 0, cells)
+	for j: int in range(j0, j1 + 1):
+		for i: int in range(i0, i1 + 1):
+			var p := vertex_position(i, j)
+			var d := Vector2(p.x - center.x, p.z - center.z).length()
+			if d >= radius:
+				continue
+			var k := j * verts_per_side + i
+			heights[k] = maxf(heights[k] + rise * 0.5 * (1.0 + cos(PI * d / radius)), sea_floor)
+	_heights_changed(i0, i1, j0, j1, false)
+	return Rect2i(i0, j0, i1 - i0 + 1, j1 - j0 + 1)
+
+
+## Everything that depends on the heights between vertices
+## ([param i0], [param j0]) and ([param i1], [param j1]) catches up: the
+## paths, the shore, the collider, the water's view of the sea bed and the
+## drawn ground ([param now]: redrawn at once, otherwise over the next few
+## frames).
+func _heights_changed(i0: int, i1: int, j0: int, j1: int, now: bool) -> void:
 	_shore_points.clear()
 	if _nav:
 		_nav.refresh(Rect2i(i0 - 1, j0 - 1, i1 - i0 + 2, j1 - j0 + 2))
@@ -274,8 +336,16 @@ func flatten(center: Vector3, radius: float, height: float, margin := 6.0, keep:
 	var c1 := Vector2i(mini((i1 + 1) / CHUNK_CELLS, _chunks_per_side - 1), mini((j1 + 1) / CHUNK_CELLS, _chunks_per_side - 1))
 	for cz: int in range(c0.y, c1.y + 1):
 		for cx: int in range(c0.x, c1.x + 1):
-			_rebuild_chunk(cx, cz)
-	_build_collider()
+			if now:
+				_rebuild_chunk(cx, cz)
+			else:
+				_reshaped_chunks[cz * _chunks_per_side + cx] = true
+	_update_collider(i0, i1, j0, j1)
+	if _height_texture:
+		_height_image.set_data(verts_per_side, verts_per_side, false, Image.FORMAT_RF, heights.to_byte_array())
+		_height_texture.update(_height_image)
+	var corner := vertex_position(i0, j0)
+	reshaped.emit(Rect2(corner.x, corner.z, (i1 - i0) * cell_size, (j1 - j0) * cell_size))
 
 
 func _find_shore_points() -> void:
@@ -288,9 +358,12 @@ func _find_shore_points() -> void:
 
 
 ## The heightmap as a single-channel float texture (used by the water shader).
+## Kept up to date when the land changes shape.
 func make_height_texture() -> ImageTexture:
-	var image := Image.create_from_data(verts_per_side, verts_per_side, false, Image.FORMAT_RF, heights.to_byte_array())
-	return ImageTexture.create_from_image(image)
+	if _height_texture == null:
+		_height_image = Image.create_from_data(verts_per_side, verts_per_side, false, Image.FORMAT_RF, heights.to_byte_array())
+		_height_texture = ImageTexture.create_from_image(_height_image)
+	return _height_texture
 
 
 func _rebuild_chunk(cx: int, cz: int) -> void:
@@ -301,9 +374,11 @@ func _rebuild_chunk(cx: int, cz: int) -> void:
 	var positions := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var colors := PackedColorArray()
+	var uvs := PackedVector2Array()  # x: corruption, for the shader
 	positions.resize(w * d)
 	normals.resize(w * d)
 	colors.resize(w * d)
+	uvs.resize(w * d)
 	for j: int in d:
 		for i: int in w:
 			var k := j * w + i
@@ -314,6 +389,13 @@ func _rebuild_chunk(cx: int, cz: int) -> void:
 			var c := _ground_color(p, n)
 			var k_all := (j0 + j) * verts_per_side + i0 + i
 			c.a = maxf(wear[k_all], smoothstep(0.12, 0.85, paths[k_all]) * 0.85)
+			var rot := corruption[k_all]
+			if rot > 0.0:
+				# The plain (untextured) ground shows it in its vertex colour.
+				var tint := CORRUPT_ASH.lerp(CORRUPT_SCORCH, smoothstep(0.45, 0.9, rot))
+				c = Color(c.r, c.g, c.b).lerp(tint, smoothstep(0.05, 0.4, rot) * 0.85)
+				c.a = maxf(wear[k_all], smoothstep(0.12, 0.85, paths[k_all]) * 0.85)
+			uvs[k] = Vector2(rot, 0.0)
 			colors[k] = c
 	var indices := PackedInt32Array()
 	indices.resize((w - 1) * (d - 1) * 6)
@@ -337,6 +419,7 @@ func _rebuild_chunk(cx: int, cz: int) -> void:
 	arrays[Mesh.ARRAY_VERTEX] = positions
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_COLOR] = colors
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
 	arrays[Mesh.ARRAY_INDEX] = indices
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
@@ -364,6 +447,124 @@ func tread(at: Vector3, amount := Balance.PATH_TREAD) -> void:
 		_dirty_chunks[mini(j / CHUNK_CELLS, _chunks_per_side - 1) * _chunks_per_side + mini(i / CHUNK_CELLS, _chunks_per_side - 1)] = true
 
 
+## How corrupted the ground is at [param x], [param z] (0 to 1).
+func corruption_at(x: float, z: float) -> float:
+	if corruption.is_empty():
+		return 0.0
+	var i := clampi(roundi((x + half_extent) / cell_size), 0, cells)
+	var j := clampi(roundi((z + half_extent) / cell_size), 0, cells)
+	return corruption[j * verts_per_side + i]
+
+
+## Corrupts the ground within [param radius] of [param center]: by up to
+## [param amount] at the centre, less towards the edge, and never past
+## [param ceiling] there (so a steady seep settles into a cone).
+func add_corruption(center: Vector3, radius: float, amount: float, ceiling := 1.0) -> void:
+	if corruption.is_empty() or radius <= 0.0:
+		return
+	var i0 := clampi(floori((center.x - radius + half_extent) / cell_size), 0, cells)
+	var i1 := clampi(ceili((center.x + radius + half_extent) / cell_size), 0, cells)
+	var j0 := clampi(floori((center.z - radius + half_extent) / cell_size), 0, cells)
+	var j1 := clampi(ceili((center.z + radius + half_extent) / cell_size), 0, cells)
+	for j: int in range(j0, j1 + 1):
+		for i: int in range(i0, i1 + 1):
+			var x := i * cell_size - half_extent
+			var z := j * cell_size - half_extent
+			var f := 1.0 - Vector2(x - center.x, z - center.z).length() / radius
+			if f <= 0.0:
+				continue
+			var k := j * verts_per_side + i
+			var limit := ceiling * f
+			if corruption[k] < limit:
+				corruption[k] = minf(limit, corruption[k] + amount * f)
+				_touch_corruption(k)
+
+
+## One step of corruption creeping and fading, [param dt] seconds long.
+## Where it is at least [param spread_min] it creeps into its neighbours,
+## each [param falloff] less, but only inside [param circles] (x, z,
+## radius: the god's influence). Outside them it fades by [param fade] a
+## second.
+##
+## Within the [param boosts] circles (idols) it creeps even outside the
+## influence, by [param boost]'s own (spread_min, falloff, rate).
+func spread_corruption(dt: float, circles: Array[Vector3], spread_min: float, falloff: float, rate: float, fade: float, boosts: Array[Vector3] = [], boost := Vector3.ZERO) -> void:
+	var changes := {}
+	for key: int in _corrupt.keys():
+		var c := corruption[key]
+		var i := key % verts_per_side
+		var j := key / verts_per_side
+		var boosted := not boosts.is_empty() and _in_circles(i, j, boosts)
+		if not boosted and not _in_circles(i, j, circles):
+			changes[key] = maxf(0.0, c - fade * dt)
+			continue
+		if c < (boost.x if boosted else spread_min):
+			continue
+		var fall := boost.y if boosted else falloff
+		var step := minf((boost.z if boosted else rate) * dt, 1.0)
+		for o: Vector2i in SPREAD_NEIGHBOURS:
+			var ii := i + o.x
+			var jj := j + o.y
+			if ii < 0 or jj < 0 or ii > cells or jj > cells:
+				continue
+			var nk := jj * verts_per_side + ii
+			# Diagonals are further away, and some ground gives way more
+			# easily than other ground, so the rot spreads in a ragged
+			# blot rather than a square.
+			var target := c - fall * (1.414 if o.x != 0 and o.y != 0 else 1.0) * _rot_grain(ii, jj)
+			var n: float = changes.get(nk, corruption[nk])
+			if n < target and (_in_circles(ii, jj, circles) or (boosted and _in_circles(ii, jj, boosts))):
+				changes[nk] = n + (target - n) * step
+	for key: int in changes:
+		corruption[key] = changes[key]
+		_touch_corruption(key)
+
+
+## How easily the ground at vertex ([param i], [param j]) gives way to
+## the rot: a multiplier on the falloff, 0.55 (gives way) to 1.65 (holds).
+func _rot_grain(i: int, j: int) -> float:
+	var n := _tint_noise.get_noise_2d(i * 7.3, j * 7.3) * 0.5 + 0.5
+	return 0.55 + 1.1 * n
+
+
+## How many vertices carry any corruption.
+func corrupted_vertex_count() -> int:
+	return _corrupt.size()
+
+
+func _in_circles(i: int, j: int, circles: Array[Vector3]) -> bool:
+	var x := i * cell_size - half_extent
+	var z := j * cell_size - half_extent
+	for c in circles:
+		if (x - c.x) * (x - c.x) + (z - c.y) * (z - c.y) <= c.z * c.z:
+			return true
+	return false
+
+
+## Keeps the index of corrupted vertices, and redraws when it would show.
+func _touch_corruption(k: int) -> void:
+	if corruption[k] > 0.0:
+		_corrupt[k] = true
+	else:
+		_corrupt.erase(k)
+	if absf(corruption[k] - _corrupt_shown.get(k, 0.0)) >= 0.04 or (corruption[k] == 0.0 and _corrupt_shown.has(k)):
+		if corruption[k] > 0.0:
+			_corrupt_shown[k] = corruption[k]
+		else:
+			_corrupt_shown.erase(k)
+		_mark_vertex_dirty(k % verts_per_side, k / verts_per_side)
+
+
+## Marks every chunk that draws vertex ([param i], [param j]) for redrawing.
+func _mark_vertex_dirty(i: int, j: int) -> void:
+	if _chunks.is_empty():
+		return
+	for cz: int in [j / CHUNK_CELLS, (j - 1) / CHUNK_CELLS]:
+		for cx: int in [i / CHUNK_CELLS, (i - 1) / CHUNK_CELLS]:
+			if cx >= 0 and cz >= 0 and cx < _chunks_per_side and cz < _chunks_per_side:
+				_dirty_chunks[cz * _chunks_per_side + cx] = true
+
+
 ## How trodden the ground is at [param x], [param z] (0 to 1).
 func path_at(x: float, z: float) -> float:
 	if paths.is_empty():
@@ -378,6 +579,14 @@ func _process(delta: float) -> void:
 		return
 	# Redraw a couple of trodden chunks at a time, not all at once.
 	_redraw_timer -= delta
+	# Land that moved is redrawn quickly, a few chunks a frame.
+	for _k: int in 3:
+		if _reshaped_chunks.is_empty():
+			break
+		var moved: int = _reshaped_chunks.keys()[0]
+		_reshaped_chunks.erase(moved)
+		_dirty_chunks.erase(moved)
+		_rebuild_chunk(moved % _chunks_per_side, moved / _chunks_per_side)
 	if _redraw_timer <= 0.0 and not _dirty_chunks.is_empty():
 		_redraw_timer = 0.5
 		for _k: int in 2:
@@ -414,6 +623,14 @@ func regrow_chunk(index: int) -> void:
 ## Paints soft cloud shadows: one (x, z, radius, darkness) disc per cloud,
 ## cast from Cloud.ALTITUDE along [param toward_sun]. Only the textured
 ## ground draws them.
+## Lays a cold snap's frost over the ground: 0 is none, 1 a hard frost.
+func set_frost(amount: float) -> void:
+	var shader := _material as ShaderMaterial
+	if shader and not is_equal_approx(_frost, amount):
+		_frost = amount
+		shader.set_shader_parameter("frost", amount)
+
+
 func set_cloud_shadows(discs: PackedVector4Array, toward_sun: Vector3) -> void:
 	var shader := _material as ShaderMaterial
 	if shader == null:
@@ -524,17 +741,30 @@ func _build_collider() -> void:
 	body.name = "Collider"
 	body.collision_layer = COLLISION_LAYER
 	body.collision_mask = 0
-	var data := PackedFloat32Array()
-	data.resize(heights.size())
+	_collider_data.resize(heights.size())
 	# The shape spaces samples 1 unit apart, so it is scaled up uniformly by
 	# cell_size and the heights are divided to compensate.
 	for k: int in heights.size():
-		data[k] = heights[k] / cell_size
+		_collider_data[k] = heights[k] / cell_size
 	_shape.map_width = verts_per_side
 	_shape.map_depth = verts_per_side
-	_shape.map_data = data
+	_shape.map_data = _collider_data
 	var collision := CollisionShape3D.new()
 	collision.shape = _shape
 	collision.scale = Vector3.ONE * cell_size
 	body.add_child(collision)
 	add_child(body)
+
+
+## Moves the collider's ground between vertices ([param i0], [param j0])
+## and ([param i1], [param j1]) to the new heights, in place: whatever
+## rests on it stays put.
+func _update_collider(i0: int, i1: int, j0: int, j1: int) -> void:
+	if _collider_data.size() != heights.size() or get_node_or_null("Collider") == null:
+		_build_collider()
+		return
+	for j: int in range(j0, j1 + 1):
+		for i: int in range(i0, i1 + 1):
+			var k := j * verts_per_side + i
+			_collider_data[k] = heights[k] / cell_size
+	_shape.map_data = _collider_data

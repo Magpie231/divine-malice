@@ -27,7 +27,7 @@ The living reference for what this game *is*: its vision, tone, look and convent
 
 ## Sound
 
-**Status: approved** (Claude's proposal, with screams added and the rest approved by Magpie, 2026-12-10). WI-26 fills all 44 sound slots with original sound design and credited CC0 recordings. The game falls back to the synthesised cues if a slot file is missing.
+**Status: approved** (Claude's proposal, with screams added and the rest approved by Magpie, 2026-12-10). WI-26 fills the first 44 sound slots with original sound design and credited CC0 recordings. The game falls back to the synthesised cues if a slot file is missing.
 
 - **The mortals sound small, dry and handmade.** Wood knocks, clay thuds, reed rustles, a spade in red earth. Their tools are close and percussive, never orchestral.
 - **The god sounds enormous and a little ridiculous.** Miracles are low, slow and heavy: a rumble that takes its time, a boom with a long tail. Thunder rolls. A miracle you can't afford gets a flat, deflating "bwomp".
@@ -35,8 +35,8 @@ The living reference for what this game *is*: its vision, tone, look and convent
 - **Voices fit the speaker.** Women's voices are higher than men's and children's higher still, and no two villagers sound quite alike.
 - **The good god is saccharine.** Bright little bell chimes for its blessings and a smug two-note call when its faithful set out. Nothing majestic.
 - **Interface sounds are wooden tines** (a kalimba-like plink), quiet and short.
-- **Ambience:** the sea, always; the wind as hard as it blows; rain under rain clouds; crackling fires. A rocking house creaks.
-- **Music:** none yet. If there is music, it should be sparse and percussive, built on the island's own instruments (invented, African-inspired: tuned wood, drums, tines, rattles), never borrowed from a real tradition's songs, and never a recognisable theme from another game.
+- **Ambience:** the sea, always; the wind as hard as it blows; rain under rain clouds; crackling fires. A rocking house creaks. After dark, insects trill and a frog grumbles. When the god drags the sky, the heavens grind like a millstone the size of the world.
+- **Music** (built 2026-12-10, with synthesised placeholders until WI-27 is recorded) follows the island's mood: calm, unease or war, with a short sting for winning and losing. It should be sparse and percussive, built on the island's own instruments (invented, African-inspired: tuned wood, drums, tines, rattles), never borrowed from a real tradition's songs, and never a recognisable theme from another game.
 - **Originality:** recordings must be original or carry a licence that allows use in a commercial game (CC0 preferred); list the source and licence of anything not made for the game in `assets/audio/CREDITS.md`.
 
 ## Visual style
@@ -97,6 +97,10 @@ Budgets are targets, not hard limits. Go over them when it visibly improves some
 | Raising | `#73D98C` | Cold green sparks rising from the body as it gets up |
 | The good god | `#FFD161` | Gold: the shrine's dome and sun disc, and the shimmer when it heals. Anything that belongs to a good god glows gold, as the evil god's things glow red |
 | Good villagers | `#E6DEC7` | Bleached cloth, almost white, with the job colour washed out. They lose it the moment they become yours |
+| Moonlight | `#9EB8FF` | Cold blue light at night, with a blue-indigo ambient (`#3D4775`) so the island stays readable |
+| Lamplight | `#FF9E4D` | Warm hearth light from inside a hut at night; a doorway glows deeper (`#F26B24`), never white |
+| Night sky | `#04050E` to `#121424` | Deep indigo, top to horizon, with pale stars and a pocked moon (`#D9E0FF`) |
+| Dusk | `#C76638` | The horizon at sunrise and sunset, under a bruised violet top (`#291F36`) |
 | Altar slab | `#211F21` | Dark basalt, with a dried-blood stain (`#660A0F`) down its middle channel |
 | Fire | `#FF8C26` | Flames and the fireball. Hot and yellow at the base, red at the tips, with dark smoke |
 | Lightning | `#BFCCFF` | Cold blue-white. Miracles of the sky are cold, miracles of fire are warm |
@@ -105,6 +109,10 @@ Budgets are targets, not hard limits. Go over them when it visibly improves some
 | Rain cloud | `#73757F` | |
 | Storm cloud | `#30303D` | Nearly black, with a cold violet cast |
 | Rain | `#B3BFD9` | Thin, cold streaks |
+| Fog | `#BDC2C2` | Pale, damp grey; thick enough to lose a village in |
+| Frost | `#DCE3EB` | Patchy rime on open ground, never a full blanket |
+| Ice and snow | `#C9DCE6` | Frozen shallows creeping out from the shore; slow white flakes |
+| Cold light | `#C7DBFF` | The sun thinned to blue in a cold snap |
 
 **Job colours** (cloth accents; on the placeholder villager, the wrap and headband):
 
@@ -120,7 +128,13 @@ Budgets are targets, not hard limits. Go over them when it visibly improves some
 | Celebrant | `#9E141F` blood red (kneels in the altar's ring, waiting to be spent) |
 | Soldier | `#241F21` black iron, with a tall spear |
 
-Corruption uses purple-black scorch and mauve ash. Exact shader and material values remain open.
+Corruption uses purple-black scorch and mauve ash. Provisional values (2026-12-10, awaiting Magpie's approval):
+
+| Use | Colour |
+|---|---|
+| Corruption ash (thinly rotten ground, the edge of a building's stain) | `#8C7087` mauve ash, shaded by the ground beneath |
+| Corruption scorch (rotten ground, the stain on walls) | `#291A2E` purple-black |
+| Withered tree | `#2B1A2E` purple-black bark, no leaves |
 
 ## Scale and units
 
@@ -145,10 +159,11 @@ Corruption uses purple-black scorch and mauve ash. Exact shader and material val
 ## Open questions
 
 - What does the player's god look like beyond the hand? Is it ever seen?
-- How should corruption spread through terrain and buildings, and how should it affect villagers?
+- How should corruption spread through terrain and buildings, and how should it affect villagers? A provisional version is in the game (design, "Corruption (provisional)"): the temple and sacrifices rot the ground, it creeps only through the god's influence, and it unsettles people while strengthening the god's prayers. Magpie to confirm or redirect.
 - Villagers are hard to see from the default camera height. Check whether silhouettes, cloth accents and loads are clear in the approved style. Use the results to tune contrast or camera zoom.
 - Do the good gods have a visible avatar, or only their followers and glowing works?
-- Music: none yet. The "Sound" section says what it should be like if it comes.
+- Dragging the sky (day and night) is free. Should it cost belief, frighten the people who see the sun lurch, or stay free? Magpie to decide.
+- Music: the system and placeholders exist (moods: calm, unease, war; stings for the verdict). Should the calm music stay as sparse as it is (a phrase, then up to a minute of silence), and should anything else (corruption, a great miracle, the good god's village) get a mood of its own? Magpie to decide.
 
 ## Change log
 
@@ -197,6 +212,12 @@ Corruption uses purple-black scorch and mauve ash. Exact shader and material val
 - **2026-12-10:** Village life (Magpie: "the simulation aspects of village dynamics must be expanded upon in several meaningful and visually evident ways"). Feet wear red-earth paths that grass reclaims. Villagers grow old: elders stoop over a staff in faded cloth, and the feed is as unsentimental about it as about everything else ("Nobody has offered them a chair."). Housemates kneel and wail by their dead, and visit graves; grief is the one thing the game plays straight in sound (the `wail` cue), while the feed keeps its eye on productivity ("It is not affecting their output yet, but it will."). Heirs take up the dead's tools ("It is still warm.").
 - **2026-12-10:** Plague as a weapon (Magpie's list). Pestilence alone can be sent beyond your influence, at twice the price. Olumbeni's god only sees suffering, not infection, and cures one patient at a time with a gold shimmer, very hands-on; when the belief runs out it gives up with good manners ("The coughing continues without supervision."). Everyone on the island knows whose plague it is, and a good village's faith wavers when its god lets someone die of it.
 - **2026-12-10:** Two more great miracles (Magpie's list: "raise a graveyard, and one for war"). **Open the Graves** empties every grave in reach, however old; the dead "climb out and report for work, some of them in pieces". **Bloodlust** turns the god's soldiers' cloth a glowing red and their eyes redder ("They would like to hurt someone, quickly."). Souls a great miracle uses up are gone for good: their bodies can't be raised.
-- **2026-12-10:** WI-28 through WI-30 add a fitted basalt well with a woven reed canopy, a full palm-stave bucket carried overhead, and cold water arcs followed by a pale steam puff. The well uses standard materials so the building damage shader can carry its stone and reed textures through impacts.
-- **2026-12-10:** Elders carry a forked palm staff weighted to the right hand.
-- **2026-12-10:** Three additions to WI-26 give clay impacts a dull crack with falling debris, water a slap followed by steam, and mourning a recorded, wordless cry.
+- **2026-12-10:** Despair has consequences (Magpie's list). The feed treats a riot as a petty civic matter ("They have brought sticks, and grievances.") and desertion as poor manners; a broken villager who lies down on the altar unasked is presented as initiative. Riots are the one place where your own people hurt your buildings, so their damage is chips and the odd torch, not a demolition.
+- **2026-12-10:** A rival that grows (Magpie's list). Olumbeni plans its own fields, houses, a well and a nursery; the feed reports it with mild exasperation ("They are building it together, singing, which slows them down."). The good plan their families, and pray when their bellies are full.
+- **2026-12-10:** Fog and cold snaps (Magpie's list). Fog is pale, damp grey (`#BDC2C2`) and swallows everything beyond a stone's throw; it hides the god's cruelty from onlookers, which "suits some of us". A cold snap thins the light to blue (`#C7DBFF`), lays patchy rime (`#DCE3EB`) on open ground rather than a blanket of snow, and freezes the shallows (`#C9DCE6`); rain falls as slow snow. Deaths from cold are deadpan ("They were found sitting very still, looking surprised."), and the cold takes the old and the homeless, never children.
+- **2026-12-10:** Corruption, provisional (Magpie's list, ahead of an answer to the open question). Grass greys to mauve ash (`#8C7087`) and chars to purple-black scorch (`#291A2E`), with the ground's texture showing through; walls take a streaked stain from the footings up; trees wither to bare purple-black trunks. The feed treats it as an estate agent would ("The ground around your temple has gone the colour of a bruise. Nothing grows on it, and everyone prays a little harder there.").
+- **2026-12-10:** Music (Magpie's list). The score follows the island's mood: a sparse calm (a phrase on tines and tuned wood, then silence), an uneasy heartbeat on the low drum when the village burns, sickens, riots or lives in fear, and driving drums for war. Winning gets a climbing run that is "pleased with itself, not noble"; losing, wood stumbling down the scale. All of it on invented instruments in an invented five-step scale, so nothing is borrowed. Placeholders are synthesised until Sol/Astra records WI-27.
+- **2026-12-10:** The land moving (Magpie's call). The ground can now rise and sink in real time, smoothly and coarsely (one height every two metres), and everything on it follows: houses ride an even swell unharmed but crack where the ground twists under them, and the sea takes what sinks into it. Hellfire's stones dent shallow craters. The look comes from the existing ground textures: new slopes turn to rock where they are steep, so it needs no art of its own.
+- **2026-12-11:** Idols (Magpie's call: "a small shrine that helps spread it faster and further"). Named *idol*, not shrine, because the shrine is the good god's temple (WI-20), and the two must never be confused. An idol is a squat, leaning basalt figure on a plinth with a crude carved face and one red eye (`#F2334D`), ringed by crooked stakes: made by followers who have only ever seen their god's hand, so the likeness is a guess and an unflattering one. The feed treats it as public art ("The likeness is unflattering, which is to say accurate. The grass around it has started to worry."). Rot now spreads in ragged blots rather than squares.
+- **2026-12-11:** Day and night (Magpie's call). Nights are short (a quarter of the day) and moonlit, never pitch black: a cold blue moonlight (`#9EB8FF`) and a blue-indigo ambient keep the island playable, under an indigo sky with pale stars and a pocked moon. Sunrise and sunset run warm (`#C76638`). Huts with sleepers in them glow from inside with warm lamplight (`#FF9E4D`) and send up thin, pale hearth smoke; doorways glow a deep orange, never white. The god can grab the sky and drag the sun or moon round with the hand; the feed is unimpressed ("The sun went back the way it came. Nobody is mentioning it."). The undead don't sleep. Magpie also asked for a full redesign of the huts with windows and smoke holes (WI-33), so that night shows a village alive inside.
+- **2026-12-10:** WI-28 through WI-30 add a fitted basalt well with a woven reed canopy, a full palm-stave bucket carried overhead, and cold water arcs followed by a pale steam puff. Elders carry a forked palm staff weighted to the right hand.

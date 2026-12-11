@@ -10,14 +10,16 @@ Right mouse: select a follower · drag a box to select many (Shift adds)
   Right-click the temple for worshippers (belief), an altar for celebrants, the barracks for soldiers
   Ctrl+F1 … F8: remember the selection as a group · F1 … F8: select it again (twice: fly there)
 B: build menu (then 1, 2 … to choose, R to rotate, left click to plan it)
-1 to 9, 0 and `: miracles; left click to cast (right click or Esc puts it away)
+1 to 9, 0, `, [ and ]: miracles; left click to cast (right click or Esc puts it away)
   Great miracles (Hellfire, Open the Graves, Bloodlust) also need 6 celebrants
   kneeling at an altar: right-click an altar to send them
   Pestilence reaches anywhere: beyond your influence it costs twice as much
+  Fog hides your cruelty (less fear, less awe); a Cold Snap freezes the island
 Set a follower down on an altar to sacrifice them for belief
 Grab a good villager where your influence reaches, set them down in it: they are yours
 Soldiers (from the barracks): right-click inside a rival village to raid it
 Grab a cloud with the left mouse to drag it somewhere else
+Grab the sky (tilt the view up until you see it) and drag to move the sun or moon, and the hour
 Middle mouse: rotate and tilt · Wheel: zoom
 WASD / arrows: pan · Q / E: rotate · Home: return home
 P: pause · = and -: game speed · M: mute · H: hide this help
@@ -117,8 +119,13 @@ func _process(delta: float) -> void:
 		var sick := settlement.sick_count()
 		if sick > 0:
 			text += "     Sick %d" % sick
+		var sky_line: Array[String] = []
+		if DayNight.current:
+			sky_line.append(DayNight.current.describe())
 		if Weather.current and is_instance_valid(settlement.storehouse):
-			text += "\n" + Weather.current.describe(settlement.storehouse.global_position)
+			sky_line.append(Weather.current.describe(settlement.storehouse.global_position))
+		if not sky_line.is_empty():
+			text += "\n" + "     ".join(sky_line)
 		for node in get_tree().get_nodes_in_group("rivals"):
 			var rival := node as Settlement
 			if not rival.is_converted:

@@ -171,7 +171,7 @@ func check(point: Vector3) -> String:
 		return Quips.out_of_reach()
 	if settlement.belief < cost_at(point):
 		return Quips.no_belief(MiracleDefs.display_name(kind), roundi(cost_at(point)))
-	if kind in [MiracleDefs.Kind.RAIN, MiracleDefs.Kind.STORM, MiracleDefs.Kind.WIND, MiracleDefs.Kind.HEATWAVE] and Weather.current == null:
+	if kind in [MiracleDefs.Kind.RAIN, MiracleDefs.Kind.STORM, MiracleDefs.Kind.WIND, MiracleDefs.Kind.HEATWAVE, MiracleDefs.Kind.FOG, MiracleDefs.Kind.COLD_SNAP] and Weather.current == null:
 		return "The sky is not listening."
 	if kind == MiracleDefs.Kind.PESTILENCE and Pestilence.current == null:
 		return "Nothing here will catch."
@@ -233,6 +233,13 @@ func cast(point: Vector3) -> Variant:
 			return Weather.current.spawn_cloud(Cloud.Kind.STORM, point)
 		MiracleDefs.Kind.HEATWAVE:
 			Weather.current.heatwave()
+			return true
+		MiracleDefs.Kind.FOG:
+			Weather.current.fog_bank()
+			return true
+		MiracleDefs.Kind.COLD_SNAP:
+			Weather.current.cold_snap()
+			Sound.play(&"freeze", point)
 			return true
 		MiracleDefs.Kind.PESTILENCE:
 			return Pestilence.current.release_miasma(point)
@@ -369,6 +376,10 @@ func _on_bar_input(event: InputEvent, k: int) -> void:
 		get_viewport().set_input_as_handled()
 
 
+## Keys whose names read badly on the bar, as the player sees them.
+const KEY_NAMES := {KEY_QUOTELEFT: "`", KEY_BRACKETLEFT: "[", KEY_BRACKETRIGHT: "]"}
+
+
 ## The key that takes up miracle [param k] on the bar, as the player sees it.
 static func key_label(k: int) -> String:
 	var action := "miracle_%d" % (k + 1)
@@ -377,7 +388,7 @@ static func key_label(k: int) -> String:
 			var key := event as InputEventKey
 			if key:
 				var code := key.keycode if key.keycode != KEY_NONE else key.physical_keycode
-				return "`" if code == KEY_QUOTELEFT else OS.get_keycode_string(code)
+				return KEY_NAMES.get(code, OS.get_keycode_string(code))
 	return str(k + 1)
 
 

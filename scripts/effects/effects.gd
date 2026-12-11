@@ -7,6 +7,7 @@ const FLAME_COLOR := Color(1.0, 0.55, 0.15)
 const SMOKE_COLOR := Color(0.18, 0.16, 0.18, 0.55)
 const BOLT_COLOR := Color(0.75, 0.80, 1.0)
 const RAIN_COLOR := Color(0.70, 0.75, 0.85, 0.45)
+const SNOW_COLOR := Color(0.92, 0.94, 0.97, 0.85)
 ## The god's red, for sacrifices and rituals.
 const SACRIFICE_COLOR := Color(0.95, 0.20, 0.30)
 ## Plague's sickly yellow-green, and the cold green of the risen dead.
@@ -60,6 +61,47 @@ static func flames(extent: Vector3) -> Node3D:
 	smoke.mesh = _quad(clampf(footprint * 0.5, 1.0, 4.0), false)
 	root.add_child(smoke)
 	return root
+
+
+## Thin hearth smoke rising from a house's smoke hole at night, looping.
+## Pale and unlit (it only rises after dark), so it reads as moonlit smoke
+## against the dark ground.
+## Starts off; the house turns it on with its lamp. Wind bends it (see
+## House.drift_smoke).
+static func chimney_smoke() -> Node3D:
+	var smoke := CPUParticles3D.new()
+	smoke.set_meta(&"fx", true)
+	smoke.emitting = false
+	smoke.amount = 14
+	smoke.lifetime = 6.0
+	smoke.local_coords = false
+	smoke.direction = Vector3.UP
+	smoke.spread = 12.0
+	smoke.gravity = Vector3(0.0, 0.25, 0.0)
+	smoke.initial_velocity_min = 0.6
+	smoke.initial_velocity_max = 1.0
+	smoke.damping_min = 0.1
+	smoke.damping_max = 0.2
+	smoke.angle_min = -180.0
+	smoke.angle_max = 180.0
+	smoke.scale_amount_min = 0.7
+	smoke.scale_amount_max = 1.0
+	var grow := Curve.new()
+	grow.add_point(Vector2(0.0, 0.5))
+	grow.add_point(Vector2(1.0, 2.4))
+	smoke.scale_amount_curve = grow
+	smoke.color_ramp = _gradient([Color(0.55, 0.38, 0.28, 0.0), Color(0.34, 0.34, 0.4, 0.45), Color(0.28, 0.29, 0.34, 0.25), Color(0.25, 0.26, 0.3, 0.0)])
+	var quad := QuadMesh.new()
+	quad.size = Vector2(1.2, 1.2)
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	material.vertex_color_use_as_albedo = true
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.albedo_texture = _soft_dot()
+	quad.material = material
+	smoke.mesh = quad
+	return smoke
 
 
 ## A puff of steam where something hot met the sea. Frees itself.
@@ -119,6 +161,42 @@ static func rain(radius: float, heavy: bool) -> Node3D:
 	drops.mesh = quad
 	drops.local_coords = false
 	return drops
+
+
+## Snow falling from a cloud of [param radius] metres in a cold snap, in
+## place of its rain: slow, drifting flakes. Heavier from storm clouds.
+static func snow(radius: float, heavy: bool) -> Node3D:
+	var custom := Assets.instance_or_null(Assets.FX_SNOW)
+	if custom:
+		custom.scale = Vector3(radius, 1.0, radius)
+		return custom
+	var flakes := CPUParticles3D.new()
+	flakes.name = "Snow"
+	flakes.amount = clampi(roundi(radius * radius * (0.9 if heavy else 0.5)), 40, 360)
+	flakes.lifetime = 9.0
+	flakes.preprocess = 9.0
+	flakes.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	flakes.emission_sphere_radius = radius * 0.85
+	flakes.direction = Vector3.DOWN
+	flakes.spread = 25.0
+	flakes.gravity = Vector3.ZERO
+	flakes.initial_velocity_min = 3.4
+	flakes.initial_velocity_max = 4.6
+	# A slow wobble, so the flakes drift rather than fall.
+	flakes.tangential_accel_min = -1.5
+	flakes.tangential_accel_max = 1.5
+	flakes.color = SNOW_COLOR
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.22, 0.22)
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	material.vertex_color_use_as_albedo = true
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	quad.material = material
+	flakes.mesh = quad
+	flakes.local_coords = false
+	return flakes
 
 
 ## A black scorch mark on the ground where something burned down. Fades

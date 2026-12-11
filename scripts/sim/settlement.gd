@@ -43,6 +43,8 @@ var awe := 0.0
 var _fire_timer := 0.0
 var _guard_timer := 0.0
 var _quarantine_quiet := 0.0
+var _rioting := false
+var _riot_quiet := 0.0
 ## Trades whose workers died, waiting for someone to take them up.
 var _vacancies: Array[Dictionary] = []
 var _tryst_quiet := 0.0
@@ -99,6 +101,8 @@ func simulate_life(delta: float) -> void:
 		bury_the_dead()
 		repair_buildings()
 		visit_graves()
+		despair_acts(1.0)
+		freeze(1.0)
 		if not _vacancies.is_empty():
 			fill_vacancies()
 	_rally_quiet += delta
@@ -121,11 +125,13 @@ func simulate_life(delta: float) -> void:
 			continue
 		if villager.undead:
 			# No meals, no feelings: just the slow business of falling apart.
-			villager.undead_time -= delta
+			var rot := Corruption.current.at(villager.global_position) if Corruption.current else 0.0
+			villager.undead_time -= delta * (1.0 - rot * Balance.CORRUPT_UNDEAD_SLOWER)
 			if villager.undead_time <= 0.0:
 				villager.die("decayed")
 			continue
-		_feed(villager, delta)
+		if not villager.is_asleep():
+			_feed(villager, delta)  # Nobody gets hungry in their sleep.
 		_feel(villager, delta)
 		var was_elder: bool = villager.is_elder()
 		villager.age += delta
@@ -219,6 +225,8 @@ func scatter_from_raiders() -> int:
 ## [param amount] fear, less towards the edge.
 func terrify(point: Vector3, amount: float, radius: float, signed := false) -> void:
 	var felt := 0.0
+	if Weather.current:
+		radius = Weather.current.sight(radius)  # In fog, only those close by see it.
 	for villager in villagers:
 		if not villager.is_alive():
 			continue
@@ -229,7 +237,8 @@ func terrify(point: Vector3, amount: float, radius: float, signed := false) -> v
 			felt += villager.fear - before  # The terrified can't get much more so.
 	if good and felt > 0.0 and (_awed_by_player(point) or (signed and player != null and is_instance_valid(player) and player != self)):
 		# Awe is how much of the village saw it, and how bad it was.
-		awe = minf(awe + felt / maxf(adult_count() + child_count(), 1.0) * Balance.AWE_PER_FEAR, 1.0)
+		var hidden := Weather.current.fog * Balance.FOG_AWE_CUT if Weather.current else 0.0
+		awe = minf(awe + felt / maxf(adult_count() + child_count(), 1.0) * Balance.AWE_PER_FEAR * (1.0 - hidden), 1.0)
 
 
 ## Whether a terror at [param point] is put down to the player's god:
@@ -318,7 +327,10 @@ func spend_belief(amount: float) -> bool:
 
 ## How much harder [param villager] prays than a calm villager would.
 func worship_multiplier(villager: Villager) -> float:
-	return 1.0 + villager.fear * Balance.FEAR_WORSHIP_BONUS
+	var rot := Corruption.current.at(villager.global_position) if Corruption.current else 0.0
+	# Corrupted ground: the god's own pray harder on it, a good god's falter.
+	var ground := 1.0 - rot * Balance.CORRUPT_WORSHIP if good and not is_converted else 1.0 + rot * Balance.CORRUPT_WORSHIP
+	return (1.0 + villager.fear * Balance.FEAR_WORSHIP_BONUS) * ground
 
 
 ## How much faster [param villager] works and walks than a calm villager.
@@ -632,7 +644,8 @@ func spawn_child(house: House, nursery: Nursery = null) -> Villager:
 ## nothing on them they go hungry until they fetch more from the store (a
 ## village with no store left eats straight from what it still has).
 func _feed(villager: Villager, delta: float) -> void:
-	villager.hunger += delta / Balance.MEAL_INTERVAL
+	var chill := Weather.current.cold if Weather.current else 0.0
+	villager.hunger += delta / Balance.MEAL_INTERVAL * lerpf(1.0, Balance.COLD_HUNGER, chill)
 	if villager.hunger < 1.0:
 		return
 	if villager.rations > 0:
@@ -659,6 +672,8 @@ func _breed(house: House, delta: float) -> void:
 		return
 	if nursery_for(house, true) == null and not house.has_room():
 		return
+	if good and living_count() >= housing_capacity() + cot_count():
+		return  # The good plan their families: no more mouths than beds and cots.
 	house.birth_timer -= delta * birth_rate(house)
 	if house.birth_timer > 0.0:
 		return
@@ -755,6 +770,8 @@ func birth_rate(house: House) -> float:
 			adults += 1
 	var despair := total / adults if adults > 0 else 0.0
 	var boost := Balance.NURSERY_BIRTH_BOOST if nursery_for(house) else 1.0
+	if DayNight.current and DayNight.current.is_night():
+		boost *= Balance.NIGHT_BIRTHS  # What else is there to do?
 	return boost * maxf(1.0 - despair * Balance.DESPAIR_BIRTH_PENALTY, 0.0)
 
 
@@ -998,6 +1015,8 @@ static func building_word(node: Node) -> String:
 		return "altar"
 	if node is Well:
 		return "well"
+	if node is Idol:
+		return "idol"
 	return "building"
 
 
@@ -1040,6 +1059,26 @@ func build_well(at: Vector3) -> Well:
 	well.global_position = Vector3(at.x, ground, at.z)
 	_register(well, rect, true)
 	return well
+
+
+## A finished idol at [param at] (for tests).
+func build_idol(at: Vector3) -> Idol:
+	var rect := BuildingDefs.footprint_rect(at, BuildingDefs.size(BuildingDefs.Kind.IDOL), 0)
+	var ground := _level_ground(at, rect)
+	var idol := Idol.new()
+	add_child(idol)
+	idol.global_position = Vector3(at.x, ground, at.z)
+	_register(idol, rect, true)
+	return idol
+
+
+## The village's idols.
+func idols() -> Array[Idol]:
+	var out: Array[Idol] = []
+	for building in buildings:
+		if building is Idol and is_instance_valid(building) and not building.is_queued_for_deletion():
+			out.append(building)
+	return out
 
 
 ## The village's wells.
@@ -1194,6 +1233,8 @@ func _draft_builders(site: ConstructionSite) -> int:
 			break
 		if villager.job != Jobs.Job.NONE or villager.is_child or villager.broken or villager.health == Villager.Health.SICK:
 			continue  # The sick have somewhere else to be.
+		if villager.missionary:
+			continue  # Off saving souls, not building.
 		if villager.is_alive() and not villager.is_held:
 			villager.set_job(Jobs.Job.BUILDER, site.global_position, site)
 			if villager.job == Jobs.Job.BUILDER:
@@ -1549,6 +1590,121 @@ static func mix_generations(people: Array[Villager], rng: RandomNumberGenerator)
 		var share := (k + rng.randf()) / people.size()
 		villager.age = minf(lerpf(Balance.CHILD_GROWTH_TIME, Balance.STARTING_AGE_MAX, share), villager.lifespan - Balance.OLD_AGE_MIN * 0.5)
 		villager.refresh_look()
+
+
+## What the despairing do (the player's village only; a good god keeps its
+## people content): desert to a good village, riot against the god's
+## buildings, or, broken, offer themselves at an altar. [param dt] is the
+## seconds since the last look.
+func despair_acts(dt: float) -> void:
+	if good or not is_inside_tree():
+		return
+	_riot_check(dt)
+	_desertions(dt)
+	_volunteers(dt)
+
+
+## In a cold snap, elders and the homeless may die of cold, unless
+## something burning nearby keeps them warm. Returns how many died.
+func freeze(dt: float) -> int:
+	var w := Weather.current
+	if w == null or not w.is_freezing():
+		return 0
+	var died := 0
+	for villager: Villager in villagers.duplicate():
+		if not villager.is_alive() or villager.undead or villager.is_held or villager.is_child:
+			continue
+		if not villager.is_elder() and villager.has_home():
+			continue  # The young with a roof get by.
+		if FireSystem.current and not FireSystem.current.burning_near(villager.global_position, Balance.COLD_WARMTH_RADIUS).is_empty():
+			continue  # Something burning nearby keeps them warm.
+		if _rng.randf() < Balance.COLD_DEATH_CHANCE * w.cold * dt:
+			villager.die("cold")
+			died += 1
+	return died
+
+
+func rioters() -> Array[Villager]:
+	var out: Array[Villager] = []
+	for villager in villagers:
+		if villager.is_rioting():
+			out.append(villager)
+	return out
+
+
+func _riot_check(dt: float) -> void:
+	if not rioters().is_empty():
+		return
+	if _rioting:
+		_rioting = false
+		_riot_quiet = Balance.RIOT_COOLDOWN
+		say(Quips.riot_over())
+	_riot_quiet -= dt
+	if _riot_quiet > 0.0:
+		return
+	var crowd: Array[Villager] = []
+	for villager in villagers:
+		if villager.despair >= Balance.RIOT_DESPAIR and not villager.broken and not villager.is_child and not villager.undead:
+			crowd.append(villager)
+	if crowd.size() < Balance.RIOT_MIN_CROWD or crowd.size() < adult_count() * Balance.RIOT_SHARE:
+		return
+	# They blame the god: its temple first, then an altar, then the store.
+	var target: Node3D = temple()
+	if target == null and not altars().is_empty():
+		target = altars()[0]
+	if target == null:
+		target = storehouse
+	if target == null:
+		return
+	var joined := 0
+	for villager in crowd:
+		if villager.join_riot(target):
+			joined += 1
+	if joined > 0:
+		_rioting = true
+		say(Quips.riot(joined, building_word(target)))
+		Sound.play(&"crowd_scream", target.global_position, -8.0)
+
+
+func _desertions(dt: float) -> void:
+	var refuge: Settlement = null
+	var best := INF
+	for node in get_tree().get_nodes_in_group("rivals"):
+		var rival := node as Settlement
+		if rival and rival.good and not rival.is_converted and rival.guardian and rival.storehouse:
+			var d := _flat_distance(rival.storehouse.global_position, storehouse.global_position if storehouse else Vector3.ZERO)
+			if d < best:
+				best = d
+				refuge = rival
+	if refuge == null:
+		return
+	for villager in villagers.duplicate():
+		if villager.despair < Balance.DESERT_DESPAIR or villager.broken or villager.is_child or villager.undead:
+			continue
+		if not villager.is_on_foot() or villager.is_rioting() or villager.state == Villager.State.RAIDING or villager.is_held:
+			continue
+		var chance: float = Balance.DESERT_CHANCE * (villager.despair - Balance.DESERT_DESPAIR) / (1.0 - Balance.DESERT_DESPAIR)
+		if _rng.randf() < chance * dt:
+			say(Quips.deserted(villager.villager_name, refuge.village_name))
+			refuge.guardian.defect(villager, false)
+
+
+func _volunteers(dt: float) -> void:
+	var all := altars()
+	if all.is_empty():
+		return
+	for villager in villagers:
+		if not villager.broken or villager.state != Villager.State.IDLE or _rng.randf() >= Balance.VOLUNTEER_CHANCE * dt:
+			continue
+		var nearest: Altar = null
+		var best := Balance.VOLUNTEER_REACH
+		for altar in all:
+			var d := _flat_distance(altar.global_position, villager.global_position)
+			if d < best:
+				best = d
+				nearest = altar
+		if nearest:
+			villager.volunteer(nearest)
 
 
 ## The dead's housemates nearby go and kneel by the body.

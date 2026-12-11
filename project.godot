@@ -23,6 +23,7 @@ Controls="*res://scripts/autoload/controls.gd"
 Assets="*res://scripts/autoload/assets.gd"
 Events="*res://scripts/autoload/events.gd"
 Sound="*res://scripts/autoload/sound.gd"
+Music="*res://scripts/autoload/music.gd"
 
 [display]
 

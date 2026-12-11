@@ -14,10 +14,11 @@ const NAMES: Array[StringName] = [
 	&"chop", &"quarry", &"dig", &"hammer", &"beat", &"deliver",
 	&"place", &"built", &"collapse", &"birth", &"crumble", &"splash",
 	&"fireball", &"explosion", &"thunder", &"cast", &"no_belief",
-	&"sacrifice", &"raise", &"blessing", &"miasma",
+	&"sacrifice", &"raise", &"blessing", &"miasma", &"freeze",
 	&"strike", &"good_horn", &"war_drum",
 	&"click", &"message",
 	&"fire_loop", &"rain_loop", &"wind_loop", &"sea_loop", &"creak_loop",
+	&"night_loop", &"sky_loop",
 ]
 
 
@@ -186,6 +187,16 @@ static func make(sound: StringName) -> AudioStreamWAV:
 			b = _buf(2.3)
 			_band(b, rng, 0.0, 2.2, 0.3, 0.0, 800.0, 3000.0, true)
 			_tone(b, 0.0, 2.2, 70.0, 64.0, 0.15, 1.0, "sine", 0.6, 1.3)
+		&"freeze":
+			# A cold snap arriving: a falling glassy whine over ice cracking outwards.
+			b = _buf(1.8)
+			_tone(b, 0.0, 1.7, 2600.0, 1400.0, 0.12, 1.5, "sine", 0.05, 0.6)
+			_tone(b, 0.0, 1.7, 3900.0, 2100.0, 0.06, 1.8, "sine", 0.05)
+			for k: int in 14:
+				var at := 0.05 + k * 0.11 + rng.randf_range(-0.03, 0.03)
+				_click(b, rng, at, 0.5 * (1.0 - k / 16.0), 7000.0)
+				_tone(b, at, 0.08, rng.randf_range(1800.0, 3200.0), 900.0, 0.18 * (1.0 - k / 16.0), 50.0)
+			_band(b, rng, 0.0, 1.6, 0.12, 1.2, 3000.0, 9000.0)
 		&"strike":
 			b = _buf(0.3)
 			_sweep(b, rng, 0.0, 0.12, 800.0, 3200.0, 0.4)
@@ -236,6 +247,33 @@ static func make(sound: StringName) -> AudioStreamWAV:
 			_creak(b, rng, 0.02, 0.4, 0.45)
 			_creak(b, rng, 0.76, 0.4, 0.4)
 			return _stream(b, true)
+		&"night_loop":
+			# The island after dark: two insects trilling at their own pace,
+			# a low frog now and then, over a hush.
+			b = _buf(4.3)
+			_noise(b, rng, 0.0, 4.3, 0.06, 0.0, 300.0, 0.0, true)
+			var t := 0.0
+			while t < 4.0:
+				for k: int in 3:
+					_tone(b, t + k * 0.035, 0.022, 4300.0, 4250.0, 0.09, 60.0)
+				t += 0.42
+			t = 0.2
+			while t < 4.0:
+				for k: int in 5:
+					_tone(b, t + k * 0.028, 0.018, 5200.0, 5150.0, 0.05, 70.0)
+				t += 0.77
+			for at: float in [0.6, 2.4]:
+				_tone(b, at, 0.28, 190.0, 160.0, 0.18, 8.0, "tri", 0.02, 22.0)
+			return _stream(_loopify(b, 0.3), true)
+		&"sky_loop":
+			# The heavens turning under the god's hand: a vast stone grinding.
+			b = _buf(3.3)
+			_noise(b, rng, 0.0, 3.3, 0.55, 0.0, 110.0, 0.0, true)
+			_rumble(b, rng, 0.0, 3.3, 0.4)
+			for at: float in [0.3, 1.4, 2.3]:
+				_tone(b, at, 0.5, 70.0, 55.0, 0.25, 3.0, "tri", 0.05)
+			_modulate(b, 3.0, 0.35)
+			return _stream(_loopify(b, 0.3), true)
 		_:
 			return null
 	return _stream(b, false)

@@ -16,9 +16,12 @@ var work_slots := WorkSlots.new(Balance.FIELD_WORKERS)
 var fallow_time := 0.0
 ## How well watered the crops are, 0 (parched) to 1 (soaked).
 var moisture := Balance.MOISTURE_BASE
+## Whether a frost lies on it: a poor harvest until the thaw.
+var frosted := false
 
 var _crops: Node3D
 var _soil_materials: Dictionary[StandardMaterial3D, Color] = {}
+var _visuals: Array[Node] = []  # What _build_placeholder made, to lay again.
 
 
 func _ready() -> void:
@@ -44,6 +47,14 @@ func can_be_worked() -> bool:
 
 ## How much a harvest from this field yields, compared with normal.
 func yield_factor() -> float:
+	var blight := 1.0 - (Corruption.current.at(global_position) * Balance.CORRUPT_FIELD_CUT if Corruption.current else 0.0)
+	return _weather_yield() * blight
+
+
+## The weather's part of the harvest: frost, drought and rain.
+func _weather_yield() -> float:
+	if frosted:
+		return Balance.COLD_FIELD_YIELD
 	# Ordinary weather gives an ordinary harvest; drought cuts it, rain helps.
 	var base := Balance.MOISTURE_BASE
 	if moisture <= base:
@@ -53,8 +64,9 @@ func yield_factor() -> float:
 
 ## Rain waters the field; otherwise it follows the island's climate, and
 ## dries out fast in a heatwave. Called by the weather.
-func weather(rain: float, climate: float, heat: bool, dt: float) -> void:
-	if rain > 0.0:
+func weather(rain: float, climate: float, heat: bool, dt: float, freezing := false) -> void:
+	frosted = freezing
+	if rain > 0.0 and not freezing:  # Snow lies on the crops and waters nothing.
 		moisture += rain * Balance.FIELD_RAIN_RATE * dt
 	else:
 		var goal := 0.0 if heat else climate
@@ -126,6 +138,7 @@ func _build_placeholder() -> void:
 	if custom:
 		custom.scale = Vector3(size.x / 14.0, 1.0, size.y / 10.0)
 		add_child(custom)
+		_visuals.append(custom)
 		# The artist's crops are a child named "Crops" (see AGENTS.md, WI-08).
 		_crops = custom.find_child("Crops", true, false) as Node3D
 		if _crops:
@@ -167,6 +180,7 @@ func _build_placeholder() -> void:
 	_soil_materials[soil_material] = SOIL_COLOR
 	soil.material_override = soil_material
 	add_child(soil)
+	_visuals.append(soil)
 	# Crops: rows of small tufts.
 	# Millet: tall thin stalks with a heavy golden head.
 	var tuft := BoxMesh.new()
@@ -189,7 +203,24 @@ func _build_placeholder() -> void:
 	crop_instance.multimesh = crops
 	crop_instance.material_override = _material(Color(0.62, 0.50, 0.24))
 	add_child(crop_instance)
+	_visuals.append(crop_instance)
 	_crops = crop_instance
+
+
+## Lays the field over the ground again, after the land under it moved.
+func redrape() -> void:
+	if _visuals.is_empty():
+		return  # Not laid yet: it will be, over the ground as it is then.
+	for node in _visuals:
+		if is_instance_valid(node):
+			node.free()
+	_visuals.clear()
+	_soil_materials.clear()
+	_crops = null
+	_build_placeholder()
+	if _crops:
+		_crops.visible = fallow_time <= 0.0
+	_tint_soil()
 
 
 ## Each plot has its own surface because the ground underneath can slope.

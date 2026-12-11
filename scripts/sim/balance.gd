@@ -210,6 +210,39 @@ const MOISTURE_PER_RAIN := 0.00015
 const MOISTURE_RELAX_TIME := 300.0
 const HEATWAVE_DRYING := 0.006
 const HEATWAVE_TIME := 90.0
+## Fog: in a wet spell (moisture at least FOG_MOISTURE) with the wind under
+## FOG_MAX_WIND, every FOG_CHECK_TIME seconds there's a FOG_CHANCE of fog
+## rolling in for FOG_TIME seconds. It takes FOG_ROLL_TIME to thicken or
+## lift, and a wind over FOG_CLEAR_WIND or a heatwave burns natural fog off.
+## In full fog a terror is only seen within FOG_SIGHT metres, and awe from
+## it is cut by FOG_AWE_CUT.
+const FOG_MOISTURE := 0.55
+const FOG_MAX_WIND := 3.5
+const FOG_CHECK_TIME := 90.0
+const FOG_CHANCE := 0.3
+const FOG_TIME := 150.0
+const FOG_ROLL_TIME := 12.0
+const FOG_CLEAR_WIND := 7.0
+const FOG_SIGHT := 9.0
+const FOG_AWE_CUT := 0.5
+## How much thicker the air looks in full fog than on a clear day.
+const FOG_DENSITY := 14.0
+## Cold snaps: COLD_TIME seconds of frost, taking COLD_SET_TIME to bite
+## and to thaw. While it bites (cold over COLD_BITES): rain falls as snow
+## and waters nothing, fields yield COLD_FIELD_YIELD, the sea's edge
+## freezes so fishers bring back nothing at full cold, fire spreads
+## COLD_FIRE_CUT less readily, everyone gets hungry COLD_HUNGER times as
+## fast, and the idle huddle by their doors. Elders and the homeless out
+## in it die of cold with a chance of COLD_DEATH_CHANCE a second at full
+## cold, unless something is burning within COLD_WARMTH_RADIUS of them.
+const COLD_TIME := 120.0
+const COLD_SET_TIME := 15.0
+const COLD_BITES := 0.5
+const COLD_FIELD_YIELD := 0.25
+const COLD_FIRE_CUT := 0.6
+const COLD_HUNGER := 1.5
+const COLD_DEATH_CHANCE := 0.0015
+const COLD_WARMTH_RADIUS := 10.0
 ## Below this moisture the island is in drought.
 const DROUGHT_BELOW := 0.3
 const CLOUDS_BASE := 3
@@ -234,6 +267,8 @@ const RAIN_COST := 15.0
 const STORM_COST := 40.0
 const WIND_COST := 10.0
 const HEATWAVE_COST := 30.0
+const FOG_COST := 15.0
+const COLD_SNAP_COST := 30.0
 const GUST_MIN := 8.0
 const GUST_MAX := 30.0
 const GUST_TIME := 45.0
@@ -460,6 +495,40 @@ const MISSIONARY_RADIUS := 12.0
 ## Despair a follower needs before they will listen to a missionary, and
 ## the chance per second, per unit of despair, that they defect.
 const DEFECT_DESPAIR := 0.45
+## Despair's consequences in the player's village.
+## Desertion: a follower with despair over DESERT_DESPAIR walks off to the
+## nearest good village of their own accord, with a chance per second of
+## up to DESERT_CHANCE (at full despair).
+const DESERT_DESPAIR := 0.7
+const DESERT_CHANCE := 0.004
+## Riots: when at least RIOT_MIN_CROWD followers, and RIOT_SHARE of the
+## adults, have despair over RIOT_DESPAIR (the broken excepted), they riot
+## at the god's temple (else an altar, else the store). Each blow
+## (every RIOT_BLOW_TIME seconds) does RIOT_BLOW_DAMAGE (less to tough
+## buildings, see TOUGHNESS), may set it alight
+## (RIOT_TORCH_CHANCE) and eases the rioter's despair by RIOT_RELIEF. A
+## rioter goes home once their despair is down to RIOT_CALM or their fear
+## is up to RIOT_SCATTER_FEAR. Riots are RIOT_COOLDOWN seconds apart. Blows
+## stop doing damage once the building is down to RIOT_FLOOR of its
+## integrity (a torch can still burn it).
+const RIOT_DESPAIR := 0.6
+const RIOT_MIN_CROWD := 4
+const RIOT_SHARE := 0.3
+const RIOT_BLOW_TIME := 1.5
+const RIOT_BLOW_DAMAGE := 0.01
+const RIOT_TORCH_CHANCE := 0.0015
+const RIOT_RELIEF := 0.012
+const RIOT_CALM := 0.35
+const RIOT_SCATTER_FEAR := 0.6
+const RIOT_COOLDOWN := 120.0
+const RIOT_FLOOR := 0.4
+## A wall loses a chip (a small hole) for every BATTER_CHIP of battering.
+const BATTER_CHIP := 0.04
+## The broken offer themselves: each idle broken follower within
+## VOLUNTEER_REACH metres of an altar walks to it and lies down on the slab,
+## with a chance per second of VOLUNTEER_CHANCE.
+const VOLUNTEER_CHANCE := 0.008
+const VOLUNTEER_REACH := 120.0
 const DEFECT_CHANCE := 0.15
 const MISSIONARY_MAX_CONVERTS := 2
 ## A missionary who hasn't got there and back in this long gives up.
@@ -499,6 +568,27 @@ const GOOD_ARMY_MAX := 8
 const GOOD_TRAIN_MIN_FOOD := 20
 ## How often the good god sends its village's idle adults to work.
 const GOOD_IDLE_INTERVAL := 15.0
+## The good village plans its own growth every GOOD_PLAN_INTERVAL seconds,
+## one building at a time: a field when its fields are fully worked and
+## the store holds less than GOOD_FOOD_PER_HEAD food a person (at most
+## GOOD_MAX_FIELDS fields), a house when fewer than GOOD_SPARE_BEDS beds
+## are free (at most GOOD_MAX_HOUSES houses), a well if it has none, and a
+## nursery once GOOD_NURSERY_CHILDREN children are about. While a building
+## waits for wood or stone, the idle cut or quarry it, GOOD_GATHERERS of
+## each at most. A woodcutter or quarrier whose store already holds
+## GOOD_STOCK_ENOUGH puts down their tools to be sent elsewhere. With
+## twice GOOD_FOOD_PER_HEAD food a person in store, spare hands go to pray
+## rather than fish, up to GOOD_WORSHIPPERS at the shrine. A good village
+## has no more children than it has beds and cots for.
+const GOOD_PLAN_INTERVAL := 20.0
+const GOOD_FOOD_PER_HEAD := 4
+const GOOD_MAX_FIELDS := 4
+const GOOD_SPARE_BEDS := 2
+const GOOD_MAX_HOUSES := 6
+const GOOD_NURSERY_CHILDREN := 4
+const GOOD_GATHERERS := 2
+const GOOD_STOCK_ENOUGH := 150
+const GOOD_WORSHIPPERS := 3
 ## Defenders stand guard on a ring this far from the village's store.
 const GOOD_GUARD_RADIUS := 14.0
 ## The good god's raiding parties: the first sets out this long into the
@@ -560,7 +650,7 @@ const LIGHTNING_STRUCTURE_DAMAGE := 0.15
 const MAX_DEBRIS := 220
 const DEBRIS_LIFETIME := 30.0
 ## Toughness of each building, relative to a house.
-const TOUGHNESS := {"house": 1.0, "nursery": 1.1, "pest_house": 0.8, "barracks": 1.6, "storehouse": 2.0, "altar": 3.0, "temple": 4.0, "well": 1.5}
+const TOUGHNESS := {"house": 1.0, "nursery": 1.1, "pest_house": 0.8, "barracks": 1.6, "storehouse": 2.0, "altar": 3.0, "temple": 4.0, "well": 1.5, "idol": 2.0}
 ## Mending: integrity restored per second of a builder's work, and the wood
 ## each tenth of a building's integrity costs.
 const REPAIR_RATE := 0.04
@@ -584,6 +674,10 @@ const BUCKET_THROW_TIME := 0.6
 const WELL_WOOD := 20
 const WELL_STONE := 30
 const WELL_BUILD_TIME := 15.0
+## An idol: cheap in wood, heavy in stone, quick to raise.
+const IDOL_WOOD := 10
+const IDOL_STONE := 30
+const IDOL_BUILD_TIME := 12.0
 
 ## --- Village life ---
 ## Paths: each footstep (one every PATH_STRIDE metres walked) treads the
@@ -618,3 +712,104 @@ const MOURN_TIME := 15.0
 const MOURN_DESPAIR := 0.08
 const GRAVE_VISIT_CHANCE := 0.004
 const GRAVE_VISIT_TIME := 10.0
+
+
+# Corruption (provisional; see Corruption)
+## Corruption is worked out every CORRUPT_TICK seconds. Each sacrifice
+## blots CORRUPT_PER_SACRIFICE within CORRUPT_ALTAR_RADIUS of its altar.
+## The temple seeps CORRUPT_SEEP a second into a cone CORRUPT_TEMPLE_RADIUS
+## wide, CORRUPT_RADIUS_PER_SOUL wider for every soul sacrificed, up to
+## CORRUPT_TEMPLE_MAX. Ground at least CORRUPT_SPREAD_MIN corrupted creeps
+## into its neighbours (CORRUPT_FALLOFF less each, CORRUPT_SPREAD_RATE of
+## the way a second), inside the god's influence only; outside it fades by
+## CORRUPT_FADE a second. Hellfire's craters and opened graves blot too.
+const CORRUPT_TICK := 2.0
+const CORRUPT_PER_SACRIFICE := 0.3
+const CORRUPT_ALTAR_RADIUS := 8.0
+const CORRUPT_SEEP := 0.01
+const CORRUPT_TEMPLE_RADIUS := 10.0
+const CORRUPT_RADIUS_PER_SOUL := 0.75
+const CORRUPT_TEMPLE_MAX := 40.0
+const CORRUPT_SPREAD_MIN := 0.5
+const CORRUPT_FALLOFF := 0.1
+const CORRUPT_SPREAD_RATE := 0.02
+const CORRUPT_FADE := 0.002
+const CORRUPT_HELLFIRE := 0.6
+const CORRUPT_HELLFIRE_RADIUS := 6.0
+const CORRUPT_GRAVE := 0.4
+const CORRUPT_GRAVE_RADIUS := 3.5
+## What it does: trees wither on ground at least CORRUPT_WITHER corrupted;
+## a field yields CORRUPT_FIELD_CUT less at full corruption; everyone on it
+## keeps fear of at least CORRUPT_UNEASE times the corruption and despairs
+## by CORRUPT_DESPAIR a second at full; the god's worshippers pray
+## CORRUPT_WORSHIP more (a good god's that much less); the undead fall
+## apart CORRUPT_UNDEAD_SLOWER slower; and a good village loses
+## CORRUPT_DEVOTION_DRAIN devotion a second times the corruption under its
+## buildings.
+const CORRUPT_WITHER := 0.6
+## No sapling comes up on ground at least this corrupted.
+const CORRUPT_SAPLING := 0.3
+## The feed remarks on it once this many patches of ground are corrupted.
+const CORRUPT_NOTICED := 40
+const CORRUPT_FIELD_CUT := 0.6
+const CORRUPT_UNEASE := 0.3
+const CORRUPT_DESPAIR := 0.0015
+const CORRUPT_WORSHIP := 0.5
+const CORRUPT_UNDEAD_SLOWER := 0.5
+const CORRUPT_DEVOTION_DRAIN := 0.002
+
+# --- Music ---------------------------------------------------------------
+## The music director looks at the island every MUSIC_CHECK seconds. War
+## or unease starts at once; the music only calms down once things have
+## stayed calmer for MUSIC_HOLD seconds. The village is uneasy when its
+## average fear or despair reaches MUSIC_FEAR or MUSIC_DESPAIR (or it
+## burns, sickens or riots). After the verdict's sting, MUSIC_STING_REST
+## seconds of silence.
+const MUSIC_CHECK := 1.0
+const MUSIC_HOLD := 20.0
+const MUSIC_FEAR := 0.35
+const MUSIC_DESPAIR := 0.35
+const MUSIC_STING_REST := 20.0
+
+# --- The land moving ----------------------------------------------------
+## A shaping of the land moves it every LAND_STEP seconds. Each time the
+## ground has twisted a building's footings by LAND_HEAVE_CHIP metres (the
+## difference between its corners' rise), its walls crack for
+## LAND_SHEAR_DAMAGE of its integrity per metre. A building whose ground
+## sinks LAND_DROWN_DEPTH below the sea goes under. Fields are laid over
+## moving ground every LAND_FIELD_RELAY seconds.
+const LAND_STEP := 0.1
+const LAND_HEAVE_CHIP := 0.15
+const LAND_SHEAR_DAMAGE := 0.8
+const LAND_DROWN_DEPTH := 0.5
+const LAND_FIELD_RELAY := 0.5
+## Hellfire's stones dent a crater LAND_CRATER_DEPTH deep and
+## LAND_CRATER_RADIUS across where they land, in LAND_CRATER_TIME seconds.
+const LAND_CRATER_DEPTH := 0.9
+const LAND_CRATER_RADIUS := 4.5
+const LAND_CRATER_TIME := 0.3
+
+# --- Idols ----------------------------------------------------------------
+## Each idol seeps IDOL_SEEP corruption a second into a cone IDOL_RADIUS
+## wide around it. Within IDOL_REACH of it, corruption creeps even outside
+## the god's influence, starts creeping from IDOL_SPREAD_MIN, loses only
+## IDOL_FALLOFF a step (so its halo runs further) and creeps
+## IDOL_SPREAD_RATE of the way a second (faster).
+const IDOL_SEEP := 0.015
+const IDOL_RADIUS := 9.0
+const IDOL_REACH := 30.0
+const IDOL_SPREAD_MIN := 0.35
+const IDOL_FALLOFF := 0.05
+const IDOL_SPREAD_RATE := 0.1
+
+
+# --- Day and night ----------------------------------------------------------
+## A whole day lasts DAY_LENGTH seconds; the sun is down for NIGHT_SHARE of
+## it. A new game starts at DAY_START_HOUR. Villagers go to bed (and get up)
+## up to SLEEP_STAGGER hours either side of nightfall (and daybreak). A
+## couple asleep at home make children NIGHT_BIRTHS times as often.
+const DAY_LENGTH := 720.0
+const NIGHT_SHARE := 0.25
+const DAY_START_HOUR := 8.0
+const SLEEP_STAGGER := 0.6
+const NIGHT_BIRTHS := 2.0

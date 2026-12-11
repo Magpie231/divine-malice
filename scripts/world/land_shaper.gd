@@ -1,0 +1,214 @@
+class_name LandShaper
+extends Node
+## Raises and lowers the land in real time, for the miracles that move the
+## earth (Hellfire's craters now; a volcano or a sinking later). Each
+## shaping is a smooth dome or bowl that grows over a few seconds, applied a
+## little at a time to the low-resolution heightmap (one height every two
+## metres). Everything on the land follows it: people, trees, graves and
+## corpses ride the ground; boulders and rubble wake and settle; buildings
+## rise or sink with it, crack where it heaves unevenly beneath them, and
+## go under if it drops into the sea; fields are laid over the new ground.
+
+static var current: LandShaper
+
+var terrain: Terrain
+## Shapings under way: each {center, radius, rise (still to come),
+## time (seconds left)}.
+var shapings: Array[Dictionary] = []
+var _timer := 0.0
+var _fields_to_lay := {}  # Field -> true
+var _lay_timer := 0.0
+
+
+func _enter_tree() -> void:
+	current = self
+
+
+func _exit_tree() -> void:
+	if current == self:
+		current = null
+
+
+## Raises the land within [param radius] of [param center] by [param rise]
+## metres at the centre (lowers it if negative), spread over
+## [param seconds] (at once if 0).
+func shape(center: Vector3, radius: float, rise: float, seconds := 0.0) -> void:
+	if seconds <= 0.0:
+		_apply(center, radius, rise)
+		_lay_fields()
+		return
+	shapings.append({"center": center, "radius": radius, "rise": rise, "time": seconds})
+
+
+func is_shaping() -> bool:
+	return not shapings.is_empty()
+
+
+func _physics_process(delta: float) -> void:
+	step(delta)
+
+
+func step(dt: float) -> void:
+	if not shapings.is_empty():
+		_timer -= dt
+		if _timer <= 0.0:
+			var span := Balance.LAND_STEP - _timer
+			_timer = Balance.LAND_STEP
+			for shaping: Dictionary in shapings.duplicate():
+				var part: float = minf(span / shaping.time, 1.0)
+				var rise: float = shaping.rise * part
+				shaping.rise -= rise
+				shaping.time -= span
+				_apply(shaping.center, shaping.radius, rise)
+				if shaping.time <= 0.0:
+					shapings.erase(shaping)
+	if not _fields_to_lay.is_empty():
+		_lay_timer -= dt
+		if _lay_timer <= 0.0 or shapings.is_empty():
+			_lay_timer = Balance.LAND_FIELD_RELAY
+			_lay_fields()
+
+
+## One step of a shaping: the ground moves, and everything on it with it.
+func _apply(center: Vector3, radius: float, rise: float) -> void:
+	if terrain == null or absf(rise) < 0.0001:
+		return
+	var reach := radius + 1.0
+	var area := Rect2(center.x - reach, center.z - reach, reach * 2.0, reach * 2.0)
+	# Where every building's corners stood before, to see how unevenly the
+	# ground moved under it.
+	var before := {}
+	for building in _buildings_in(area):
+		before[building] = _corners(building)
+	terrain.reshape(center, radius, rise)
+	for building: Node3D in before:
+		_move_building(building, before[building])
+	for group: StringName in [&"villagers", &"corpses"]:
+		for node in get_tree().get_nodes_in_group(group):
+			var v := node as Villager
+			if v and _inside(area, v.global_position) and v.state not in [Villager.State.HELD, Villager.State.AIRBORNE]:
+				v.global_position.y = terrain.height_at(v.global_position.x, v.global_position.z)
+	for group: StringName in [&"trees", &"graves"]:
+		for node in get_tree().get_nodes_in_group(group):
+			var thing := node as Node3D
+			if thing == null or not _inside(area, thing.global_position):
+				continue
+			var tree_prop := thing as TreeProp
+			if tree_prop and not tree_prop.rooted:
+				continue
+			thing.global_position.y = terrain.height_at(thing.global_position.x, thing.global_position.z)
+	for group: StringName in [&"boulders", &"debris"]:
+		for node in get_tree().get_nodes_in_group(group):
+			var body := node as RigidBody3D
+			if body == null or not _inside(area, body.global_position):
+				continue
+			body.sleeping = false
+			# Rising ground lifts what lies on it rather than swallowing it.
+			var ground := terrain.height_at(body.global_position.x, body.global_position.z)
+			var lift := 0.3
+			var boulder := body as Boulder
+			if boulder:
+				lift = boulder.current_radius() * 0.6
+			if body.global_position.y < ground + lift:
+				body.global_position.y = ground + lift
+
+
+func _move_building(building: Node3D, was: PackedFloat32Array) -> void:
+	if not is_instance_valid(building):
+		return
+	var now := _corners(building)
+	var low := INF
+	var high := -INF
+	var mean := 0.0
+	for k: int in now.size():
+		var moved := now[k] - was[k]
+		low = minf(low, moved)
+		high = maxf(high, moved)
+		mean += moved
+	mean /= now.size()
+	building.global_position.y += mean
+	var field := building as Field
+	if field:
+		_fields_to_lay[field] = true
+		return
+	var structure := Structure.of(building)
+	if structure == null:
+		return
+	var p := building.global_position
+	if terrain.height_at(p.x, p.z) < Terrain.SEA_LEVEL - Balance.LAND_DROWN_DEPTH:
+		structure.collapse()  # The sea has it.
+		return
+	# Slow heaving adds up: the walls crack each time it has twisted the
+	# footings by another LAND_HEAVE_CHIP metres.
+	var heaved: float = building.get_meta(&"heaved", 0.0) + high - low
+	if heaved >= Balance.LAND_HEAVE_CHIP:
+		structure.heave(heaved * Balance.LAND_SHEAR_DAMAGE)
+		heaved = 0.0
+	building.set_meta(&"heaved", heaved)
+
+
+## The ground height under each corner of [param building] and its centre.
+func _corners(building: Node3D) -> PackedFloat32Array:
+	var half := _half_size(building)
+	var out := PackedFloat32Array()
+	for offset: Vector2 in [Vector2.ZERO, Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+		var p := building.global_transform * Vector3(offset.x * half.x, 0.0, offset.y * half.y)
+		out.append(terrain.height_at(p.x, p.z))
+	return out
+
+
+func _half_size(building: Node3D) -> Vector2:
+	var field := building as Field
+	if field:
+		return field.size * 0.5
+	var structure := Structure.of(building)
+	if structure:
+		var r := structure.reach()
+		return Vector2(r, r) * 0.8
+	return Vector2(2.0, 2.0)
+
+
+func _buildings_in(area: Rect2) -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	for node in get_tree().get_nodes_in_group("settlements"):
+		var village := node as Settlement
+		if village == null:
+			continue
+		for building in village.buildings:
+			if is_instance_valid(building) and not building.is_queued_for_deletion() and _touches(area, building):
+				out.append(building)
+		for site in village.sites:
+			if is_instance_valid(site) and not site.is_queued_for_deletion() and _touches(area, site):
+				out.append(site)
+	return out
+
+
+func _touches(area: Rect2, building: Node3D) -> bool:
+	var half := _half_size(building)
+	var r := maxf(half.x, half.y) * 1.5
+	return area.grow(r).has_point(Vector2(building.global_position.x, building.global_position.z))
+
+
+func _inside(area: Rect2, p: Vector3) -> bool:
+	return area.has_point(Vector2(p.x, p.z))
+
+
+func _lay_fields() -> void:
+	for field: Field in _fields_to_lay:
+		if is_instance_valid(field) and not field.is_queued_for_deletion():
+			field.redrape()
+	_fields_to_lay.clear()
+
+
+func capture() -> Array:
+	var out := []
+	for shaping in shapings:
+		var c: Vector3 = shaping.center
+		out.append([c.x, c.y, c.z, shaping.radius, shaping.rise, shaping.time])
+	return out
+
+
+func restore(data: Array) -> void:
+	shapings.clear()
+	for s: Array in data:
+		shapings.append({"center": Vector3(s[0], s[1], s[2]), "radius": float(s[3]), "rise": float(s[4]), "time": float(s[5])})

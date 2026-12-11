@@ -130,6 +130,8 @@ static func open_graves(parent: Node, point: Vector3) -> int:
 		if g.rise_for(Settlement.player, true):
 			Effects.raise(parent, at)
 			Effects.dust(parent, at, 1.2)
+			if Corruption.current:
+				Corruption.current.blot(at, Balance.CORRUPT_GRAVE_RADIUS, Balance.CORRUPT_GRAVE)
 			raised += 1
 	if raised > 0:
 		Events.terrify(point, Balance.FEAR_OF_MIRACLE * 1.5, Balance.MIRACLE_FEAR_RADIUS * 1.5)

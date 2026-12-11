@@ -24,6 +24,7 @@ const PEST_HOUSE := "res://assets/models/buildings/pest_house.glb"
 const FIREBALL := "res://assets/models/miracles/fireball.glb"
 const GRAVE := "res://assets/models/props/grave.glb"
 const WELL := "res://assets/models/buildings/well.glb"
+const IDOL := "res://assets/models/buildings/idol.glb"
 const BUCKET := "res://assets/models/props/bucket.glb"
 ## Effect scenes (.tscn): see AGENTS.md for how each is scaled.
 const FX_FIRE := "res://assets/effects/fire.tscn"
@@ -35,11 +36,15 @@ const FX_MIASMA := "res://assets/effects/miasma.tscn"
 const FX_RAISE := "res://assets/effects/raise.tscn"
 const FX_BLESSING := "res://assets/effects/blessing.tscn"
 const FX_SPLASH := "res://assets/effects/splash.tscn"
+const FX_SNOW := "res://assets/effects/snow.tscn"
+const FX_CHIMNEY_SMOKE := "res://assets/effects/chimney_smoke.tscn"
 const CLOUD := "res://assets/models/weather/cloud.glb"
 ## Ground texture sets (WI-04): "%s_%s.png" % [layer, map], where map is
 ## albedo, normal or roughness. Used together, or not at all.
 const TERRAIN_TEXTURE := "res://assets/textures/terrain/%s_%s.png"
 const TERRAIN_LAYERS: Array[String] = ["sea_bed", "sand", "soil", "grass", "lush_grass", "rock"]
+## The moon's face (WI-34), drawn by the sky shader.
+const MOON_TEXTURE := "res://assets/textures/sky/moon.png"
 
 var _cache := {}
 
@@ -53,3 +58,10 @@ func instance_or_null(path: String) -> Node3D:
 	if scene == null:
 		return null
 	return scene.instantiate() as Node3D
+
+
+## The texture at [param path], or null if the slot is still empty.
+func texture_or_null(path: String) -> Texture2D:
+	if not _cache.has(path):
+		_cache[path] = load(path) if ResourceLoader.exists(path) else null
+	return _cache[path] as Texture2D

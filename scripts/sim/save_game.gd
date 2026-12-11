@@ -116,7 +116,7 @@ static func capture(main: Node) -> Dictionary:
 	var data := {
 		"version": VERSION,
 		"meta": {},
-		"terrain": {"seed": terrain.map_seed, "heights": terrain.heights, "wear": terrain.wear, "paths": terrain.paths},
+		"terrain": {"seed": terrain.map_seed, "heights": terrain.heights, "wear": terrain.wear, "paths": terrain.paths, "corruption": terrain.corruption},
 		"trees": [],
 		"boulders": [],
 		"villages": [],
@@ -127,7 +127,7 @@ static func capture(main: Node) -> Dictionary:
 		if tree.is_queued_for_deletion():
 			continue
 		data.trees.append({"id": id.call(tree), "kind": tree.kind, "size": tree.size, "at": tree.global_transform,
-			"rooted": tree.rooted, "wood": tree.wood, "charred": tree.charred, "growth": tree.growth, "snag_age": tree.snag_age})
+			"rooted": tree.rooted, "wood": tree.wood, "charred": tree.charred, "withered": tree.withered, "growth": tree.growth, "snag_age": tree.snag_age})
 	for node in main.get_tree().get_nodes_in_group("boulders"):
 		var boulder := node as Boulder
 		if boulder.is_queued_for_deletion():
@@ -154,6 +154,12 @@ static func capture(main: Node) -> Dictionary:
 	if game:
 		data["game"] = {"outcome": game.outcome, "elapsed": game.elapsed, "deaths": game.deaths.duplicate(),
 			"slain": game.enemies_slain, "speed": game.speed_index}
+	if Corruption.current:
+		data["corruption"] = {"souls": Corruption.current.souls, "timer": Corruption.current._timer}
+	if LandShaper.current:
+		data["land_shapings"] = LandShaper.current.capture()
+	if DayNight.current:
+		data["day_night"] = DayNight.current.capture()
 	var woodland := Woodland.current
 	if woodland:
 		data["woodland"] = {"max": woodland.max_trees, "seed": woodland._seed_timer, "grow": woodland._grow_timer}
@@ -220,6 +226,7 @@ static func _type_of(building: Node3D) -> String:
 	if building is Temple: return "temple"
 	if building is Barracks: return "barracks"
 	if building is Well: return "well"
+	if building is Idol: return "idol"
 	return ""
 
 
@@ -292,6 +299,8 @@ static func _capture_weather() -> Dictionary:
 		"base_wind": w._base_wind, "wind_target": w._wind_target, "wind_timer": w._wind_timer,
 		"gust": w._gust, "gust_time": w._gust_time, "heat_time": w._heat_time, "spawn_timer": w._spawn_timer,
 		"climate": w._climate, "climate_timer": w._climate_timer, "drought_announced": w._drought_announced,
+		"fog": w.fog, "fog_time": w._fog_time, "fog_natural": w._fog_natural, "fog_check": w._fog_check,
+		"fog_announced": w._fog_announced, "cold": w.cold, "cold_time": w._cold_time,
 		"clouds": clouds,
 	}
 
@@ -299,7 +308,7 @@ static func _capture_weather() -> Dictionary:
 static func _capture_good_god(god: GoodGod, _id: Callable) -> Dictionary:
 	return {
 		"heal": god._heal_timer, "rain": god._rain_timer, "mission": god._mission_timer, "train": god._train_timer,
-		"raid": god._raid_timer, "raids_sent": god.raids_sent, "threat": god._announced_threat,
+		"raid": god._raid_timer, "raids_sent": god.raids_sent, "threat": god._announced_threat, "plan": god._plan_timer,
 	}
 
 
@@ -324,7 +333,10 @@ static func restore(main: Node, data: Dictionary) -> void:
 			tree.rooted = false
 			tree.freeze = false
 		if t.charred:
-			tree.burn_out()
+			if t.get("withered", false):
+				tree.wither()
+			else:
+				tree.burn_out()
 			tree.wood = t.wood
 		nodes[int(t.id)] = tree
 	for b: Dictionary in data.boulders:
@@ -401,6 +413,7 @@ static func restore(main: Node, data: Dictionary) -> void:
 		god._raid_timer = g.raid
 		god.raids_sent = g.raids_sent
 		god._announced_threat = g.threat
+		god._plan_timer = g.get("plan", Balance.GOOD_PLAN_INTERVAL)
 	_restore_fire(data.get("fire", []), nodes)
 	_restore_plague(data.get("plague", {}), nodes)
 	_restore_weather.call_deferred(data.get("weather", {}))
@@ -421,6 +434,13 @@ static func restore_late(data: Dictionary) -> void:
 		game.deaths = g.deaths
 		game.enemies_slain = g.slain
 		game.set_speed(g.speed)
+	if Corruption.current and data.has("corruption"):
+		Corruption.current.souls = data.corruption.souls
+		Corruption.current._timer = data.corruption.timer
+	if LandShaper.current and data.has("land_shapings"):
+		LandShaper.current.restore(data.land_shapings)
+	if DayNight.current and data.has("day_night"):
+		DayNight.current.restore(data.day_night)
 	var woodland := Woodland.current
 	if woodland and data.has("woodland"):
 		woodland.max_trees = data.woodland.max
@@ -486,6 +506,8 @@ static func _make_building(village: Settlement, b: Dictionary) -> Node3D:
 			building = Barracks.new()
 		"well":
 			building = Well.new()
+		"idol":
+			building = Idol.new()
 		_:
 			return null
 	building.transform = village.global_transform.affine_inverse() * (b.at as Transform3D)
@@ -626,6 +648,13 @@ static func _restore_weather(w: Dictionary) -> void:
 	weather._climate = w.climate
 	weather._climate_timer = w.climate_timer
 	weather._drought_announced = w.drought_announced
+	weather.fog = w.get("fog", 0.0)
+	weather._fog_time = w.get("fog_time", 0.0)
+	weather._fog_natural = w.get("fog_natural", true)
+	weather._fog_check = w.get("fog_check", Balance.FOG_CHECK_TIME)
+	weather._fog_announced = w.get("fog_announced", false)
+	weather.cold = w.get("cold", 0.0)
+	weather._cold_time = w.get("cold_time", 0.0)
 	for c: Dictionary in w.clouds:
 		var cloud := weather.spawn_cloud(c.kind, c.at, c.radius)
 		cloud.water = c.water

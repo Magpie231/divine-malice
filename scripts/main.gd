@@ -69,10 +69,26 @@ func _start_systems(home: Vector3) -> void:
 	woodland.terrain = terrain
 	woodland.props = props
 	add_child(woodland)
+	var corruption := Corruption.new()
+	corruption.name = "Corruption"
+	corruption.terrain = terrain
+	add_child(corruption)
+	var sky := DayNight.new()
+	sky.name = "DayNight"
+	sky.sun = sun
+	sky.world_environment = $WorldEnvironment
+	add_child(sky)
+	var shaper := LandShaper.new()
+	shaper.name = "LandShaper"
+	shaper.terrain = terrain
+	add_child(shaper)
 	var game := GameState.new()
 	game.name = "GameState"
 	game.settlement = settlement
 	add_child(game)
+	var director := MusicDirector.new()
+	director.name = "MusicDirector"
+	add_child(director)
 	var menu := GameMenu.new()
 	menu.name = "GameMenu"
 	add_child(menu)

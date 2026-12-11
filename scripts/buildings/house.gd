@@ -1,7 +1,9 @@
 class_name House
 extends StaticBody3D
 ## A family home for a few villagers. A house with a couple in it and a
-## free bed produces children (the settlement runs the timing).
+## free bed produces children (the settlement runs the timing). After dark,
+## with someone asleep inside, its lamp is lit: light through its windows
+## and doorway, and smoke from its smoke hole (see DayNight.light_lamps).
 
 const COLLISION_LAYER := 8
 const SIZE := Vector3(6.0, 3.0, 5.0)
@@ -18,6 +20,20 @@ var _visual_rest := Transform3D.IDENTITY
 var _rocking := false
 var _creak: AudioStreamPlayer3D
 var _rock_time := 0.0
+## The night lamp, 0 (out) to 1, and what shows it.
+var lamp := 0.0
+var _lamp_light: OmniLight3D
+var _glows: Array[MeshInstance3D] = []
+var _glow_materials: Array[BaseMaterial3D] = []
+var _smoke: Array[Node3D] = []
+var _lamp_ready := false
+
+## Lamplight: a warm, low hearth glow. Bible: "Day and night".
+const LAMP_COLOR := Color(1.0, 0.62, 0.3)
+const LAMP_ENERGY := 1.6
+const LAMP_RANGE := 7.5
+## How brightly the windows glow at full lamp.
+const WINDOW_GLOW := 1.1
 
 
 func _ready() -> void:
@@ -34,6 +50,7 @@ func _ready() -> void:
 	_visual = make_visual()
 	_visual_rest = _visual.transform
 	add_child(_visual)
+	(func() -> void: pick_variant(_visual, global_position)).call_deferred()
 	Structure.attach(self, Balance.TOUGHNESS.house)
 
 
@@ -139,6 +156,159 @@ func knock_down() -> void:
 			villager.home = null
 	residents.clear()
 	queue_free()
+
+
+# --- The night lamp --------------------------------------------------------
+
+## Whether anyone is inside (asleep, or busy making a child).
+func occupied() -> bool:
+	for v in residents:
+		if is_instance_valid(v) and v.indoors and v.home == self:
+			return true
+	return false
+
+
+## Lights the lamp to [param level] (0 puts it out): light from inside,
+## glowing windows and smoke from the smoke hole.
+func set_lamp(level: float) -> void:
+	if is_equal_approx(level, lamp):
+		return
+	lamp = level
+	if level > 0.0 and not _lamp_ready:
+		_make_lamp()
+	if not _lamp_ready:
+		return
+	var on := level > 0.01
+	_lamp_light.visible = on
+	_lamp_light.light_energy = LAMP_ENERGY * level
+	for m in _glow_materials:
+		m.emission_energy_multiplier = WINDOW_GLOW * level
+	for g in _glows:
+		g.visible = on or not g.has_meta(&"placeholder")
+	for s in _smoke:
+		_set_smoking(s, on)
+
+
+## Finds the model's lamp, window and smoke-hole markers (AGENTS.md, house
+## work item) or makes placeholders where they would be.
+func _make_lamp() -> void:
+	_lamp_ready = true
+	var box := _visual_box()
+	var lamp_at := Vector3(0.0, minf(1.2, box.size.y * 0.4), 0.0)
+	var marker := _visual.find_child("Lamp", true, false) as Node3D if _visual else null
+	if marker:
+		lamp_at = to_local(marker.global_position)
+	_lamp_light = OmniLight3D.new()
+	_lamp_light.set_meta(&"fx", true)
+	_lamp_light.light_color = LAMP_COLOR
+	_lamp_light.omni_range = LAMP_RANGE
+	_lamp_light.omni_attenuation = 1.4
+	_lamp_light.shadow_enabled = false
+	_lamp_light.position = lamp_at
+	add_child(_lamp_light)
+	# Windows: the model's own window_glow meshes, else a glowing doorway.
+	if _visual:
+		for node in _visual.find_children("window_glow*", "MeshInstance3D", true, false):
+			var mi := node as MeshInstance3D
+			mi.set_meta(&"fx", true)  # Damage leaves the glass alone.
+			var source := mi.get_active_material(0) as BaseMaterial3D
+			var mat: BaseMaterial3D = source.duplicate() if source else StandardMaterial3D.new()
+			mat.emission_enabled = true
+			if not source or source.emission == Color.BLACK:
+				mat.emission = LAMP_COLOR
+			mi.material_override = mat
+			_glows.append(mi)
+			_glow_materials.append(mat)
+	if _glows.is_empty():
+		_placeholder_glow(box)
+	# Smoke: from each "Smoke" marker, else the top of the roof.
+	var vents: Array[Vector3] = []
+	if _visual:
+		for node in _visual.find_children("Smoke*", "Node3D", true, false):
+			vents.append(to_local((node as Node3D).global_position))
+	if vents.is_empty():
+		vents.append(Vector3(0.0, box.end.y - 0.3, 0.0))
+	for at in vents:
+		var smoke := _make_smoke()
+		smoke.position = at
+		add_child(smoke)
+		_smoke.append(smoke)
+
+
+## A warm glow in the doorway, for a model with no window_glow meshes.
+func _placeholder_glow(box: AABB) -> void:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.05, 0.03, 0.02)
+	mat.emission_enabled = true
+	mat.emission = Color(0.95, 0.42, 0.14)  # Firelight through a doorway: deep, not white.
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.9, 1.5)
+	var mi := MeshInstance3D.new()
+	mi.name = "window_glow_door"
+	mi.mesh = quad
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.position = Vector3(0.0, 0.8, minf(box.end.z, SIZE.z * 0.5) + 0.03)
+	mi.set_meta(&"fx", true)
+	mi.set_meta(&"placeholder", true)
+	add_child(mi)
+	_glows.append(mi)
+	_glow_materials.append(mat)
+
+
+func _make_smoke() -> Node3D:
+	var custom := Assets.instance_or_null(Assets.FX_CHIMNEY_SMOKE)
+	if custom:
+		custom.set_meta(&"fx", true)
+		return custom
+	return Effects.chimney_smoke()
+
+
+## Bends the smoke with [param wind] (metres a second, x and z).
+func drift_smoke(wind: Vector2) -> void:
+	for s in _smoke:
+		for node in [s] + s.find_children("*", "", true, false):
+			if node is CPUParticles3D:
+				(node as CPUParticles3D).gravity = Vector3(wind.x * 0.12, 0.25, wind.y * 0.12)
+
+
+static func _set_smoking(smoke: Node3D, on: bool) -> void:
+	for node in [smoke] + smoke.find_children("*", "", true, false):
+		if node is GPUParticles3D:
+			(node as GPUParticles3D).emitting = on
+		elif node is CPUParticles3D:
+			(node as CPUParticles3D).emitting = on
+	smoke.set_meta(&"smoking", on)
+
+
+## The bounds of the house's look, in the house's own space.
+func _visual_box() -> AABB:
+	var box := AABB(Vector3(-SIZE.x * 0.5, 0.0, -SIZE.z * 0.5), SIZE + Vector3(0.0, 2.0, 0.0))
+	if _visual == null:
+		return box
+	var first := true
+	for node in _visual.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		var aabb: AABB = (global_transform.affine_inverse() * mi.global_transform) * mi.get_aabb()
+		box = aabb if first else box.merge(aabb)
+		first = false
+	return box
+
+
+## Shows one of the model's looks (children named variant_0, variant_1 …,
+## AGENTS.md WI-33), chosen by where the house stands, so a building site
+## and the house it becomes look the same.
+static func pick_variant(visual: Node3D, at: Vector3) -> void:
+	if visual == null:
+		return
+	var variants := visual.find_children("variant_*", "Node3D", true, false)
+	if variants.size() < 2:
+		return
+	var pick := absi((roundi(at.x) * 73856093) ^ (roundi(at.z) * 19349663)) % variants.size()
+	for k: int in variants.size():
+		(variants[k] as Node3D).visible = k == pick
 
 
 ## Just outside the front door.

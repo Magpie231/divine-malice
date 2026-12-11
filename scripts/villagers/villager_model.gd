@@ -35,6 +35,8 @@ var pose := Pose.NORMAL
 var fear := 0.0
 var despair := 0.0
 var broken := false
+## Asleep on the ground.
+var sleeping := false
 
 var _rig: Node3D
 ## The job-coloured wrap and headband.
@@ -150,6 +152,11 @@ func set_mood(new_fear: float, new_despair: float, is_broken: bool) -> void:
 
 
 ## A start of fright: a quick duck.
+## Curled up asleep on the ground (sleeping rough by the store).
+func set_sleeping(on: bool) -> void:
+	sleeping = on
+
+
 func flinch() -> void:
 	_flinch = 0.5
 
@@ -407,7 +414,10 @@ func _process(delta: float) -> void:
 			if _flinch > 0.0:
 				_rig.position.y = -sin(_flinch / 0.5 * PI) * 0.35
 			_rig.position.x = tremble
-			if broken and not walking:
+			if sleeping and not walking:
+				_rig.rotation.x = -1.25  # Curled up on the ground.
+				_rig.position.y = -0.55
+			elif broken and not walking:
 				_rig.rotation.x = -0.45  # Head hung.
 			elif working:
 				# A rhythmic bow: chopping, digging, hauling in a line.
@@ -439,7 +449,9 @@ func _play_custom() -> void:
 		Pose.DEAD:
 			anim_name = "dead"
 		_:
-			if _striking > 0.0:
+			if sleeping and not walking:
+				anim_name = "cower" if _anim.has_animation("cower") else "mope"
+			elif _striking > 0.0:
 				anim_name = "strike"
 			elif _flinch > 0.0 and _anim.has_animation("cower"):
 				anim_name = "cower"

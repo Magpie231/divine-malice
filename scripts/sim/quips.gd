@@ -49,6 +49,10 @@ const DEATHS := {
 	"sacrificed": [
 		"%s has been sacrificed.",
 	],
+	"cold": [
+		"%s has died of cold. They were found sitting very still, looking surprised.",
+		"%s froze to death. It was a hard frost, and a long life.",
+	],
 	"starved": [
 		"%s has starved. The store was empty and so, now, is %s's bed.",
 		"%s starved to death. Food would have helped.",
@@ -208,6 +212,25 @@ static func grown_old(villager_name: String) -> String:
 	return "%s has grown old. Nobody has offered them a chair." % villager_name
 
 
+## A riot breaks out at one of the god's buildings.
+static func riot(count: int, building_word: String) -> String:
+	return "%d of your followers are rioting at the %s. They have brought sticks, and grievances." % [count, building_word]
+
+
+static func riot_over() -> String:
+	return "The riot is over. Everyone has gone back to work feeling slightly better, and slightly worse."
+
+
+## A despairing follower walks off to a good village.
+static func deserted(villager_name: String, village: String) -> String:
+	return "%s has packed a small bundle and set off for %s. Nobody tried to stop them." % [villager_name, village]
+
+
+## A broken follower lies down on the altar of their own accord.
+static func volunteered(villager_name: String) -> String:
+	return "%s has lain down on the altar of their own accord. They would like it to be over." % villager_name
+
+
 ## Someone takes up a dead worker's trade.
 static func takes_up(heir: String, dead: String, job: Jobs.Job) -> String:
 	match job:
@@ -242,6 +265,8 @@ static func knocked_down(building_word: String) -> String:
 			return "The barracks has been knocked flat. The soldiers stood well back, bravely."
 		"pest house":
 			return "The pest house has come down on the sick. It has saved them a lot of waiting."
+		"idol":
+			return "An idol of you has been knocked over. It landed face down, which is how it would have wanted it."
 	return "The %s has been knocked flat." % building_word
 
 
@@ -353,6 +378,8 @@ static func built(building_name: String) -> String:
 			return "A new field is ready. The soil has no idea what's coming."
 		"Nursery":
 			return "The nursery is finished. The families have been told to get on with it."
+		"Idol":
+			return "An idol of you is finished. The likeness is unflattering, which is to say accurate. The grass around it has started to worry."
 	return "%s finished." % building_name
 
 
@@ -454,6 +481,68 @@ static func good_pest_house() -> String:
 
 static func good_pest_house_built() -> String:
 	return "The pest house is finished, freshly whitewashed, with flowers on the gate. The sick will be made very comfortable, over there."
+
+
+static func corruption_spreads() -> String:
+	return "The ground around your temple has gone the colour of a bruise. Nothing grows on it, and everyone prays a little harder there."
+
+
+static func corruption_reaches() -> String:
+	return "The ground under their houses has gone the colour of a bruise. They are praying about it, less well than before."
+
+
+static func fog_rolls_in() -> String:
+	return "A fog has come in off the sea. Nobody can see what anyone is doing, which suits some of us."
+
+
+static func fog_lifts() -> String:
+	return "The fog has lifted. Everything is where it was left, more or less."
+
+
+const NIGHTFALLS := [
+	"Night falls. Your people go to bed, except the dead, who have nowhere to be.",
+	"Night. The lamps are lit, and the soldiers stand watch over nothing much.",
+	"It's dark. Somewhere a house has started creaking, and everyone is pretending not to hear.",
+	"Night falls on the island. The good god's people say a prayer for everyone. Yours say nothing.",
+]
+
+const DAYBREAKS := [
+	"Morning. They get up, as if nothing happened.",
+	"The sun is up. So, reluctantly, is everyone else.",
+	"Dawn. The village yawns and goes back to work for you.",
+]
+
+
+## Night falling, for the [param count]th time.
+static func nightfall(count: int) -> String:
+	if count <= 1:
+		return NIGHTFALLS[0]
+	return NIGHTFALLS[randi() % NIGHTFALLS.size()]
+
+
+static func daybreak() -> String:
+	return DAYBREAKS[randi() % DAYBREAKS.size()]
+
+
+## The god dragged the sky [param hours] hours (negative: backwards).
+static func sky_moved(hours: float) -> String:
+	if hours < 0.0:
+		return "The sun went back the way it came. Nobody is mentioning it."
+	if hours >= 6.0:
+		return "The day is over early. Nobody had finished anything."
+	return "The sun has jumped ahead. Everyone checks the shadows, then gets on with it."
+
+
+static func cold_snap() -> String:
+	return "A hard frost has come down on the island. The shallows are freezing, the crops are blackening and the old are feeling it."
+
+
+static func thaw() -> String:
+	return "The frost is lifting. Everyone who is left can feel their fingers again."
+
+
+static func good_builds(building: String) -> String:
+	return "The faithful have started a new %s. They are building it together, singing, which slows them down." % building
 
 
 static func good_volunteers(count: int) -> String:
