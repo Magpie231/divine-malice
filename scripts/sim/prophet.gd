@@ -115,6 +115,7 @@ func _ready() -> void:
 	var model := villager.model()
 	if model:
 		model.add_child(_regalia)
+		model.set_hand_taken(true)
 	else:
 		add_child(_regalia)
 	_aura = Effects.preach_aura(good)
@@ -331,6 +332,8 @@ func end() -> void:
 	_set_aura(false)
 	if is_instance_valid(villager):
 		villager.prophet = false
+		if villager.model():
+			villager.model().set_hand_taken(false)
 	if _regalia and is_instance_valid(_regalia):
 		_regalia.queue_free()
 	queue_free()

@@ -170,13 +170,17 @@ static func rain(radius: float, heavy: bool) -> Node3D:
 ## Snow falling from a cloud of [param radius] metres in a cold snap, in
 ## place of its rain: slow, drifting flakes. Heavier from storm clouds.
 static func snow(radius: float, heavy: bool) -> Node3D:
+	var amount := clampi(roundi(radius * radius * (0.9 if heavy else 0.5)), 40, 280)
 	var custom := Assets.instance_or_null(Assets.FX_SNOW)
 	if custom:
 		custom.scale = Vector3(radius, 1.0, radius)
+		var emitter := custom.get_node_or_null("Flakes") as CPUParticles3D
+		if emitter:
+			emitter.amount = amount
 		return custom
 	var flakes := CPUParticles3D.new()
 	flakes.name = "Snow"
-	flakes.amount = clampi(roundi(radius * radius * (0.9 if heavy else 0.5)), 40, 360)
+	flakes.amount = amount
 	flakes.lifetime = 9.0
 	flakes.preprocess = 9.0
 	flakes.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
@@ -1488,7 +1492,7 @@ static func avatar_body() -> Dictionary:
 		if body:
 			body.scale = Vector3.ONE * Balance.AVATAR_SCALE
 			# A mortal's tools and wrap don't belong on a god.
-			for hide in ["spear", "head_wrap", "FireSack", "GraveSpade"]:
+			for hide in ["spear", "head_wrap", "staff", "FireSack", "GraveSpade"]:
 				var part := body.find_child(hide, true, false) as Node3D
 				if part:
 					part.visible = false

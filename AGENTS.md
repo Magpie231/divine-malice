@@ -141,7 +141,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (field row).
 
 ### WI-09 · House
-- **Status:** done (red-earth family home with curved woven roof); to be replaced by the redesign in WI-33
+- **Status:** done (original red-earth family home, superseded by the approved WI-33 redesign)
 - **Slot:** `assets/models/buildings/house.glb`
 - **What:** a family cottage for up to four villagers. Footprint 6 × 5 m (long side along X), about 5 m to the ridge, door on the +Z side. Origin at ground level in the centre. Hundreds may exist, so it should be cheap, and a couple of material or roof variations would help later.
 - **Construction:** while a house is being built, the game shows this same model squashed vertically from 0 to full height. If that looks bad with the real model, say so; a separate build-stage model or a `build` animation (0 s bare foundation to 1 s finished) can be added.
@@ -256,7 +256,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-26 · Sound effects
-- **Status:** done (41 mastered Ogg Vorbis cues, including five seamless loops); twenty-nine new rows open (`crumble`, `splash`, `wail`, `freeze`, `night_loop`, `sky_loop`, `soul`, `summon`, `banish`, `quake`, `fissure`, `eruption`, `bomb`, `steam`, `ritual_flare`, `blood_moon`, `hope_breaks`, `curse_barren`, `curse_ill_luck`, `curse_madness`, `anoint`, `avatar_rise`, `avatar_stomp`, `avatar_roar`, `avatar_dissolve`, `chant_loop`, `drum_loop`, `sermon_loop`, `homily_loop`, still synthesised placeholders)
+- **Status:** done (47 mastered Ogg Vorbis cues, including seven seamless loops); twenty-three new rows open (`soul`, `summon`, `banish`, `quake`, `fissure`, `eruption`, `bomb`, `steam`, `ritual_flare`, `blood_moon`, `hope_breaks`, `curse_barren`, `curse_ill_luck`, `curse_madness`, `anoint`, `avatar_rise`, `avatar_stomp`, `avatar_roar`, `avatar_dissolve`, `chant_loop`, `drum_loop`, `sermon_loop`, `homily_loop`, still synthesised placeholders)
 - **Slots:** `assets/audio/sfx/<name>.ogg` (or `.wav`), one file per name below. Every slot already has a synthesised placeholder, so they can be replaced one at a time, in any order.
 - **Direction:** follow the bible's "Sound" section: small, dry, handmade sounds for the mortals; enormous and slightly ridiculous for the god; real screams when villagers burn or fall; saccharine for the good god; wooden tines for the interface.
 - **Format:** Ogg Vorbis (quality 5 or better) or 16-bit WAV, mono, 44.1 or 48 kHz. Peaks at −1 dBFS at most. Trim silence at the start so sounds land on cue. Loops (`_loop`) must loop seamlessly with no click at the seam. One-shots don't loop.
@@ -287,10 +287,10 @@ Each item below has a slot path: when the file appears at that path, the game us
 | `place` | 0.2 s | A building planned: a wooden tick and a stake knocked in. |
 | `built` | 0.9 s | A building finished: two wooden tine notes, delivered without enthusiasm. |
 | `collapse` | 1.6 s | A clay building burning down and falling in. Also plays when one is knocked flat. |
-| `crumble` | about 0.7 s | Something thrown smashing through a clay wall: a dull crack and a patter of falling pieces. **Open.** |
-| `splash` | about 0.8 s | A bucket of water thrown on a fire: a slap of water and a hiss of steam. **Open.** |
-| `wail` | about 1.5 s | A villager mourning a dead housemate: a low, keening cry that rises and falls. Sad rather than comic; the joke is elsewhere. Same voice and pitch rule as `scream`. **Open.** |
-| `freeze` | about 1.8 s | A cold snap arriving: a glassy, falling whine over ice cracking outwards across water. Cold and still rather than violent. **Open.** |
+| `crumble` | about 0.7 s | Something thrown smashing through a clay wall: a dull crack and a patter of falling pieces. |
+| `splash` | about 0.8 s | A bucket of water thrown on a fire: a slap of water and a hiss of steam. |
+| `wail` | about 1.5 s | A villager mourning a dead housemate: a low, keening cry that rises and falls. Sad rather than comic; the joke is elsewhere. Same voice and pitch rule as `scream`. |
+| `freeze` | about 1.8 s | A cold snap arriving: a glassy, falling whine over ice cracking outwards across water. Cold and still rather than violent. |
 | `soul` | about 0.9 s | A harvested soul swallowed by the temple, an altar or an idol: a breathy, whispering rush that ends in a soft, hollow gulp. Uncanny and a little greedy. Played every time a soul arrives, so it must not tire. **Open.** |
 | `summon` | about 2.4 s | The Soul Host called up: a deep thud, then hollow voices moaning upward out of the ground, swelling and ending in a thin shriek. The village's dead, back and unhappy about it. **Open.** |
 | `banish` | about 1.1 s | A shade coming apart: a long, cold sigh blown away into nothing. **Open.** |
@@ -330,18 +330,18 @@ Each item below has a slot path: when the file appears at that path, the game us
 | `wind_loop` | 4 s, seamless loop | The island's wind bed: low, breathy; the game raises its volume with wind speed. |
 | `sea_loop` | 6 s, seamless loop | Surf on the island's shores, slow swells. |
 | `creak_loop` | about 1.5 s, seamless loop | A house rocking on its posts: a wooden creak, a pause, a creak. Two creaks per loop. |
-| `night_loop` | about 4 s, seamless loop | The island after dark: insects trilling (two or three kinds, at their own rates), a low frog now and then, over a soft hush. Warm and a little eerie; the game fades it in as night falls. **Open.** |
+| `night_loop` | about 4 s, seamless loop | The island after dark: insects trilling (two or three kinds, at their own rates), a low frog now and then, over a soft hush. Warm and a little eerie; the game fades it in as night falls. |
 | `chant_loop` | about 4 s, seamless loop | A ring of celebrants chanting round an altar: low voices droning on a note and its neighbour, no words (or invented ones), with breath in it. The game raises its volume as the ring's power builds. **Open.** |
 | `drum_loop` | about 2.4 s, seamless loop | A ceremony's drums: a slow, heavy beat and a quicker answer, for the procession round the altar. Island drums (bible, "Sound"). **Open.** |
 | `sermon_loop` | about 4 s, seamless loop | The evil prophet preaching: one voice ranting in invented words (rising, jabbing phrases, no real language), over a low murmur of a frightened crowd. Played at the prophet while they preach. Same voice rule as `scream`. **Open.** |
 | `homily_loop` | about 4 s, seamless loop | The good god's prophet preaching: a sweet, sing-song voice on a little rising and falling tune, invented words, a faint bell now and then. Saccharine; a little irritating. **Open.** |
-| `sky_loop` | about 3 s, seamless loop | The god dragging the sky round: the heavens grinding like a millstone the size of the world, a deep stony rumble with slow groans. Enormous and slightly ridiculous. The game raises its volume with how fast the sky is turned. **Open.** |
+| `sky_loop` | about 3 s, seamless loop | The god dragging the sky round: the heavens grinding like a millstone the size of the world, a deep stony rumble with slow groans. Enormous and slightly ridiculous. The game raises its volume with how fast the sky is turned. |
 
 **WI-06 work tools:** the `beat` loop equips a sack and the `dig` loop equips a spade. The tools are visible only during their matching clip. Saplings (WI-02) use the same trees scaled down to 15% before growing to full size.
 
 **WI-06 women:** every villager is a woman or a man, and the game tells them apart from above by a tall indigo head wrap on women. The model includes the woven `head_wrap` mesh rigged to `Head`. The game hides it by default and shows it on women, with the bible colour, a bleached tint for the rival and a darkened tint for the undead. If the mesh is missing, the game builds a placeholder and attaches it to the same bone. Other differences (a wrap skirt, a slighter build) are welcome if they share the rig and clips.
 
-**WI-06 elders:** villagers grow old. The game shows an elder by stooping the model forward (about 11°), slowing its clips to 75%, fading the cloth towards grey and adding a placeholder walking staff (a thin 1.6 m pole in the right hand). A real `staff` mesh rigged to the right hand, hidden by default, would replace it; the game would show it on elders. Mourners kneel by the dead using the `mope` clip.
+**WI-06 elders:** villagers grow old. The game shows an elder by stooping the model forward (about 11°), slowing its clips to 75%, fading the cloth towards grey and carrying a 1.6 m forked palm staff. The `staff` mesh is rigged to the right hand and hidden until the villager grows old. Mourners kneel by the dead using the `mope` clip.
 
 **WI-06 variants:** the `spear` mesh appears on soldiers, including the good god's defenders in bleached cloth, and animates with the `strike` clip. The `cloth` material takes the rival’s bleached colour and returns to barkcloth on conversion. The `skin` and `cloth` materials carry the sickness, undead and charred tints.
 
@@ -350,7 +350,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 **Note on the Hellfire great miracle:** its burning stones reuse the fireball model (WI-13) at 0.8 scale, with the fire effect (WI-12) trailing behind them, and each stone bursts with the explosion effect at 4.5 m. No separate asset is needed unless the reuse looks wrong.
 
 ### WI-27 · Music
-- **Status:** open
+- **Status:** done (ten original pieces, with five seamless loops)
 - **Slots:** `assets/audio/music/<name>.ogg` (or `.wav`), one file per name below. Every slot already has a synthesised placeholder (`scripts/audio/music_synth.gd`), so they can be replaced one at a time, in any order.
 - **Direction:** follow the bible's "Sound" section on music: sparse and percussive, built on the island's own invented instruments (tuned wood, log and skin drums, tines, rattles), African-inspired but never borrowed from a real tradition's songs, and never a recognisable theme from another game. The god is malevolent and a little ridiculous; the music can smirk, but it should never sound heroic.
 - **How the game uses it:**
@@ -360,7 +360,7 @@ Each item below has a slot path: when the file appears at that path, the game us
   - The game crossfades between moods over about three seconds; war and dread arrive in about one.
   - The stings play once over silence when the game is won or lost.
   - Everything plays on the Music bus, whose volume is in the options.
-- **Status note (2026-12-11):** five new rows (`night`, `rival`, `plague_loop`, `dread_loop`, `menu_loop`) have placeholders. Magpie's direction for the whole score: the island's people are both in awe of their god and terrified of it.
+- **Direction approved on 2026-12-11:** the island's people are both in awe of their god and terrified of it.
 - **Format:** Ogg Vorbis (quality 5 or better) or 16-bit WAV, stereo welcome, 44.1 or 48 kHz. Peaks at −1 dBFS at most. Trim silence at the start. Loops (`_loop`) must loop seamlessly, including anything still ringing across the seam. Pieces that aren't loops may end on a ringing note but should fade out completely.
 - **Levels:** make pieces roughly equally loud; the game mixes them (`Music.MIX`). The calm phrase sits under the sound effects, so keep it gentle.
 - **Licences:** original work, or CC0 or another licence that allows a commercial game; list sources and licences in `assets/audio/CREDITS.md`.
@@ -379,26 +379,26 @@ Each item below has a slot path: when the file appears at that path, the game us
 | `defeat` | 3 to 6 s, one-shot | Your village has nobody left: wood stumbling down the scale and a slack drum. Deflated, a little comic. |
 
 ### WI-28 · Well
-- **Status:** open
+- **Status:** done (fitted basalt, a reed canopy and a suspended draw bucket)
 - **Slot:** `assets/models/buildings/well.glb`
 - **What:** the village well, where firefighters fill their buckets. Footprint 3 × 3 m, origin at ground level in the centre. A ring of fitted stone about 2 m across and 0.9 m high with dark water inside, two posts and a crossbar with a rope and a bucket, and a scrap of reed roof, about 2.6 m to the top. Firefighters stand on any side to draw water, so keep the ring clear all round. The village's stone and reed; worn, much used.
 - **Damage:** buildings now break (see the design's "Buildings that break"): the game swaps a damaged building's materials for its own damage shader, copying the albedo, normal and roughness textures, roughness, metallic and emission. Keep to standard PBR materials (no custom shaders) so the damage shows.
 - **Budget:** under 1,500 triangles.
 
 ### WI-29 · Bucket
-- **Status:** open
+- **Status:** done (banded palm staves, a rope handle and visible water)
 - **Slot:** `assets/models/props/bucket.glb`
 - **What:** the wooden bucket a firefighter carries over their head, full of water. About 0.45 m across and 0.4 m tall, origin at the centre of its base; the game holds it at the villager's carry point (1.95 m, like the other loads in WI-06). Water at the brim. A rope handle is welcome.
 - **Budget:** under 300 triangles. Dozens may be carried at once.
 
 ### WI-30 · Splash effect
-- **Status:** open
+- **Status:** done (one-shot water arcs, fine spray and a pale steam puff)
 - **Slot:** `assets/effects/splash.tscn`
 - **What:** a bucket of water thrown on a fire: a burst of drops arcing out and a puff of white steam, about 1.5 seconds. Built for a **1 m** scale with the origin where the water lands, about 1.6 m up the burning wall; the game doesn't scale it. One-shot and emitting on its own; the game removes it after 1.6 seconds. Cold, pale water colours against the fire's orange.
 - **Budget:** cheap, like WI-12. It must work on the Compatibility renderer.
 
 ### WI-31 · Snow
-- **Status:** open
+- **Status:** done (flurries drift just over eight seconds, with denser storm snowfall)
 - **Slot:** `assets/effects/snow.tscn`
 - **What:** snow falling from under a cloud in a cold snap, in place of the rain (WI-15), looping. Slow, drifting, slightly tumbling flakes in the bible's ice and snow colour, falling about 36 m to the ground in seven to nine seconds. Same rules as WI-15: built for a **1 m** radius and scaled on X and Z to the cloud's radius (11 to 17 m), added 2 m below the cloud's centre, not scaled on Y. It must work on the Compatibility renderer.
 - **Budget:** a few hundred particles per cloud at most.
@@ -412,7 +412,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 **Building damage art notes:** rubble (the pieces knocked off buildings) and the dust of a collapse are procedural, coloured from the bible's clay, reed, stone and burnt colours. If the art wants real rubble pieces, propose a slot here.
 
 ### WI-32 · Idol
-- **Status:** open
+- **Status:** done (leaning basalt figure, one emissive eye and seven crooked stakes)
 - **Slot:** `assets/models/buildings/idol.glb`
 - **What:** a small idol of the evil god that spreads corruption (design, "Corruption"). Footprint 3 × 3 m, origin at ground level in the centre, facing −Z, about 2.6 m tall. A squat, leaning basalt figure on a low stone plinth, roughly hewn, with a crude carved face (the followers have only ever seen the god's hand, so the likeness is a guess) and one eye glowing in the god's red (`#F2334D`, emissive). A ring of six or seven crooked wooden stakes around the plinth, some with scraps of cloth. It stands on rotting ground, so dark basalt and weathered wood rather than anything bright. Sinister and a little silly, like something carved by a committee of the frightened.
 - **Construction:** shown squashed from 0 to full height while being built, like the house.
@@ -420,7 +420,8 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** under 1,500 triangles. A player may build a dozen.
 
 ### WI-33 · Hut redesign
-- **Status:** open
+- **Status:** done (three approved roof variants, lamplight and wind-driven hearth smoke)
+- **Approved concepts:** Magpie approved A, B and C on 2026-12-11. [Day, night and reference views](docs/art/house_v2/README.md).
 - **Asked for by Magpie (2026-12-11):** the huts need a full redesign: new design, model, textures, shaders and effects. At night they must show life inside, with lamplight visible through windows and holes and smoke rising from chimneys (here, smoke holes or chimneys in the village's style). This replaces the WI-09 house.
 - **Slots:**
   - Model: `assets/models/buildings/house.glb`, replacing the current one. Its textures sit beside it, named `house_<material>_<map>.png` (map: `albedo`, `normal`, `roughness`, plus `emission` where useful).
@@ -473,7 +474,7 @@ Each item below has a slot path: when the file appears at that path, the game us
   - The smoke bends with the wind.
 
 ### WI-34 · The moon
-- **Status:** open (optional)
+- **Status:** done (pocked lunar disc with a transparent edge)
 - **Slot:** `assets/textures/sky/moon.png`
 - **What:** the face of the moon, which the sky shader (`shaders/sky.gdshader`) draws as a disc about 5° across on the night sky. The god can grab the sky and drag the moon round, so it will be looked at.
 - **Spec:**

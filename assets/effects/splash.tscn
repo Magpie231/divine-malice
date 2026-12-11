@@ -1,0 +1,120 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/effects/textures/haze.png" id="1_steam"]
+
+[sub_resource type="StandardMaterial3D" id="Material_drops"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="SphereMesh" id="Mesh_drops"]
+material = SubResource("Material_drops")
+radius = 0.045
+height = 0.25
+radial_segments = 5
+rings = 2
+
+[sub_resource type="Gradient" id="Gradient_drops"]
+offsets = PackedFloat32Array(0, 0.2, 0.64, 1)
+colors = PackedColorArray(0.85, 0.94, 1, 0.98, 0.68, 0.82, 0.94, 0.91, 0.53, 0.69, 0.83, 0.65, 0.49, 0.64, 0.77, 0)
+
+[sub_resource type="Gradient" id="Gradient_spray"]
+offsets = PackedFloat32Array(0, 0.4, 1)
+colors = PackedColorArray(0.8, 0.91, 0.97, 0.82, 0.62, 0.8, 0.88, 0.52, 0.68, 0.78, 0.84, 0)
+
+[sub_resource type="StandardMaterial3D" id="Material_steam"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("1_steam")
+billboard_mode = 3
+
+[sub_resource type="QuadMesh" id="Mesh_steam"]
+material = SubResource("Material_steam")
+size = Vector2(0.48, 0.54)
+
+[sub_resource type="Gradient" id="Gradient_steam"]
+offsets = PackedFloat32Array(0, 0.11, 0.35, 0.7, 1)
+colors = PackedColorArray(0.86, 0.91, 0.91, 0.1, 0.9, 0.95, 0.95, 0.67, 0.84, 0.9, 0.91, 0.52, 0.7, 0.77, 0.8, 0.26, 0.72, 0.79, 0.81, 0)
+
+[sub_resource type="Curve" id="Curve_steam"]
+max_value = 1.8
+_data = [Vector2(0, 0.38), 0.0, 0.0, 0, 0, Vector2(0.23, 0.96), 0.0, 0.0, 0, 0, Vector2(1, 1.65), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[node name="Splash" type="Node3D"]
+
+[node name="WaterArcs" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = true
+amount = 20
+lifetime = 0.61
+one_shot = true
+explosiveness = 1.0
+randomness = 0.18
+lifetime_randomness = 0.22
+local_coords = true
+mesh = SubResource("Mesh_drops")
+emission_shape = 1
+emission_sphere_radius = 0.16
+particle_flag_align_y = true
+direction = Vector3(0, 1, 0)
+spread = 63.0
+gravity = Vector3(0, -11.4, 0)
+initial_velocity_min = 1.9
+initial_velocity_max = 3.0
+scale_amount_min = 0.42
+scale_amount_max = 0.85
+color_ramp = SubResource("Gradient_drops")
+
+[node name="FineSpray" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = true
+amount = 13
+lifetime = 0.46
+one_shot = true
+explosiveness = 0.89
+randomness = 0.42
+lifetime_randomness = 0.25
+local_coords = true
+mesh = SubResource("Mesh_drops")
+emission_shape = 1
+emission_sphere_radius = 0.10
+particle_flag_align_y = true
+direction = Vector3(0, 1, 0)
+spread = 82.0
+gravity = Vector3(0, -6.5, 0)
+initial_velocity_min = 1.7
+initial_velocity_max = 2.6
+scale_amount_min = 0.18
+scale_amount_max = 0.37
+color_ramp = SubResource("Gradient_spray")
+
+[node name="SteamPuff" type="CPUParticles3D" parent="."]
+position = Vector3(0, 0.07, 0)
+cast_shadow = 0
+emitting = true
+amount = 14
+lifetime = 1.42
+one_shot = true
+explosiveness = 0.91
+randomness = 0.30
+lifetime_randomness = 0.12
+local_coords = true
+draw_order = 2
+mesh = SubResource("Mesh_steam")
+emission_shape = 1
+emission_sphere_radius = 0.20
+direction = Vector3(0, 1, 0)
+spread = 53.0
+gravity = Vector3(0, 0.13, 0)
+initial_velocity_min = 0.25
+initial_velocity_max = 0.58
+angle_min = -180.0
+angle_max = 180.0
+angular_velocity_min = -27.0
+angular_velocity_max = 20.0
+scale_amount_min = 0.55
+scale_amount_max = 1.17
+scale_amount_curve = SubResource("Curve_steam")
+color_ramp = SubResource("Gradient_steam")

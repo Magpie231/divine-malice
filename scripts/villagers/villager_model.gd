@@ -69,6 +69,9 @@ var _spear: MeshInstance3D
 var _elder := false
 ## An elder's walking staff.
 var _staff: MeshInstance3D
+## Something else is in the right hand (a prophet's staff): the elder's
+## staff stays hidden.
+var _hand_taken := false
 var _work_tools: Dictionary[StringName, Node3D] = {}
 ## A shade of the soul host: drawn with the spectre shader, hovering.
 var _spectral := false
@@ -93,6 +96,9 @@ func _ready() -> void:
 		_rig = _custom
 		_anim = _custom.find_child("AnimationPlayer", true, false) as AnimationPlayer
 		_spear = _custom.find_child("spear", true, false) as MeshInstance3D
+		_staff = _custom.find_child("staff", true, false) as MeshInstance3D
+		if _staff:
+			_staff.visible = _elder and not _hand_taken
 		_bind_custom_materials()
 		_bind_head_wrap()
 		_show_spear(false)
@@ -201,6 +207,13 @@ func _apply_tunic() -> void:
 		_body_material.albedo_color = _job_color.darkened(0.45)
 
 
+## Something else held in the right hand hides the elder's staff.
+func set_hand_taken(on: bool) -> void:
+	_hand_taken = on
+	if _staff:
+		_staff.visible = _elder and not on
+
+
 ## Old: a stoop, faded cloth, a staff and slower movements.
 func set_elder(on: bool) -> void:
 	if on == _elder:
@@ -219,7 +232,7 @@ func set_elder(on: bool) -> void:
 		_staff.rotation.x = -0.12
 		add_child(_staff)
 	if _staff:
-		_staff.visible = on
+		_staff.visible = on and not _hand_taken
 	if _anim:
 		_anim.speed_scale = 0.75 if on else 1.0
 	if pose != Pose.DEAD and not _undead:
