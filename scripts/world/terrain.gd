@@ -783,29 +783,13 @@ func variation_at(x: float, z: float) -> float:
 
 
 ## The textured ground (WI-04), or null if any texture is missing or can't
-## be read (as on a headless run): then the vertex colours stand in.
+## be read (as on a headless run): then the vertex colours stand in. The
+## ambient-occlusion maps are optional, used only when every layer has one.
 func _textured_material() -> ShaderMaterial:
 	var arrays := {}
 	for map: String in ["albedo", "normal", "roughness"]:
-		var images: Array[Image] = []
-		for layer: String in Assets.TERRAIN_LAYERS:
-			var path := Assets.TERRAIN_TEXTURE % [layer, map]
-			if not ResourceLoader.exists(path):
-				return null
-			var texture := load(path) as Texture2D
-			var image := texture.get_image() if texture else null
-			if image == null or image.is_empty():
-				return null
-			image = image.duplicate() as Image
-			if image.is_compressed():
-				image.decompress()
-			image.convert(Image.FORMAT_RGBA8)
-			if not images.is_empty() and image.get_size() != images[0].get_size():
-				image.resize(images[0].get_width(), images[0].get_height())
-			image.generate_mipmaps()
-			images.append(image)
-		var array := Texture2DArray.new()
-		if array.create_from_images(images) != OK:
+		var array := _layer_array(map)
+		if array == null:
 			return null
 		arrays[map] = array
 	var variation := ImageTexture.create_from_image(_variation())
@@ -814,8 +798,38 @@ func _textured_material() -> ShaderMaterial:
 	material.set_shader_parameter("albedo_layers", arrays.albedo)
 	material.set_shader_parameter("normal_layers", arrays.normal)
 	material.set_shader_parameter("roughness_layers", arrays.roughness)
+	var ao := _layer_array("ao")
+	if ao:
+		material.set_shader_parameter("ao_layers", ao)
+		material.set_shader_parameter("has_ao", true)
 	material.set_shader_parameter("variation", variation)
 	return material
+
+
+## One map of every ground layer as a texture array, or null if any layer
+## lacks it or can't be read.
+func _layer_array(map: String) -> Texture2DArray:
+	var images: Array[Image] = []
+	for layer: String in Assets.TERRAIN_LAYERS:
+		var path := Assets.TERRAIN_TEXTURE % [layer, map]
+		if not ResourceLoader.exists(path):
+			return null
+		var texture := load(path) as Texture2D
+		var image := texture.get_image() if texture else null
+		if image == null or image.is_empty():
+			return null
+		image = image.duplicate() as Image
+		if image.is_compressed():
+			image.decompress()
+		image.convert(Image.FORMAT_RGBA8)
+		if not images.is_empty() and image.get_size() != images[0].get_size():
+			image.resize(images[0].get_width(), images[0].get_height())
+		image.generate_mipmaps()
+		images.append(image)
+	var array := Texture2DArray.new()
+	if array.create_from_images(images) != OK:
+		return null
+	return array
 
 
 func _grid_normal(i: int, j: int) -> Vector3:

@@ -589,6 +589,11 @@ func _converted(source: Material, made: Dictionary) -> Material:
 		m.set_shader_parameter("use_roughness_tex", true)
 		m.set_shader_parameter("roughness_channel", int(b.roughness_texture_channel))
 	m.set_shader_parameter("metallic", b.metallic)
+	if b.ao_enabled and b.ao_texture:
+		m.set_shader_parameter("ao_tex", b.ao_texture)
+		m.set_shader_parameter("use_ao_tex", true)
+		m.set_shader_parameter("ao_channel", int(b.ao_texture_channel))
+		m.set_shader_parameter("ao_light_affect", b.ao_light_affect)
 	if b.emission_enabled:
 		m.set_shader_parameter("emission", b.emission)
 		m.set_shader_parameter("emission_energy", b.emission_energy_multiplier)

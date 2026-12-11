@@ -8,6 +8,9 @@ render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_sc
 uniform sampler2DArray albedo_layers : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2DArray normal_layers : filter_linear_mipmap, repeat_enable;
 uniform sampler2DArray roughness_layers : filter_linear_mipmap, repeat_enable;
+// Optional ambient-occlusion sets (`<layer>_ao.png`), used only when every layer has one.
+uniform sampler2DArray ao_layers : filter_linear_mipmap, repeat_enable;
+uniform bool has_ao = false;
 uniform sampler2D variation : filter_linear, repeat_enable;
 // Metres one texture tile covers, and the scale of the variation pattern.
 uniform float tile_size = 7.0;
@@ -87,6 +90,7 @@ void fragment() {
 	vec3 albedo = vec3(0.0);
 	vec3 normal_map = vec3(0.0);
 	float rough = 0.0;
+	float occlusion = 0.0;
 	for (int k = 0; k < 6; k++) {
 		if (w[k] < 0.004) {
 			continue;
@@ -97,6 +101,7 @@ void fragment() {
 		albedo += mix(near, far, 0.4) * w[k];
 		normal_map += texture(normal_layers, vec3(uv, layer)).rgb * w[k];
 		rough += texture(roughness_layers, vec3(uv, layer)).r * w[k];
+		occlusion += (has_ao ? texture(ao_layers, vec3(uv, layer)).r : 1.0) * w[k];
 	}
 	float lit = 1.0;
 	for (int k = 0; k < cloud_count; k++) {
@@ -149,4 +154,8 @@ void fragment() {
 	NORMAL_MAP = normal_map;
 	NORMAL_MAP_DEPTH = normal_depth;
 	ROUGHNESS = clamp(rough, 0.35, 1.0);
+	if (has_ao) {
+		AO = mix(occlusion, 1.0, rock);
+		AO_LIGHT_AFFECT = 0.25;
+	}
 }

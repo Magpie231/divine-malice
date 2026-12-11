@@ -81,6 +81,15 @@ Each item below has a slot path: when the file appears at that path, the game us
 **General asset specs**
 - Format: glTF binary (`.glb`) for models; PNG for textures. Use 1 Godot unit = 1 metre, Y up, and models facing −Z.
 - Style and budgets: follow the bible's "Visual style" and "Fidelity and budgets" sections. Every model must read clearly from a high god's-eye camera.
+- **Fidelity target (raised 2026-12-11, Magpie's call): the best PC games of 2003 and 2004**, much improved over the current art. This applies to every open and future item, whatever an older item's notes say; finished art is rebuilt to it under WI-56. In practice:
+  - Sculpt each model in high detail and bake it to the game model: a normal map and an ambient-occlusion map on everything, not only the hand.
+  - Smooth silhouettes: enough geometry that curves read as curves at the closest zoom, hard edges bevelled. Facets only where the material is faceted (cut stone, basalt).
+  - Hand-painted albedo with the light kept out of it, a roughness map that separates wet, dry, worn and new, and painted wear (dust at wall feet, soot over doors, smoothed handles).
+  - Texture sets of 1024² for villagers, animals and small buildings, 2048² for the hand and large buildings (the bible's table). In a `.glb`, put the ambient-occlusion map in the material's occlusion slot (glTF packs it in the red channel); the game keeps it on damaged buildings too. Loose texture sets add an `_ao` map beside `_albedo`, `_normal` and `_roughness`.
+  - Clips at 30 fps with anticipation and follow-through, and secondary motion where cheap (wraps, cloth, fringes, tassels).
+  - Effects from painted flipbook sprite sheets (4 × 4 or 8 × 8 frames, 512² to 1024²), soft where they meet the ground. Each item's particle limits still hold.
+  - Author only the full-detail mesh: Godot builds the lower-detail versions on import.
+  - Where an item's own triangle or texture budget is lower than the bible's table, the table wins.
 - Materials: PBR (albedo, normal, roughness and, where needed, metallic and emission), unless the bible says otherwise.
 - Commit the source `.glb` and textures. If you can't run Godot, don't worry about `.import` files; they are generated the next time the project is opened.
 
@@ -152,7 +161,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Status:** done (scaled site markings with stakes, fibre line and cleared soil)
 - **Slot:** `assets/models/buildings/scaffold.glb`
 - **What:** marker stakes, string and bare earth for a planned building. Modelled for a **1 × 1 m** footprint with the origin at ground level in the centre: the game stretches it on X and Z to fit each building. Keep the corner stakes thin so stretching doesn't distort them badly. Material piles (logs and stones) are separate placeholders for now.
-- **Budget:** under 500 triangles.
+- **Budget:** under 1,500 triangles.
 
 ### WI-11 · Temple
 - **Status:** done (basalt spires, a red emissive eye and an open forecourt)
@@ -174,14 +183,14 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Status:** done (faceted emissive fireball with a repeating roll)
 - **Slot:** `assets/models/miracles/fireball.glb`
 - **What:** the ball of fire that appears in the god's hand. About 1.4 m across, origin at the centre. Emissive and roiling: an `AnimationPlayer` animation named `loop` is welcome, and the game plays it on repeat. The game adds its own light.
-- **Budget:** under 1,000 triangles.
+- **Budget:** under 2,500 triangles.
 
 ### WI-14 · Cloud
 - **Status:** done (single closed cloud shell)
 - **Slot:** `assets/models/weather/cloud.glb`
 - **What:** one cloud, used for plain, rain and storm clouds. Model it for a **1 m** radius (about 2 m across, 1 m tall), origin at the centre: the game scales it to each cloud's radius (11 to 17 m) and floats it 38 m up.
 - **Material:** the game replaces the material on every mesh with its own see-through one, to tint the cloud by kind (bible colours) and fade it near the camera. So the shape carries the look: a lumpy, painterly silhouette that reads from above. Prefer a single closed mesh, because overlapping parts show seams when see-through.
-- **Budget:** under 1,500 triangles. A dozen may be in the sky at once.
+- **Budget:** under 4,000 triangles. A dozen may be in the sky at once.
 - **How the game uses it:** the game averages the normals so the faceted shell shades as soft vapour. It draws the cloud with `shaders/cloud.gdshader`, which thins to nothing at the silhouette. The terrain paints a soft graded shadow under each cloud. The solid shadow-casting twin was dropped because it made hard black pits on the ground.
 
 ### WI-15 · Rain
@@ -238,7 +247,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Status:** done (turned-earth mound and crooked stake that sink at expiry)
 - **Slot:** `assets/models/props/grave.glb`
 - **What:** where a follower was buried by their neighbours: a low mound of turned earth about 0.9 × 2 m and 0.35 m high, its long side along Z, with a rough wooden stake at the −Z end. Origin at ground level in the centre. Dug in a hurry, with no love: a crooked stake, maybe a dropped spade. Dozens may exist, and they sink away after fifteen minutes (the game removes them).
-- **Budget:** under 300 triangles.
+- **Budget:** under 800 triangles.
 
 ### WI-24 · Nursery
 - **Status:** done (low reed and clay nursery with a fenced play yard)
@@ -389,13 +398,13 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Slot:** `assets/models/buildings/well.glb`
 - **What:** the village well, where firefighters fill their buckets. Footprint 3 × 3 m, origin at ground level in the centre. A ring of fitted stone about 2 m across and 0.9 m high with dark water inside, two posts and a crossbar with a rope and a bucket, and a scrap of reed roof, about 2.6 m to the top. Firefighters stand on any side to draw water, so keep the ring clear all round. The village's stone and reed; worn, much used.
 - **Damage:** buildings now break (see the design's "Buildings that break"): the game swaps a damaged building's materials for its own damage shader, copying the albedo, normal and roughness textures, roughness, metallic and emission. Keep to standard PBR materials (no custom shaders) so the damage shows.
-- **Budget:** under 1,500 triangles.
+- **Budget:** under 4,000 triangles.
 
 ### WI-29 · Bucket
 - **Status:** done (banded palm staves, a rope handle and visible water)
 - **Slot:** `assets/models/props/bucket.glb`
 - **What:** the wooden bucket a firefighter carries over their head, full of water. About 0.45 m across and 0.4 m tall, origin at the centre of its base; the game holds it at the villager's carry point (1.95 m, like the other loads in WI-06). Water at the brim. A rope handle is welcome.
-- **Budget:** under 300 triangles. Dozens may be carried at once.
+- **Budget:** under 800 triangles. Dozens may be carried at once.
 
 ### WI-30 · Splash effect
 - **Status:** done (one-shot water arcs, fine spray and a pale steam puff)
@@ -423,7 +432,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **What:** a small idol of the evil god that spreads corruption (design, "Corruption"). Footprint 3 × 3 m, origin at ground level in the centre, facing −Z, about 2.6 m tall. A squat, leaning basalt figure on a low stone plinth, roughly hewn, with a crude carved face (the followers have only ever seen the god's hand, so the likeness is a guess) and one eye glowing in the god's red (`#F2334D`, emissive). A ring of six or seven crooked wooden stakes around the plinth, some with scraps of cloth. It stands on rotting ground, so dark basalt and weathered wood rather than anything bright. Sinister and a little silly, like something carved by a committee of the frightened.
 - **Construction:** shown squashed from 0 to full height while being built, like the house.
 - **Damage:** keep to standard PBR materials (no custom shaders) so the damage and corruption stain show (see WI-28).
-- **Budget:** under 1,500 triangles. A player may build a dozen.
+- **Budget:** under 4,000 triangles. A player may build a dozen.
 
 ### WI-33 · Hut redesign
 - **Status:** done (three approved roof variants, lamplight and wind-driven hearth smoke)
@@ -472,7 +481,7 @@ Each item below has a slot path: when the file appears at that path, the game us
   - Budget: no more than about 20 particles, since every occupied hut smokes at once, which can be a hundred or more. It must work on the Compatibility renderer.
   - Without the file, the game uses a placeholder (`Effects.chimney_smoke`).
 - **Rival village (proposal):** Olumbeni uses the same hut today. If you want a whitewashed, tidier variant for the good village (as the pest house has), add a `house_good.glb` with the same hooks, say so here, and it will be wired in.
-- **Budget:** the small-building row of the bible's budgets (1,000 to 3,000 triangles per variant), since hundreds of huts can stand at once. The glow cards and markers cost next to nothing.
+- **Budget:** the small-building row of the bible's budgets (3,000 to 8,000 triangles per variant), since hundreds of huts can stand at once. The glow cards and markers cost next to nothing.
 - **Done when:**
   - The concept frames are approved.
   - The model loads at the slot and rocks, rises, breaks, burns and stains as before.
@@ -606,7 +615,7 @@ Each item below has a slot path: when the file appears at that path, the game us
   - `assets/models/villagers/prophet_regalia_good.glb`: the good prophet's.
   - `assets/effects/preach_aura.tscn` and `assets/effects/preach_aura_good.tscn`: the sermon made visible.
   - `assets/effects/anoint.tscn`: a prophet anointed.
-- **The regalia (`prophet_regalia.glb`, `prophet_regalia_good.glb`):** a staff and a mantle in one scene, parented to the villager's model (WI-06), origin at the villager's feet, facing −Z, so a model 1.8 m tall wears it. The staff stands in the right hand (about x = +0.42 m, z = −0.1 m), about 2.4 m tall, so it rises well over the head: the staff's head is what the player sees from above. Evil: crooked near-black wood, a crown of thorns round an eye glowing in the god's red (emissive), the mantle a dried-blood red, ragged at the hem, perhaps a string of teeth or small bones. Good: pale, smooth wood topped with a gold sun disc (emissive) like the shrine's (WI-20), the mantle bleached white and pressed, neat to the point of smugness. If the staff should be rigged to the hand bone rather than placed, say so here and add a `staff` bone attachment; the game currently places it and does not animate it. Under about 600 triangles each.
+- **The regalia (`prophet_regalia.glb`, `prophet_regalia_good.glb`):** a staff and a mantle in one scene, parented to the villager's model (WI-06), origin at the villager's feet, facing −Z, so a model 1.8 m tall wears it. The staff stands in the right hand (about x = +0.42 m, z = −0.1 m), about 2.4 m tall, so it rises well over the head: the staff's head is what the player sees from above. Evil: crooked near-black wood, a crown of thorns round an eye glowing in the god's red (emissive), the mantle a dried-blood red, ragged at the hem, perhaps a string of teeth or small bones. Good: pale, smooth wood topped with a gold sun disc (emissive) like the shrine's (WI-20), the mantle bleached white and pressed, neat to the point of smugness. If the staff should be rigged to the hand bone rather than placed, say so here and add a `staff` bone attachment; the game currently places it and does not animate it. Under about 1,500 triangles each.
 - **The aura (`preach_aura.tscn`, `preach_aura_good.tscn`):** looping while the prophet preaches, origin at the prophet's feet (the game lifts it 0.15 m). The game starts and stops it by setting `emitting` on every particle node in it, so build it to start either way. It should show the reach of the sermon: rings rippling out along the ground to the edge of earshot (14 m radius) every couple of seconds and fading as they go, and motes rising about the preacher. Evil: the god's red, ragged, a little like smoke; good: soft gold, tidy, concentric. `CPUParticles3D` with `local_coords` off, so the rings stay where they were spoken as the prophet walks. Under about 150 particles; there are at most two at once. No lights.
 - **The anointing (`anoint.tscn`):** a one-shot, about 2 seconds, origin on the ground at the villager's feet: a column of light (the god's red, or gold for the good god, chosen by the game's own light; build the scene in a neutral warm white or make two scenes and say so) pouring down on them and motes rising round them. The game adds its own light and frees it after 2.5 seconds. Under about 100 particles.
 - **Villager clip (proposal, WI-06):** a `preach` clip (arms raised, the free hand jabbing at the crowd, the head turning; about 2 s, looping) would replace the idle the prophet uses at the pulpit; say so here if you add it to `villager.glb` and it will be wired in.
@@ -626,7 +635,7 @@ Each item below has a slot path: when the file appears at that path, the game us
   - **Spec:** origin at the feet, facing −Z, Y up, 1 unit = 1 m, about 14 m tall (the game reads its height from the model). Collision isn't needed.
   - **Materials:** the game draws every surface with its own avatar shader, keeping only the albedo texture (it adds the veins, the rim and the dissolve itself). So model the plates and cracks in the shape, paint the albedo dark and flat (basalt, mid-dark values), and don't rely on normal, roughness or emission maps. If the veins should follow the model's own cracks instead of the shader's pattern, add a greyscale `avatar_veins.png` (white in the cracks) and say so here, and it will be wired in.
   - **Animations** in an `AnimationPlayer` (the game plays them by these names): `rise` (clawing up out of the ground, about 5 s; the game lifts the body as it plays), `idle` (looming, breathing slowly; looping), `walk` (a heavy, lurching stride; looping, made for **3.2 m/s**, about one step every 1.1 s), `stomp` (a stamp with the right foot coming down 0.6 s in, about 1.3 s; the game kills at the foot 3 m in front of the origin), `roar` (head thrown back, arms out, about 2.5 s). A `dissolve` clip (sagging, falling to its knees as it burns away, about 4 s) is welcome; the game will play it if it is there.
-  - **Budget:** one at a time: up to about 15,000 triangles and a 2048² albedo.
+  - **Budget:** one at a time: up to about 40,000 triangles and a 4096² albedo.
 - **The rising (`avatar_rise.tscn`):** a one-shot, about 5 seconds, origin on the ground where the god cast it. The ground splitting in a ring about 5 m round with the god's red showing through, rocks and dust thrown up, and souls (pale violet-white, WI-35) dragged in from all round (20 m out) into the hole. The game adds its own red light and frees it after about 8 seconds. Under about 200 particles.
 - **The stamp (`avatar_stomp.tscn`):** a one-shot, about 1.5 seconds, origin on the ground where the foot came down. A ring of dust and grit blown out along the ground to about 7 m, clods thrown up, a faint red flash of the veins. Every couple of seconds while it hunts, so under about 60 particles. The game also plays the earthquake's dust (WI-37) there and frees it after 2 seconds.
 - **The coming apart (`avatar_dissolve.tscn`):** one-shot, about 4 seconds, origin at the Avatar's feet; it is 14 m tall. Ash and embers falling off it from the head down as the shader burns it away, and its souls rising off it and away, freed (pale violet-white, a little relieved). The game stops it by setting `emitting` off on every particle node, and frees it 3.5 seconds after that. Under about 200 particles.
@@ -699,7 +708,7 @@ Each item below has a slot path: when the file appears at that path, the game us
   - Size: about 0.8 m to the top of the back, 1.1 m nose to tail, origin at the feet, facing −Z. The collision is a 0.45 × 0.8 × 1.1 m box. Kids use the same model scaled to 60%.
   - Coats: the game picks one of four per goat (bible: dark brown, grey, black and cream). Either paint the albedo near white and keep the coat a separate material named `coat` the game can tint, or say here which coats the model carries and they will be used as variants (`variant_0` to `variant_3` sibling nodes). A sick goat is tinted towards the sickness colour, so keep `coat` a standard material.
   - **Animations** in an `AnimationPlayer`, played by these names: `idle` (standing, looking about; looping), `graze` (head down, tearing at the grass; looping), `walk` (made for about 1.1 m/s; looping), `run` (a bounding gallop for 5 to 7.5 m/s; looping), `held` (kicking and wriggling in the god's hand; looping), `dead` (lying on its side; may end on a held pose).
-  - **Budget:** under about 800 triangles. Dozens can be on screen.
+  - **Budget:** under about 2,500 triangles. Dozens can be on screen.
 - **The pen (`goat_pen.glb`):**
   - What: a fenced yard of bark posts and rails, a gate gap on the +Z side, a hollowed-log trough and a heap of cut fodder, maybe a scrap of reed shade in one corner. Trodden red earth inside. Rough and practical.
   - Footprint 10 × 8 m (long side along X), origin at ground level in the centre, facing −Z. The fence stands on the footprint's edge; goats wander up to 1 m inside it, so keep the yard clear. Nobody needs to walk through the gate; it's for the look.
@@ -749,7 +758,7 @@ Each item below has a slot path: when the file appears at that path, the game us
   - **UVs:** V runs from **1 at the base to 0 at the tips** (the shader sways the tuft by how far up a vertex is, and shades the base darker), U across each blade or card.
   - **Colour:** paint the texture (if any) in mid greys with a little variation; the game multiplies it by the ground's own grass colour, varied per tuft, so it matches the terrain textures (WI-04) wherever it stands. Without a texture the game colours it from the base and tip colours alone.
   - **Normals:** the game lights every tuft as if it faced straight up (like the ground beneath), so normals don't matter.
-- **Budget:** under about 40 triangles per tuft (tens of thousands are drawn at once); the texture 256² to 512².
+- **Budget:** under about 64 triangles per tuft (tens of thousands are drawn at once); the texture 512² to 1024².
 - **Proposals welcome:** flowering tufts, reeds for the shore or a dry yellow grass for the high tops would only need a second tuft slot and a line in the design. Say so here.
 
 ### WI-52 · The hand's pointer
@@ -785,8 +794,24 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Spec:** origin at the feet, facing −Z, Y up, 1 unit = 1 m. The collision is a capsule 0.55 m in radius and 2.4 m tall; the hand holds it 2 m above its origin.
 - **Animations** in an `AnimationPlayer`, played by these names: `idle` (swaying, the skull twitching; looping), `walk` (a lurching limp made for about 3.2 m/s, the goat leg taking a short quick step; looping), `strike` (a swing of the long arm, landing 0.3 s in, about 0.8 s), `roar` (skull thrown back, arms out, about 1.5 s), `held` (flailing in the god's hand; looping), `collapse` (coming apart at the seams into a heap, about 1.5 s, ending on the heap).
 - **Materials:** standard PBR; the stitching can be in the albedo or modelled.
-- **Budget:** under about 3,000 triangles; at most three per village are on screen.
+- **Budget:** under about 6,000 triangles; at most three per village are on screen.
 - **Proposals welcome:** a `heap` model it leaves behind, or a one-shot effect for it falling apart (`assets/effects/abomination_collapse.tscn`), or a few variants (different parts sewn on) as `variant_0`… sibling nodes. Say so here and they will be wired in.
+
+### WI-56 · Fidelity upgrade of the finished art
+- **Status:** open
+- **Asked for by Magpie (2026-12-11):** aim the art at the best PC games of 2003 and 2004, "so much improved over what we have right now" (bible, "Fidelity and budgets"; the general specs above). The finished items were made for the earlier, faceted target, so each is rebuilt to the new one at its existing slot. Slots, origins, sizes, node names, hooks and clip names stay exactly as their items specify, so the game picks up each replacement with no code change.
+- **Order of work** (concept frames first, then what the player looks at most; replace each file when it is ready, and note it here):
+  1. Concept frames (WI-05): two new frames at the new fidelity in `docs/art/fidelity_2004/`: the village by day from the game's camera, and the hand over it by night. Wait for Magpie's approval before step 3 goes far. If the approved palette or tone should shift with the new detail, say so there.
+  2. The god hand (WI-01): 10,000 to 20,000 triangles, a 2048² sculpt-baked set; knuckle wrinkles, tendons, cracked nails, veins. Keep the `curl` clip.
+  3. The villager (WI-06): 1,500 to 3,000 triangles, a 1024² sculpt-baked atlas, faces that read fear and awe at the closest zoom, woven cloth with real folds, every existing clip redone at 30 fps with weight and secondary motion on wraps and cloth. Keep every mesh name (`head_wrap`, `staff`, `spear`, the tools) and material name (`skin`, `cloth`).
+  4. The hut (WI-33), all three variants, with its night hooks, and the hearth smoke as a flipbook.
+  5. Trees (WI-02): fuller crowns of leaf cards on a 1024² atlas, sculpted bark, saplings that still read at 15%.
+  6. Terrain (WI-04): 1024² to 2048² sets, each with a new `<layer>_ao.png` beside its albedo, normal and roughness (the game uses the ambient-occlusion maps once every layer has one). Paint the detail so it holds up at the closest zoom and doesn't tile visibly from 60 m.
+  7. The temple (WI-11) and shrine (WI-20), at the large-building budget.
+  8. The rest of the buildings: storehouse, field, scaffold, altar, barracks, nursery, pest house, well, idol (WI-07, 08, 10, 16, 22, 24, 25, 28, 32).
+  9. Props: boulders, grave, bucket (WI-03, 23, 29).
+  10. Effects as flipbook sprite sheets: fire, explosion, lightning, rain, snow, splash, sacrifice, miasma, raising, blessing (WI-12, 15, 17 to 19, 21, 30, 31), and the fireball and cloud (WI-13, 14).
+- **Done when:** each item above loads at its slot and behaves as before (rocks, burns, breaks, tints, animates), and a screenshot of the village from the game's usual camera ("Running the project") reads as 2003–2004 PC art beside the approved frames.
 
 ### Coming later (not ready yet)
 Further miracle effects and the rest of the interface art (menus, panels, the end screen). Each gets a work item with a slot and specs once its system exists in code.

@@ -50,31 +50,42 @@ The living reference for what this game *is*: its vision, tone, look and convent
 - **The hand is the main character.** It's what the player looks at most. It is gaunt and clawed, with menace and personality.
 - **Weather is a character too.** Skies, clouds, rain, storms and fog are a large part of the look and change it a lot (see the weather system in `design.md`). Art for these comes later, but the palette has to work under both sun and storm.
 - **Setting and villagers.** The setting is an original fictional African-inspired island society. Preserve the coastal landforms, water and vegetation. Build the settlement around rammed earth, sculptural woven roofs and indigo pottery. Villagers are Black, with very deep brown skin and lean, long-limbed silhouettes. Acting uses tense stances, flinches and carefully exaggerated shifts of weight. The larger gestures carry the joke while the expressions convey fear and awe. Their workwear uses predominantly undyed natural fibres, overlapping woven panels and cord belts. Identify jobs through small cloth accents and distinctive tools and loads.
-- **Period PC rendering.** Aim for the best of 2000 to 2005 PC games (raised from the late 1990s on 2026-12-11): faceted but well-built geometry, broad hand-painted textures, ground cover, soft shadows and ambient occlusion, restrained fog and a little bloom.
+- **Period PC rendering.** Aim for the best PC games of 2003 and 2004 (raised from the late 1990s, then from 2000 to 2005, on 2026-12-11): rounded, well-built geometry whose silhouettes don't show their polygons, normal maps baked from detailed sculpts on everything, rich hand-painted textures with baked ambient occlusion, dense ground cover, soft shadows, restrained fog, a little bloom and shining water. Facets stay only where a material is faceted (cut stone, basalt).
 - **Our own look.** Use the approved frames as the visual reference. The budget estimates below come from period hardware and games.
 
 ## Fidelity and budgets
 
 **Status: Agreed** (Magpie, 2026-12-09): the remaster approach.
 
-**Target (raised 2026-12-11, Magpie's call):** the best PC games of 2000 to 2005, "quite a lot nicer than what we have now". Keep the approved frames' palette, painterly textures and chunky, readable forms, but render them richly: grass and ground cover, ambient occlusion, soft shadows, a little bloom on fire and miracles, wind in the vegetation and water that shines. Use the asset budgets below (from 2004 and 2005) to keep silhouettes readable with hundreds of villagers on screen.
+**Target (raised again 2026-12-11, Magpie's call):** the best PC games of **2003 and 2004**, "so much improved over what we have right now". Keep the approved frames' palette, painterly textures and chunky, readable forms, but build and render them at that era's high end: detailed models with smooth silhouettes, normal maps baked from high-poly sculpts, baked ambient occlusion, rich ground cover, soft shadows, a little bloom on fire and miracles, wind in the vegetation and water that shines. The budgets below are from 2003 and 2004 and replace the earlier 2004–2005 estimates, which were set for faceted, remastered-1990s art.
 
-**Where the numbers come from:** Lionhead never published Black & White 2's budgets, so the table below is estimated from typical high-end PC games of 2004 and 2005. The one community-reported figure is that the game's creatures used 512 × 512 textures and the evil hand 1024 × 1024. Black & White 2's own materials already used diffuse, normal, specular and light maps, according to community documentation of its model format, so modern PBR materials (albedo, normal, roughness) are a like-for-like update rather than a jump in fidelity.
+**What that era looks like, for the art:** the high-end PC games of 2003 and 2004 (for example Far Cry, Half-Life 2, Doom 3, Rome: Total War and The Sims 2) are the reference for technique, never for look: nothing of theirs is copied. Their marks are:
+- **Sculpted detail baked down.** Each model is sculpted in high detail (folds in cloth, cracks in clay, knots in bark, veins in the hand) and that detail is baked into a normal map on a lighter game model. This is the single biggest step up from what we have.
+- **Silhouettes that don't show their polygons.** Enough geometry that curves (heads, limbs, pots, round huts, tree trunks) read as curves at the game's closest zoom. Bevel hard edges so they catch light.
+- **Textures with depth.** Hand-painted albedo with the light kept out of it, a baked ambient-occlusion map, a roughness map that tells wet from dry and worn from new, and small painted wear (dust at the foot of walls, soot over doors, smoothed handles).
+- **Animation with weight.** Clips at 30 frames per second with anticipation and follow-through, and secondary motion where it's cheap: wraps, loincloths, staff tassels, reed fringes.
+- **Effects from animated sprite sheets.** Fire, smoke, dust, sparks and souls drawn from painted flipbook sheets (4 × 4 or 8 × 8 frames) rather than flat dots, soft where they meet the ground.
+- **Level of detail.** Godot builds lower-detail versions of every imported mesh itself, so author only the full model; keep its silhouette clean so the automatic reductions hold up from 60 m.
 
-**Approach: the remaster.** Use angular geometry and broad painted texture detail to establish the period look. Use PBR materials, real-time shadows, ambient occlusion and fog to support the subdued lighting in the frames. Textures can go to twice the listed size where it visibly helps.
+**Where the numbers come from:** estimated from typical high-end PC games of 2003 and 2004, whose characters ran to about 2,000 to 5,000 triangles with 1024² or 2048² texture sets and normal maps, and whose crowds and buildings were lighter. Black & White 2 (2005) is the floor rather than the target: community documentation reports 512² textures on its creatures and 1024² on its hand. Modern PBR materials (albedo, normal, roughness, ambient occlusion) are the like-for-like update of that era's diffuse, normal, specular and light maps.
+
+**Approach: the remaster, raised.** Model and paint at the 2003–2004 high end, then light it with today's tools: PBR materials, real-time shadows, screen-space ambient occlusion, fog and bloom. Textures can go to twice the listed size where it visibly helps.
 
 | Asset | Triangles | Textures (per set) |
 |---|---|---|
-| God hand | 4,000 to 8,000 | 1024² |
-| Villager | 600 to 1,500 | 512² shared atlas, tintable cloth accents |
-| Animal | 800 to 2,000 | 512² |
-| Tree | 800 to 2,500, leaf cards included | 512² bark, 512² leaf atlas |
-| Boulder | 150 to 600 | 512² shared rock set |
-| Small building (house, store) | 1,000 to 3,000 | 512², plus shared trim sheets |
-| Large building (temple, wonder) | 4,000 to 12,000 | 1024² |
-| Field | 200 to 800 | 512² |
-| Terrain | n/a | 512² to 1024² tiling sets, blended by splat map |
-| Effects (fire, rain, miracles) | n/a | 256² to 512² sprite sheets |
+| God hand | 10,000 to 20,000 | 2048², sculpt-baked normal and AO |
+| Villager | 1,500 to 3,000 | 1024² shared atlas, sculpt-baked normal, tintable cloth accents |
+| Animal | 1,500 to 3,000 | 1024² |
+| Monster (Abomination, shade) | 3,000 to 6,000 | 1024² to 2048² |
+| Tree | 2,500 to 6,000, leaf cards included | 1024² bark, 1024² leaf atlas with alpha |
+| Boulder | 600 to 1,500 | 1024² shared rock set |
+| Prop (bucket, grave, regalia) | 300 to 1,500 | share a 1024² props atlas |
+| Small building (house, store, work building) | 3,000 to 8,000 | 1024², plus shared trim sheets |
+| Large building (temple, shrine, wonder) | 8,000 to 25,000 | 2048² |
+| Giant (the Avatar) | 25,000 to 40,000 | 4096² albedo |
+| Field | 800 to 2,000 | 1024² |
+| Terrain | n/a | 1024² to 2048² tiling sets, with a close-up detail normal |
+| Effects (fire, rain, miracles) | n/a | 512² to 1024² animated sprite sheets |
 
 Budgets are targets, not hard limits. Go over them when it visibly improves something the player looks at a lot, such as the hand.
 
@@ -271,3 +282,4 @@ Corruption uses purple-black scorch and mauve ash. Provisional values (2026-12-1
 - **2026-12-11:** Penned goats are slaughtered for the pot (Magpie's call): someone idle goes into the yard with a knife and comes out carrying food. Shown plainly and briefly (a bleat, a working clip, the carcass gone); the feed is matter-of-fact about it, never gory.
 - **2026-12-11:** The granary (Magpie's call). Two fat clay bins on stubby stone legs, whitewashed bands, pointed reed roofs and a ladder to the hatch: the village's clay and reed, practical, a little proud of itself. It raises the harvest of the fields round it.
 - **2026-12-11:** The morgue and its Abominations (Magpie's call). A low, windowless clay house under a dark reed roof, a stained slab under an awning, goat skulls on the posts: the village's materials, kept shabby and quiet. Morticians wear a stained grey-green and carry the dead in overhead, wrapped. An Abomination is grim and a little pathetic: lopsided, patched and stitched, a goat's skull for a head, limbs that don't match, lurching. Shown plainly from the high camera, never gory: wrapped bodies, stitches, a heap of parts. The feed treats it with the same dry matter-of-factness as everything else.
+- **2026-12-11:** Graphics target raised again (Magpie's call): the best PC games of 2003 and 2004, much improved over the current art. New budgets (roughly double the triangles and texture sizes), sculpt-baked normal and ambient-occlusion maps on everything, smooth silhouettes with facets only where the material is faceted, 30 fps clips with secondary motion, and flipbook sprite-sheet effects. Every open and future Sol/Astra work item follows it, and finished art is to be rebuilt to it (AGENTS.md, WI-56).

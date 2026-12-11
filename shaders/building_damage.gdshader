@@ -22,6 +22,10 @@ uniform float normal_scale = 1.0;
 uniform sampler2D roughness_tex : hint_default_white, filter_linear_mipmap, repeat_enable;
 uniform bool use_roughness_tex = false;
 uniform int roughness_channel = 1;
+uniform sampler2D ao_tex : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform bool use_ao_tex = false;
+uniform int ao_channel = 0;
+uniform float ao_light_affect = 0.0;
 uniform float roughness = 1.0;
 uniform float metallic = 0.0;
 uniform vec3 emission : source_color = vec3(0.0);
@@ -125,6 +129,11 @@ void fragment() {
 	}
 	ROUGHNESS = clamp(mix(r_val, 1.0, charred), 0.0, 1.0);
 	METALLIC = metallic;
+	if (use_ao_tex) {
+		vec4 at = texture(ao_tex, UV);
+		AO = ao_channel == 0 ? at.r : (ao_channel == 1 ? at.g : (ao_channel == 2 ? at.b : at.a));
+		AO_LIGHT_AFFECT = ao_light_affect;
+	}
 	if (use_normal_tex && FRONT_FACING) {
 		NORMAL_MAP = texture(normal_tex, UV).rgb;
 		NORMAL_MAP_DEPTH = normal_scale;
