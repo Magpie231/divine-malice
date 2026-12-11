@@ -96,6 +96,10 @@ const FX_STEAM := "res://assets/effects/steam.tscn"
 const LAVA_BOMB := "res://assets/models/miracles/lava_bomb.glb"
 const LAVA_TEXTURE := "res://assets/textures/fx/lava_crust.png"
 const SIGIL_TEXTURE := "res://assets/textures/fx/sigil.png"
+## The targeting ring's band and the burn left by fireballs and lightning
+## (WI-66).
+const TARGET_RING_TEXTURE := "res://assets/textures/fx/target_ring.png"
+const SCORCH_TEXTURE := "res://assets/textures/fx/scorch.png"
 const FX_RITUAL_EMBERS := "res://assets/effects/ritual_embers.tscn"
 const FX_RITUAL_FLARE := "res://assets/effects/ritual_flare.tscn"
 const FX_HOPE_GLOW := "res://assets/effects/hope_glow.tscn"

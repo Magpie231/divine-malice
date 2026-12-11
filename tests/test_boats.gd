@@ -196,3 +196,22 @@ func test_a_sunk_boat_drowns_its_passengers() -> void:
 		fleet.step(0.1)
 	await tree.process_frame
 	check(fleet.boats_of(yard).is_empty(), "the wreck is gone")
+
+
+func test_a_fireball_sinks_a_boat_before_it_burns_the_crew() -> void:
+	var w := _world()
+	var player: Settlement = w.player
+	var fleet: Fleet = w.fleet
+	await tree.process_frame
+	var yard := _yard(player)
+	await tree.process_frame
+	var boat := fleet.launch(yard)
+	boat.global_position = Vector3(5, 0, 0)
+	var v := _person(player, Vector3(-40, 5, 0), "Kofi")
+	boat.passengers.append(v)
+	v.aboard = boat
+	boat.state = Boat.State.SAILING
+	v.tick(0.1)
+	MiracleEffects.fireball_blast(w.terrain.get_parent(), boat.global_position + Vector3(0, 0.3, 0))
+	check(boat.state == Boat.State.SUNK, "the fireball sinks the boat")
+	check(not v.is_alive() and v.cause_of_death == "drowned", "and its crew goes down with it, not burned on deck (%s)" % v.cause_of_death)

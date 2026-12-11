@@ -323,3 +323,75 @@ func test_fire_goes_out_in_the_sea_and_doesnt_jump_up() -> void:
 	for _k: int in 40:
 		fire.step(0.25)
 	check(not below.charred and not fire.is_burning(below), "a burning tree held high doesn't set fire to what's below")
+
+
+func test_every_miracle_with_a_place_shows_its_reach() -> void:
+	var island_wide := [MiracleDefs.Kind.HEATWAVE, MiracleDefs.Kind.FOG, MiracleDefs.Kind.COLD_SNAP]
+	for kind: MiracleDefs.Kind in MiracleDefs.PICK:
+		var reach := MiracleDefs.reach(kind)
+		if MiracleDefs.cast_style(kind) == MiracleDefs.Cast.DRAG or kind in island_wide:
+			check(reach == 0.0, "%s has no ring" % MiracleDefs.display_name(kind))
+		else:
+			check(reach > 0.0, "%s shows its reach" % MiracleDefs.display_name(kind))
+	check(MiracleDefs.reach(MiracleDefs.Kind.HELLFIRE) == Balance.HELLFIRE_RADIUS, "Hellfire's ring is as wide as the stones fall")
+
+
+func test_the_targeting_ring_follows_the_hand_and_says_why_not() -> void:
+	var w := _world()
+	var settlement: Settlement = w.settlement
+	var caster := MiracleCaster.new()
+	caster.settlement = settlement
+	add(caster)
+	await tree.process_frame
+	settlement.belief = 100.0
+	caster.select(MiracleDefs.PICK.find(MiracleDefs.Kind.LIGHTNING))
+	caster.update_aim(Vector3(10, 5, 10), 0.1)
+	var ring: TargetRing = caster._ring
+	check(ring.visible and ring.radius == Balance.LIGHTNING_IGNITE_RADIUS, "lightning shows a small ring under the hand")
+	check(ring.ok and caster.aim_reason() == "", "in its own colour where it can strike")
+	check(ring.color == MiracleDefs.color(MiracleDefs.Kind.LIGHTNING), "the miracle's colour")
+	var faces := (ring.mesh as ImmediateMesh).get_surface_count()
+	check(faces == 2, "a band and a wash inside it (%d surfaces)" % faces)
+	caster.update_aim(Vector3(200, 0, 200), 0.1)
+	check(caster.aim_reason() == "", "the reason isn't looked at again every frame")
+	caster.update_aim(Vector3(200, 0, 200), MiracleCaster.AIM_CHECK)
+	check(caster.aim_reason() == Quips.out_of_reach() and not ring.ok, "out of reach, it greys and says why")
+	check(caster._why.visible and caster._why.text == Quips.out_of_reach(), "over the hint")
+	caster.select(MiracleDefs.PICK.find(MiracleDefs.Kind.RAISE_DEAD))
+	caster.update_aim(Vector3(5, 5, 5), 0.1)
+	check(ring.radius == Balance.RAISE_RADIUS and caster.aim_reason() == Quips.no_corpses(), "a new miracle is looked at straight away: nobody here to raise")
+	caster.select(MiracleDefs.PICK.find(MiracleDefs.Kind.HEATWAVE))
+	caster.update_aim(Vector3(5, 5, 5), 0.1)
+	check(not ring.visible, "the heatwave covers the island: no ring")
+	caster.deselect()
+	check(not ring.visible and not caster._why.visible, "putting the miracle away hides it all")
+
+
+func test_blasts_shake_the_ground_and_scorch_it() -> void:
+	var w := _world()
+	var world: Node = w.terrain.get_parent()
+	await tree.process_frame
+	var shakes: Array = []
+	var listen := func(point: Vector3, strength: float, _seconds: float) -> void: shakes.append([point, strength])
+	Events.shake.connect(listen)
+	var before := _scorches(world)
+	MiracleEffects.fireball_blast(world, Vector3(0, 5, 20))
+	check(shakes.size() == 1 and shakes[0][1] > 0.2, "a fireball shakes the ground")
+	check(_scorches(world) == before + 1, "and leaves a burn")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	MiracleEffects.lightning_strike(world, Vector3(-20, 5, 0), rng)
+	check(shakes.size() == 2 and shakes[1][1] < shakes[0][1], "lightning shakes it a little")
+	check(_scorches(world) == before + 2, "and burns a smaller mark")
+	MiracleEffects.fireball_blast(world, Vector3(0, -1, 90))
+	check(_scorches(world) == before + 2, "nothing scorches the sea")
+	Events.shake.disconnect(listen)
+
+
+func _scorches(parent: Node) -> int:
+	var n := 0
+	for child in parent.get_children():
+		var mark := child as MeshInstance3D
+		if mark and mark.mesh is PlaneMesh and mark.get_meta(&"fx", false):
+			n += 1
+	return n

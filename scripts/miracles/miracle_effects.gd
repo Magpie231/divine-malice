@@ -9,6 +9,9 @@ class_name MiracleEffects
 ## [param radius] and [param kill_radius] default to the fireball's.
 static func fireball_blast(parent: Node, point: Vector3, radius := Balance.FIREBALL_RADIUS, kill_radius := Balance.FIREBALL_KILL_RADIUS) -> void:
 	var tree := parent.get_tree()
+	# Boats first: whoever is aboard goes down with the boat rather than
+	# being thrown off it.
+	Boat.blast(tree, point, radius)
 	for node in tree.get_nodes_in_group("villagers"):
 		var v := node as Villager
 		if v == null or not v.is_alive() or v.is_held:
@@ -28,12 +31,14 @@ static func fireball_blast(parent: Node, point: Vector3, radius := Balance.FIREB
 			prop.apply_central_impulse(_push(prop.global_position, point, radius, Balance.FIREBALL_PUSH) * prop.mass * 0.5)
 	Goat.blast(tree, point, kill_radius, radius, Balance.FIREBALL_PUSH, "burned")
 	Bear.blast(tree, point, kill_radius, radius, Balance.FIREBALL_PUSH, "burned")
-	Boat.blast(tree, point, radius)
 	damage_buildings(tree, point, radius + 2.0, Balance.FIREBALL_STRUCTURE_DAMAGE)
 	if FireSystem.current:
 		FireSystem.current.ignite_area(point, radius)
 	Events.terrify(point, Balance.FEAR_OF_MIRACLE, Balance.MIRACLE_FEAR_RADIUS)
+	Events.shake_ground(point, radius * Balance.BLAST_SHAKE, 0.45)
 	Effects.explosion(parent, point, radius)
+	if point.y > Terrain.SEA_LEVEL + 0.15:
+		Effects.blast_scorch(parent, point, radius * 1.3, Balance.SCORCH_TIME)
 
 
 ## Every building within [param radius] of [param point] takes a blast of
@@ -59,6 +64,7 @@ static func fizzle(parent: Node, point: Vector3) -> void:
 ## A lightning strike at [param point].
 static func lightning_strike(parent: Node, point: Vector3, rng: RandomNumberGenerator) -> void:
 	var tree := parent.get_tree()
+	Boat.blast(tree, point, Balance.LIGHTNING_KILL_RADIUS * 2.0)
 	for node in tree.get_nodes_in_group("villagers"):
 		var v := node as Villager
 		if v == null or not v.is_alive() or v.is_held:
@@ -70,13 +76,15 @@ static func lightning_strike(parent: Node, point: Vector3, rng: RandomNumberGene
 			v.knock(_push(v.global_position, point, Balance.LIGHTNING_KILL_RADIUS * 2.5, 6.0))
 	Goat.blast(tree, point, Balance.LIGHTNING_KILL_RADIUS, Balance.LIGHTNING_KILL_RADIUS * 2.5, 6.0, "lightning")
 	Bear.blast(tree, point, Balance.LIGHTNING_KILL_RADIUS, Balance.LIGHTNING_KILL_RADIUS * 2.5, 6.0, "lightning")
-	Boat.blast(tree, point, Balance.LIGHTNING_KILL_RADIUS * 2.0)
 	damage_buildings(tree, point, Balance.LIGHTNING_IGNITE_RADIUS + 1.0, Balance.LIGHTNING_STRUCTURE_DAMAGE)
 	if FireSystem.current:
 		FireSystem.current.ignite_area(point, Balance.LIGHTNING_IGNITE_RADIUS)
 	Events.terrify(point, Balance.FEAR_OF_MIRACLE, Balance.MIRACLE_FEAR_RADIUS)
 	var sky := point + Vector3(rng.randf_range(-8.0, 8.0), 90.0, rng.randf_range(-8.0, 8.0))
 	Effects.bolt(parent, sky, point, rng.randi())
+	Events.shake_ground(point, Balance.LIGHTNING_SHAKE, 0.35)
+	if point.y > Terrain.SEA_LEVEL + 0.15:
+		Effects.blast_scorch(parent, point, Balance.LIGHTNING_IGNITE_RADIUS * 1.4, Balance.SCORCH_TIME)
 
 
 ## Away from the centre and upwards, weaker towards the edge.

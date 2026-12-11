@@ -229,6 +229,32 @@ static func scorch(parent: Node, point: Vector3, size: Vector2, seconds := 90.0)
 	return mark
 
 
+## A round, soft-edged burn on the ground where a fireball or lightning
+## struck, [param size] metres across, fading away over [param seconds].
+static func blast_scorch(parent: Node, point: Vector3, size: float, seconds := 60.0) -> Node3D:
+	var mark := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(size, size)
+	mark.mesh = plane
+	var material := StandardMaterial3D.new()
+	var painted := Assets.texture_or_null(Assets.SCORCH_TEXTURE)
+	material.albedo_texture = painted if painted else _soft_dot()
+	material.albedo_color = Color(1, 1, 1, 1) if painted else Color(0.05, 0.035, 0.03, 0.9)
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.roughness = 1.0
+	mark.material_override = material
+	mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mark.rotation.y = randf() * TAU
+	mark.set_meta(&"fx", true)
+	parent.add_child(mark)
+	mark.global_position = point + Vector3(0.0, 0.12, 0.0)
+	var tween := mark.create_tween()
+	tween.tween_interval(seconds * 0.6)
+	tween.tween_property(material, "albedo_color:a", 0.0, seconds * 0.4)
+	tween.tween_callback(mark.queue_free)
+	return mark
+
+
 ## A cloud of red-earth dust where a building came down, [param size]
 ## metres across. Frees itself.
 static func dust(parent: Node, point: Vector3, size: float) -> Node3D:

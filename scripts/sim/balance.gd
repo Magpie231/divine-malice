@@ -178,6 +178,12 @@ const LIGHTNING_COST := 12.0
 const LIGHTNING_REPEAT := 0.45
 const LIGHTNING_KILL_RADIUS := 2.0
 const LIGHTNING_IGNITE_RADIUS := 3.0
+## The ground shakes under a blast: BLAST_SHAKE per metre of the blast's
+## radius (a fireball, a Hellfire stone), LIGHTNING_SHAKE for a bolt. Both
+## leave a burn on the ground that fades over SCORCH_TIME seconds.
+const BLAST_SHAKE := 0.045
+const LIGHTNING_SHAKE := 0.22
+const SCORCH_TIME := 60.0
 ## Fear from a miracle, for those who see it.
 const FEAR_OF_MIRACLE := 0.3
 const MIRACLE_FEAR_RADIUS := 50.0
