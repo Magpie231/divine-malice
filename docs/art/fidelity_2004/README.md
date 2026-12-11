@@ -67,3 +67,23 @@ The individually placeable models are `assets/models/props/millet_basket.glb`, `
 ### Fire effects
 
 `assets/effects/fire.tscn` is a looping burn scaled to its host, with animated flame fronts, rising cinders and drifting soot. `assets/effects/explosion.tscn` contains the impact flash, expanding combustion and billowing smoke. The separate `assets/effects/fireball_wake.tscn` follows a moving projectile and leaves its particles behind in world space. Attach one wake to the fireball visual at its origin during integration. It does not require changes to miracle targeting, damage or ignition.
+
+### Woodland and fire in game
+
+![Broadleaf crown in the playable village](woodland-boughs.jpg)
+
+![Burning house followed by the combustion burst at game scale](settlement-fire.webp)
+
+The woodland still and fire sequence were captured in the main Godot scene. The fire sequence shows a house ignited through the fire system, followed by the impact effect. The projectile wake is supplied separately for integration.
+
+### Courtyard resident
+
+![Close-up and full figure rendered from the resident model](courtyard-resident.jpg)
+
+`assets/models/villagers/courtyard_resident.glb` is a separate rigged character art variant. It has an individually textured face, an undyed one-shoulder mantle, seed beads and a leather-edged wrap. Skin, cloth and face maps are embedded. The asset includes fifteen movement and reaction clips. Its body can be bound to the production rig for the full job, age, champion and equipment behaviours. The existing live villager slot remains available for the concurrent character repair.
+
+### Fitted roof geometry
+
+![Model views of the storehouse, barracks, nursery and shrine roofs](fitted-roofs.jpg)
+
+The storehouse, barracks and nursery use continuous roof surfaces from crown to eave. The temple and shrine use fitted canopy sections around the central structures, with an open front bay for the entrance ornaments. Eaves have thickness and enclosed returns to the wall. The architectural joint standard is recorded in the [visual bible](../../bible.md#fidelity-and-budgets).

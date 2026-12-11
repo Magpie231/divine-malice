@@ -55,6 +55,8 @@ The living reference for what this game *is*: its vision, tone, look and convent
 
 ## Fidelity and budgets
 
+**Architectural joints.** Model every visible roof junction as a ridge, hip, valley, or a stepped junction with a finished edge. Where surfaces meet, trim them to a common boundary. Seat posts and ribs under a supported surface. Leave clear openings around vents and finials, and keep removable roofs separate from the furnishings underneath. Inspect the roofline at the player’s highest and lowest viewing angles.
+
 **Status: Agreed** (Magpie, 2026-12-09): the remaster approach.
 
 **Target (raised again 2026-12-11, Magpie's call):** the best PC games of **2003 and 2004**, "so much improved over what we have right now". Keep the approved frames' palette, painterly textures and chunky, readable forms, but build and render them at that era's high end: detailed models with smooth silhouettes, normal maps baked from high-poly sculpts, baked ambient occlusion, rich ground cover, soft shadows, a little bloom on fire and miracles, wind in the vegetation and water that shines. The budgets below are from 2003 and 2004 and replace the earlier 2004–2005 estimates, which were set for faceted, remastered-1990s art.

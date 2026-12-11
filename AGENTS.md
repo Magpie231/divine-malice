@@ -80,6 +80,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 
 **General asset specs**
 - Format: glTF binary (`.glb`) for models; PNG for textures. Use 1 Godot unit = 1 metre, Y up, and models facing −Z.
+- **Architecture:** Fit roof panels to common ridges and valleys. Give eaves a finished thickness and seat supports beneath them. Cut openings for vents and ornaments. Exposed intersecting sheets, projecting ribs and doorway blockers fail art review.
 - Style and budgets: follow the bible's "Visual style" and "Fidelity and budgets" sections. Every model must read clearly from a high god's-eye camera.
 - **Fidelity target (raised 2026-12-11, Magpie's call): the best PC games of 2003 and 2004**, much improved over the current art. This applies to every open and future item, whatever an older item's notes say; finished art is rebuilt to it under WI-56. In practice:
   - Sculpt each model in high detail and bake it to the game model: a normal map and an ambient-occlusion map on everything, not only the hand.
