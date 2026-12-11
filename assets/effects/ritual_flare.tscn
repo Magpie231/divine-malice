@@ -1,0 +1,98 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/fx/billowing_dust.png" id="billowing_dust"]
+[ext_resource type="Texture2D" path="res://assets/textures/fx/ember_glints.png" id="ember_glints"]
+
+[sub_resource type="StandardMaterial3D" id="MatPillar"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+albedo_texture = ExtResource("billowing_dust")
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+proximity_fade_enabled = true
+proximity_fade_distance = 0.25
+
+[sub_resource type="QuadMesh" id="QuadPillar"]
+material = SubResource("MatPillar")
+size = Vector2(1.0, 2.3)
+
+[sub_resource type="Gradient" id="FadePillar"]
+offsets = PackedFloat32Array(0, 0.12, 0.65, 1)
+colors = PackedColorArray(0.9490, 0.2000, 0.3020, 0, 0.9490, 0.2000, 0.3020, 1, 0.9490, 0.2000, 0.3020, 0.76, 0.9490, 0.2000, 0.3020, 0)
+
+[sub_resource type="StandardMaterial3D" id="MatExpandingCrown"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+albedo_texture = ExtResource("ember_glints")
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+proximity_fade_enabled = true
+proximity_fade_distance = 0.25
+
+[sub_resource type="QuadMesh" id="QuadExpandingCrown"]
+material = SubResource("MatExpandingCrown")
+size = Vector2(0.26, 0.56)
+
+[sub_resource type="Gradient" id="FadeExpandingCrown"]
+offsets = PackedFloat32Array(0, 0.12, 0.65, 1)
+colors = PackedColorArray(1.0000, 0.6235, 0.4039, 0, 1.0000, 0.6235, 0.4039, 1, 1.0000, 0.6235, 0.4039, 0.76, 1.0000, 0.6235, 0.4039, 0)
+
+[node name="RitualFlare" type="Node3D"]
+
+[node name="Pillar" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+amount = 38
+lifetime = 1.5
+one_shot = true
+explosiveness = 0.92
+preprocess = 0
+local_coords = false
+mesh = SubResource("QuadPillar")
+emission_shape = 1
+emission_sphere_radius = 0.52
+direction = Vector3(0, 1, 0)
+spread = 30
+gravity = Vector3(0, 0.45, 0)
+initial_velocity_min = 4.5
+initial_velocity_max = 7.1
+anim_speed_min = 0.85
+anim_speed_max = 1.0
+scale_amount_min = 0.7
+scale_amount_max = 1.2
+color_ramp = SubResource("FadePillar")
+
+
+[node name="ExpandingCrown" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+amount = 58
+lifetime = 1.65
+one_shot = true
+explosiveness = 0.92
+preprocess = 0
+local_coords = false
+mesh = SubResource("QuadExpandingCrown")
+emission_shape = 5
+emission_ring_axis = Vector3(0,1,0)
+emission_ring_radius = 3.0
+emission_ring_inner_radius = 2.65
+emission_ring_height = 0.22
+emission_sphere_radius = 0
+direction = Vector3(0, 1, 0)
+spread = 30
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.1
+initial_velocity_max = 0.35
+anim_speed_min = 0.85
+anim_speed_max = 1.0
+scale_amount_min = 0.7
+scale_amount_max = 1.2
+color_ramp = SubResource("FadeExpandingCrown")
+radial_accel_min = 2.5
+radial_accel_max = 3.5
+

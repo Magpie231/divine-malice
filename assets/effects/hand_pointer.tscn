@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/fx/ember_glints.png" id="ember_glints"]
+
+[ext_resource type="Shader" path="res://shaders/hand_pointer.gdshader" id="PointerShader"]
+
+[sub_resource type="ShaderMaterial" id="RingMaterial"]
+resource_local_to_scene = true
+shader = ExtResource("PointerShader")
+shader_parameter/strength = 2.1
+
+[sub_resource type="PlaneMesh" id="RingPlane"]
+material = SubResource("RingMaterial")
+size = Vector2(2.5,2.5)
+
+[sub_resource type="StandardMaterial3D" id="MatSparks"]
+transparency = 1
+blend_mode = 1
+no_depth_test = true
+disable_fog = true
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+albedo_texture = ExtResource("ember_glints")
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+proximity_fade_enabled = true
+proximity_fade_distance = 0.25
+
+[sub_resource type="QuadMesh" id="QuadSparks"]
+material = SubResource("MatSparks")
+size = Vector2(0.12, 0.18)
+
+[sub_resource type="Gradient" id="FadeSparks"]
+offsets = PackedFloat32Array(0, 0.12, 0.65, 1)
+colors = PackedColorArray(1.0000, 0.4471, 0.4000, 0, 1.0000, 0.4471, 0.4000, 1, 1.0000, 0.4471, 0.4000, 0.76, 1.0000, 0.4471, 0.4000, 0)
+
+[node name="HandPointer" type="Node3D"]
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("RingPlane")
+
+[node name="Sparks" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+amount = 16
+lifetime = 0.66
+one_shot = false
+explosiveness = 0
+preprocess = 0.66
+local_coords = false
+mesh = SubResource("QuadSparks")
+emission_shape = 1
+emission_sphere_radius = 0.53
+direction = Vector3(0, 1, 0)
+spread = 30
+gravity = Vector3(0, 0.1, 0)
+initial_velocity_min = 0.12
+initial_velocity_max = 0.65
+anim_speed_min = 0.85
+anim_speed_max = 1.0
+scale_amount_min = 0.7
+scale_amount_max = 1.2
+color_ramp = SubResource("FadeSparks")
+
+

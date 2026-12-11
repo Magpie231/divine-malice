@@ -29,3 +29,7 @@ The game files use edited mono excerpts. They may be layered with original sound
 Original sound design fills the other WI-26 slots, including the cold snap, night insects and frogs, and the grinding sky.
 
 All ten WI-27 pieces are original compositions and performances made with modelled tines, tuned wood, drums and seed rattles.
+
+## Miracles, wildlife and village life
+
+The 37 additional cues use original percussion, resonators and sound design layered with edits of the CC0 recordings credited above. The ground and Avatar cues use slate, dug soil, thunder, wood and crowd takes. The breath and vocal cues use the grunt, fall, grief, crowd and scream recordings. The water and impact cues use the bucket, water hit, knock and timber recordings. The village voices are edited nonverbal performances with original pitched syllables. The two drum loops have separate performances and rhythms.

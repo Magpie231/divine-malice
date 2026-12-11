@@ -265,7 +265,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-26 · Sound effects
-- **Status:** done (47 mastered Ogg Vorbis cues, including seven seamless loops); thirty-seven new rows open (`soul`, `summon`, `banish`, `quake`, `fissure`, `eruption`, `bomb`, `steam`, `ritual_flare`, `blood_moon`, `hope_breaks`, `curse_barren`, `curse_ill_luck`, `curse_madness`, `anoint`, `avatar_rise`, `avatar_stomp`, `avatar_roar`, `avatar_dissolve`, `chant_loop`, `drum_loop`, `sermon_loop`, `homily_loop`, `bleat`, `stampede`, `slap`, `bow`, `stitch`, `abomination_roar`, `gibbet_creak`, `bear_roar`, `whale_blow`, `wings`, `laugh`, `hand_drum_loop`, `story_loop`, `children_loop`, still synthesised placeholders)
+- **Status:** done (84 mastered 48 kHz mono cues, including the 37 miracle, creature and village-life additions)
 - **Slots:** `assets/audio/sfx/<name>.ogg` (or `.wav`), one file per name below. Every slot already has a synthesised placeholder, so they can be replaced one at a time, in any order.
 - **Direction:** follow the bible's "Sound" section: small, dry, handmade sounds for the mortals; enormous and slightly ridiculous for the god; real screams when villagers burn or fall; saccharine for the good god; wooden tines for the interface.
 - **Format:** Ogg Vorbis (quality 5 or better) or 16-bit WAV, mono, 44.1 or 48 kHz. Peaks at −1 dBFS at most. Trim silence at the start so sounds land on cue. Loops (`_loop`) must loop seamlessly with no click at the seam. One-shots don't loop.
@@ -300,36 +300,36 @@ Each item below has a slot path: when the file appears at that path, the game us
 | `splash` | about 0.8 s | A bucket of water thrown on a fire: a slap of water and a hiss of steam. |
 | `wail` | about 1.5 s | A villager mourning a dead housemate: a low, keening cry that rises and falls. Sad rather than comic; the joke is elsewhere. Same voice and pitch rule as `scream`. |
 | `freeze` | about 1.8 s | A cold snap arriving: a glassy, falling whine over ice cracking outwards across water. Cold and still rather than violent. |
-| `soul` | about 0.9 s | A harvested soul swallowed by the temple, an altar or an idol: a breathy, whispering rush that ends in a soft, hollow gulp. Uncanny and a little greedy. Played every time a soul arrives, so it must not tire. **Open.** |
-| `summon` | about 2.4 s | The Soul Host called up: a deep thud, then hollow voices moaning upward out of the ground, swelling and ending in a thin shriek. The village's dead, back and unhappy about it. **Open.** |
-| `banish` | about 1.1 s | A shade coming apart: a long, cold sigh blown away into nothing. **Open.** |
-| `quake` | about 5 s | An earthquake: a long, deep, uneven rumble with the land groaning and stones cracking and clattering in it, heard over the whole island (also played quieter for each aftershock). Keep the low end: it should be felt as much as heard. **Open.** |
-| `fissure` | about 1.6 s | The ground tearing open along the fault: a long splintering crack running away from the listener, and a deep groan. **Open.** |
-| `eruption` | about 5 s | A volcano blowing: one enormous, deep blast, then a long roar of ash and stone rushing upward, with rocks clattering down in it. The biggest sound in the game; heard over the whole island. **Open.** |
-| `bomb` | about 0.8 s | A lava bomb landing: a heavy, wet thump and a sizzle. Dozens play during an eruption, so keep it short and let it vary. **Open.** |
-| `steam` | about 1.6 s | Lava running into the sea: a violent boiling hiss with spitting and popping. **Open.** |
-| `ritual_flare` | about 1.5 s | A ring's power let go: a deep thump and a roaring rush of fire upward. **Open.** |
-| `blood_moon` | about 3.5 s | The moon turning red on a Blood Night: a low, dissonant toll swelling and dying away, heard over the whole island. **Open.** |
-| `hope_breaks` | about 2 s | A good village's hope giving out: the good god's bright chime (`blessing`) struck once more, cracked and sagging flat, and a dull knock as it goes silent. Heard over the whole island. Sad for them, quietly funny for you. **Open.** |
-| `curse_barren` | about 1.8 s | Barrenness laid: a dry, withering hiss sinking into the ground, and a hollow knock like an empty gourd. **Open.** |
-| `curse_ill_luck` | about 1.6 s | Ill Luck laid: a cracked bell slightly out of tune with itself, and something wooden tumbling over. Petty rather than grand. **Open.** |
-| `curse_madness` | about 2.2 s | Madness laid: two or three voices wobbling up and down out of step with each other, and a short giggle that shouldn't be there. Unsettling, not comic. Same voice rule as `scream`. **Open.** |
-| `anoint` | about 2.5 s | A prophet anointed: a deep, slightly out-of-tune gong and a rush rising out of it. Heard over the village. **Open.** |
-| `avatar_rise` | about 5 s | The Avatar climbing out of the ground: a grinding, swelling rumble and a hollow roar of many voices rising out of it. Heard over the whole island. **Open.** |
-| `avatar_stomp` | about 1.5 s | The Avatar's foot coming down: a vast, deep thump, stones cracking and a short rumble. Played every couple of seconds while it hunts, so it must not tire; keep the low end. **Open.** |
-| `avatar_roar` | about 2.5 s | The Avatar bellowing: vast, inhuman, a little ridiculous (the bible's god). Heard over the whole island. **Open.** |
-| `avatar_dissolve` | about 4 s | The Avatar coming apart: a crumbling hiss, grit falling, and a long, relieved sigh of many souls let go. **Open.** |
-| `bleat` | about 0.6 s | A goat: a nasal, wobbling "meh-eh-eh". Played when one is grabbed, killed or sick, so it must not tire; the game varies its pitch. **Open.** |
-| `stampede` | about 3 s | A herd of goats stampeding: a thudding rush of hooves that swells and runs off, with a panicked bleat or two in it. **Open.** |
-| `slap` | about 0.7 s | The evil hand slapping the good god's hand out of the sky: a vast, fleshy smack, and a bright chime knocked out of it. Comic, a little petty. Heard where it happens. **Open.** |
-| `bow` | about 0.4 s | An arrow loosed: the twang of a bowstring and a short hiss of the shaft. Played for every arrow, practice included, so it must not tire; quiet. **Open.** |
-| `stitch` | about 0.5 s | A mortician at the morgue's slab: a bone needle punched through hide and the thread drawn wetly after it. Played over and over while they sew, so it must not tire; quiet, a little queasy, never gory. **Open.** |
-| `abomination_roar` | about 2 s | An Abomination bellowing: two voices that don't agree (a man's and a goat's) forced through one throat sewn up wrong. Grim and a little pathetic rather than monstrous. Same voice rule as `scream`. **Open.** |
-| `gibbet_creak` | about 1.6 s | Someone hanged on the gibbet: a short drop, a rope snapping taut, and the arm creaking slowly under the weight. Grim and quiet, never gory; no voice. **Open.** |
-| `bear_roar` | about 1.8 s | A bear rearing up and bellowing: deep, rough and rolling, with a growl under it. Played when it is grabbed, roused and every few seconds in a rage, so it must not tire. Frightening, not comic. **Open.** |
-| `whale_blow` | about 1.6 s | A whale breathing out at the surface: a long, wet whoosh of spray with a low, hollow breath under it. Heard from far off, quietly. **Open.** |
-| `wings` | about 1.5 s | A flock of birds taking off in fright: a burst of many wings flapping that thins as they rise, with two or three harsh calls. **Open.** |
-| `laugh` | about 1.2 s | A small crowd laughing at a story: three or four voices, men and women, "ha-ha-ha" out of step with each other. Warm, a little silly, quiet; it plays at a show every ten seconds or so, so it must not tire. **Open.** |
+| `soul` | about 0.9 s | A harvested soul swallowed by the temple, an altar or an idol: a breathy, whispering rush that ends in a soft, hollow gulp. Uncanny and a little greedy. Played every time a soul arrives, so it must not tire. |
+| `summon` | about 2.4 s | The Soul Host called up: a deep thud, then hollow voices moaning upward out of the ground, swelling and ending in a thin shriek. The village's dead, back and unhappy about it. |
+| `banish` | about 1.1 s | A shade coming apart: a long, cold sigh blown away into nothing. |
+| `quake` | about 5 s | An earthquake: a long, deep, uneven rumble with the land groaning and stones cracking and clattering in it, heard over the whole island (also played quieter for each aftershock). Keep the low end: it should be felt as much as heard. |
+| `fissure` | about 1.6 s | The ground tearing open along the fault: a long splintering crack running away from the listener, and a deep groan. |
+| `eruption` | about 5 s | A volcano blowing: one enormous, deep blast, then a long roar of ash and stone rushing upward, with rocks clattering down in it. The biggest sound in the game; heard over the whole island. |
+| `bomb` | about 0.8 s | A lava bomb landing: a heavy, wet thump and a sizzle. Dozens play during an eruption, so keep it short and let it vary. |
+| `steam` | about 1.6 s | Lava running into the sea: a violent boiling hiss with spitting and popping. |
+| `ritual_flare` | about 1.5 s | A ring's power let go: a deep thump and a roaring rush of fire upward. |
+| `blood_moon` | about 3.5 s | The moon turning red on a Blood Night: a low, dissonant toll swelling and dying away, heard over the whole island. |
+| `hope_breaks` | about 2 s | A good village's hope giving out: the good god's bright chime (`blessing`) struck once more, cracked and sagging flat, and a dull knock as it goes silent. Heard over the whole island. Sad for them, quietly funny for you. |
+| `curse_barren` | about 1.8 s | Barrenness laid: a dry, withering hiss sinking into the ground, and a hollow knock like an empty gourd. |
+| `curse_ill_luck` | about 1.6 s | Ill Luck laid: a cracked bell slightly out of tune with itself, and something wooden tumbling over. Petty rather than grand. |
+| `curse_madness` | about 2.2 s | Madness laid: two or three voices wobbling up and down out of step with each other, and a short giggle that shouldn't be there. Unsettling, not comic. Same voice rule as `scream`. |
+| `anoint` | about 2.5 s | A prophet anointed: a deep, slightly out-of-tune gong and a rush rising out of it. Heard over the village. |
+| `avatar_rise` | about 5 s | The Avatar climbing out of the ground: a grinding, swelling rumble and a hollow roar of many voices rising out of it. Heard over the whole island. |
+| `avatar_stomp` | about 1.5 s | The Avatar's foot coming down: a vast, deep thump, stones cracking and a short rumble. Played every couple of seconds while it hunts, so it must not tire; keep the low end. |
+| `avatar_roar` | about 2.5 s | The Avatar bellowing: vast, inhuman, a little ridiculous (the bible's god). Heard over the whole island. |
+| `avatar_dissolve` | about 4 s | The Avatar coming apart: a crumbling hiss, grit falling, and a long, relieved sigh of many souls let go. |
+| `bleat` | about 0.6 s | A goat: a nasal, wobbling "meh-eh-eh". Played when one is grabbed, killed or sick, so it must not tire; the game varies its pitch. |
+| `stampede` | about 3 s | A herd of goats stampeding: a thudding rush of hooves that swells and runs off, with a panicked bleat or two in it. |
+| `slap` | about 0.7 s | The evil hand slapping the good god's hand out of the sky: a vast, fleshy smack, and a bright chime knocked out of it. Comic, a little petty. Heard where it happens. |
+| `bow` | about 0.4 s | An arrow loosed: the twang of a bowstring and a short hiss of the shaft. Played for every arrow, practice included, so it must not tire; quiet. |
+| `stitch` | about 0.5 s | A mortician at the morgue's slab: a bone needle punched through hide and the thread drawn wetly after it. Played over and over while they sew, so it must not tire; quiet, a little queasy, never gory. |
+| `abomination_roar` | about 2 s | An Abomination bellowing: two voices that don't agree (a man's and a goat's) forced through one throat sewn up wrong. Grim and a little pathetic rather than monstrous. Same voice rule as `scream`. |
+| `gibbet_creak` | about 1.6 s | Someone hanged on the gibbet: a short drop, a rope snapping taut, and the arm creaking slowly under the weight. Grim and quiet, never gory; no voice. |
+| `bear_roar` | about 1.8 s | A bear rearing up and bellowing: deep, rough and rolling, with a growl under it. Played when it is grabbed, roused and every few seconds in a rage, so it must not tire. Frightening, not comic. |
+| `whale_blow` | about 1.6 s | A whale breathing out at the surface: a long, wet whoosh of spray with a low, hollow breath under it. Heard from far off, quietly. |
+| `wings` | about 1.5 s | A flock of birds taking off in fright: a burst of many wings flapping that thins as they rise, with two or three harsh calls. |
+| `laugh` | about 1.2 s | A small crowd laughing at a story: three or four voices, men and women, "ha-ha-ha" out of step with each other. Warm, a little silly, quiet; it plays at a show every ten seconds or so, so it must not tire. |
 | `birth` | 0.6 s | A child arriving: a small pop and a bright tine. |
 | `fireball` | 0.7 s | A fireball igniting in the hand: a rising, roaring whoosh. |
 | `explosion` | 2.0 s | A fireball bursting: a heavy boom with a long tail. |
@@ -351,13 +351,13 @@ Each item below has a slot path: when the file appears at that path, the game us
 | `sea_loop` | 6 s, seamless loop | Surf on the island's shores, slow swells. |
 | `creak_loop` | about 1.5 s, seamless loop | A house rocking on its posts: a wooden creak, a pause, a creak. Two creaks per loop. |
 | `night_loop` | about 4 s, seamless loop | The island after dark: insects trilling (two or three kinds, at their own rates), a low frog now and then, over a soft hush. Warm and a little eerie; the game fades it in as night falls. |
-| `chant_loop` | about 4 s, seamless loop | A ring of celebrants chanting round an altar: low voices droning on a note and its neighbour, no words (or invented ones), with breath in it. The game raises its volume as the ring's power builds. **Open.** |
-| `drum_loop` | about 2.4 s, seamless loop | A ceremony's drums: a slow, heavy beat and a quicker answer, for the procession round the altar. Island drums (bible, "Sound"). **Open.** |
-| `sermon_loop` | about 4 s, seamless loop | The evil prophet preaching: one voice ranting in invented words (rising, jabbing phrases, no real language), over a low murmur of a frightened crowd. Played at the prophet while they preach. Same voice rule as `scream`. **Open.** |
-| `homily_loop` | about 4 s, seamless loop | The good god's prophet preaching: a sweet, sing-song voice on a little rising and falling tune, invented words, a faint bell now and then. Saccharine; a little irritating. **Open.** |
-| `hand_drum_loop` | about 2.4 s, seamless loop | Someone drumming for fun in the village: a small hand drum, a low open note and bright slaps, quick and bouncing with a little swing. Island drums (bible, "Sound"), lighter and happier than the ceremony's `drum_loop`. **Open.** |
-| `story_loop` | about 4 s, seamless loop | A storyteller to a ring of listeners: one warm voice in invented words (no real language), rising and falling, slower than a sermon, with pauses for effect and a faint murmur round it. Same voice rule as `scream`. **Open.** |
-| `children_loop` | about 3 s, seamless loop | Children playing chase: giggles and shrieks, two or three voices, running feet on dry earth. Distant and small. **Open.** |
+| `chant_loop` | about 4 s, seamless loop | A ring of celebrants chanting round an altar: low voices droning on a note and its neighbour, no words (or invented ones), with breath in it. The game raises its volume as the ring's power builds. |
+| `drum_loop` | about 2.4 s, seamless loop | A ceremony's drums: a slow, heavy beat and a quicker answer, for the procession round the altar. Island drums (bible, "Sound"). |
+| `sermon_loop` | about 4 s, seamless loop | The evil prophet preaching: one voice ranting in invented words (rising, jabbing phrases, no real language), over a low murmur of a frightened crowd. Played at the prophet while they preach. Same voice rule as `scream`. |
+| `homily_loop` | about 4 s, seamless loop | The good god's prophet preaching: a sweet, sing-song voice on a little rising and falling tune, invented words, a faint bell now and then. Saccharine; a little irritating. |
+| `hand_drum_loop` | about 2.4 s, seamless loop | Someone drumming for fun in the village: a small hand drum, a low open note and bright slaps, quick and bouncing with a little swing. Island drums (bible, "Sound"), lighter and happier than the ceremony's `drum_loop`. |
+| `story_loop` | about 4 s, seamless loop | A storyteller to a ring of listeners: one warm voice in invented words (no real language), rising and falling, slower than a sermon, with pauses for effect and a faint murmur round it. Same voice rule as `scream`. |
+| `children_loop` | about 3 s, seamless loop | Children playing chase: giggles and shrieks, two or three voices, running feet on dry earth. Distant and small. |
 | `sky_loop` | about 3 s, seamless loop | The god dragging the sky round: the heavens grinding like a millstone the size of the world, a deep stony rumble with slow groans. Enormous and slightly ridiculous. The game raises its volume with how fast the sky is turned. |
 
 **WI-06 work tools:** the `beat` loop equips a sack and the `dig` loop equips a spade. The tools are visible only during their matching clip. Saplings (WI-02) use the same trees scaled down to 15% before growing to full size.
@@ -544,7 +544,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-37 · Earthquake
-- **Status:** open
+- **Status:** done (fault-line dust, hot grit and a U-tiling torn-earth texture)
 - **Asked for by Magpie (2026-12-11):** an earthquake great miracle with bespoke animation, effects and shaders, the design left to Claude (design, "Miracles", Earthquake; bible log). The god drags across the land; the ground shakes, tears open in a glowing fissure along the drag, sinks along it and heaves up beside it.
 - **What the game already does** (no art needed for these): the camera shake, the land sinking and heaving (the terrain), the crack itself (`shaders/fissure.gdshader` on a ragged strip the game lays over the ground, torn red earth at its lips, black below, the god's red breathing far down), toppling trees, cracked and fallen buildings (the building damage shader and rubble), the rot along the fault (the terrain's corruption).
 - **Slots** (both optional; each has a placeholder):
@@ -577,7 +577,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-39 · Rituals and ceremonies
-- **Status:** open
+- **Status:** done (seven-pointed sigil, eight kneeling marks, rising embers and a ground flare)
 - **Asked for by Magpie (2026-12-11):** rituals and ceremonies made visible, the design left to Claude (design, "Spending people", Rituals and Ceremonies; bible log). A full ring of celebrants chanting at an altar builds power, shown by a sigil burning into the ground, embers and a chant. The god can order ceremonies: a Feast of Fear (the village walks round the altar with a bonfire, and one of them climbs onto the slab) and a Blood Night (the ring walks, then dies, and the moon turns red until dawn).
 - **What the game already does** (no art needed for these): the sigil (`shaders/sigil.gdshader`, drawn on a flat square round the altar), the red moon and its light (the sky shader and the lighting), the bonfire (the fire effect, WI-12), the procession (villagers walking round the altar, kneeling at the end).
 - **Slots** (all optional; each has a placeholder):
@@ -603,7 +603,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-41 · Curses
-- **Status:** open
+- **Status:** done (three outlined curse glyphs and an inward-falling cast ring)
 - **Asked for by Magpie (2026-12-11):** curses (Barrenness, Ill Luck, Madness), the design left to Claude (design, "Curses"; bible log). Each needs a mark over the cursed, a cast effect and a sound (WI-26 rows `curse_barren`, `curse_ill_luck`, `curse_madness`). Bible colours: Barrenness `#9E8C66`, Ill Luck `#8CB359`, Madness `#B859FF`.
 - **What the game already does** (no art needed for these): the mad running about and trembling, the falls (a puff of dust), the light of the cast, the curse menu.
 - **Slots** (all optional; each has a placeholder):
@@ -650,7 +650,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-44 · Miracle icons and the belief gauge
-- **Status:** open
+- **Status:** done (17 coloured miracle glyphs at the runtime paths)
 - **Asked for by Magpie (2026-12-11):** a gauge for belief and souls, icons for the miracles and an overhaul of the long miracle bar (design, "Controls"; bible log). The bar is now a row of round badges, each holding an icon, its key and its price, led by a red vessel of belief and an orb of banked souls. Every icon has a procedural placeholder (`scripts/ui/miracle_icons.gd`); the gauge is drawn in code (`scripts/ui/belief_gauge.gd`).
 - **Slots:** `assets/ui/miracles/<name>.png`, one per miracle: `fireball.png`, `lightning.png`, `rain.png`, `storm.png`, `wind.png`, `heatwave.png`, `pestilence.png`, `raise_the_dead.png`, `hellfire.png`, `open_the_graves.png`, `bloodlust.png`, `fog.png`, `cold_snap.png`, `soul_host.png`, `earthquake.png`, `volcano.png`, `avatar.png`. Each replaces its placeholder on its own, so they can arrive one at a time.
 - **Spec:**
@@ -757,7 +757,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-51 · Grass
-- **Status:** open
+- **Status:** done (five bent cards, 30 triangles and a 512² grey blade-and-seed atlas)
 - **Asked for by Magpie (2026-12-11):** grass to raise the graphics towards the best PC games of 2000 to 2005 (design, "The island's look"; bible, "Fidelity and budgets"). The game draws tens of thousands of tufts over the green ground with its own shader (`shaders/grass.gdshader`), placing, tinting, swaying and fading them itself. The placeholder is a fan of seven flat, bent blades (`Grass.tuft_mesh`).
 - **Slots** (both optional):
   - `assets/models/props/grass_tuft.glb`: one tuft. The game takes the first mesh in it.
@@ -770,7 +770,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Proposals welcome:** flowering tufts, reeds for the shore or a dry yellow grass for the high tops would only need a second tuft slot and a line in the design. Say so here.
 
 ### WI-52 · The hand's pointer
-- **Status:** open
+- **Status:** done (ground ring with active shader hook and world-space animated sparks)
 - **Asked for by Magpie (2026-12-11):** make it more obvious where the evil hand is pointing, with a sparkling mark on the ground beneath it (design, "Controls"; bible log). The game has a procedural placeholder (`Effects.hand_pointer`): a crooked, turning ring of the god's red drawn by `shaders/hand_pointer.gdshader`, glints chasing round it, an ember at its heart, and sparks rising off it.
 - **Slot:** `assets/effects/hand_pointer.tscn` (optional; it replaces the whole placeholder).
 - **What:** looping, built at 1 m scale with the origin on the ground at the pointer, Y up along the ground's normal (the game lays it flat on slopes). The ring should be about 2 m across at scale 1; the game scales it with the zoom (about 0.35 to 10). It must read on grass, red earth, sand, rock and the sea, by day and night, without hiding what it points at: keep the middle mostly clear. The god's red (`#F2334D`) with warm, hot glints. Draw it over everything (no depth test, as the placeholder's shader does) and turn fog off on it, or grass hides it and fog greys it.
@@ -806,7 +806,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Proposals welcome:** a `heap` model it leaves behind, or a one-shot effect for it falling apart (`assets/effects/abomination_collapse.tscn`), or a few variants (different parts sewn on) as `variant_0`… sibling nodes. Say so here and they will be wired in.
 
 ### WI-56 · Fidelity upgrade of the finished art
-- **Status:** in progress ([day and night review frames](docs/art/fidelity_2004/README.md) submitted for approval)
+- **Status:** in progress ([day and night review frames](docs/art/fidelity_2004/README.md) approved by Magpie. The god hand now has 17,286 triangles, a 2048² sculpt-baked atlas, packed occlusion and the original curl)
 - **Asked for by Magpie (2026-12-11):** aim the art at the best PC games of 2003 and 2004, "so much improved over what we have right now" (bible, "Fidelity and budgets"; the general specs above). The finished items were made for the earlier, faceted target, so each is rebuilt to the new one at its existing slot. Slots, origins, sizes, node names, hooks and clip names stay exactly as their items specify, so the game picks up each replacement with no code change.
 - **Order of work** (concept frames first, then what the player looks at most; replace each file when it is ready, and note it here):
   1. Concept frames (WI-05): two new frames at the new fidelity in `docs/art/fidelity_2004/`: the village by day from the game's camera, and the hand over it by night. Wait for Magpie's approval before step 3 goes far. If the approved palette or tone should shift with the new detail, say so there.
