@@ -1,0 +1,36 @@
+name: WI-56 gameplay camera review
+on:
+  push:
+    branches: [art/island-camera-review-75]
+permissions:
+  contents: read
+jobs:
+  village:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare the project renderer
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xauth libgl1-mesa-dri
+          curl --fail --location --silent --show-error --output "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+      - name: Import artwork and capture the village
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          Godot_v4.5.1-stable_linux.x86_64 --headless --path . --import
+          mkdir -p screenshots
+          for sample in day night; do
+            if [[ "$sample" == day ]]; then export SHOT_HOUR=15; else export SHOT_HOUR=22; fi
+            timeout 180 xvfb-run -a -s '-screen 0 1600x900x24' Godot_v4.5.1-stable_linux.x86_64 --resolution 1600x900 --path . --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 -s tools/screenshot.gd -- "screenshots/village-$sample.png" 35 48 48
+            test -s "screenshots/village-$sample.png"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wi56-village-camera
+          path: screenshots/village-*.png
