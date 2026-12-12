@@ -3,7 +3,7 @@ class_name Jobs
 ## orders (a right-click command or a villager dropped by the hand) become
 ## a job.
 
-enum Job { NONE, WOODCUTTER, QUARRIER, FARMER, FISHER, BUILDER, WORSHIPPER, CELEBRANT, SOLDIER, MORTICIAN, JAILER, MASON, GRAVEDIGGER, BOATWRIGHT, HUNTER }
+enum Job { NONE, WOODCUTTER, QUARRIER, FARMER, FISHER, BUILDER, WORSHIPPER, CELEBRANT, SOLDIER, MORTICIAN, JAILER, MASON, GRAVEDIGGER, BOATWRIGHT, HUNTER, FORAGER, HEALER }
 ## What a soldier fights with, which says how they fight: a spear up close
 ## (the barracks), a bow from a distance (the archery range), or a torch for
 ## setting buildings alight (the brazier).
@@ -31,6 +31,8 @@ const NAMES := {
 	Job.GRAVEDIGGER: "Gravedigger",
 	Job.BOATWRIGHT: "Boatwright",
 	Job.HUNTER: "Hunter",
+	Job.FORAGER: "Forager",
+	Job.HEALER: "Healer",
 }
 
 ## Groups whose members can be worked, by job.
@@ -48,6 +50,7 @@ const SITE_GROUPS := {
 	Job.GRAVEDIGGER: "graveyards",
 	Job.BOATWRIGHT: "shipyards",
 	Job.HUNTER: "hunting_lodges",
+	Job.HEALER: "pest_houses",
 }
 
 ## How close to a work site a dropped villager must land to take that job.
@@ -77,7 +80,7 @@ static func resource_of(job: Job) -> String:
 			return "wood"
 		Job.QUARRIER:
 			return "stone"
-		Job.FARMER, Job.FISHER:
+		Job.FARMER, Job.FISHER, Job.FORAGER:
 			return "food"
 	return ""
 
@@ -92,6 +95,8 @@ static func work_time(job: Job) -> float:
 			return Balance.FARM_TIME
 		Job.FISHER:
 			return Balance.FISH_TIME
+		Job.FORAGER:
+			return Balance.FORAGE_TIME
 	return 1.0
 
 
@@ -179,6 +184,10 @@ static func job_for(target: Node, point: Vector3, on_water: bool, terrain: Terra
 		return Job.BOATWRIGHT
 	if target is HuntingLodge:
 		return Job.HUNTER
+	if target is PestHouse:
+		return Job.HEALER
+	if target == null and not on_water and terrain and crab_beach_at(terrain.get_tree(), point) != null:
+		return Job.FORAGER  # Set down among the crabs: pick them.
 	if target == null and (on_water or (terrain and terrain.is_shore(point))):
 		return Job.FISHER
 	return Job.NONE
@@ -343,7 +352,7 @@ static func nearest_pen(villager: Villager, point: Vector3) -> Node3D:
 static func nearest_site(tree: SceneTree, point: Vector3, radius: float, settlement: Settlement = null) -> Node3D:
 	var best: Node3D = null
 	var best_d := radius
-	for group: String in ["trees", "boulders", "fields", "sites", "temples", "altars", "barracks", "storehouses", "camps", "quarries", "ranges", "braziers", "morgues", "watchtowers", "gibbets", "fishing_huts", "prisons", "monuments"]:
+	for group: String in ["trees", "boulders", "fields", "sites", "temples", "altars", "barracks", "storehouses", "camps", "quarries", "ranges", "braziers", "morgues", "watchtowers", "gibbets", "fishing_huts", "prisons", "monuments", "graveyards", "shipyards", "hunting_lodges", "pest_houses"]:
 		for node in tree.get_nodes_in_group(group):
 			var site := node as Node3D
 			if site.get("is_held") == true:
@@ -360,6 +369,17 @@ static func nearest_site(tree: SceneTree, point: Vector3, radius: float, settlem
 				best_d = d
 				best = site
 	return best
+
+
+## The crab beach whose sand [param point] is on, or null.
+static func crab_beach_at(tree: SceneTree, point: Vector3) -> Node3D:
+	if tree == null:
+		return null
+	for node in tree.get_nodes_in_group("crab_beaches"):
+		var beach := node as Node3D
+		if beach and _flat_distance(beach.global_position, point) <= Balance.CRAB_BEACH_RADIUS:
+			return beach
+	return null
 
 
 static func _flat_distance(a: Vector3, b: Vector3) -> float:

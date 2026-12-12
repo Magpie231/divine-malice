@@ -173,6 +173,13 @@ var quarry: Node3D
 var _hunt_for := 0.0
 var _throw_left := 0.0
 var _thrown := false
+## A forager's trip (roadmap 80): to the woods' edge (herbs) or the shore.
+var _forage_woods := false
+## Herbs found on the way, handed in with the basket.
+var _herbs := 0
+## The mat a healer is tending, and how long is left there.
+var _tend_k := -1
+var _tend_left := 0.0
 ## Where they're waiting on the shore for a boat, or INF.
 var _pickup := Vector3.INF
 var _path_version := -1
@@ -590,12 +597,12 @@ func _apply_size() -> void:
 func set_job(new_job: Jobs.Job, center: Vector3, site: Node3D = null) -> void:
 	if not is_alive():
 		return
-	if is_child and new_job != Jobs.Job.NONE:
+	if is_child and new_job != Jobs.Job.NONE and not (new_job == Jobs.Job.FORAGER and old_enough_to_forage()):
 		return  # Too small to work. They can still be told where to go.
 	if undead and new_job in [Jobs.Job.WORSHIPPER, Jobs.Job.CELEBRANT]:
 		return  # Nothing left in them to pray with.
-	if _model and new_job != Jobs.Job.BOATWRIGHT and _model.work_animation == &"adze":
-		_model.work_animation = &"work"
+	if _model and _model.work_animation in [&"adze", &"forage", &"tend", &"dig", &"pray"]:
+		_model.work_animation = &"work"  # Each of these trades sets its own clip again.
 	if not Jobs.can_take(self, new_job):
 		return  # No woman carries a spear, on either side.
 	_release_site()
@@ -703,7 +710,89 @@ func is_stalking() -> bool:
 func _carry_look() -> String:
 	if carrying == "food" and job == Jobs.Job.HUNTER:
 		return "carcass"
+	if carrying == "food" and job == Jobs.Job.FORAGER:
+		return "basket"
 	return carrying
+
+
+## Whether this trade works open ground rather than a building: the shore,
+## the woods' edge.
+func _works_open_ground() -> bool:
+	return job == Jobs.Job.FISHER or job == Jobs.Job.FORAGER
+
+
+## A child three-quarters grown may forage (roadmap 80).
+func old_enough_to_forage() -> bool:
+	return not is_child or age >= Balance.CHILD_GROWTH_TIME * Balance.FORAGE_CHILD_GROWTH
+
+
+## Somewhere to forage near the work centre: a crab beach or the shore
+## (crabs and shellfish), or the edge of the trees (roots, berries and
+## herbs), each about half the time. INF if there is nowhere.
+func _forage_spot() -> Vector3:
+	var around := work_center + Vector3(_rng.randf_range(-15, 15), 0.0, _rng.randf_range(-15, 15))
+	var shore := Vector3.INF
+	var beach: Node3D = null
+	for node in get_tree().get_nodes_in_group("crab_beaches"):
+		var b := node as Node3D
+		if b and _flat(b.global_position, work_center) <= Balance.FORAGE_RANGE and (beach == null or _flat(b.global_position, work_center) < _flat(beach.global_position, work_center)):
+			beach = b
+	if beach:
+		var a := _rng.randf() * TAU
+		shore = beach.global_position + Vector3(cos(a), 0.0, sin(a)) * _rng.randf_range(0.0, Balance.CRAB_BEACH_RADIUS * 0.6)
+		if terrain and terrain.height_at(shore.x, shore.z) <= 0.1:
+			shore = terrain.nearest_shore(shore, Balance.CRAB_BEACH_RADIUS)
+	elif terrain:
+		shore = terrain.nearest_shore(around, Balance.FORAGE_RANGE)
+		if shore != Vector3.INF and _flat(shore, work_center) > Balance.FORAGE_RANGE:
+			shore = Vector3.INF
+	var edge := Vector3.INF
+	var best := Balance.FORAGE_RANGE
+	for node in get_tree().get_nodes_in_group("trees"):
+		var tree_node := node as Node3D
+		if tree_node == null or (tree_node.has_method("is_grown") and not tree_node.call("is_grown")):
+			continue
+		var d := _flat(tree_node.global_position, around)
+		if d < best:
+			best = d
+			var out := Vector2(work_center.x - tree_node.global_position.x, work_center.z - tree_node.global_position.z)
+			out = out.normalized() * 2.5 if out.length() > 0.01 else Vector2(2.5, 0.0)
+			edge = tree_node.global_position + Vector3(out.x, 0.0, out.y)
+	if shore == Vector3.INF and edge == Vector3.INF:
+		return Vector3.INF
+	_forage_woods = shore == Vector3.INF or (edge != Vector3.INF and _rng.randf() < 0.5)
+	var spot := edge if _forage_woods else shore
+	if terrain:
+		spot.y = terrain.height_at(spot.x, spot.z)
+	return spot
+
+
+## A healer at the pest house: kneels by each mat in turn and tends whoever
+## lies there; with nobody sick, waits by the gate.
+func _tick_healer(delta: float) -> void:
+	var house := work_target as PestHouse
+	if house == null:
+		return
+	if house.patient_at(_tend_k) == null:
+		_tend_k = house.next_patient(_tend_k)
+		_tend_left = Balance.TEND_TIME
+	if _tend_k < 0:
+		_model.working = false
+		_face(house.global_position)
+		return
+	var spot := house.tend_point(_tend_k)
+	if _flat(global_position, spot) > 0.6:
+		_model.working = false
+		_dest = spot
+		_walk(delta, Balance.WALK_SPEED)
+		return
+	_face(house.bed_point(_tend_k))
+	_model.work_animation = _model.clip_or(&"tend", &"pray")  # WI-83.
+	_model.working = true
+	_tend_left -= delta * _work_rate()
+	if _tend_left <= 0.0:
+		_tend_k = house.next_patient(_tend_k)
+		_tend_left = Balance.TEND_TIME
 
 
 ## A hunter out from the lodge: finds something to hunt, walks out to it,
@@ -2487,6 +2576,8 @@ func is_raiding() -> bool:
 func shun(point: Vector3) -> bool:
 	if not is_alive() or undead or broken or burning or health in [Health.SICK, Health.IMMUNE] or _shun_cooldown > 0.0:
 		return false
+	if job == Jobs.Job.HEALER and state in [State.TO_WORK, State.WORKING]:
+		return false  # Going to the sick is the work.
 	if state not in [State.IDLE, State.TO_WORK, State.WORKING] or carrying != "":
 		return false
 	var away := Vector2(global_position.x - point.x, global_position.z - point.z)
@@ -3036,7 +3127,7 @@ func tick(delta: float) -> void:
 		State.IDLE:
 			_tick_idle(delta)
 		State.TO_WORK:
-			if job != Jobs.Job.FISHER and not _site_valid():
+			if not _works_open_ground() and not _site_valid():
 				_next_task()
 			elif _walk(delta, Balance.WALK_SPEED):
 				if job == Jobs.Job.FISHER and canoe != null:
@@ -3047,6 +3138,8 @@ func tick(delta: float) -> void:
 					return
 				state = State.WORKING
 				_timer = Jobs.work_time(job)
+				if job == Jobs.Job.FORAGER:
+					_model.work_animation = _model.clip_or(&"forage", &"dig")  # WI-83.
 				if work_target:
 					_face(work_target.global_position)
 				if recruit and job == Jobs.Job.SOLDIER and Jobs.arms_at(work_target) >= 0:
@@ -3055,7 +3148,7 @@ func tick(delta: float) -> void:
 				if work_target is Watchtower and job == Jobs.Job.SOLDIER:
 					global_position = (work_target as Watchtower).platform_point()  # Up the ladder.
 		State.WORKING:
-			if broken or (job != Jobs.Job.FISHER and not _site_valid()):
+			if broken or (not _works_open_ground() and not _site_valid()):
 				_climb_down()
 				_next_task()
 				return
@@ -3083,6 +3176,9 @@ func tick(delta: float) -> void:
 				return
 			if job == Jobs.Job.HUNTER:
 				_tick_hunter(delta)
+				return
+			if job == Jobs.Job.HEALER:
+				_tick_healer(delta)
 				return
 			if job == Jobs.Job.BOATWRIGHT:
 				var yard := work_target as Shipyard
@@ -3243,6 +3339,12 @@ func _find_work() -> bool:
 			return false
 		_dest = spot
 		return true
+	if job == Jobs.Job.FORAGER:
+		var patch := _forage_spot()
+		if patch == Vector3.INF:
+			return false
+		_dest = patch
+		return true
 	if not _site_valid():
 		_release_site()
 		# Builders go wherever there is building to do.
@@ -3276,6 +3378,10 @@ func _finish_work() -> void:
 					Wildlife.current.grumble(settlement, "fished_out", Quips.fished_out())
 			if seals < 1.0 and Wildlife.current:
 				Wildlife.current.grumble(settlement, "seals", Quips.seals_at_catch())
+		Jobs.Job.FORAGER:
+			got = Balance.FORAGE_FOOD
+			if _forage_woods and _rng.randf() < Balance.FORAGE_HERB_CHANCE:
+				_herbs = 1
 		Jobs.Job.FARMER:
 			var field := work_target as Field
 			got = roundi(Balance.FARM_LOAD * (field.yield_factor() if field and is_instance_valid(field) else 1.0))
@@ -3434,6 +3540,9 @@ func _drop_off() -> void:
 	if _drop_at is FishingHut and carrying == "food":
 		banked -= (_drop_at as FishingHut).dry(carry_amount)  # Half on the rack (79).
 	settlement.add_resource(carrying, banked)
+	if _herbs > 0:
+		settlement.add_resource("herbs", _herbs)
+		_herbs = 0
 	var brought := carrying
 	carrying = ""
 	carry_amount = 0

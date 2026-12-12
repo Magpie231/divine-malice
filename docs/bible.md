@@ -193,6 +193,9 @@ Budgets are targets, not hard limits. Go over them when it visibly improves some
 | Worshipper | `#5E2B73` deep violet |
 | Celebrant | `#9E141F` blood red (kneels in the altar's ring, waiting to be spent) |
 | Soldier | `#241F21` black iron, with a tall spear |
+| Hunter | `#574229` hide brown, with a light throwing spear |
+| Forager | `#757F4D` faded grass-green |
+| Healer | `#D1C7A8` bleached cloth, the only clean cloth in the village |
 
 Corruption uses purple-black scorch and mauve ash. Provisional values (2026-12-10, awaiting Magpie's approval):
 
@@ -382,3 +385,4 @@ Corruption uses purple-black scorch and mauve ash. Provisional values (2026-12-1
 - **2026-12-12:** Fishing canoes (roadmap 79, second part). A canoe is worth three shore fishers each, but it puts two people out where a storm can roll them over. Capsizing gives the god a choice: pluck them out, or let them go. Neither is wrong. The feed's lines about it stay dry ("waving at the sky").
 - **2026-12-12:** Boatwrights, war canoes and blood on the bow (roadmap 79, last part). Boats are now built by people you can watch, and stop being built when they are killed. Raids that sail land together in one war canoe, so a single fireball at sea is the god's best defence and a second one finishes the job. Blood on the bow is a real trade: one follower for a faster boat that storms can't sink, never a free upgrade. Birds over the shoals point the player to the fish.
 - **2026-12-12:** Hunting lodge and hunters (roadmap 80, first part). Hunting is skilled and patient work, never a massacre: one beast at a time, crept up on, and the meat dried at the lodge. Hunters are the only workers who fight back without being made soldiers, so a village with a lodge is a little harder to raid. Wolves are a hunt for three, and a missed wolf turns on the thrower, so a lodge near a lair costs people. The kill is carried overhead like every other load.
+- **2026-12-12:** Foragers and healers (roadmap 80, second part). Foraging is what the old and the nearly grown do instead of nothing: slow, small, and never running out. Healing is the one kind job in the evil god's village and is played straight: it helps, it doesn't save everyone, and herbs make the difference. Job colours: foragers a faded grass-green `#757F4D`, healers bleached cloth `#D1C7A8` (the only clean cloth in the village).

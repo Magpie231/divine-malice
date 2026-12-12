@@ -131,14 +131,28 @@ static func at_leisure(v: Villager) -> bool:
 
 ## Your jobless, idle a while, take up what the village is shortest of.
 func _self_work(village: Settlement) -> void:
+	var want := {}
+	var asked := false
 	for v in village.villagers.duplicate():
-		if not at_leisure(v) or v.is_child or v.undead or v.idle_for < Balance.SELF_WORK_DELAY:
+		if not at_leisure(v) or v.undead or v.idle_for < Balance.SELF_WORK_DELAY:
 			continue
 		if v.leisure == Villager.Leisure.PERFORM:
 			continue  # The show goes on.
-		var want := pick_work(village)
+		if v.is_child and not v.old_enough_to_forage():
+			continue
+		if not asked:
+			want = pick_work(village)
+			asked = true
+		# The old and the nearly grown forage rather than stand about
+		# (roadmap 80); the old take up anything the village is short of.
+		if v.is_child or (v.is_elder() and want.is_empty()):
+			v.end_leisure()
+			var center: Vector3 = village.storehouse.global_position if village.storehouse else v.global_position
+			v.set_job(Jobs.Job.FORAGER, center)
+			continue
 		if want.is_empty():
-			return  # Short of nothing: the rest may amuse themselves.
+			continue  # Short of nothing: the rest may amuse themselves.
+		asked = false  # Taken: ask again for the next one.
 		v.end_leisure()
 		v.set_job(want.job, want.center, want.get("site"))
 		if _news_wait.get(village, 0.0) <= 0.0:
@@ -185,6 +199,8 @@ static func pick_work(village: Settlement) -> Dictionary:
 		var shore := village.shore_near(village.storehouse) if village.storehouse else Vector3.INF
 		if shore != Vector3.INF and shore.distance_to(home) < 90.0:
 			return {"job": Jobs.Job.FISHER, "center": shore}
+		if count.get(Jobs.Job.FORAGER, 0) < 4:
+			return {"job": Jobs.Job.FORAGER, "center": home}  # Nothing better: pick what grows.
 	if village.stock.get("wood", 0) < Balance.SELF_WOOD_LOW and count.get(Jobs.Job.WOODCUTTER, 0) < 3:
 		return {"job": Jobs.Job.WOODCUTTER, "center": home}
 	if village.stock.get("stone", 0) < Balance.SELF_STONE_LOW and count.get(Jobs.Job.QUARRIER, 0) < 2:

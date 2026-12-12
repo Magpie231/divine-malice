@@ -155,6 +155,7 @@ func _advance_illness(v: Villager, dt: float) -> void:
 	var chance := Balance.PLAGUE_CHILD_DEATH_CHANCE if v.is_child else Balance.PLAGUE_DEATH_CHANCE
 	if v.hunger >= 1.0:
 		chance += Balance.PLAGUE_HUNGER_DEATH
+	chance = tended_death_chance(v, chance)
 	if _rng.randf() < chance:
 		v.die("plague")  # The body is remembered by add_corpse.
 	else:
@@ -162,6 +163,19 @@ func _advance_illness(v: Villager, dt: float) -> void:
 		v.on_recover()
 		if Chronicle.current and int(Chronicle.current.tallies.get("plague", 0)) >= Balance.TITLE_PLAGUE_DEATHS:
 			Chronicle.grant(v, "plague")
+
+
+## [param chance] of dying, for [param v] at the end of the sickness: a
+## patient tended by a healer at the pest house survives HEAL_BONUS more
+## often, using a herb from the village's stock (half the help without one).
+static func tended_death_chance(v: Villager, chance: float) -> float:
+	var house := v.sickbed
+	if house == null or not is_instance_valid(house) or not house.is_tended():
+		return chance
+	var bonus := Balance.HEAL_BONUS * 0.5
+	if v.settlement and v.settlement.take_resource("herbs", 1) > 0:
+		bonus = Balance.HEAL_BONUS
+	return clampf(1.0 - (1.0 - clampf(chance, 0.0, 1.0)) * (1.0 + bonus), 0.0, 1.0)
 
 
 ## The sick, the incubating and fresh plague corpses pass it on to those
@@ -244,5 +258,7 @@ func _spread(people: Array, dt: float) -> void:
 			var reach := Balance.PLAGUE_SPREAD_RADIUS + maxf(along, 0.0) / d * wind.length() * Balance.PLAGUE_WIND_REACH
 			if d <= reach:
 				exposure += s.strength * (1.0 - 0.5 * d / reach)
+		if target.job == Jobs.Job.HEALER:
+			exposure *= Balance.HEALER_CATCH  # Rags over the face, and herbs.
 		if exposure > 0.0 and _rng.randf() < 1.0 - exp(-exposure * Balance.PLAGUE_SPREAD_RATE * dt):
 			infect(target)

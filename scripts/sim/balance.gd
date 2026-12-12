@@ -956,6 +956,25 @@ const HUNT_GIVE_UP := 75.0
 const HUNT_LOSE_RANGE := 70.0
 ## A hunter at the lodge with nothing to hunt looks again this often.
 const HUNT_LOOK_EVERY := 6.0
+## Foragers (roadmap 80): elders, children three-quarters grown and
+## anyone the village has no other work for walk the shore (crabs and
+## shellfish) or the woods' edge (roots, berries) within FORAGE_RANGE of
+## where they were sent, pick for FORAGE_TIME and carry home FORAGE_FOOD.
+## A trip to the woods finds herbs FORAGE_HERB_CHANCE of the time.
+const FORAGE_RANGE := 60.0
+const FORAGE_TIME := 22.0
+const FORAGE_FOOD := 2
+const FORAGE_HERB_CHANCE := 0.5
+## Children this far grown (a share of CHILD_GROWTH_TIME) forage.
+const FORAGE_CHILD_GROWTH := 0.75
+## Healers (roadmap 80): this many to a pest house. A patient tended there
+## survives HEAL_BONUS more often with herbs (half that without); each
+## tended recovery or death uses a herb. A healer catches the plague at
+## HEALER_CATCH of the usual rate and kneels TEND_TIME by each mat.
+const PEST_HOUSE_HEALERS := 2
+const HEAL_BONUS := 0.4
+const HEALER_CATCH := 0.25
+const TEND_TIME := 6.0
 const GRAVEYARD_DIGGERS := 2
 const GRAVEYARD_REACH := 90.0
 const GRAVEYARD_FRIGHT_GRAVES := 8

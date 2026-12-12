@@ -26,6 +26,10 @@ const JOB_COLORS := {
 	Jobs.Job.BOATWRIGHT: Color(0.62, 0.46, 0.28),
 	## Hunters: hide-brown, darker than the boatwrights' sawdust.
 	Jobs.Job.HUNTER: Color(0.34, 0.26, 0.16),
+	## Foragers: faded grass-green, stained at the knees.
+	Jobs.Job.FORAGER: Color(0.46, 0.50, 0.30),
+	## Healers: bleached and clean, the only clean cloth in the village.
+	Jobs.Job.HEALER: Color(0.82, 0.78, 0.66),
 }
 const SKIN := Color(0.22, 0.13, 0.09)
 ## Undyed barkcloth and plant fibre.
@@ -201,6 +205,11 @@ func _ready() -> void:
 func set_arms(arms: Jobs.Arms) -> void:
 	_weapon = arms
 	_show_spear(_armed)
+
+
+## [param clip] if the model has it, else [param fallback].
+func clip_or(clip: StringName, fallback: StringName) -> StringName:
+	return clip if _anim and _anim.has_animation(clip) else fallback
 
 
 func set_job(job: Jobs.Job) -> void:

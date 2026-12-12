@@ -236,6 +236,8 @@ func _process(delta: float) -> void:
 		# Belief and souls are on the gauge at the left of the miracle bar.
 		var text := "Wood %d     Stone %d     Food %d     Followers %d" % [
 			settlement.stock.wood, settlement.stock.stone, settlement.stock.food, settlement.living_count()]
+		if settlement.stock.get("herbs", 0) > 0:
+			text += "     Herbs %d" % settlement.stock.herbs
 		var children := settlement.child_count()
 		var undead := settlement.undead_count()
 		var kinds: Array[String] = ["%d women" % settlement.women_count()]

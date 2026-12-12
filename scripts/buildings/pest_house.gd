@@ -18,6 +18,8 @@ const RAG := Color(0.55, 0.60, 0.22)
 var patients: Array = []
 ## The limewashed hut and flowers used by Olumbeni.
 var whitewashed := false
+## Healers who tend the mats (roadmap 80).
+var work_slots := WorkSlots.new(Balance.PEST_HOUSE_HEALERS)
 
 
 func _init() -> void:
@@ -89,6 +91,46 @@ func bed_point(k: int) -> Vector3:
 	var row := k / 3
 	var col := k % 3
 	return to_global(Vector3((col - 1) * 2.8, 0.0, 0.4 + row * 2.2))
+
+
+## Where a healer kneels to tend mat [param k]: at its side.
+func tend_point(k: int) -> Vector3:
+	return bed_point(k) + global_basis.x * 0.8
+
+
+## The sick lying on mat [param k], or null.
+func patient_at(k: int) -> Villager:
+	if k < 0 or k >= patients.size():
+		return null
+	var v: Variant = patients[k]
+	if v == null or not is_instance_valid(v):
+		return null
+	var p := v as Villager
+	return p if p.is_alive() and p.health == Villager.Health.SICK and p.sickbed == self else null
+
+
+## The next mat after [param k] with someone on it, round the yard, or -1.
+func next_patient(k: int) -> int:
+	for step: int in range(1, patients.size() + 1):
+		var at := (k + step + patients.size()) % patients.size()
+		if patient_at(at):
+			return at
+	return -1
+
+
+## Healers come in through the gate and wait inside it.
+func work_position(_from: Vector3, rng: RandomNumberGenerator) -> Vector3:
+	return to_global(Vector3(rng.randf_range(-2.0, 2.0), 0.0, SIZE.y * 0.5 - 1.0))
+
+
+## Whether a healer is at work in the yard.
+func is_tended() -> bool:
+	for v in work_slots.holders:
+		var healer := v as Villager
+		if healer and is_instance_valid(healer) and healer.is_alive() and healer.job == Jobs.Job.HEALER \
+				and healer.work_target == self and healer.state == Villager.State.WORKING and contains(healer.global_position):
+			return true
+	return false
 
 
 ## Whether [param point] is inside the fence.
