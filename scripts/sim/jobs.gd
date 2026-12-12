@@ -3,7 +3,7 @@ class_name Jobs
 ## orders (a right-click command or a villager dropped by the hand) become
 ## a job.
 
-enum Job { NONE, WOODCUTTER, QUARRIER, FARMER, FISHER, BUILDER, WORSHIPPER, CELEBRANT, SOLDIER, MORTICIAN, JAILER, MASON, GRAVEDIGGER }
+enum Job { NONE, WOODCUTTER, QUARRIER, FARMER, FISHER, BUILDER, WORSHIPPER, CELEBRANT, SOLDIER, MORTICIAN, JAILER, MASON, GRAVEDIGGER, BOATWRIGHT }
 ## What a soldier fights with, which says how they fight: a spear up close
 ## (the barracks), a bow from a distance (the archery range), or a torch for
 ## setting buildings alight (the brazier).
@@ -29,6 +29,7 @@ const NAMES := {
 	Job.JAILER: "Jailer",
 	Job.MASON: "Mason",
 	Job.GRAVEDIGGER: "Gravedigger",
+	Job.BOATWRIGHT: "Boatwright",
 }
 
 ## Groups whose members can be worked, by job.
@@ -44,6 +45,7 @@ const SITE_GROUPS := {
 	Job.JAILER: "prisons",
 	Job.MASON: "monuments",
 	Job.GRAVEDIGGER: "graveyards",
+	Job.BOATWRIGHT: "shipyards",
 }
 
 ## How close to a work site a dropped villager must land to take that job.
@@ -171,6 +173,8 @@ static func job_for(target: Node, point: Vector3, on_water: bool, terrain: Terra
 		return Job.MASON
 	if target is Graveyard:
 		return Job.GRAVEDIGGER
+	if target is Shipyard:
+		return Job.BOATWRIGHT
 	if target == null and (on_water or (terrain and terrain.is_shore(point))):
 		return Job.FISHER
 	return Job.NONE
@@ -243,6 +247,9 @@ static func assign_from_drop(villager: Villager, point: Vector3, on_water := fal
 	if Spies.on_drop(villager, point):
 		return villager.job  # Sent to live among them, or called home.
 	_kidnap(villager, point)
+	var slipway := Shipyard.hull_at(villager.get_tree(), point, villager.settlement)
+	if slipway and not villager.is_child and slipway.bless_with(villager):
+		return Job.NONE  # Blood on the bow (roadmap 79).
 	var monument := monument_at(villager.get_tree(), point, villager.settlement)
 	if monument and not villager.is_child and monument.immure(villager):
 		return Job.NONE  # Set down on the stone: walled into it.

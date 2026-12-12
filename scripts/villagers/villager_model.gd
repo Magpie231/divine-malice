@@ -22,6 +22,8 @@ const JOB_COLORS := {
 	Jobs.Job.MASON: Color(0.55, 0.52, 0.48),
 	## Gravediggers: red earth to the knees.
 	Jobs.Job.GRAVEDIGGER: Color(0.40, 0.24, 0.16),
+	## Boatwrights: sawdust and pitch.
+	Jobs.Job.BOATWRIGHT: Color(0.62, 0.46, 0.28),
 }
 const SKIN := Color(0.22, 0.13, 0.09)
 ## Undyed barkcloth and plant fibre.
@@ -61,6 +63,10 @@ const LEISURE_CLIPS := {
 	&"listen": [&"listen", &"idle"],
 	&"cheer": [&"cheer", &"idle"],
 	&"play": [&"play", &"walk"],
+	# Crewing a fishing canoe (roadmap 79, WI-82).
+	&"paddle": [&"paddle", &"listen", &"idle"],
+	&"cast_net": [&"cast_net", &"strike", &"work"],
+	&"haul_net": [&"haul_net", &"work"],
 }
 var _drum: Node3D
 var _shackles: Node3D

@@ -95,15 +95,16 @@ func test_a_shipyard_stands_on_the_shore_and_builds_boats() -> void:
 	check(Settlement.building_word(yard) == "shipyard" and SaveGame._type_of(yard) == "shipyard", "named for the feed and the save")
 	check(yard.dock_point() != Vector3.INF and yard.dock_point().x > -15.0, "its dock is on open water")
 	var wood: int = player.stock.get("wood", 0)
+	var wright := _person(player, Vector3(-26, 1, 2), "Kofi")
+	wright.job = Jobs.Job.BOATWRIGHT
 	var t := 0.0
-	while t < Balance.BOAT_BUILD_TIME * Balance.SHIPYARD_BOATS + 2.0:
-		yard.step(0.5)
+	while t < Balance.BOAT_WORK * Balance.SHIPYARD_BOATS + 2.0:
+		yard.labour(wright, 0.5)
 		t += 0.5
-	check(fleet.boats_of(yard).size() == Balance.SHIPYARD_BOATS, "it builds boats up to its limit (%d)" % fleet.boats_of(yard).size())
-	check(player.stock.get("wood", 0) == wood - Balance.BOAT_WOOD * Balance.SHIPYARD_BOATS, "from the village's wood")
-	for k: int in 20:
-		yard.step(1.0)
-	check(fleet.boats_of(yard).size() == Balance.SHIPYARD_BOATS, "and no more")
+	check(fleet.boats_of(yard).size() == Balance.SHIPYARD_BOATS, "its boatwright builds boats up to its limit (%d)" % fleet.boats_of(yard).size())
+	check(player.stock.get("wood", 0) <= wood - Balance.BOAT_WOOD * Balance.SHIPYARD_BOATS, "from the village's wood")
+	check(fleet.war_canoes_of(yard).is_empty(), "then starts a war canoe, which wants stone")
+	check(fleet.boats_of(yard).size() == Balance.SHIPYARD_BOATS, "and no more crossing boats")
 
 
 func test_a_boat_carries_walkers_over_and_they_make_camp() -> void:
@@ -132,7 +133,7 @@ func test_a_boat_carries_walkers_over_and_they_make_camp() -> void:
 		boarded = boarded or people[0].aboard == boat
 		landed = true
 		for v in people:
-			landed = landed and terrain.landmass_at(v.global_position.x, v.global_position.z) == terrain.landmass_at(60, 0)
+			landed = landed and v.aboard == null and terrain.landmass_at(v.global_position.x, v.global_position.z) == terrain.landmass_at(60, 0)
 		t += 0.1
 	check(boarded, "they board the boat")
 	check(landed, "and all come ashore on the far island (after %.0f s)" % t)

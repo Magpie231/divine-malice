@@ -18,6 +18,7 @@ static var current: Wildlife
 var caves: Array[BearCave] = []
 var homes: Array[CritterHome] = []
 var beaches: Array[CrabBeach] = []
+var shoals: Array[FishShoal] = []
 ## Which howl was last heard (day × 2, plus 1 for midnight's).
 var _last_howl := -1
 var _was_night := false
@@ -88,6 +89,7 @@ func populate(avoid: Array[Vector3] = []) -> int:
 			spawn_bear(cave)
 			made += 1
 	populate_critters(avoid)
+	populate_shoals()
 	spawn_scenery()
 	return made
 
@@ -167,6 +169,44 @@ func add_sea_creature(kind: SeaCreature.Kind, at: Vector3) -> SeaCreature:
 	add_child(c)
 	c.global_position = Vector3(at.x, c.rest_depth(), at.z)
 	return c
+
+
+# --- Shoals (roadmap 79) -----------------------------------------------
+
+## Shoals of fish in the water round the land, scaled to the island.
+## Returns how many.
+func populate_shoals() -> int:
+	for shoal in shoals:
+		if is_instance_valid(shoal):
+			shoal.queue_free()
+	shoals.clear()
+	var want := roundi(_rng.randi_range(Balance.SHOALS.x, Balance.SHOALS.y) * _scale())
+	var tries := 0
+	while shoals.size() < want and tries < 600 and terrain:
+		tries += 1
+		var extent := terrain.half_extent - 10.0
+		var p := Vector3(_rng.randf_range(-extent, extent), 0.0, _rng.randf_range(-extent, extent))
+		if not FishShoal.good_water(terrain, p):
+			continue
+		var crowded := false
+		for other in shoals:
+			if Vector2(p.x - other.global_position.x, p.z - other.global_position.z).length() < 30.0:
+				crowded = true
+				break
+		if not crowded:
+			add_shoal(p, _rng.randi_range(Balance.SHOAL_FISH.x, Balance.SHOAL_FISH.y))
+	return shoals.size()
+
+
+func add_shoal(at: Vector3, fish: int) -> FishShoal:
+	var shoal := FishShoal.new()
+	shoal.terrain = terrain
+	shoal.size = fish
+	shoal.fish = fish
+	add_child(shoal)
+	shoal.global_position = Vector3(at.x, Terrain.SEA_LEVEL, at.z)
+	shoals.append(shoal)
+	return shoal
 
 
 # --- Rabbits, foxes, wolves, seals and crabs (roadmap 78) -------------
@@ -657,7 +697,11 @@ func capture() -> Dictionary:
 	for home in homes:
 		if is_instance_valid(home) and not home.is_queued_for_deletion():
 			dens.append({"kind": int(home.kind), "at": home.global_transform, "count": home.count(), "vacant": home.vacant_for})
-	return {"caves": out, "homeless": homeless, "homes": dens}
+	var fish: Array = []
+	for shoal in shoals:
+		if is_instance_valid(shoal) and not shoal.is_queued_for_deletion():
+			fish.append(shoal.capture())
+	return {"caves": out, "homeless": homeless, "homes": dens, "shoals": fish}
 
 
 func restore(data: Dictionary) -> void:
@@ -696,6 +740,15 @@ func restore(data: Dictionary) -> void:
 			spawn_critter(home)
 	if not data.has("homes"):
 		populate_critters()  # A game saved before roadmap 78.
+	if data.has("shoals"):
+		for shoal in shoals:
+			if is_instance_valid(shoal):
+				shoal.queue_free()
+		shoals.clear()
+		for entry: Dictionary in data.shoals:
+			add_shoal(entry.at, int(entry.get("size", 80))).apply(entry)
+	else:
+		populate_shoals()  # A game saved before roadmap 79.
 	spawn_scenery()
 
 

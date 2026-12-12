@@ -262,6 +262,8 @@ static func _capture_village(village: Settlement, id: Callable) -> Dictionary:
 			entry["good"] = (building as Temple).good
 		if building is PestHouse:
 			entry["whitewashed"] = (building as PestHouse).whitewashed
+		if building is FishingHut:
+			entry["dried"] = (building as FishingHut).dried
 		if building is Graveyard:
 			entry["whitewashed"] = (building as Graveyard).whitewashed
 			entry["bones"] = (building as Graveyard).bones
@@ -273,9 +275,8 @@ static func _capture_village(village: Settlement, id: Callable) -> Dictionary:
 			entry["fallen"] = m.fallen
 		if building is Gibbet and (building as Gibbet).is_occupied():
 			entry["hanged"] = id.call((building as Gibbet).body)
-		if building is Shipyard and Fleet.current:
-			entry["boats"] = Fleet.current.boats_of(building as Shipyard).size()
-			entry["building_boat"] = (building as Shipyard).building_boat
+		if building is Shipyard:
+			entry.merge((building as Shipyard).capture())
 		var structure := Structure.of(building)
 		if structure:
 			entry["structure"] = structure.capture()
@@ -705,6 +706,7 @@ static func _make_building(village: Settlement, b: Dictionary) -> Node3D:
 			building = Gibbet.new()
 		"fishing_hut":
 			building = FishingHut.new()
+			(building as FishingHut).dried = int(b.get("dried", 0))
 		"shipyard":
 			building = Shipyard.new()
 		"landing":
@@ -731,10 +733,7 @@ static func _make_building(village: Settlement, b: Dictionary) -> Node3D:
 		(building as Altar).glut = b.glut
 		(building as Altar).charge = float(b.get("charge", 0.0))
 	if building is Shipyard:
-		(building as Shipyard).building_boat = float(b.get("building_boat", Balance.BOAT_BUILD_TIME))
-		if Fleet.current:
-			for k: int in int(b.get("boats", 0)):
-				Fleet.current.launch(building as Shipyard)
+		(building as Shipyard).apply(b)
 	if building is Monument:
 		(building as Monument).restore(int(b.get("stage", 0)), float(b.get("progress", 0.0)), int(b.get("immured", 0)), int(b.get("fallen", 0)))
 	if building is Morgue:

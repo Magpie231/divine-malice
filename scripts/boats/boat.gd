@@ -3,11 +3,13 @@ extends Node3D
 ## A village's boat (roadmap 55; designed by Claude): a long dugout with an
 ## outrigger and a reed sail, built at a shipyard. The Fleet sends it to
 ## wherever people wait on a shore to cross; it takes up to BOAT_SEATS of
-## them over the water to the shore of the land they're bound for, sets
-## them down and goes home to its dock. Fire and lightning sink it, and
-## whoever is aboard drowns.
+## them over the water to the shore of the land they're bound for, runs up
+## onto the beach, sets them down and goes home to its dock. Fire and
+## lightning sink it, and whoever is aboard drowns; so may a storm. A boat
+## with blood on its bow (roadmap 79) sails faster under a red pennant and
+## no storm can roll it over.
 
-enum State { MOORED, TO_PICKUP, LOADING, SAILING, UNLOADING, RETURNING, SUNK }
+enum State { MOORED, TO_PICKUP, LOADING, SAILING, UNLOADING, RETURNING, SUNK, RUN_UP }
 
 const LENGTH := 7.0
 const SINK_TIME := 3.0
@@ -21,6 +23,8 @@ var pickup := Vector3.INF
 var drop := Vector3.INF
 var from_mass := -1
 var to_mass := -1
+## Blood on the bow (roadmap 79).
+var blessed := false
 
 var _route := PackedVector3Array()
 var _route_index := 0
@@ -28,13 +32,111 @@ var _timer := 0.0
 var _waited := 0.0
 var _bob := 0.0
 var _model: Node3D
+var _stormed := false
+## Where it was on open water when it began to run in (roadmap 79).
+var _run_from := Vector3.INF
+var _storm_rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
 	add_to_group("boats")
-	_model = make_visual(village != null and village.good)
+	_model = _make_model()
 	add_child(_model)
+	_show_pennant()
 	_bob = randf() * TAU
+	_storm_rng.seed = get_instance_id()
+
+
+## Its look (a war canoe has its own).
+func _make_model() -> Node3D:
+	return make_visual(village != null and village.good)
+
+
+## How many it carries.
+func seats() -> int:
+	return Balance.BOAT_SEATS
+
+
+## Shows the red pennant of a blessed boat: the model's own `pennant`
+## node, or a placeholder flag at the masthead.
+func _show_pennant() -> void:
+	if _model == null:
+		return
+	var flag := _model.find_child("pennant", true, false) as Node3D
+	if flag == null and blessed:
+		flag = make_pennant()
+		flag.position = masthead(_model)
+		_model.add_child(flag)
+	if flag:
+		flag.visible = blessed
+
+
+func pennant_shown() -> bool:
+	var flag := _model.find_child("pennant", true, false) as Node3D if _model else null
+	return flag != null and flag.visible
+
+
+## Marks it blessed (blood on the bow) and raises the pennant.
+func bless() -> void:
+	blessed = true
+	_show_pennant()
+
+
+## A placeholder pennant: a long red streamer on a short pole, its foot
+## at its origin (set at the masthead).
+static func make_pennant() -> Node3D:
+	var root := Node3D.new()
+	root.name = "pennant"
+	var red := StandardMaterial3D.new()
+	red.albedo_color = Color(0.95, 0.20, 0.30)
+	red.emission_enabled = true
+	red.emission = red.albedo_color * 0.5
+	red.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var pole := CylinderMesh.new()
+	pole.top_radius = 0.03
+	pole.bottom_radius = 0.04
+	pole.height = 1.0
+	VillageStyle._add(root, pole, Vector3(0.0, 0.4, 0.0), VillageStyle.material(Color(0.42, 0.30, 0.18)))
+	var cloth := QuadMesh.new()
+	cloth.size = Vector2(1.2, 0.34)
+	VillageStyle._add(root, cloth, Vector3(0.62, 0.72, 0.0), red)
+	return root
+
+
+## The top of [param model]'s mast: the middle of its highest vertices, in
+## the model's own space.
+static func masthead(model: Node3D) -> Vector3:
+	var top := -INF
+	var points := PackedVector3Array()
+	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		var xf := _relative(model, mi)
+		for k: int in mi.mesh.get_surface_count():
+			var verts: PackedVector3Array = mi.mesh.surface_get_arrays(k)[Mesh.ARRAY_VERTEX]
+			for v: Vector3 in verts:
+				var p := xf * v
+				if p.y > top - 0.04:
+					points.append(p)
+					top = maxf(top, p.y)
+	var sum := Vector3.ZERO
+	var n := 0
+	for p: Vector3 in points:
+		if p.y > top - 0.04:
+			sum += p
+			n += 1
+	return Vector3(sum.x / n, top, sum.z / n) if n > 0 else Vector3(0.0, 3.0, 0.0)
+
+
+static func _relative(model: Node3D, node: Node3D) -> Transform3D:
+	var xf := Transform3D.IDENTITY
+	var at: Node = node
+	while at != null and at != model:
+		if at is Node3D:
+			xf = (at as Node3D).transform * xf
+		at = at.get_parent()
+	return xf
 
 
 func terrain() -> Terrain:
@@ -72,13 +174,18 @@ func sail_to(point: Vector3) -> bool:
 	return not _route.is_empty()
 
 
+## How fast it sails (m/s).
+func speed() -> float:
+	return Balance.BOAT_SPEED * (Balance.BLOOD_BOW_SPEED if blessed else 1.0)
+
+
 ## Sails on along its course. True on arrival.
 func _sail(dt: float) -> bool:
 	if _route_index >= _route.size():
 		return true
 	var target := _route[_route_index]
 	var to := Vector3(target.x - global_position.x, 0.0, target.z - global_position.z)
-	var step := Balance.BOAT_SPEED * dt
+	var step := speed() * dt
 	if to.length() <= step:
 		global_position = Vector3(target.x, global_position.y, target.z)
 		_route_index += 1
@@ -92,7 +199,7 @@ func _sail(dt: float) -> bool:
 
 ## Where passenger [param k] sits: single file along the hull.
 func seat_point(k: int) -> Vector3:
-	var along := -LENGTH * 0.36 + (k % Balance.BOAT_SEATS) * (LENGTH * 0.72 / maxf(Balance.BOAT_SEATS - 1, 1))
+	var along := -LENGTH * 0.36 + (k % seats()) * (LENGTH * 0.72 / maxf(seats() - 1, 1))
 	return global_transform * Vector3(0.0, 0.2, along)
 
 
@@ -124,7 +231,15 @@ func step(dt: float, fleet: Fleet) -> void:
 		return
 	position.y = sin(_bob * 1.3) * 0.08
 	rotation.x = sin(_bob * 0.9) * 0.03
+	var t := terrain()
+	if t:
+		# On the sand, sitting on it.
+		position.y = maxf(position.y, t.height_at(global_position.x, global_position.z) + 0.05)
 	_drop_lost()
+	if not passengers.is_empty() and state in [State.SAILING, State.TO_PICKUP, State.RETURNING]:
+		_weather()
+		if state == State.SUNK:
+			return
 	match state:
 		State.MOORED, State.RETURNING:
 			var req := fleet.next_request(self)
@@ -142,7 +257,7 @@ func step(dt: float, fleet: Fleet) -> void:
 			_waited += dt
 			_board(fleet)
 			var coming := fleet.waiting_for(self)
-			if passengers.size() >= Balance.BOAT_SEATS or (not passengers.is_empty() and (_timer <= 0.0 or coming == 0)):
+			if passengers.size() >= seats() or (not passengers.is_empty() and (_timer <= 0.0 or coming == 0)):
 				if sail_to(terrain().sea_grid().nearest_water(drop)):
 					state = State.SAILING
 				else:
@@ -153,7 +268,53 @@ func step(dt: float, fleet: Fleet) -> void:
 			if _sail(dt):
 				state = State.UNLOADING
 		State.UNLOADING:
-			_unload(fleet, drop)
+			state = State.RUN_UP
+			_timer = 0.0
+			_run_from = global_position
+		State.RUN_UP:
+			if _run_up(dt):
+				_unload(fleet, drop)
+
+
+## Runs in over the shallows towards [param drop] until it grounds on the
+## sand (roadmap 79). True once it has.
+func _run_up(dt: float) -> bool:
+	var t := terrain()
+	_timer += dt
+	if t == null or drop == Vector3.INF or _timer > 12.0:
+		return true
+	var to := Vector3(drop.x - global_position.x, 0.0, drop.z - global_position.z)
+	if to.length() < 2.0 or t.height_at(global_position.x, global_position.z) >= Balance.BOAT_RUN_UP_DEPTH:
+		return true
+	var dir := to.normalized()
+	global_position += dir * minf(Balance.BOAT_RUN_UP_SPEED * dt, to.length())
+	rotation.y = lerp_angle(rotation.y, atan2(-dir.x, -dir.z), minf(dt * 3.0, 1.0))
+	return false
+
+
+# --- Storms -------------------------------------------------------------
+
+## Out in a storm with people aboard: once a storm, it may roll over.
+func _weather() -> void:
+	var w := Weather.current
+	if w == null or not w.storm_at(global_position):
+		_stormed = false
+		return
+	if _stormed:
+		return
+	_stormed = true
+	roll_storm(_storm_rng.randf())
+
+
+## A storm's throw of [param roll] (0 to 1): below the chance, it goes
+## over and everyone aboard drowns. A blessed boat never does. Returns
+## whether it went over.
+func roll_storm(roll: float) -> bool:
+	if blessed or state == State.SUNK or roll >= Balance.BOAT_CAPSIZE:
+		return false
+	Sound.play(&"capsize", global_position)
+	sink()
+	return true
 
 
 ## Takes on the crossing [param req] (from Fleet.next_request).
@@ -173,7 +334,7 @@ func _take(req: Dictionary) -> void:
 ## Lets on anyone waiting at the pickup for this crossing.
 func _board(fleet: Fleet) -> void:
 	for v: Villager in fleet.waiting_at(self):
-		if passengers.size() >= Balance.BOAT_SEATS:
+		if passengers.size() >= seats():
 			return
 		if Vector2(v.global_position.x - pickup.x, v.global_position.z - pickup.z).length() > Balance.BOAT_BOARD_REACH:
 			continue
@@ -199,7 +360,8 @@ func _unload(fleet: Fleet, at: Vector3) -> void:
 		v.came_ashore()
 		k += 1
 	if k > 0 and village:
-		fleet.make_landing(village, at, global_position)
+		fleet.make_landing(village, at, _run_from if _run_from != Vector3.INF else global_position)
+	_run_from = Vector3.INF
 	passengers.clear()
 	_go_home()
 
@@ -246,7 +408,12 @@ func sink() -> void:
 		village.say(Quips.boat_sunk(lost))
 
 
-## Sinks every boat within [param radius] of [param point].
+## A fireball or a bolt lands on it: it sinks (a war canoe only holes).
+func strike() -> void:
+	sink()
+
+
+## Strikes every boat within [param radius] of [param point].
 static func blast(scene_tree: SceneTree, point: Vector3, radius: float) -> void:
 	for node in scene_tree.get_nodes_in_group("boats"):
 		var boat := node as Boat
@@ -254,7 +421,7 @@ static func blast(scene_tree: SceneTree, point: Vector3, radius: float) -> void:
 			continue
 		var d := Vector2(boat.global_position.x - point.x, boat.global_position.z - point.z).length()
 		if d <= radius + LENGTH * 0.4:
-			boat.sink()
+			boat.strike()
 
 
 # --- Look ---------------------------------------------------------------

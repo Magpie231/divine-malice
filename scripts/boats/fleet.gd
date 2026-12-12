@@ -44,9 +44,11 @@ func step(dt: float) -> void:
 
 # --- Boats --------------------------------------------------------------
 
-## A new boat at [param yard]'s dock.
-func launch(yard: Shipyard) -> Boat:
-	var boat := Boat.new()
+## A new boat at [param yard]'s dock: a war canoe if [param war], blessed
+## (blood on the bow) if [param blessed].
+func launch(yard: Shipyard, war := false, blessed := false) -> Boat:
+	var boat: Boat = WarCanoe.new() if war else Boat.new()
+	boat.blessed = blessed
 	boat.yard = yard
 	boat.village = yard.village()
 	add_child(boat)
@@ -60,13 +62,43 @@ func forget(boat: Boat) -> void:
 	boats.erase(boat)
 
 
-## The boats still afloat that [param yard] built.
+## The crossing boats still afloat that [param yard] built.
 func boats_of(yard: Shipyard) -> Array[Boat]:
 	var out: Array[Boat] = []
 	for boat in boats:
-		if is_instance_valid(boat) and boat.yard == yard and boat.afloat():
+		if is_instance_valid(boat) and boat.yard == yard and boat.afloat() and not boat is WarCanoe:
 			out.append(boat)
 	return out
+
+
+## The war canoes still afloat that [param yard] built.
+func war_canoes_of(yard: Shipyard) -> Array[Boat]:
+	var out: Array[Boat] = []
+	for boat in boats:
+		if is_instance_valid(boat) and boat.yard == yard and boat.afloat() and boat is WarCanoe:
+			out.append(boat)
+	return out
+
+
+## Whether [param village] has a war canoe afloat.
+func has_war_canoe(village: Settlement) -> bool:
+	for boat in boats:
+		if is_instance_valid(boat) and boat.village == village and boat.afloat() and boat is WarCanoe:
+			return true
+	return false
+
+
+## Whether the crossing [param r] is [param boat]'s to serve: a village
+## with a war canoe sends its soldiers in it and everyone else in its boats
+## (roadmap 79).
+func _serves(boat: Boat, r: Dictionary) -> bool:
+	if r.village != boat.village:
+		return false
+	var who := r.who as Villager
+	var soldier := who != null and is_instance_valid(who) and (who.job == Jobs.Job.SOLDIER or who.is_raiding())
+	if boat is WarCanoe:
+		return soldier
+	return not (soldier and has_war_canoe(boat.village))
 
 
 ## The boats still afloat that belong to [param village].
@@ -144,11 +176,11 @@ func cancel(v: Villager) -> void:
 ## way to serve, or {}.
 func next_request(boat: Boat) -> Dictionary:
 	for r: Dictionary in requests:
-		if r.village != boat.village:
+		if not _serves(boat, r):
 			continue
 		var served := false
 		for other in boats:
-			if other != boat and is_instance_valid(other) and other.village == r.village and other.state in [Boat.State.TO_PICKUP, Boat.State.LOADING] and other.from_mass == r.from_mass and other.to_mass == r.to_mass:
+			if other != boat and is_instance_valid(other) and other.village == r.village and other.state in [Boat.State.TO_PICKUP, Boat.State.LOADING] and other.from_mass == r.from_mass and other.to_mass == r.to_mass and _serves(other, r):
 				served = true
 				break
 		if not served:
@@ -160,7 +192,7 @@ func next_request(boat: Boat) -> Dictionary:
 func waiting_at(boat: Boat) -> Array[Villager]:
 	var out: Array[Villager] = []
 	for r: Dictionary in requests:
-		if r.village == boat.village and r.from_mass == boat.from_mass and r.to_mass == boat.to_mass:
+		if r.from_mass == boat.from_mass and r.to_mass == boat.to_mass and _serves(boat, r):
 			out.append(r.who)
 	return out
 

@@ -376,6 +376,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if meddler and meddler.swat():
 			return
 		var target := _find_grabbable(mouse)
+		if target == null and pointer_on_water:
+			# A shoal under the pointer comes up as a net of fish (roadmap 79).
+			var shoal := FishShoal.at_point(get_tree(), pointer)
+			if shoal:
+				target = shoal.scoop()
 		if target:
 			grab(target)
 		elif not god_camera.pick_ground(mouse).is_empty():

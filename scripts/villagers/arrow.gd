@@ -35,6 +35,7 @@ static func loose(parent: Node, archer: Villager, from: Vector3, target_foe: Vil
 
 
 func _ready() -> void:
+	add_to_group("arrows")
 	add_child(_make_visual())
 
 

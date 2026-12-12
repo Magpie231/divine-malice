@@ -165,6 +165,8 @@ var _jail: Prison
 var labouring := false
 ## The boat carrying them over the sea, if any (Fleet).
 var aboard: Boat
+## The fishing canoe they've signed on to crew (roadmap 79), or null.
+var canoe: FishingCanoe
 ## Where they're waiting on the shore for a boat, or INF.
 var _pickup := Vector3.INF
 var _path_version := -1
@@ -586,6 +588,8 @@ func set_job(new_job: Jobs.Job, center: Vector3, site: Node3D = null) -> void:
 		return  # Too small to work. They can still be told where to go.
 	if undead and new_job in [Jobs.Job.WORSHIPPER, Jobs.Job.CELEBRANT]:
 		return  # Nothing left in them to pray with.
+	if _model and new_job != Jobs.Job.BOATWRIGHT and _model.work_animation == &"adze":
+		_model.work_animation = &"work"
 	if not Jobs.can_take(self, new_job):
 		return  # No woman carries a spear, on either side.
 	_release_site()
@@ -2812,6 +2816,8 @@ func _make_noise(delta: float) -> void:
 				noise = &"stitch"
 			Jobs.Job.MASON:
 				noise = &"quarry"
+			Jobs.Job.BOATWRIGHT:
+				noise = &"chop"
 			Jobs.Job.WOODCUTTER:
 				noise = &"chop"
 			Jobs.Job.QUARRIER:
@@ -2864,6 +2870,8 @@ func tick(delta: float) -> void:
 		if is_instance_valid(aboard) and aboard.passengers.has(self):
 			global_position = aboard.seat_of(self)
 			rotation.y = aboard.rotation.y
+			if aboard is FishingCanoe:
+				_model.leisure = (aboard as FishingCanoe).clip_for(self)
 			return
 		aboard = null
 		_path_dest = Vector3.INF
@@ -2899,6 +2907,12 @@ func tick(delta: float) -> void:
 			if job != Jobs.Job.FISHER and not _site_valid():
 				_next_task()
 			elif _walk(delta, Balance.WALK_SPEED):
+				if job == Jobs.Job.FISHER and canoe != null:
+					# Down at the canoe (roadmap 79): in they get.
+					if not is_instance_valid(canoe) or not canoe.board(self):
+						canoe = null
+						_next_task()
+					return
 				state = State.WORKING
 				_timer = Jobs.work_time(job)
 				if work_target:
@@ -2934,6 +2948,12 @@ func tick(delta: float) -> void:
 				return
 			if job == Jobs.Job.GRAVEDIGGER:
 				_tick_gravedigger(delta)
+				return
+			if job == Jobs.Job.BOATWRIGHT:
+				var yard := work_target as Shipyard
+				_face(yard.hull_point())
+				_model.work_animation = &"adze"  # WI-82; the model falls back to `work`.
+				_model.working = yard.labour(self, delta * _work_rate())
 				return
 			if job == Jobs.Job.MASON:
 				var monument := work_target as Monument
@@ -3074,6 +3094,13 @@ func _find_work() -> bool:
 	if spectral:
 		return false  # A shade needs no drill: it waits where it was called.
 	if job == Jobs.Job.FISHER:
+		# The hut's canoe wants a crew (roadmap 79).
+		var crewing := FishingCanoe.wanting_crew(get_tree(), self)
+		if crewing:
+			crewing.sign_on(self)
+			canoe = crewing
+			_dest = crewing.board_point()
+			return true
 		# Spread fishers out along the coast near their work centre.
 		var around := work_center + Vector3(_rng.randf_range(-12, 12), 0.0, _rng.randf_range(-12, 12))
 		var spot := terrain.nearest_shore(around, Balance.FISH_SEARCH_RADIUS)
@@ -3099,9 +3126,19 @@ func _finish_work() -> void:
 		Jobs.Job.FISHER:
 			# The shallows freeze in a cold snap: little or nothing comes up.
 			var ice := Weather.current.cold if Weather.current else 0.0
-			# A seal colony nearby takes its share (roadmap 78).
+			# A seal colony nearby takes its share (roadmap 78), and the catch
+			# comes from the nearest shoal in reach of the beach (79).
 			var seals := Wildlife.seal_share_at(global_position)
-			got = roundi(Balance.FISH_LOAD * (1.0 - ice) * seals)
+			var shoal := FishShoal.nearest(get_tree(), global_position, Balance.SHOAL_SHORE_REACH)
+			var want := roundi(Balance.FISH_LOAD * (1.0 - ice) * seals)
+			if shoal:
+				got = shoal.take(want)
+			elif get_tree().get_node_count_in_group("fish_shoals") == 0:
+				got = want  # A sea with no shoals in it at all (an old game).
+			else:
+				got = roundi(want * Balance.SHORE_FISH_BARE)
+				if Wildlife.current:
+					Wildlife.current.grumble(settlement, "fished_out", Quips.fished_out())
 			if seals < 1.0 and Wildlife.current:
 				Wildlife.current.grumble(settlement, "seals", Quips.seals_at_catch())
 		Jobs.Job.FARMER:
@@ -3258,7 +3295,10 @@ func _drop_valid() -> bool:
 func _drop_off() -> void:
 	if carrying != "":
 		Sound.play(&"deliver", global_position)
-	settlement.add_resource(carrying, carry_amount)
+	var banked := carry_amount
+	if _drop_at is FishingHut and carrying == "food":
+		banked -= (_drop_at as FishingHut).dry(carry_amount)  # Half on the rack (79).
+	settlement.add_resource(carrying, banked)
 	var brought := carrying
 	carrying = ""
 	carry_amount = 0
@@ -3656,6 +3696,42 @@ func came_ashore() -> void:
 	_pickup = Vector3.INF
 	_path_dest = Vector3.INF
 	_path = PackedVector3Array()
+
+
+## The nearest enemy within [param reach] of [param from] for an archer
+## shooting from a boat (roadmap 79), or null.
+func boat_foe(from: Vector3, reach: float) -> Villager:
+	var best: Villager = null
+	var best_d := reach
+	for node in get_tree().get_nodes_in_group("villagers"):
+		var v := node as Villager
+		if not _foe_valid(v) or v.aboard != null:
+			continue
+		if settlement != null and settlement.good and (v.settlement.good or _spared(v)):
+			continue
+		var d := _flat(v.global_position, from)
+		if d < best_d:
+			best_d = d
+			best = v
+	return best
+
+
+## Looses an arrow at [param foe] from a boat.
+func loose_from_boat(foe: Villager) -> void:
+	_loose(foe, Vector3.ZERO)
+
+
+## Back from a canoe trip with [param amount] fish to carry up to the
+## hut (roadmap 79).
+func landed_catch(amount: int) -> void:
+	canoe = null
+	if amount <= 0 or job != Jobs.Job.FISHER:
+		_next_task()
+		return
+	carrying = Jobs.resource_of(job)
+	carry_amount = amount
+	_model.set_carry(carrying)
+	_go_to_store()
 
 
 ## Whether they're on the shore waiting for a boat.

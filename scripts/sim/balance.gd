@@ -771,7 +771,7 @@ const ISLAND_GROWTH_PER_GOD := 0.15
 const ISLET_MAX_REACH := 105.0
 ## The shipyard and boats (roadmap 55). A shipyard stands within
 ## SHIPYARD_SHORE metres of the water and, while its village has the wood,
-## builds a boat every BOAT_BUILD_TIME seconds, up to SHIPYARD_BOATS. A boat
+## builds boats with its boatwrights' work, up to SHIPYARD_BOATS. A boat
 ## carries BOAT_SEATS people at BOAT_SPEED m/s, waits BOAT_LOAD_WAIT seconds
 ## once someone is aboard for anyone else coming, and gives up on an empty
 ## shore after BOAT_IDLE_WAIT. People landed where their god's influence
@@ -782,7 +782,6 @@ const SHIPYARD_BUILD_TIME := 14.0
 const SHIPYARD_SHORE := 14.0
 const SHIPYARD_BOATS := 2
 const BOAT_WOOD := 30
-const BOAT_BUILD_TIME := 45.0
 const BOAT_SEATS := 8
 const BOAT_SPEED := 7.0
 const BOAT_LOAD_WAIT := 8.0
@@ -2094,3 +2093,91 @@ const TITLE_REPORT_GAP := 45.0
 ## hour in the chronicle.
 const BLACK_HOUR_DEATHS := 10
 const BLACK_HOUR_TIME := 60.0
+
+
+# --- Shoals, drying racks, canoes and boatwrights (roadmap 79) ----------
+
+## Shoals of fish in the sea round the island (scaled to it), each holding
+## this many fish.
+const SHOALS := Vector2i(6, 10)
+const SHOAL_FISH := Vector2i(60, 120)
+## How deep the water a shoal keeps to, and how deep at least in the cold
+## (a cold snap or the hungry months), when they go out deeper.
+const SHOAL_DEPTH := Vector2(3.0, 15.0)
+const SHOAL_COLD_DEPTH := 12.0
+## How far from the land a shoal may be (and a canoe will paddle).
+const SHOAL_REACH := 120.0
+## How far out a fisher on the beach can fish a shoal.
+const SHOAL_SHORE_REACH := 45.0
+## What a beach fisher lands with no shoal in reach, as a share of a load.
+const SHORE_FISH_BARE := 0.34
+## Seconds for a shoal to grow back one fish.
+const SHOAL_REGROW_TIME := 6.0
+## How fast a shoal drifts (m/s), and below what share of its fish it
+## thins and moves away from the shore.
+const SHOAL_DRIFT_SPEED := 0.35
+const SHOAL_THIN := 0.25
+## A shoal scooped up by the hand: the food it lands as, and how long
+## before another comes in its place.
+const SHOAL_SCOOP_FOOD := 30
+const SHOAL_SCOOP_GONE := 180.0
+## Birds wheeling low over a full shoal (fewer as it is fished thin), so
+## the player can spot the fish from the god's height.
+const SHOAL_BIRDS := 6
+## Half of every catch brought to a fishing hut is dried on its rack, up to
+## DRYING_CAP fish. The village eats it when its store has less than
+## DRIED_EAT_BELOW food, DRIED_RELEASE at a time.
+const DRYING_SHARE := 0.5
+const DRYING_CAP := 120
+const DRIED_EAT_BELOW := 6
+const DRIED_RELEASE := 10
+
+## A fishing hut's canoe (roadmap 79): two fishers paddle it out at
+## CANOE_SPEED m/s to the nearest shoal within SHOAL_REACH, cast a net
+## for CANOE_CAST_TIME seconds and each bring home CANOE_CATCH times a
+## shore fisher's load. One fisher waits up to CANOE_CREW_WAIT seconds for
+## the other before going back to the beach.
+const CANOE_SEATS := 2
+const CANOE_SPEED := 4.5
+const CANOE_CAST_TIME := 20.0
+const CANOE_CATCH := 3
+const CANOE_CREW_WAIT := 30.0
+## How far from its hut a fisher will walk to crew the canoe.
+const CANOE_CREW_REACH := 60.0
+## The chance a canoe out in a storm capsizes, once a storm. Its crew are
+## in the water for CANOE_SWIM_TIME seconds, then drown unless plucked out.
+const CANOE_CAPSIZE := 0.2
+const CANOE_SWIM_TIME := 10.0
+## Seconds before a fishing hut has a new canoe after its last one sank.
+const CANOE_REBUILD := 120.0
+## Boatwrights (roadmap 79): up to SHIPYARD_WRIGHTS work a shipyard. A
+## crossing boat takes BOAT_WORK seconds of their work and BOAT_WOOD wood,
+## paid as it goes; once the yard has SHIPYARD_BOATS boats it builds a war
+## canoe (WAR_CANOE_WORK seconds, WAR_CANOE_WOOD wood and WAR_CANOE_STONE
+## stone), up to SHIPYARD_WAR_CANOES. Mending a holed war canoe at the
+## dock takes MEND_WORK seconds and MEND_WOOD wood.
+const SHIPYARD_WRIGHTS := 2
+const BOAT_WORK := 60.0
+const WAR_CANOE_WORK := 90.0
+const WAR_CANOE_WOOD := 60
+const WAR_CANOE_STONE := 20
+const SHIPYARD_WAR_CANOES := 1
+const MEND_WORK := 12.0
+const MEND_WOOD := 5
+## A war canoe: twelve seats; two holes sink it, one slows it; archers
+## aboard shoot at enemies within WAR_CANOE_SHOOT_RANGE of it.
+const WAR_CANOE_SEATS := 12
+const WAR_CANOE_HOLES := 2
+const WAR_CANOE_HOLED_SPEED := 0.6
+const WAR_CANOE_SHOOT_RANGE := 26.0
+## Blood on the bow: a follower dropped on a hull in its last stage blesses
+## the boat it becomes, which sails this much faster and never capsizes.
+const BLOOD_BOW_SPEED := 1.3
+const BLOOD_BOW_BELIEF := 4.0
+## A boat with people aboard out in a storm capsizes this often (once a
+## storm); a fishing canoe uses CANOE_CAPSIZE.
+const BOAT_CAPSIZE := 0.2
+## Boats run up onto the beach to set people down, at this speed (m/s),
+## until the water under them is this shallow.
+const BOAT_RUN_UP_SPEED := 2.5
+const BOAT_RUN_UP_DEPTH := -0.4

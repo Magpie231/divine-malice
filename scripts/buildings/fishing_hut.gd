@@ -11,6 +11,18 @@ extends StaticBody3D
 
 const COLLISION_LAYER := 8
 const SIZE := Vector3(5.0, 3.6, 4.0)
+## Where the drying rack stands, beside the hut's +X end (roadmap 79).
+const RACK_AT := Vector3(4.2, 0.0, 0.0)
+
+## Dried fish on the rack: it doesn't spoil, and the village eats it when
+## its store runs out (roadmap 79).
+var dried := 0
+var _rack: Node3D
+var _eat_check := 0.0
+## Its canoe (roadmap 79), once it has one, and how long until it has a
+## new one after the last sank.
+var canoe: FishingCanoe
+var _canoe_wait := 0.0
 
 
 func _ready() -> void:
@@ -26,6 +38,112 @@ func _ready() -> void:
 	add_child(collision)
 	add_child(make_visual())
 	Structure.attach(self, Balance.TOUGHNESS.fishing_hut)
+	_rack = make_rack()
+	_rack.position = RACK_AT
+	add_child(_rack)
+	show_rack()
+
+
+## Half of a catch of [param amount] goes up on the rack to dry, as far as
+## it has room. Returns how much.
+func dry(amount: int) -> int:
+	var n := mini(roundi(amount * Balance.DRYING_SHARE), Balance.DRYING_CAP - dried)
+	if n <= 0:
+		return 0
+	dried += n
+	show_rack()
+	return n
+
+
+## The rack shows as many quarters of fish as it is full.
+func show_rack() -> void:
+	if _rack == null:
+		return
+	var quarters := ceili(4.0 * dried / float(Balance.DRYING_CAP))
+	for k: int in 4:
+		var hung := _rack.find_child("fish_%d" % k, true, false) as Node3D
+		if hung:
+			hung.visible = k < quarters
+
+
+func _physics_process(delta: float) -> void:
+	_keep_canoe(delta)
+	_eat_check -= delta
+	if _eat_check > 0.0 or dried <= 0:
+		return
+	_eat_check = 2.0
+	eat_if_bare()
+
+
+## Keeps a canoe on the water by the hut, making another a while after
+## one sinks.
+func _keep_canoe(delta: float) -> void:
+	if canoe != null and is_instance_valid(canoe) and canoe.state != Boat.State.SUNK:
+		return
+	if canoe != null:
+		canoe = null
+		_canoe_wait = Balance.CANOE_REBUILD
+	_canoe_wait -= delta
+	if _canoe_wait <= 0.0:
+		make_canoe()
+
+
+## Puts its canoe on the nearest open water. Null with no water near or
+## nobody owning the hut.
+func make_canoe() -> FishingCanoe:
+	var village := Settlement.owner_of(self)
+	if village == null or village.terrain == null or get_parent() == null:
+		_canoe_wait = 5.0
+		return null
+	var water := village.terrain.sea_grid().nearest_water(global_position)
+	if water == Vector3.INF or Vector2(water.x - global_position.x, water.z - global_position.z).length() > Balance.CANOE_CREW_REACH:
+		_canoe_wait = 30.0
+		return null
+	canoe = FishingCanoe.new()
+	canoe.setup(self, village.terrain)
+	canoe.village = village
+	get_parent().add_child(canoe)
+	canoe.global_position = water
+	return canoe
+
+
+## With the store all but empty, the village takes fish down off the rack.
+func eat_if_bare() -> int:
+	var village := Settlement.owner_of(self)
+	if village == null or dried <= 0 or int(village.stock.get("food", 0)) >= Balance.DRIED_EAT_BELOW:
+		return 0
+	var n := mini(Balance.DRIED_RELEASE, dried)
+	dried -= n
+	village.add_resource("food", n)
+	village.say(Quips.eating_dried_fish(n))
+	show_rack()
+	return n
+
+
+## The artist's rack (with `fish_0` to `fish_3`), or a placeholder: a frame
+## of bark poles hung with four rows of split fish.
+static func make_rack() -> Node3D:
+	var custom := Assets.instance_or_null(Assets.DRYING_RACK)
+	if custom:
+		return custom
+	var root := Node3D.new()
+	var bark := _material(Color(0.28, 0.19, 0.12))
+	var fish := _material(Color(0.66, 0.70, 0.74))
+	fish.metallic = 0.3
+	fish.roughness = 0.45
+	for z: float in [-1.5, 1.5]:
+		for x: float in [-0.35, 0.35]:
+			_box(root, Vector3(0.08, 1.8, 0.08), Vector3(x, 0.9, z), bark)
+	for k: int in 4:
+		var x := -0.3 + (k % 2) * 0.6
+		var y := 1.65 - (k / 2) * 0.55
+		_box(root, Vector3(0.05, 0.05, 3.1), Vector3(x, y, 0.0), bark)
+		var row := Node3D.new()
+		row.name = "fish_%d" % k
+		root.add_child(row)
+		for j: int in 7:
+			_box(row, Vector3(0.04, 0.38, 0.13), Vector3(x, y - 0.22, -1.25 + j * 0.42), fish)
+	return root
 
 
 func footprint_radius() -> float:

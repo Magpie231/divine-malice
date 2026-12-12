@@ -17,10 +17,11 @@ const NAMES: Array[StringName] = [
 	&"sacrifice", &"raise", &"blessing", &"miasma", &"freeze", &"soul", &"summon", &"banish", &"quake", &"fissure", &"eruption", &"bomb", &"steam", &"ritual_flare", &"blood_moon", &"hope_breaks", &"curse_barren", &"curse_ill_luck", &"curse_madness", &"anoint", &"avatar_rise", &"avatar_stomp", &"avatar_roar", &"avatar_dissolve", &"island_rise", &"island_sink",
 	&"bleat", &"stampede", &"stitch", &"abomination_roar", &"gibbet_creak", &"bear_roar", &"whale_blow", &"wings", &"laugh", &"arena_cheer", &"prison_gate", &"ossuary", &"smack", &"flick", &"point", &"monument_stage", &"immure", &"spy_caught", &"poison", &"season_turn", &"scroll", &"title",
 	&"wolf_howl", &"wolf_snarl", &"fox_bark", &"seal_bark", &"rabbit_squeal", &"crab_scuttle",
+	&"net_cast", &"capsize", &"launch",
 	&"strike", &"good_horn", &"war_drum", &"slap", &"bow",
 	&"click", &"message",
 	&"fire_loop", &"rain_loop", &"wind_loop", &"sea_loop", &"creak_loop",
-	&"night_loop", &"sky_loop", &"hand_drum_loop", &"story_loop", &"children_loop", &"chant_loop", &"drum_loop", &"sermon_loop", &"homily_loop",
+	&"paddle_loop", &"night_loop", &"sky_loop", &"hand_drum_loop", &"story_loop", &"children_loop", &"chant_loop", &"drum_loop", &"sermon_loop", &"homily_loop",
 ]
 
 
@@ -402,6 +403,29 @@ static func make(sound: StringName) -> AudioStreamWAV:
 			# A rabbit's thin squeal.
 			b = _buf(0.4)
 			_voice(b, rng, 0.0, 0.32, [0.0, 1600.0, 0.3, 2200.0, 1.0, 1400.0], Vector3(1200.0, 2600.0, 3600.0), 0.3, 0.3)
+		&"net_cast":
+			# A net flung out: a whirl of cord and a broad slap of water.
+			b = _buf(1.2)
+			_band(b, rng, 0.0, 0.55, 0.25, 3.0, 900.0, 3500.0)
+			_noise(b, rng, 0.55, 0.6, 0.5, 6.0, 1800.0, 0.005)
+			for k: int in 10:
+				_click(b, rng, 0.6 + rng.randf() * 0.4, rng.randf_range(0.05, 0.15), rng.randf_range(2000.0, 5000.0))
+		&"launch":
+			# A boat run down the slipway: logs rumbling under it, a big
+			# splash and a ragged cheer.
+			b = _buf(2.0)
+			_rumble(b, rng, 0.0, 1.0, 0.45)
+			_noise(b, rng, 0.95, 0.8, 0.6, 3.0, 1400.0, 0.01)
+			for k: int in 4:
+				_voice(b, rng, 1.2 + k * 0.07, 0.6, [0.0, 260.0 + k * 40.0, 0.4, 360.0 + k * 30.0, 1.0, 300.0], AH, 0.15, 0.4)
+		&"capsize":
+			# A canoe rolling over: a wooden knock, a heavy splash and a cry
+			# cut off by the water.
+			b = _buf(1.8)
+			_tone(b, 0.0, 0.25, 180.0, 120.0, 0.5, 16.0, "sine", 0.001)
+			_voice(b, rng, 0.15, 0.45, [0.0, 300.0, 0.5, 420.0, 1.0, 380.0], AH, 0.3, 0.5)
+			_noise(b, rng, 0.5, 1.2, 0.6, 3.0, 1200.0, 0.01)
+			_noise(b, rng, 0.55, 1.0, 0.35, 2.0, 300.0, 0.02, true)
 		&"crab_scuttle":
 			# Many small claws clicking over sand and pebbles.
 			b = _buf(0.8)
@@ -652,6 +676,13 @@ static func make(sound: StringName) -> AudioStreamWAV:
 			b = _buf(6.0)
 			_noise(b, rng, 0.0, 6.0, 0.5, 0.0, 700.0, 0.0, true)
 			_modulate(b, 3.0, 0.7)
+			return _stream(b, true)
+		&"paddle_loop":
+			# Paddles dipping and pulling, two paddlers out of step.
+			b = _buf(2.4)
+			for t: float in [0.0, 1.2, 0.5, 1.7]:
+				_noise(b, rng, t, 0.45, 0.25, 5.0, 900.0, 0.01)
+				_band(b, rng, t + 0.05, 0.3, 0.08, 4.0, 300.0, 1200.0)
 			return _stream(b, true)
 		&"creak_loop":
 			# A house rocking on its posts: a creak, a pause, a creak.

@@ -347,10 +347,12 @@ func put_idle_to_work() -> int:
 			unbuilt = site
 			break
 	var yard: Node3D = null
+	var slipway: Shipyard = null
 	for building in settlement.buildings:
-		if is_instance_valid(building) and building is Graveyard:
+		if is_instance_valid(building) and building is Graveyard and yard == null:
 			yard = building
-			break
+		if is_instance_valid(building) and building is Shipyard and slipway == null and (building as Shipyard).can_be_worked():
+			slipway = building
 	var put := 0
 	for villager in settlement.villagers:
 		if villager.job != Jobs.Job.NONE or villager.is_child or villager.undead or not villager.is_alive():
@@ -367,6 +369,11 @@ func put_idle_to_work() -> int:
 		if yard and count.get(Jobs.Job.GRAVEDIGGER, 0) == 0:
 			villager.set_job(Jobs.Job.GRAVEDIGGER, yard.global_position, yard)
 			count[Jobs.Job.GRAVEDIGGER] = 1
+			put += 1
+			continue
+		if slipway and count.get(Jobs.Job.BOATWRIGHT, 0) == 0:
+			villager.set_job(Jobs.Job.BOATWRIGHT, slipway.global_position, slipway)
+			count[Jobs.Job.BOATWRIGHT] = 1
 			put += 1
 			continue
 		if short.wood > settlement.stock.get("wood", 0) and count.get(Jobs.Job.WOODCUTTER, 0) < Balance.GOOD_GATHERERS:
@@ -958,7 +965,7 @@ func defect(villager: Villager, announce := true) -> void:
 	# The evil god's business, or a trade the good village has no building
 	# for (no morgue, prison or monument there): they farm.
 	if trade in [Jobs.Job.WORSHIPPER, Jobs.Job.CELEBRANT, Jobs.Job.SOLDIER, Jobs.Job.BUILDER, Jobs.Job.NONE,
-			Jobs.Job.MASON, Jobs.Job.JAILER, Jobs.Job.MORTICIAN, Jobs.Job.GRAVEDIGGER]:
+			Jobs.Job.MASON, Jobs.Job.JAILER, Jobs.Job.MORTICIAN, Jobs.Job.GRAVEDIGGER, Jobs.Job.BOATWRIGHT]:
 		trade = Jobs.Job.FARMER
 	settlement.adopt(villager)
 	_converts += 1

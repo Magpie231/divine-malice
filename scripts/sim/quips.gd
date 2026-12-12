@@ -721,6 +721,66 @@ static func rabbits_at_harvest(share: int) -> String:
 	return "Rabbits have had %d%% of the harvest. Somebody suggests a dog. Nobody knows what that is." % share
 
 
+static func fish_from_the_sky(food: int) -> String:
+	return [
+		"A net of fish has fallen out of the sky into the village: %d food, still flapping. Nobody asks." % food,
+		"The god has gone fishing for you: %d food, delivered from a great height." % food,
+	].pick_random()
+
+
+static func fish_wasted() -> String:
+	return "A shoal of fish lies flapping on the open ground, miles from anyone with a basket."
+
+
+static func fish_back_to_sea() -> String:
+	return "The fish go back into the sea, somewhat confused."
+
+
+static func fished_out() -> String:
+	return [
+		"The fishers come back with next to nothing. The shoals have gone out where the beach can't reach.",
+		"Nothing is biting off the beach. The fish have moved further out.",
+	].pick_random()
+
+
+static func eating_dried_fish(amount: int) -> String:
+	return "The store is bare, so the village takes %d dried fish down off the racks." % amount
+
+
+static func canoe_capsized(aboard: int) -> String:
+	if aboard <= 1:
+		return "A fishing canoe has rolled over in the storm. Someone is in the water, waving."
+	return "A fishing canoe has rolled over in the storm. %d of them are in the water, waving at the sky." % aboard
+
+
+static func canoe_drowned(lost: int) -> String:
+	if lost == 1:
+		return "Nobody came for the fisher in the water. The canoe washed up without them."
+	return "Nobody came for the %d fishers in the water. The canoe washed up without them." % lost
+
+
+static func war_canoe_launched(good: bool, blessed: bool) -> String:
+	if good:
+		return "Their war canoe goes down the slipway to hymns. It has a sun on its prow and spears in it."
+	if blessed:
+		return "A war canoe is launched with blood on its bow. Twelve seats, a red pennant, and it pulls like it's hungry."
+	return "A war canoe is launched: twelve seats, a carved eye on the prow, and nowhere it isn't allowed to go."
+
+
+static func war_canoe_holed(good: bool) -> String:
+	if good:
+		return "Their war canoe is holed. They are bailing and praying, in that order."
+	return "The war canoe is holed. Another like that and it goes down. The boatwrights can patch it at the dock."
+
+
+static func blessed_boat_launched() -> String:
+	return "A boat goes down the slipway with blood on its bow. It sails fast and the storms leave it alone."
+
+
+static func blood_on_the_bow(victim: String) -> String:
+	return "%s is laid across the new hull and opened up. The boatwrights carry on working around it." % victim
+
+
 static func seals_at_catch() -> String:
 	return [
 		"The fishers say the seals take the best of the catch. The seals say nothing, smugly.",
@@ -1444,6 +1504,7 @@ const THOUGHTS := {
 	"worshipper": ["Please be pleased. Please be pleased.", "I'm praying. Look, I'm praying.", "Not me. Anyone but me."],
 	"celebrant": ["I hope it's not my turn on the slab.", "Chant louder. It likes it loud.", "Hmmmmmm. Hmmmmm."],
 	"gravedigger": ["Sixteen plots. Sixteen. Count them.", "Deeper. They always want to come back up.", "Somebody's aunt. Somebody's nobody.", "The bones go in the hut. The hut is getting full."],
+	"boatwright": ["Hollow it out. Then hollow it out more.", "If it floats, it's a boat.", "Mind the adze. Mind your toes.", "Twelve seats. Who's counting the coming back?"],
 	"mortician": ["Left leg. Goat leg. Close enough.", "Hold still. You're dead, hold still.", "Needle, thread, neighbour."],
 	"carrying": ["Nearly there. Nearly there.", "Heavy. So heavy.", "Who put this much in one load?"],
 	"hungry": ["I could eat a goat. Raw.", "Is it supper yet?", "My stomach is talking to me."],
