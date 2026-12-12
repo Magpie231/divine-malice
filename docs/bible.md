@@ -130,6 +130,11 @@ Budgets are targets, not hard limits. Go over them when it visibly improves some
 | Prophet's mantle | `#5C0F17` | The evil prophet's mantle: dried-blood red, under a near-black thorned staff topped with the god's red eye |
 | Avatar | `#121012` with veins of `#F2334D` | The god's body: black stone split into plates by glowing cracks of the god's red, a cold rim of souls (`#DBCCFF`) at its edges, burning white-gold where it comes apart |
 | Bear | fur `#3B291C`, muzzle `#6B5238`, claws `#D9CCB3` | A heavy, dark-brown bear with a paler muzzle and pale claws; its cave is grey rock `#5C544F` round a black mouth `#080608`, old bones in front |
+| Island predators | wolf grey-brown `#80756A`, fox rust `#BD532A` | Dark saddle on the wolf, black ear backs and a pale brush tip on the fox |
+| Rabbit | brown-grey `#897F71` | Long ears and a pale scut |
+| Seal | slate `#8295A8` | Spotted back and dark flippers |
+| Shore crab | sand `#DD9F60` | Speckled shell, one enlarged claw |
+| Locusts | `#A68A40` | Brown-gold haze and dark insects with amber wings |
 | Sea life | whale `#3B4252`, dolphin `#7A8596`, bellies `#C7CCD1` | Slate whales and grey dolphins with pale bellies; the spout and splashes are white sea spray |
 | Wildflowers | ochre `#D9A633`, chalk `#E8E3D1`, indigo `#6B5BA6`, coral `#D9594C` | Small heads on thin stalks, in drifts of one colour through the lush grass; never a carpet |
 | Thought bubbles | paper `#F2EBD9`, ink `#291F24` | A lumpy cloud of warm paper with a dark ink rim and a trail of three puffs down to the head; the words in ink |
@@ -369,3 +374,4 @@ Corruption uses purple-black scorch and mauve ash. Provisional values (2026-12-1
   - Five miracles: Tidal Wave, Locust Swarm, Plague of Rats, Night Terrors and Call of the Wild.
   - The art for all of it is with Sol/Astra as WI-80 to WI-84, with 18 new sound rows in WI-26. Locusts get a bible colour, `#A68A40`.
 - **2026-12-12:** The island grows with the gods (roadmap 76). The usual three-god game now plays on a 266 m island in an 840 m sea, with five or six islets, and its woods, rocks and wild things are scaled to the land. One good god keeps the old 205 m island.
+- **2026-12-12:** [Art review and integration studies](art/roadmap/README.md) for the existing hand, interface and roadmap 72–75. Alegreya SemiBold is used on headings and feed lines. The studies use example data. WI-80 to WI-84 supply the visual assets for the dead, wildlife, fishing, village trades and miracles. Keep the graveyards’ plot import script and the shore effects’ mesh script with the scenes. Gameplay integration and audio are separate.

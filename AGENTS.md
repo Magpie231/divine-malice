@@ -1052,7 +1052,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-70 · Interface: portraits, animated icons and a hand-made frame
-- **Status:** done (17 miracle flipbooks, 25 model portraits, eight frame textures and curse and ceremony icons; wired in by roadmap 66. Display font proposed below)
+- **Status:** done (22 miracle flipbooks, 27 model portraits, eight frame textures and curse and ceremony icons; wired in by roadmap 66. Alegreya SemiBold added for headings and feed)
 - **Asked for by Magpie (2026-12-11):** a major UI pass: an interface that scales with the resolution, portraits of the structures in the build menu, and cooler miracle icons with subtle animations (roadmap step 66; design, "Controls"; bible log). Each slot below has a placeholder in code, so the art can arrive a piece at a time, in any order.
 - **Order of work:** the miracle icons first (the player looks at the bar all game), then the build portraits, then the interface frame, then the curse and ceremony icons.
 - **Resolution:** the interface is laid out for **1600 × 900** and scaled to the window, from 1280 × 720 up to 3840 × 2160, with a UI scale option of 75% to 150% on top. So paint everything at **2×** the size it is shown at 1600 × 900 (the sizes below are already 2×), and keep strokes and outlines thick enough to survive being shown at half that.
@@ -1072,7 +1072,7 @@ Each item below has a slot path: when the file appears at that path, the game us
   - `tooltip.png` (128 × 64, nine-sliced with 16 px borders): a scrap of pale barkcloth (`#F2EBD9`, the thought bubble's paper) with a scratchy ink edge.
   - `divider.png` (512 × 16): a crooked painted rule for between sections.
   - Keep them flat-lit (the game adds no lighting), with the light kept out of the painting, and nothing glossy, chrome or sci-fi.
-- **Font (proposal):** a display font for headings and the feed (`assets/ui/fonts/display.ttf`), an open-licence font with a hand-cut, slightly crooked look that reads at 16 px, listed in a credits file. Proposed for a 16 px trial: [Alegreya SemiBold](https://fonts.google.com/specimen/Alegreya) by Juan Pablo del Peral and Huerta Tipográfica (SIL Open Font License 1.1). Its uneven serifs suit the carved frame. Keep body text plain. Include the licence and credits if adopted.
+- **Font (proposal):** a display font for headings and the feed (`assets/ui/fonts/display.ttf`), an open-licence font with a hand-cut, slightly crooked look that reads at 16 px, listed in a credits file. [Alegreya SemiBold](assets/ui/fonts/CREDITS.md) is installed for headings and feed lines. Plain body text is unchanged.
 - **Curse and ceremony icons (`assets/ui/curses/<name>.png`, `assets/ui/ceremonies/<name>.png`):** the proposal under WI-44, now wanted. Curses: `barrenness`, `ill_luck`, `madness` (one family with their marks, WI-41). Ceremonies: one per entry in the ceremony menu (Feast of Fear, Blood Night, Anoint a Prophet; named in snake case). Same spec as the miracle icons, sheets optional.
 - **How the game uses them (roadmap 66):**
   - The frame: `panel.png` and the button states are drawn as nine-slices at **half** their painted size (`UiTheme.NineBox`), so a 48 px painted border shows as 24 px. `tooltip.png` and `divider.png` likewise. `badge.png` is the miracle bar's rim (wired in by the QA pass): the game draws it under each icon, dimmed when the miracle can't be paid for, with a thin line of the miracle's colour inside the rim.
@@ -1170,7 +1170,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Proposals welcome:** a raw basalt texture layer for the terrain (WI-04) for new land, if the tint the shader draws doesn't read as freshly cooled rock at the closest zoom; a floating-debris effect (planks, thatch, a drifting basket) for a drowned village. Say so here, with a slot.
 
 ### WI-78 · Deliver textures at full quality, and rebake the hand
-- **Status:** texture migration done (merged 2026-12-12; Claude checked the village close up and from the game's camera, with no missing or black maps). [Review and source notes](docs/art/WI-78/README.md). No palette PNGs or JPEGs remain under `assets/`. All external model maps are 1024² or 2048² RGB or RGBA. Reconstructed surface detail uses available art. Original source fidelity cannot be verified without the discarded masters. The god hand was previously merged and checked in the game.
+- **Status:** texture migration done (merged 2026-12-12; Claude checked the village close up and from the game's camera, with no missing or black maps). [Review and source notes](docs/art/WI-78/README.md). No palette PNGs or JPEGs remain under `assets/`. All external model maps are 1024² or 2048² RGB or RGBA. Reconstructed surface detail uses available art. Original source fidelity cannot be verified without the discarded masters. The merged hand now has a [knuckle and tendon refinement](docs/art/roadmap/README.md) on the same rig.
 - **Note on the hand (Claude, 2026-12-12):** the new surface was built fresh, not from the painted sculpt Magpie saw, so its fine wrinkles are fainter than the source painting's. If that painting (or its sculpt) still exists, baking it onto this unwrap would bring its detail into the game; say so here.
 - **Asked for by Magpie (2026-12-12):** the detailed texture work Sol/Astra paints (Magpie has seen the sources: wrinkled, veined violet skin; dark fur streaked with red) doesn't show in the game. Claude checked what reaches the repository:
   - **Godot compresses nothing.** Every texture imports lossless (`compress/mode=0`, no VRAM compression), so the game draws exactly the pixels committed. The game now samples with 16× anisotropic filtering, so detail also holds on surfaces seen at the god's slant.
@@ -1201,7 +1201,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** the large-building row of the bible's table for all five storeys together.
 
 ### WI-80 · Graveyard
-- **Status:** open
+- **Status:** visual pass delivered for integration and review. Both graveyards, typed plots, wisps and build portrait. [Renders and checks](docs/art/roadmap/README.md). Audio tracked separately in WI-26.
 - **Asked for by Magpie (2026-12-12):** a graveyard (design, roadmap 77; bible log). The game will have a procedural placeholder (`Graveyard.make_visual`). The graves inside it are the existing grave model (WI-23), placed by the game on the plots. Gravediggers use the villager's `dig` clip and spade (WI-06).
 - **Slots:** `assets/models/buildings/graveyard.glb`, `assets/models/buildings/graveyard_good.glb` (optional), `assets/effects/grave_wisps.tscn`, `assets/ui/buildings/graveyard.png` (WI-70 portrait spec).
 - **The graveyard (`graveyard.glb`):**
@@ -1222,7 +1222,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Fidelity:** the 2003–2004 bar in the general specs.
 
 ### WI-81 · Rabbits, foxes, wolves, seals and crabs
-- **Status:** open
+- **Status:** visual pass delivered for integration and review. Five animals, 26 animated clips and three homes. Shared coat maps need close-up review. [Renders and checks](docs/art/roadmap/README.md). Audio tracked separately in WI-26.
 - **Asked for by Magpie (2026-12-12):** more wildlife with its own behaviour and places (design, roadmap 78; bible palette rows to come with the art). Each animal has a procedural placeholder in code. They follow the goat's and bear's conventions (WI-47, WI-60): origin at the feet, facing −Z, Y up, 1 unit = 1 m, standard PBR materials, clips in an `AnimationPlayer` played by the names below (clips not listed fall back to `idle`).
 - **Slots:** `assets/models/animals/rabbit.glb`, `fox.glb`, `wolf.glb`, `seal.glb`, `crab.glb`; `assets/models/props/warren.glb`, `fox_den.glb`, `wolf_lair.glb`.
 - **Order of work:** the wolf (it is seen most and is the scariest), then the seal, fox, rabbit and crab, then the three homes.
@@ -1239,7 +1239,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Fidelity:** the 2003–2004 bar: fur and hide sculpted and baked to normal and AO maps, and clips at 30 fps with anticipation and follow-through.
 
 ### WI-82 · The sea and the shore: shoals, canoes, war canoes and drying racks
-- **Status:** open
+- **Status:** visual pass delivered for integration and review. Both war canoes, fishing canoe, slipway, rack, net, effects and four clips. [Renders and checks](docs/art/roadmap/README.md). Audio tracked separately in WI-26.
 - **Asked for by Magpie (2026-12-12):** fishing and boats fleshed out (design, roadmap 79). Everything has a procedural placeholder in code. The existing boat (WI-64) stays the crossing boat.
 - **Slots:** `assets/models/boats/fishing_canoe.glb`, `assets/models/boats/war_canoe.glb`, `assets/models/boats/war_canoe_good.glb` (optional), `assets/models/boats/hull_stages.glb`, `assets/models/props/drying_rack.glb`, `assets/models/props/fish_net.glb`, `assets/effects/fish_shoal.tscn`, `assets/effects/net_cast.tscn`; villager clips `paddle`, `cast_net`, `haul_net` and `adze` in `villager.glb` (WI-06).
 - **Fishing canoe (`fishing_canoe.glb`):** a small dugout about 4.5 m long and 0.7 m across, no sail, two paddles, a coiled net and a basket of fish in the bottom. It follows the boat's conventions (WI-64): origin at the waterline in the middle of the hull, bow towards −Z. Two seats at z = −0.9 and +0.9 m, 0.15 m up. Under 1,500 triangles.
@@ -1264,7 +1264,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Sounds:** WI-26 rows `net_cast`, `capsize`, `launch`, `paddle_loop`.
 
 ### WI-83 · Trades: the hunting lodge and the new jobs' clips
-- **Status:** open
+- **Status:** visual pass delivered for integration and review. Lodge, portrait, props and seven new clips. Reuse sneak at two-thirds speed. [Renders and checks](docs/art/roadmap/README.md). Audio tracked separately in WI-26.
 - **Asked for by Magpie (2026-12-12):** more villager roles and more of their day (design, roadmap 80). The game has procedural placeholders and falls back to older clips.
 - **Slots:** `assets/models/buildings/hunting_lodge.glb`, `assets/ui/buildings/hunting_lodge.png`, `assets/models/props/carcass.glb`, `assets/models/props/forage_basket.glb`; villager clips in `villager.glb`; a `throwing_spear` mesh rigged to the right hand.
 - **Hunting lodge (`hunting_lodge.glb`):** a low bark shelter with a steep reed roof open on the +Z side. Hides are stretched on frames beside it, a rack of spears and throwing sticks stands by the entrance, and a drying frame of meat strips and a goat skull sit on a post. Footprint 6 × 5 m (long side along X), origin at ground level in the centre, facing −Z, about 3.4 m tall. The collision is a 6 × 3 × 4 m box at the back; hunters drop their kill 0.8 m in front of the +Z edge. Keep the roof under `roof` (WI-45). It burns: standard PBR materials. A small-building budget.
@@ -1284,7 +1284,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Fidelity:** the 2003–2004 bar: clips at 30 fps with weight, anticipation and follow-through, and the wraps moving.
 
 ### WI-84 · Five new miracles
-- **Status:** open
+- **Status:** visual pass delivered for integration and review. Five icon pairs, five effects and the rat. [Renders and checks](docs/art/roadmap/README.md). Audio tracked separately in WI-26.
 - **Asked for by Magpie (2026-12-12):** more miracles (design, roadmap 81). Each has a procedural placeholder in code (`MiracleEffects` and `MiracleIcons`).
 - **Slots:**
   - Icons: `assets/ui/miracles/tidal_wave.png`, `locust_swarm.png`, `plague_of_rats.png`, `night_terrors.png`, `call_of_the_wild.png`, each with an optional `<name>_anim.png` flipbook (the WI-70 spec).
