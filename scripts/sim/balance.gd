@@ -1018,6 +1018,30 @@ const RIOT_GRUDGE_RANGE := 40.0
 const GRUDGE_KNOCK := 3.5
 const GRUDGE_FEAR := 0.1
 const MUTTER_REACH := 12.0
+
+## The day's shape (roadmap 80). In the DAWN_HOURS after sunrise everyone
+## on the way to work, or standing about, within WELL_REACH metres of one
+## of their village's wells stops there to drink and wash for WELL_TIME
+## seconds, WELL_RING metres beyond its edge, WELL_CROWD at a time. Between MEAL_START
+## and MEAL_END o'clock the workers within MEAL_REACH metres of the store
+## sit in its shade, MEAL_RING metres out, for MEAL_TIME seconds and eat
+## (a portion of food each, if there is any). In the DUSK_HOURS before
+## nightfall anyone at leisure sits by their own door, DOOR_SPREAD metres
+## either side of it, with a fire there in the hungry season; a grown-up
+## calls the household's children in from within CALL_REACH metres.
+const DAWN_HOURS := 1.5
+const WELL_REACH := 60.0
+const WELL_TIME := 6.0
+const WELL_RING := 0.6
+const WELL_CROWD := 6
+const MEAL_START := 12.0
+const MEAL_END := 13.0
+const MEAL_REACH := 30.0
+const MEAL_RING := 2.5
+const MEAL_TIME := 12.0
+const DUSK_HOURS := 1.5
+const DOOR_SPREAD := 1.6
+const CALL_REACH := 60.0
 const GRAVEYARD_DIGGERS := 2
 const GRAVEYARD_REACH := 90.0
 const GRAVEYARD_FRIGHT_GRAVES := 8

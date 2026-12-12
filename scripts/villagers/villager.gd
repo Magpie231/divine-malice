@@ -15,11 +15,16 @@ signal died(villager: Villager, cause: String)
 ## A corpse got up again (Raise the Dead).
 signal risen(villager: Villager)
 
-enum State { IDLE, TO_WORK, WORKING, TO_STORE, MOVING, FETCHING, DELIVERING, PLACING, HELD, AIRBORNE, OFFERED, RAIDING, FIREFIGHTING, BURYING, TRYST, DEAD, REPAIRING, MOURNING, RIOTING, VOLUNTEERING, SLEEPING, CEREMONY, SHELTERING, SLAUGHTERING, HAULING, DEED, TORMENTED, FIGHTING, IMPRISONED }
+enum State { IDLE, TO_WORK, WORKING, TO_STORE, MOVING, FETCHING, DELIVERING, PLACING, HELD, AIRBORNE, OFFERED, RAIDING, FIREFIGHTING, BURYING, TRYST, DEAD, REPAIRING, MOURNING, RIOTING, VOLUNTEERING, SLEEPING, CEREMONY, SHELTERING, SLAUGHTERING, HAULING, DEED, TORMENTED, FIGHTING, IMPRISONED, ROUTINE }
 
 ## What an idle villager is doing for themselves (VillageLife): nothing,
-## off exploring, performing a show, watching one, or (children) playing.
-enum Leisure { NONE, EXPLORE, PERFORM, WATCH, PLAY }
+## off exploring, performing a show, watching one, (children) playing, or
+## sitting by their door at dusk (roadmap 80).
+enum Leisure { NONE, EXPLORE, PERFORM, WATCH, PLAY, SIT }
+
+## A moment in the day's shape (roadmap 80): a wash at the well at dawn, a
+## meal by the store at midday.
+enum Routine { NONE, WELL, MEAL }
 
 ## Plague: well, carrying it unknowing, sick, or recovered for good.
 enum Health { WELL, INCUBATING, SICK, IMMUNE }
@@ -190,6 +195,13 @@ var enemies: Array[Villager] = []
 var company := {}
 ## The enemy a rioter goes for before the god's building, or null.
 var _grudge: Villager
+## The day's shape (roadmap 80): what they've stopped for, where, beside
+## what, for how much longer, and the day each was last done.
+var routine := Routine.NONE
+var routine_at: Node3D
+var _routine_spot := Vector3.INF
+var _routine_left := 0.0
+var _routine_days := {}
 ## The mat a healer is tending, and how long is left there.
 var _tend_k := -1
 var _tend_left := 0.0
@@ -1047,6 +1059,10 @@ func describe() -> String:
 		text += ", asleep" if indoors or _sleeping_rough else ", off to bed"
 	elif state == State.SHELTERING:
 		text += ", in out of the rain" if indoors else ", running in out of the rain"
+	elif state == State.ROUTINE:
+		text += ", at the well" if routine == Routine.WELL else ", at the midday meal"
+	elif leisure == Leisure.SIT:
+		text += ", sitting by the door"
 	if missionary:
 		text += ", a missionary"
 	if spy_for:
@@ -2411,8 +2427,9 @@ func _stop_repairing() -> void:
 func mourn(body: Villager) -> bool:
 	if not is_alive() or undead or burning or broken or is_preacher() or is_held or indoors:
 		return false
-	if state not in [State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.FETCHING]:
+	if state not in [State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.FETCHING, State.ROUTINE]:
 		return false
+	_end_routine()
 	_release_site()
 	_wandering = false
 	if not bereaved.has(body.villager_name):
@@ -2473,8 +2490,9 @@ func _tick_mourning(delta: float) -> void:
 func join_riot(target: Node3D) -> bool:
 	if not is_alive() or undead or is_child or broken or is_preacher() or is_held or indoors or burning:
 		return false
-	if state not in [State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.FETCHING, State.MOVING]:
+	if state not in [State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.FETCHING, State.MOVING, State.ROUTINE]:
 		return false
+	_end_routine()
 	_release_site()
 	_wandering = false
 	riot_target = target
@@ -3263,8 +3281,8 @@ func tick(delta: float) -> void:
 	_food_check -= delta
 	if _food_check <= 0.0:
 		_food_check = Balance.FOOD_CHECK_INTERVAL
-		if state in [State.IDLE, State.TO_WORK, State.WORKING]:
-			if needs_food():
+		if state in [State.IDLE, State.TO_WORK, State.WORKING, State.ROUTINE]:
+			if needs_food() and not (state == State.ROUTINE and routine == Routine.MEAL):
 				_go_for_food()
 			elif wants_sleep():
 				_go_to_bed()
@@ -3373,6 +3391,8 @@ func tick(delta: float) -> void:
 			_tick_mourning(delta)
 		State.RIOTING:
 			_tick_riot(delta)
+		State.ROUTINE:
+			_tick_routine(delta)
 		State.VOLUNTEERING:
 			_tick_volunteering(delta)
 		State.CEREMONY:
@@ -3430,7 +3450,7 @@ func is_on_foot() -> bool:
 func _is_on_foot() -> bool:
 	if indoors:
 		return false
-	return state in [State.TRYST, State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.MOVING, State.FETCHING, State.DELIVERING, State.RAIDING, State.FIREFIGHTING, State.BURYING, State.SLAUGHTERING, State.HAULING, State.REPAIRING, State.MOURNING, State.RIOTING, State.VOLUNTEERING, State.SLEEPING, State.CEREMONY, State.DEED]
+	return state in [State.TRYST, State.IDLE, State.TO_WORK, State.WORKING, State.TO_STORE, State.MOVING, State.FETCHING, State.DELIVERING, State.RAIDING, State.FIREFIGHTING, State.BURYING, State.SLAUGHTERING, State.HAULING, State.REPAIRING, State.MOURNING, State.RIOTING, State.VOLUNTEERING, State.SLEEPING, State.CEREMONY, State.DEED, State.ROUTINE]
 
 
 func _next_task() -> void:
@@ -3758,6 +3778,80 @@ func _tick_idle(delta: float) -> void:
 			_wandering = true
 
 
+# --- The day's shape (roadmap 80) ---------------------------------------
+
+## Whether [param kind] has been done today ([param day]).
+func did_today(kind: Routine, day: int) -> bool:
+	return int(_routine_days.get(kind, -1)) == day
+
+
+## Stops for [param kind] at [param spot] beside [param at] (the well, the
+## store) for [param seconds], on [param day]: on the way to work, at
+## work, or standing about. Returns whether they stopped.
+func begin_routine(kind: Routine, at: Node3D, spot: Vector3, seconds: float, day: int) -> bool:
+	if not is_alive() or undead or broken or burning or is_held or indoors or carrying != "" or aboard:
+		return false
+	if state not in [State.IDLE, State.TO_WORK, State.WORKING] or is_preacher() or recruit:
+		return false
+	end_leisure()
+	_release_site()
+	_wandering = false
+	_routine_days[kind] = day
+	routine = kind
+	routine_at = at
+	_routine_spot = spot
+	if terrain:
+		_routine_spot.y = terrain.height_at(spot.x, spot.z)
+	_routine_left = seconds
+	_dest = _routine_spot
+	_model.working = false
+	_model.leisure = &""
+	state = State.ROUTINE
+	return true
+
+
+func _tick_routine(delta: float) -> void:
+	if routine == Routine.NONE or not is_instance_valid(routine_at) or routine_at.is_queued_for_deletion():
+		_end_routine()
+		_next_task()
+		return
+	var gap := _flat(global_position, _routine_spot)
+	if gap > 2.5 and not _walk(delta, Balance.WALK_SPEED):
+		return
+	if gap > 0.4:
+		# The last few steps straight in: the map's cells stop short of a
+		# well's rim.
+		var step := minf(Balance.WALK_SPEED * delta, gap)
+		var dir := Vector3(_routine_spot.x - global_position.x, 0.0, _routine_spot.z - global_position.z).normalized()
+		var next := global_position + dir * step
+		next.y = terrain.height_at(next.x, next.z) if terrain else next.y
+		global_position = next
+		rotation = Vector3(0.0, atan2(-dir.x, -dir.z), 0.0)
+		_model.walking = true
+		return
+	_face(routine_at.global_position)
+	_model.leisure = &"wash" if routine == Routine.WELL else &"eat"
+	_routine_left -= delta
+	if _routine_left > 0.0:
+		return
+	if routine == Routine.MEAL and settlement and settlement.take_resource("food", 1) > 0:
+		hunger = minf(hunger, 0.0)  # Fed for a while.
+	_end_routine()
+	_next_task()
+
+
+func _end_routine() -> void:
+	if routine == Routine.NONE:
+		return
+	routine = Routine.NONE
+	routine_at = null
+	_routine_spot = Vector3.INF
+	if _model:
+		_model.leisure = &""
+	if state == State.ROUTINE:
+		state = State.IDLE
+
+
 # --- Leisure (VillageLife) ----------------------------------------------
 
 ## Starts [param kind] of leisure in [param g] (or alone), at or towards
@@ -3823,6 +3917,15 @@ func _tick_leisure(delta: float) -> void:
 					fear = maxf(fear - Balance.SHOW_FEAR_RELIEF * delta, 0.0)
 					despair = maxf(despair - Balance.SHOW_DESPAIR_RELIEF * delta, 0.0)
 			_model.leisure = &"cheer" if _cheer > 0.0 else &"listen"
+		Leisure.SIT:
+			# By the door at dusk (roadmap 80), looking out over the village.
+			if _leisure_phase == 0:
+				if _walk(delta, Balance.WALK_SPEED):
+					_leisure_phase = 1
+				return
+			if has_home():
+				_face(global_position + (global_position - home.global_position))
+			_model.leisure = &"sit"
 		Leisure.PLAY:
 			# Chase: dashing from spot to spot round their playground.
 			_leisure_timer -= delta

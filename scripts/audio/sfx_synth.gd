@@ -17,7 +17,7 @@ const NAMES: Array[StringName] = [
 	&"sacrifice", &"raise", &"blessing", &"miasma", &"freeze", &"soul", &"summon", &"banish", &"quake", &"fissure", &"eruption", &"bomb", &"steam", &"ritual_flare", &"blood_moon", &"hope_breaks", &"curse_barren", &"curse_ill_luck", &"curse_madness", &"anoint", &"avatar_rise", &"avatar_stomp", &"avatar_roar", &"avatar_dissolve", &"island_rise", &"island_sink",
 	&"bleat", &"stampede", &"stitch", &"abomination_roar", &"gibbet_creak", &"bear_roar", &"whale_blow", &"wings", &"laugh", &"arena_cheer", &"prison_gate", &"ossuary", &"smack", &"flick", &"point", &"monument_stage", &"immure", &"spy_caught", &"poison", &"season_turn", &"scroll", &"title",
 	&"wolf_howl", &"wolf_snarl", &"fox_bark", &"seal_bark", &"rabbit_squeal", &"crab_scuttle",
-	&"net_cast", &"capsize", &"launch", &"spear_throw",
+	&"net_cast", &"capsize", &"launch", &"spear_throw", &"call_home",
 	&"strike", &"good_horn", &"war_drum", &"slap", &"bow",
 	&"click", &"message",
 	&"fire_loop", &"rain_loop", &"wind_loop", &"sea_loop", &"creak_loop",
@@ -416,6 +416,12 @@ static func make(sound: StringName) -> AudioStreamWAV:
 			_voice(b, rng, 0.0, 0.12, [0.0, 180.0, 1.0, 140.0], AH, 0.25, 0.3)
 			_band(b, rng, 0.08, 0.22, 0.3, 4.0, 1500.0, 4500.0)
 			_tone(b, 0.34, 0.12, 140.0, 90.0, 0.35, 30.0, "sine", 0.001)
+		&"call_home":
+			# A parent calling the children in at dusk: two long, carrying
+			# syllables, the second falling.
+			b = _buf(1.4)
+			_voice(b, rng, 0.0, 0.45, [0.0, 330.0, 0.5, 380.0, 1.0, 370.0], EH, 0.45, 0.15)
+			_voice(b, rng, 0.5, 0.85, [0.0, 390.0, 0.3, 360.0, 1.0, 250.0], AH, 0.45, 0.15)
 		&"launch":
 			# A boat run down the slipway: logs rumbling under it, a big
 			# splash and a ragged cheer.

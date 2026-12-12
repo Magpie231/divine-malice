@@ -281,6 +281,10 @@ static func _key_of(v: Villager) -> String:
 			return "play"
 		Villager.Leisure.EXPLORE:
 			return "explore"
+		Villager.Leisure.SIT:
+			return "doorstep"
+	if v.state == Villager.State.ROUTINE:
+		return "well" if v.routine == Villager.Routine.WELL else "meal"
 	if v.hunger >= 1.0:
 		return "hungry"
 	if v.despair > 0.6:

@@ -72,6 +72,10 @@ const LEISURE_CLIPS := {
 	&"listen": [&"listen", &"idle"],
 	&"cheer": [&"cheer", &"idle"],
 	&"play": [&"play", &"walk"],
+	# The day's shape (roadmap 80, WI-83).
+	&"sit": [&"sit", &"listen", &"idle"],
+	&"wash": [&"wash", &"idle"],
+	&"eat": [&"eat", &"listen", &"idle"],
 	# Crewing a fishing canoe (roadmap 79, WI-82).
 	&"paddle": [&"paddle", &"listen", &"idle"],
 	&"cast_net": [&"cast_net", &"strike", &"work"],
@@ -210,6 +214,13 @@ func set_arms(arms: Jobs.Arms) -> void:
 ## [param clip] if the model has it, else [param fallback].
 func clip_or(clip: StringName, fallback: StringName) -> StringName:
 	return clip if _anim and _anim.has_animation(clip) else fallback
+
+
+## Cupped hands to the mouth, calling across the village (WI-83 `call`):
+## nothing without the clip.
+func call_out() -> void:
+	if _anim and _anim.has_animation(&"call"):
+		strike(&"call")
 
 
 func set_job(job: Jobs.Job) -> void:
@@ -1102,6 +1113,25 @@ func _leisure_rig() -> void:
 			for k: int in 2:
 				_arms[k].rotation.z = (2.6 + sin(_time * 14.0) * 0.15) * (1.0 if k == 0 else -1.0)
 			_rig.position.y = absf(sin(_time * 9.0)) * 0.1
+		&"wash":
+			# Cupping water to the face, then shaking the hands dry.
+			var cup := absf(sin(_time * 2.4 + _phase))
+			for k: int in 2:
+				_arms[k].rotation.x = -1.6 * cup
+				_arms[k].rotation.z = (0.25 - 0.2 * cup) * (1.0 if k == 0 else -1.0)
+			_rig.rotation.x = 0.18 * cup
+		&"eat":
+			# A bowl in one hand, the other up to the mouth now and then.
+			_arms[1].rotation.x = -0.7
+			_arms[0].rotation.x = -1.9 * maxf(sin(_time * 2.0 + _phase), 0.0)
+			_rig.rotation.x = 0.1
+			_rig.position.y = -0.4  # Sitting.
+		&"sit":
+			_rig.rotation.z = sin(_time * 0.9 + _phase) * 0.04
+			_rig.position.y = -0.4
+			for k: int in 2:
+				_arms[k].rotation.x = -0.6
+				_arms[k].rotation.z = 0.2 * (1.0 if k == 0 else -1.0)
 		&"listen":
 			_rig.rotation.z = sin(_time * 1.3 + _phase) * 0.05
 			for k: int in 2:

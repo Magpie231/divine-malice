@@ -345,6 +345,14 @@ static func slap_grudge(slapped: String, blamed: String) -> String:
 	].pick_random() as String) % [slapped, blamed]
 
 
+static func called_in(caller: String) -> String:
+	return ([
+		"%s calls the children in. They come, eventually, by the longest way.",
+		"%s is shouting the children home before the dark gets them. Or you do.",
+		"Dusk. %s calls the little ones in. Somebody always pretends not to hear.",
+	].pick_random() as String) % caller
+
+
 static func grudge_blow(rioter: String, foe: String) -> String:
 	return ([
 		"In the riot, %s goes for %s first. Old business.",
@@ -1571,6 +1579,9 @@ const THOUGHTS := {
 	"good": ["Our god is kind. Mostly.", "Someone should sweep that.", "Did you hear about the other village? Dreadful."],
 	"master": ["Watch. Learn. Don't touch.", "Nobody does it like me. Nobody.", "Thirty years at this. Feels like eight minutes.", "The young ones do it wrong."],
 	"apprentice": ["Like this? Like this?", "When do I get my own?", "I'm helping!", "Why do we do it this way?"],
+	"well": ["Cold water. Cold, cold water.", "Is it me, or does the well taste of something?", "First the well, then the work. Then the well."],
+	"meal": ["Millet again. Lovely.", "Ten breaths of rest. Nine.", "Pass the salt. There's no salt? Pass the millet."],
+	"doorstep": ["Another day. Still here.", "Look at the sky. Don't look at the sky.", "Quiet tonight. Too quiet.", "My feet. My poor feet."],
 	"enemy": ["There's %s. Look at them. Just look.", "%s knows what they did.", "I'll not forget, %s.", "Smiling, %s? Keep smiling."],
 	"friend": ["Me and %s, same as ever.", "%s says the god is in a mood today.", "Wait for me, %s.", "Don't tell %s I said this, but..."],
 	"child": ["I'm bored.", "Why is the sky that colour?", "When I'm big I'll be a soldier."],

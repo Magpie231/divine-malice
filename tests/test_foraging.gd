@@ -52,14 +52,22 @@ func test_a_forager_brings_home_a_basket_and_herbs() -> void:
 	var basket := false
 	var picked := false
 	var t := 0.0
-	while t < 400.0 and player.stock.food < food0 + 4 * Balance.FORAGE_FOOD:
+	# Her own rations, drawn at the store when she's eaten through them,
+	# count against what she brings in.
+	var eaten := 0
+	var rations := v.rations
+	while t < 400.0 and player.stock.food + eaten < food0 + 4 * Balance.FORAGE_FOOD:
 		v.tick(0.1)
+		if v.rations > rations:
+			eaten += (v.rations - rations) * Balance.FOOD_PER_MEAL
+		rations = v.rations
 		basket = basket or v.model().carry_kind() == "basket"
 		picked = picked or (v.state == Villager.State.WORKING and v.model().work_animation == v.model().clip_or(&"forage", &"dig"))
 		t += 0.1
 	check(picked, "she stoops and picks")
 	check(basket, "and carries it home in a basket")
-	check(player.stock.food == food0 + 4 * Balance.FORAGE_FOOD, "four trips bring in %d food (%d after %.0f s)" % [4 * Balance.FORAGE_FOOD, player.stock.food - food0, t])
+	var brought: int = player.stock.food + eaten - food0
+	check(brought == 4 * Balance.FORAGE_FOOD, "four trips bring in %d food (%d after %.0f s)" % [4 * Balance.FORAGE_FOOD, brought, t])
 	check(player.stock.get("herbs", 0) > 0, "and the woods give up a herb or two (%d)" % player.stock.get("herbs", 0))
 
 

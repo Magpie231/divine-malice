@@ -60,6 +60,10 @@ var _rng := RandomNumberGenerator.new()
 var _show_wait := {}
 ## Village -> seconds until it next tells the feed about its idle.
 var _news_wait := {}
+## House -> the little fire by its door on a cold evening (roadmap 80).
+var _door_fires := {}
+## House -> the day its children were last called in.
+var _called := {}
 
 
 func _enter_tree() -> void:
@@ -75,6 +79,10 @@ func _exit_tree() -> void:
 		Events.terror.disconnect(_on_terror)
 	for g in gatherings.duplicate():
 		end(g)
+	for fire: Node3D in _door_fires.values():
+		if is_instance_valid(fire):
+			fire.queue_free()
+	_door_fires.clear()
 
 
 func _ready() -> void:
@@ -115,6 +123,172 @@ func look_over(village: Settlement) -> void:
 	_start_show(village)
 	_start_play(village)
 	_explore(village)
+	day_shape(village)
+
+
+# --- The day's shape (roadmap 80) ----------------------------------------
+
+## Dawn at the well, a meal at midday, the doorstep at dusk.
+func day_shape(village: Settlement) -> void:
+	var sky := DayNight.current
+	if sky == null:
+		_tend_door_fires()
+		return
+	var day := sky.day()
+	if not sky.is_night() and sky.is_night(-Balance.DAWN_HOURS):
+		_to_the_well(village, day)
+	var h := sky.hour()
+	if h >= Balance.MEAL_START and h < Balance.MEAL_END:
+		_midday_meal(village, day, sky)
+	if sky.is_night(Balance.DUSK_HOURS) and not sky.is_night():
+		_dusk(village, day)
+	elif not sky.is_night():
+		for v in village.villagers:
+			if v.leisure == Villager.Leisure.SIT:
+				v.end_leisure()  # Morning (or the sky dragged back): up and about.
+	_tend_door_fires()
+
+
+func _to_the_well(village: Settlement, day: int) -> void:
+	var wells: Array[Node3D] = []
+	for node in get_tree().get_nodes_in_group("wells"):
+		var well := node as Node3D
+		if well and Settlement.owner_of(well) == village and not well.is_queued_for_deletion() and not (well is ConstructionSite):
+			wells.append(well)
+	if wells.is_empty():
+		return
+	var crowd := {}
+	for v in village.villagers:
+		if v.state == Villager.State.ROUTINE and v.routine == Villager.Routine.WELL and v.routine_at:
+			crowd[v.routine_at] = int(crowd.get(v.routine_at, 0)) + 1
+	for v in village.villagers.duplicate():
+		if v.did_today(Villager.Routine.WELL, day) or v.state not in [Villager.State.IDLE, Villager.State.TO_WORK] or v.wants_sleep():
+			continue
+		var best: Node3D = null
+		var near := Balance.WELL_REACH
+		for well in wells:
+			var d := well.global_position.distance_to(v.global_position)
+			if d < near and int(crowd.get(well, 0)) < Balance.WELL_CROWD:
+				near = d
+				best = well
+		if best == null:
+			continue
+		var a := _rng.randf() * TAU
+		var structure := Structure.of(best)
+		var ring := (structure.reach() if structure else 1.5) + Balance.WELL_RING
+		var spot := best.global_position + Vector3(cos(a), 0.0, sin(a)) * ring
+		if v.begin_routine(Villager.Routine.WELL, best, spot, Balance.WELL_TIME * _rng.randf_range(0.8, 1.2), day):
+			crowd[best] = int(crowd.get(best, 0)) + 1
+
+
+## Jobs that don't stop for a meal: the army, the temple's, and the sick.
+const NO_MEAL := [Jobs.Job.SOLDIER, Jobs.Job.WORSHIPPER, Jobs.Job.CELEBRANT, Jobs.Job.JAILER, Jobs.Job.HEALER]
+
+
+func _midday_meal(village: Settlement, day: int, sky: DayNight) -> void:
+	var store := village.storehouse
+	if store == null or not is_instance_valid(store):
+		return
+	# In the store's shade: on its far side from the sun.
+	var sun := sky.sun_direction()
+	var shade := Vector3(-sun.x, 0.0, -sun.z)
+	shade = shade.normalized() if shade.length() > 0.05 else Vector3.BACK
+	var structure := Structure.of(store)
+	var out := (structure.reach() if structure else 4.0) + Balance.MEAL_RING
+	var k := 0
+	for v in village.villagers.duplicate():
+		if v.job == Jobs.Job.NONE or v.job in NO_MEAL or v.did_today(Villager.Routine.MEAL, day):
+			continue
+		if v.state not in [Villager.State.IDLE, Villager.State.TO_WORK, Villager.State.WORKING]:
+			continue
+		if v.global_position.distance_to(store.global_position) > Balance.MEAL_REACH:
+			continue
+		var a := (k % 7 - 3) * 0.32 + floorf(k / 7.0) * 0.16
+		var spot := store.global_position + shade.rotated(Vector3.UP, a) * (out + floorf(k / 7.0) * 1.3)
+		if v.begin_routine(Villager.Routine.MEAL, store, spot, Balance.MEAL_TIME * _rng.randf_range(0.9, 1.1), day):
+			k += 1
+
+
+func _dusk(village: Settlement, day: int) -> void:
+	for v in village.villagers.duplicate():
+		if not v.is_alive() or v.undead or not v.has_home() or v.home.is_queued_for_deletion():
+			continue
+		var house := v.home as House
+		if house == null:
+			continue
+		# Children are called in by a grown-up of the house, once an evening.
+		if v.is_child and v.state == Villager.State.IDLE and v.job == Jobs.Job.NONE and v.leisure != Villager.Leisure.SIT \
+				and int(_called.get(house, -1)) != day:
+			_call_in(village, house, day)
+		if not at_leisure(v) or v.leisure in [Villager.Leisure.SIT, Villager.Leisure.PERFORM, Villager.Leisure.WATCH] \
+				or (v.leisure == Villager.Leisure.PLAY and int(_called.get(house, -1)) != day):
+			continue
+		if not v.wants_sleep():
+			v.begin_leisure(Villager.Leisure.SIT, null, _door_spot(house))
+
+
+## Somebody of [param house] calls its children in for the night.
+func _call_in(village: Settlement, house: House, day: int) -> void:
+	var caller: Villager = null
+	for r: Villager in house.residents:
+		if is_instance_valid(r) and r.is_alive() and not r.is_child and not r.undead and not r.indoors \
+				and r.global_position.distance_to(house.global_position) <= Balance.CALL_REACH:
+			caller = r
+			if r.is_woman():
+				break  # Most often a mother.
+	if caller == null:
+		return
+	_called[house] = day
+	caller.say(&"call_home")
+	caller.model().call_out()
+	for r: Villager in house.residents:
+		if is_instance_valid(r) and r.is_child and at_leisure(r) and r.leisure != Villager.Leisure.SIT:
+			r.begin_leisure(Villager.Leisure.SIT, null, _door_spot(house))
+	if not village.good and _news_wait.get(village, 0.0) <= 0.0 and _rng.randf() < 0.3:
+		_news_wait[village] = 60.0
+		village.say(Quips.called_in(caller.villager_name))
+
+
+func _door_spot(house: House) -> Vector3:
+	return house.door_point() + house.global_basis.x * _rng.randf_range(-Balance.DOOR_SPREAD, Balance.DOOR_SPREAD)
+
+
+## A small fire by each door with someone sitting at it in the hungry
+## season, and none anywhere else.
+func _tend_door_fires() -> void:
+	var cold := Seasons.current != null and Seasons.current.season() == Seasons.Season.HUNGRY
+	var wanted := {}
+	if cold:
+		for node in get_tree().get_nodes_in_group("villagers"):
+			var v := node as Villager
+			if v and v.leisure == Villager.Leisure.SIT and v.has_home() and v.global_position.distance_to((v.home as Node3D).global_position) < 8.0:
+				wanted[v.home] = true
+	for house in _door_fires.keys():
+		if not wanted.has(house) or not is_instance_valid(house):
+			var fire: Node3D = _door_fires[house]
+			if is_instance_valid(fire):
+				fire.queue_free()
+			_door_fires.erase(house)
+	for house: House in wanted:
+		if _door_fires.has(house):
+			continue
+		var fire := Node3D.new()
+		fire.name = "DoorFire"
+		var flames := Effects.flames(Vector3(0.6, 0.6, 0.6))
+		fire.add_child(flames)
+		var light := OmniLight3D.new()
+		light.light_color = Color(1.0, 0.62, 0.3)
+		light.light_energy = 1.2
+		light.omni_range = 5.0
+		light.position = Vector3(0, 0.6, 0)
+		fire.add_child(light)
+		add_child(fire)
+		var at := house.door_point() + house.global_basis.z * 1.3
+		var village := Settlement.owner_of(house)
+		if village and village.terrain:
+			at.y = village.terrain.height_at(at.x, at.z)
+		fire.global_position = at
+		_door_fires[house] = fire
 
 
 # --- Work ---------------------------------------------------------------
