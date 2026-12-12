@@ -13,6 +13,9 @@ var buried_name := ""
 ## not burned). Raise the Dead reaches it while the grave is fresh.
 var risable := false
 var female := false
+## The plot it fills in a graveyard (roadmap 77), or -1 for a grave dug
+## where the body lay. A graveyard's graves don't sink away.
+var plot := -1
 var _age := 0.0
 var _visual: Node3D
 
@@ -50,6 +53,8 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_age += delta
+	if plot >= 0:
+		return  # Kept in a graveyard until it is dug over.
 	if _age >= Balance.GRAVE_LIFETIME:
 		queue_free()
 		return

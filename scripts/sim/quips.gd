@@ -232,6 +232,34 @@ static func buried(villager_name: String, digger: String) -> String:
 	return "%s has buried %s. Nobody said anything nice." % [digger, villager_name]
 
 
+# --- The graveyard (roadmap 77) --------------------------------------------
+
+## [param digger] has laid [param villager_name] in a graveyard plot.
+static func buried_in_graveyard(villager_name: String, digger: String) -> String:
+	return [
+		"%s has laid %s in the graveyard, in a row, like a crop that won't come up." % [digger, villager_name],
+		"%s has buried %s in the graveyard. The plot was dug before anyone asked." % [digger, villager_name],
+		"%s is in the graveyard now, and %s is washing the earth off with no hurry at all." % [villager_name, digger],
+	].pick_random()
+
+
+## The graveyard was full, so [param villager_name]'s grave was dug over.
+static func dug_over(villager_name: String) -> String:
+	var who := villager_name if villager_name != "" else "Somebody"
+	return [
+		"The graveyard is full. %s's grave has been dug over and the bones carried to the ossuary, to make room." % who,
+		"%s has been moved to the ossuary. There was a queue." % who,
+	].pick_random()
+
+
+## A mortician has taken [param villager_name] out of the graveyard.
+static func grave_robbed(villager_name: String) -> String:
+	return [
+		"Someone has dug %s up again. The morgue needed the parts more than the graveyard did." % villager_name,
+		"%s's grave stands open and empty. The morticians say nothing, which is how you know." % villager_name,
+	].pick_random()
+
+
 static func fire_beaten(building: String, villager_name: String) -> String:
 	return "The fire at the %s is out. %s beat it to death with a sack." % [building, villager_name]
 
@@ -1344,6 +1372,7 @@ const THOUGHTS := {
 	"soldier": ["I'd like to stab something.", "Sharp end at them. Got it.", "Left, right. Stab. Left, right."],
 	"worshipper": ["Please be pleased. Please be pleased.", "I'm praying. Look, I'm praying.", "Not me. Anyone but me."],
 	"celebrant": ["I hope it's not my turn on the slab.", "Chant louder. It likes it loud.", "Hmmmmmm. Hmmmmm."],
+	"gravedigger": ["Sixteen plots. Sixteen. Count them.", "Deeper. They always want to come back up.", "Somebody's aunt. Somebody's nobody.", "The bones go in the hut. The hut is getting full."],
 	"mortician": ["Left leg. Goat leg. Close enough.", "Hold still. You're dead, hold still.", "Needle, thread, neighbour."],
 	"carrying": ["Nearly there. Nearly there.", "Heavy. So heavy.", "Who put this much in one load?"],
 	"hungry": ["I could eat a goat. Raw.", "Is it supper yet?", "My stomach is talking to me."],
@@ -1855,4 +1884,6 @@ static func building_summary(kind: int) -> String:
 			return "Your likeness in stone, raised stage by stage and paid for in lives."
 		BuildingDefs.Kind.TENEMENT:
 			return "Six beds a storey, stacked as high as the village will pay for. It grows while it's full."
+		BuildingDefs.Kind.GRAVEYARD:
+			return "Sixteen plots in rows. Gravediggers fetch the dead, and the graves keep for Open the Graves."
 	return ""

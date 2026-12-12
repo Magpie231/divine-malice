@@ -1128,7 +1128,7 @@ static func ash_plume(parent: Node, point: Vector3) -> Node3D:
 ## Stops every particle emitter under [param root] and frees it
 ## [param after] seconds later, once the last particles have gone.
 static func stop_looping(root: Node, after: float) -> void:
-	for node in root.find_children("*", "", true, false):
+	for node: Node in [root] + root.find_children("*", "", true, false):
 		if node is CPUParticles3D or node is GPUParticles3D:
 			node.set("emitting", false)
 	var tween := root.create_tween()
@@ -1349,6 +1349,37 @@ static func hand_pointer() -> Node3D:
 	sparks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(sparks)
 	return root
+
+
+## Pale motes and a thin mist rising off a grave on a Blood Night
+## (roadmap 77), looping; stopped with [method stop_looping].
+static func grave_wisps() -> Node3D:
+	var custom := Assets.instance_or_null(Assets.FX_GRAVE_WISPS)
+	if custom:
+		custom.set_meta(&"fx", true)
+		for node: Node in [custom as Node] + custom.find_children("*", "", true, false):
+			if node is CPUParticles3D or node is GPUParticles3D:
+				node.set("emitting", true)
+		return custom
+	var motes := CPUParticles3D.new()
+	motes.set_meta(&"fx", true)
+	motes.local_coords = false
+	motes.amount = 10
+	motes.lifetime = 3.2
+	motes.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	motes.emission_box_extents = Vector3(0.4, 0.1, 0.9)
+	motes.direction = Vector3.UP
+	motes.spread = 25.0
+	motes.gravity = Vector3(0.0, 0.15, 0.0)
+	motes.initial_velocity_min = 0.2
+	motes.initial_velocity_max = 0.5
+	motes.scale_amount_min = 0.6
+	motes.scale_amount_max = 1.4
+	motes.scale_amount_curve = _shrink_curve()
+	motes.color_ramp = _gradient([Color(SOUL_COLOR, 0.0), Color(SOUL_COLOR, 0.55), Color(SOUL_COLOR, 0.0)])
+	motes.mesh = _quad(0.35, true)
+	motes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return motes
 
 
 static func hope_glow() -> Node3D:

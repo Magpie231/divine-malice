@@ -53,7 +53,7 @@ func _ready() -> void:
 	collision.shape = shape
 	collision.position.y = 0.3
 	add_child(collision)
-	_whitewashed = kind == BuildingDefs.Kind.PEST_HOUSE and settlement != null and settlement.good
+	_whitewashed = kind in [BuildingDefs.Kind.PEST_HOUSE, BuildingDefs.Kind.GRAVEYARD] and settlement != null and settlement.good
 	_build_visual(footprint)
 	_intake = Area3D.new()
 	_intake.collision_layer = 0
@@ -215,8 +215,8 @@ func _complete() -> void:
 	_finished = true
 	_incoming.clear()
 	var building := BuildingDefs.create(kind, terrain)
-	if building is PestHouse:
-		building.whitewashed = _whitewashed
+	if building is PestHouse or building is Graveyard:
+		building.set("whitewashed", _whitewashed)
 	completed.emit(self, building)
 	queue_free()
 

@@ -918,6 +918,28 @@ const GRANARY_STONE := 40
 const GRANARY_BUILD_TIME := 14.0
 const GRANARY_REACH := 40.0
 const GRANARY_YIELD := 1.4
+## The graveyard (roadmap 77): up to GRAVEYARD_DIGGERS gravediggers fetch
+## the bodies lying within GRAVEYARD_REACH metres and bury them in its
+## plots. At night, one holding GRAVEYARD_FRIGHT_GRAVES graves or more
+## frightens anyone outdoors within GRAVEYARD_FRIGHT_RADIUS metres of its
+## wall by GRAVEYARD_FRIGHT every GRAVEYARD_FRIGHT_EVERY seconds. The
+## bereaved visit a graveyard grave GRAVEYARD_VISIT_BOOST times as often
+## (more at dusk, GRAVEYARD_DUSK_BOOST), and each visit there takes
+## GRAVE_VISIT_RELIEF of their despair. The good gods build one at
+## GOOD_GRAVEYARD_PEOPLE.
+const GRAVEYARD_WOOD := 40
+const GRAVEYARD_STONE := 30
+const GRAVEYARD_BUILD_TIME := 14.0
+const GRAVEYARD_DIGGERS := 2
+const GRAVEYARD_REACH := 90.0
+const GRAVEYARD_FRIGHT_GRAVES := 8
+const GRAVEYARD_FRIGHT_RADIUS := 12.0
+const GRAVEYARD_FRIGHT := 0.01
+const GRAVEYARD_FRIGHT_EVERY := 2.0
+const GRAVEYARD_VISIT_BOOST := 2.0
+const GRAVEYARD_DUSK_BOOST := 4.0
+const GRAVE_VISIT_RELIEF := 0.06
+const GOOD_GRAVEYARD_PEOPLE := 20
 ## The morgue (Magpie's call): morticians fetch the dead lying within
 ## MORGUE_REACH metres and sew Abominations out of them at the slab.
 const MORGUE_WOOD := 80
@@ -1092,7 +1114,7 @@ const LIGHTNING_STRUCTURE_DAMAGE := 0.15
 const MAX_DEBRIS := 220
 const DEBRIS_LIFETIME := 30.0
 ## Toughness of each building, relative to a house.
-const TOUGHNESS := {"house": 1.0, "nursery": 1.1, "pest_house": 0.8, "barracks": 1.6, "storehouse": 2.0, "altar": 3.0, "temple": 4.0, "well": 1.5, "idol": 2.0, "camp": 0.9, "quarry": 3.0, "range": 1.0, "brazier": 2.0, "granary": 1.2, "morgue": 1.4, "watchtower": 0.9, "gibbet": 1.0, "fishing_hut": 0.8, "shipyard": 1.0, "landing": 0.6, "pit": 2.5, "arena": 1.4, "prison": 1.6, "monument": 6.0, "tenement": 1.8}
+const TOUGHNESS := {"house": 1.0, "nursery": 1.1, "pest_house": 0.8, "barracks": 1.6, "storehouse": 2.0, "altar": 3.0, "temple": 4.0, "well": 1.5, "idol": 2.0, "camp": 0.9, "quarry": 3.0, "range": 1.0, "brazier": 2.0, "granary": 1.2, "morgue": 1.4, "watchtower": 0.9, "gibbet": 1.0, "fishing_hut": 0.8, "shipyard": 1.0, "landing": 0.6, "pit": 2.5, "arena": 1.4, "prison": 1.6, "monument": 6.0, "tenement": 1.8, "graveyard": 3.0}
 ## Mending: integrity restored per second of a builder's work, and the wood
 ## each tenth of a building's integrity costs.
 const REPAIR_RATE := 0.04

@@ -262,6 +262,12 @@ var repair_target: Node3D
 ## ("human" or "beast") it is, or is being carried in.
 var haul_target: Node3D
 var haul_kind := ""
+## A gravedigger's body in their arms: its name, sex and whether it could
+## rise, for the grave it goes in (roadmap 77).
+var _haul_record := {}
+## The grave a gravedigger is digging, and how long they have left at it.
+var _dig_at := Vector3.ZERO
+var _dig_left := 0.0
 ## Integrity mended since they last paid wood for it.
 var _mended := 0.0
 var burier: Villager
@@ -1859,7 +1865,7 @@ func _tick_mortician(delta: float) -> void:
 
 func _fetch_body(body: Node3D) -> void:
 	haul_target = body
-	haul_kind = Morgue.body_kind(body)
+	haul_kind = "grave" if work_target is Graveyard else Morgue.body_kind(body)
 	body.set_meta(&"morgue_hauler", self)
 	_dest = body.global_position
 	_timer = Balance.MORGUE_LIFT_TIME
@@ -1873,23 +1879,31 @@ func is_hauling() -> bool:
 ## Fetching a body: to it, a moment to wrap and lift it, then back to the
 ## morgue under it.
 func _tick_hauling(delta: float) -> void:
-	var morgue: Morgue = work_target as Morgue if is_instance_valid(work_target) else null
+	var morgue: Node3D = work_target as Node3D if is_instance_valid(work_target) and (work_target is Morgue or work_target is Graveyard) else null
 	if morgue == null or morgue.is_queued_for_deletion():
 		_drop_body()
 		_next_task()
 		return
+	var yard := morgue as Graveyard
 	if carrying == "body":
 		if _walk(delta, Balance.CARRY_SPEED):
-			morgue.receive(haul_kind)
+			if yard:
+				var grave := yard.inter(_haul_record, self)
+				_dig_at = grave.global_position
+				_dig_left = Balance.BURY_TIME
+			else:
+				(morgue as Morgue).receive(haul_kind)
 			carrying = ""
 			carry_amount = 0
 			haul_kind = ""
+			_haul_record = {}
 			_model.set_carry("")
 			state = State.TO_WORK
-			_dest = Jobs.work_position(morgue, global_position, _rng)
+			_dest = _dig_at if yard else Jobs.work_position(morgue, global_position, _rng)
 		return
 	var body := haul_target
-	if body == null or not is_instance_valid(body) or body.is_queued_for_deletion() or Morgue.body_kind(body, self) != haul_kind:
+	var still_wanted := Graveyard.body_ok(body, self) if yard else Morgue.body_kind(body, self) == haul_kind
+	if body == null or not is_instance_valid(body) or body.is_queued_for_deletion() or not still_wanted:
 		if body and is_instance_valid(body) and body.get_meta(&"morgue_hauler", null) == self:
 			body.remove_meta(&"morgue_hauler")
 		haul_target = null
@@ -1908,9 +1922,14 @@ func _tick_hauling(delta: float) -> void:
 		return
 	haul_target = null
 	if body is Villager:
+		var dead := body as Villager
+		_haul_record = {"name": dead.villager_name, "female": dead.female, "risable": dead.can_rise()}
 		body.remove_from_group("corpses")
 	elif body is Goat:
 		body.remove_from_group("goats")
+	elif body is Grave:
+		body.remove_from_group("graves")
+		Settlement.tell_about(body, Quips.grave_robbed((body as Grave).buried_name))
 	body.queue_free()
 	carrying = "body"
 	carry_amount = 1
@@ -1918,11 +1937,40 @@ func _tick_hauling(delta: float) -> void:
 	_dest = morgue.deposit_point(global_position)
 
 
+# --- The graveyard -------------------------------------------------------
+
+## A gravedigger at the graveyard: off for a body lying within reach, then
+## digging its grave in the next plot; otherwise waiting at the gate.
+func _tick_gravedigger(delta: float) -> void:
+	var yard := work_target as Graveyard
+	if yard == null:
+		return
+	if _dig_left > 0.0:
+		_face(_dig_at)
+		_model.work_animation = &"dig"
+		_model.working = true
+		_dig_left -= delta * _work_rate()
+		return
+	_search_cooldown -= delta
+	if _search_cooldown <= 0.0:
+		_search_cooldown = 2.0
+		var body := yard.nearest_body(global_position)
+		if body:
+			_fetch_body(body)
+			return
+	_face(yard.global_position)
+	_model.working = false
+
+
 ## Carrying a body and sent back to work: on to the morgue if it still
 ## stands and they still work it, otherwise the body is dumped and lost.
 func _carry_body_in() -> void:
 	if job == Jobs.Job.MORTICIAN and is_instance_valid(work_target) and work_target is Morgue and not work_target.is_queued_for_deletion() and haul_kind != "":
 		_dest = (work_target as Morgue).deposit_point(global_position)
+		state = State.HAULING
+		return
+	if job == Jobs.Job.GRAVEDIGGER and is_instance_valid(work_target) and work_target is Graveyard and not work_target.is_queued_for_deletion() and haul_kind == "grave":
+		_dest = (work_target as Graveyard).deposit_point(global_position)
 		state = State.HAULING
 		return
 	_drop_body()
@@ -1938,6 +1986,7 @@ func _drop_body() -> void:
 		carry_amount = 0
 		_model.set_carry("")
 	haul_kind = ""
+	_haul_record = {}
 
 
 ## Sends an idle follower to mend [param building]. Returns whether they
@@ -2038,6 +2087,8 @@ func visit_grave(grave: Node3D) -> bool:
 		return false
 	_wandering = false
 	_kneel_by(grave.global_position, Balance.GRAVE_VISIT_TIME)
+	if grave is Grave and (grave as Grave).plot >= 0:
+		despair = maxf(despair - Balance.GRAVE_VISIT_RELIEF, 0.0)  # Grief has somewhere to go.
 	return true
 
 
@@ -2878,6 +2929,9 @@ func tick(delta: float) -> void:
 				return  # Drilling.
 			if job == Jobs.Job.MORTICIAN:
 				_tick_mortician(delta)
+				return
+			if job == Jobs.Job.GRAVEDIGGER:
+				_tick_gravedigger(delta)
 				return
 			if job == Jobs.Job.MASON:
 				var monument := work_target as Monument

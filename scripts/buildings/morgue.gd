@@ -136,6 +136,10 @@ static func body_kind(node: Node, fetcher: Node = null) -> String:
 		if body.undead or body.cause_of_death in ["burned", "decayed", "ritual", "sacrificed"]:
 			return ""
 		return "human" if body.can_be_buried() else ""
+	if node is Grave:
+		# Grave-robbing (roadmap 77): a graveyard's graves keep their dead.
+		var grave := node as Grave
+		return "human" if grave.plot >= 0 and grave.risable else ""
 	if node is Goat:
 		var goat := node as Goat
 		if goat.is_alive() or goat.is_held or goat.cause == "slaughtered":
@@ -160,6 +164,18 @@ func nearest_body(from: Vector3) -> Node3D:
 			if d < best_d:
 				best_d = d
 				best = body
+	if best == null and wants("human"):
+		# No fresh dead lying about: the freshest grave in a graveyard.
+		var youngest := INF
+		for node in get_tree().get_nodes_in_group("graves"):
+			if body_kind(node) != "human":
+				continue
+			var grave := node as Grave
+			if grave.global_position.distance_to(global_position) > Balance.MORGUE_REACH:
+				continue
+			if grave._age < youngest:
+				youngest = grave._age
+				best = grave
 	return best
 
 

@@ -346,6 +346,11 @@ func put_idle_to_work() -> int:
 		if is_instance_valid(site):
 			unbuilt = site
 			break
+	var yard: Node3D = null
+	for building in settlement.buildings:
+		if is_instance_valid(building) and building is Graveyard:
+			yard = building
+			break
 	var put := 0
 	for villager in settlement.villagers:
 		if villager.job != Jobs.Job.NONE or villager.is_child or villager.undead or not villager.is_alive():
@@ -357,6 +362,11 @@ func put_idle_to_work() -> int:
 		if unbuilt and count.get(Jobs.Job.BUILDER, 0) == 0:
 			villager.set_job(Jobs.Job.BUILDER, unbuilt.global_position, unbuilt)
 			count[Jobs.Job.BUILDER] = 1
+			put += 1
+			continue
+		if yard and count.get(Jobs.Job.GRAVEDIGGER, 0) == 0:
+			villager.set_job(Jobs.Job.GRAVEDIGGER, yard.global_position, yard)
+			count[Jobs.Job.GRAVEDIGGER] = 1
 			put += 1
 			continue
 		if short.wood > settlement.stock.get("wood", 0) and count.get(Jobs.Job.WOODCUTTER, 0) < Balance.GOOD_GATHERERS:
@@ -733,6 +743,7 @@ const GROWTH_RINGS := {
 	BuildingDefs.Kind.QUARRY: [24.0, 30.0, 36.0, 42.0],
 	BuildingDefs.Kind.RANGE: [20.0, 25.0, 30.0, 35.0],
 	BuildingDefs.Kind.WATCHTOWER: [28.0, 33.0, 38.0],
+	BuildingDefs.Kind.GRAVEYARD: [30.0, 36.0, 42.0],
 }
 
 
@@ -750,7 +761,7 @@ func projects() -> Array[int]:
 	for building in settlement.buildings:
 		if not is_instance_valid(building):
 			continue
-		for kind: int in [BuildingDefs.Kind.CAMP, BuildingDefs.Kind.FISHING_HUT, BuildingDefs.Kind.QUARRY, BuildingDefs.Kind.RANGE, BuildingDefs.Kind.WATCHTOWER]:
+		for kind: int in [BuildingDefs.Kind.CAMP, BuildingDefs.Kind.FISHING_HUT, BuildingDefs.Kind.QUARRY, BuildingDefs.Kind.RANGE, BuildingDefs.Kind.WATCHTOWER, BuildingDefs.Kind.GRAVEYARD]:
 			if BuildingDefs.is_kind(building, kind):
 				has[kind] = int(has.get(kind, 0)) + 1
 	if living >= Balance.GOOD_CAMP_PEOPLE and not has.has(BuildingDefs.Kind.CAMP):
@@ -759,6 +770,8 @@ func projects() -> Array[int]:
 		wants.append(BuildingDefs.Kind.FISHING_HUT)
 	if living >= Balance.GOOD_QUARRY_PEOPLE and not has.has(BuildingDefs.Kind.QUARRY):
 		wants.append(BuildingDefs.Kind.QUARRY)
+	if living >= Balance.GOOD_GRAVEYARD_PEOPLE and not has.has(BuildingDefs.Kind.GRAVEYARD):
+		wants.append(BuildingDefs.Kind.GRAVEYARD)
 	if archer_share > 0.0 and level >= Balance.GOOD_RANGE_THREAT and not has.has(BuildingDefs.Kind.RANGE):
 		wants.append(BuildingDefs.Kind.RANGE)
 	var towers := mini(floori(level / Balance.GOOD_TOWER_THREAT), Balance.GOOD_MAX_TOWERS)
@@ -945,7 +958,7 @@ func defect(villager: Villager, announce := true) -> void:
 	# The evil god's business, or a trade the good village has no building
 	# for (no morgue, prison or monument there): they farm.
 	if trade in [Jobs.Job.WORSHIPPER, Jobs.Job.CELEBRANT, Jobs.Job.SOLDIER, Jobs.Job.BUILDER, Jobs.Job.NONE,
-			Jobs.Job.MASON, Jobs.Job.JAILER, Jobs.Job.MORTICIAN]:
+			Jobs.Job.MASON, Jobs.Job.JAILER, Jobs.Job.MORTICIAN, Jobs.Job.GRAVEDIGGER]:
 		trade = Jobs.Job.FARMER
 	settlement.adopt(villager)
 	_converts += 1

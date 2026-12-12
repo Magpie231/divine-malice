@@ -153,7 +153,7 @@ static func capture(main: Node) -> Dictionary:
 		if grave.is_queued_for_deletion():
 			continue
 		data.graves.append({"village": villages.find(grave.get_parent()),
-			"name": grave.buried_name, "female": grave.female, "risable": grave.risable, "age": grave._age, "at": grave.global_transform})
+			"name": grave.buried_name, "female": grave.female, "risable": grave.risable, "age": grave._age, "at": grave.global_transform, "plot": grave.plot})
 	# Villagers last: they refer to everything else.
 	for k: int in villages.size():
 		data.villages[k]["people"] = _capture_people(villages[k], villages, id)
@@ -262,6 +262,9 @@ static func _capture_village(village: Settlement, id: Callable) -> Dictionary:
 			entry["good"] = (building as Temple).good
 		if building is PestHouse:
 			entry["whitewashed"] = (building as PestHouse).whitewashed
+		if building is Graveyard:
+			entry["whitewashed"] = (building as Graveyard).whitewashed
+			entry["bones"] = (building as Graveyard).bones
 		if building is Monument:
 			var m := building as Monument
 			entry["stage"] = m.stage
@@ -291,6 +294,7 @@ static func _type_of(building: Node3D) -> String:
 	if building is Field: return "field"
 	if building is Nursery: return "nursery"
 	if building is Tenement: return "tenement"
+	if building is Graveyard: return "graveyard"
 	if building is House: return "house"
 	if building is PestHouse: return "pest_house"
 	if building is Altar: return "altar"
@@ -473,6 +477,7 @@ static func restore(main: Node, data: Dictionary) -> void:
 		grave.buried_name = g.name
 		grave.female = g.female
 		grave.risable = g.risable
+		grave.plot = int(g.get("plot", -1))
 		grave.transform = g.at
 		var parent: Node = villages[int(g.village)] if int(g.village) >= 0 and int(g.village) < villages.size() else main.props
 		parent.add_child(grave)
@@ -662,6 +667,10 @@ static func _make_building(village: Settlement, b: Dictionary) -> Node3D:
 		"tenement":
 			building = Tenement.new()
 			(building as Tenement).restore(int(b.get("storeys", 1)), bool(b.get("raising", false)), float(b.get("raise_progress", 0.0)))
+		"graveyard":
+			building = Graveyard.new()
+			(building as Graveyard).whitewashed = bool(b.get("whitewashed", false))
+			(building as Graveyard).bones = int(b.get("bones", 0))
 		"pest_house":
 			building = PestHouse.new()
 			(building as PestHouse).whitewashed = b.whitewashed

@@ -15,7 +15,7 @@ const NAMES: Array[StringName] = [
 	&"place", &"built", &"collapse", &"birth", &"crumble", &"splash",
 	&"fireball", &"explosion", &"thunder", &"cast", &"no_belief",
 	&"sacrifice", &"raise", &"blessing", &"miasma", &"freeze", &"soul", &"summon", &"banish", &"quake", &"fissure", &"eruption", &"bomb", &"steam", &"ritual_flare", &"blood_moon", &"hope_breaks", &"curse_barren", &"curse_ill_luck", &"curse_madness", &"anoint", &"avatar_rise", &"avatar_stomp", &"avatar_roar", &"avatar_dissolve", &"island_rise", &"island_sink",
-	&"bleat", &"stampede", &"stitch", &"abomination_roar", &"gibbet_creak", &"bear_roar", &"whale_blow", &"wings", &"laugh", &"arena_cheer", &"prison_gate", &"smack", &"flick", &"point", &"monument_stage", &"immure", &"spy_caught", &"poison", &"season_turn", &"scroll", &"title",
+	&"bleat", &"stampede", &"stitch", &"abomination_roar", &"gibbet_creak", &"bear_roar", &"whale_blow", &"wings", &"laugh", &"arena_cheer", &"prison_gate", &"ossuary", &"smack", &"flick", &"point", &"monument_stage", &"immure", &"spy_caught", &"poison", &"season_turn", &"scroll", &"title",
 	&"strike", &"good_horn", &"war_drum", &"slap", &"bow",
 	&"click", &"message",
 	&"fire_loop", &"rain_loop", &"wind_loop", &"sea_loop", &"creak_loop",
@@ -353,6 +353,15 @@ static func make(sound: StringName) -> AudioStreamWAV:
 			_click(b, rng, 0.16, 0.45, 2200.0)
 			_creak(b, rng, 0.35, 0.5, 0.35)
 			_creak(b, rng, 1.0, 0.45, 0.22)
+		&"ossuary":
+			# A grave dug over: bones tipped from a basket into the
+			# ossuary, a dry clatter and a settling rattle.
+			b = _buf(1.4)
+			_noise(b, rng, 0.0, 0.25, 0.12, 8.0, 1200.0, 0.02)
+			for k: int in 16:
+				var t := 0.08 + k * 0.05 + rng.randf_range(0.0, 0.05) + (0.0 if k < 10 else (k - 10) * 0.07)
+				_click(b, rng, t, rng.randf_range(0.18, 0.4), rng.randf_range(1800.0, 4200.0))
+				_tone(b, t, 0.06, rng.randf_range(600.0, 1100.0), 500.0, 0.06, 40.0, "sine", 0.001)
 		&"prison_gate":
 			# A stockade gate: a heavy wooden creak, a slam and a bar
 			# dropped across it.

@@ -304,6 +304,8 @@ static func _key_of(v: Villager) -> String:
 			return "jailer"
 		Jobs.Job.MASON:
 			return "mason"
+		Jobs.Job.GRAVEDIGGER:
+			return "gravedigger"
 	if good:
 		return "hopeful" if v.hope > 0.65 else "good"
 	if v.is_child:

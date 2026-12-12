@@ -3,7 +3,7 @@ class_name Jobs
 ## orders (a right-click command or a villager dropped by the hand) become
 ## a job.
 
-enum Job { NONE, WOODCUTTER, QUARRIER, FARMER, FISHER, BUILDER, WORSHIPPER, CELEBRANT, SOLDIER, MORTICIAN, JAILER, MASON }
+enum Job { NONE, WOODCUTTER, QUARRIER, FARMER, FISHER, BUILDER, WORSHIPPER, CELEBRANT, SOLDIER, MORTICIAN, JAILER, MASON, GRAVEDIGGER }
 ## What a soldier fights with, which says how they fight: a spear up close
 ## (the barracks), a bow from a distance (the archery range), or a torch for
 ## setting buildings alight (the brazier).
@@ -28,6 +28,7 @@ const NAMES := {
 	Job.MORTICIAN: "Mortician",
 	Job.JAILER: "Jailer",
 	Job.MASON: "Mason",
+	Job.GRAVEDIGGER: "Gravedigger",
 }
 
 ## Groups whose members can be worked, by job.
@@ -42,6 +43,7 @@ const SITE_GROUPS := {
 	Job.MORTICIAN: "morgues",
 	Job.JAILER: "prisons",
 	Job.MASON: "monuments",
+	Job.GRAVEDIGGER: "graveyards",
 }
 
 ## How close to a work site a dropped villager must land to take that job.
@@ -167,6 +169,8 @@ static func job_for(target: Node, point: Vector3, on_water: bool, terrain: Terra
 		return Job.JAILER
 	if target is Monument:
 		return Job.MASON
+	if target is Graveyard:
+		return Job.GRAVEDIGGER
 	if target == null and (on_water or (terrain and terrain.is_shore(point))):
 		return Job.FISHER
 	return Job.NONE

@@ -1289,9 +1289,21 @@ func grow_tenements() -> void:
 ## Sends idle followers to bury the bodies lying in the village's
 ## influence, one digger each, the nearest first.
 func bury_the_dead() -> void:
+	# A graveyard with a gravedigger takes the dead within its reach.
+	var yards: Array[Graveyard] = []
+	for node in get_tree().get_nodes_in_group("graveyards"):
+		if owner_of(node) == self and (node as Graveyard).has_digger():
+			yards.append(node as Graveyard)
 	for node in get_tree().get_nodes_in_group("corpses"):
 		var body := node as Villager
 		if body == null or not body.can_be_buried() or not in_influence(body.global_position):
+			continue
+		var kept := false
+		for yard in yards:
+			if _flat_distance(yard.global_position, body.global_position) <= Balance.GRAVEYARD_REACH:
+				kept = true
+				break
+		if kept:
 			continue
 		var best: Villager = null
 		var best_d := Balance.BURY_RADIUS
@@ -1320,6 +1332,8 @@ static func building_word(node: Node) -> String:
 		return "pest house"
 	if node is Tenement:
 		return "tenement"
+	if node is Graveyard:
+		return "graveyard"
 	if node is House:
 		return "house"
 	if node is Field:
@@ -2153,14 +2167,18 @@ func _mourn(body: Villager, cause: String) -> void:
 func visit_graves() -> void:
 	if not is_inside_tree():
 		return
+	# A graveyard's graves draw them more, and most of all at dusk.
+	var dusk := DayNight.current != null and DayNight.current.is_night(1.5) and not DayNight.current.is_night()
+	var boost := Balance.GRAVEYARD_DUSK_BOOST if dusk else Balance.GRAVEYARD_VISIT_BOOST
 	for villager in villagers:
-		if villager.bereaved.is_empty() or villager.state != Villager.State.IDLE or _rng.randf() > Balance.GRAVE_VISIT_CHANCE:
+		if villager.bereaved.is_empty() or villager.state != Villager.State.IDLE or _rng.randf() > Balance.GRAVE_VISIT_CHANCE * boost:
 			continue
 		var found := false
 		for node in get_tree().get_nodes_in_group("graves"):
 			var grave := node as Grave
 			if grave and villager.bereaved.has(grave.buried_name) and _flat_distance(grave.global_position, villager.global_position) < Balance.MOURN_RADIUS:
-				villager.visit_grave(grave)
+				if grave.plot >= 0 or _rng.randf() < 1.0 / boost:
+					villager.visit_grave(grave)
 				found = true
 				break
 		if not found:

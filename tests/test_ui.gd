@@ -47,7 +47,7 @@ func test_one_look_for_every_panel_and_button() -> void:
 func test_every_building_has_a_portrait_and_a_line() -> void:
 	var names := ["house", "field", "temple", "altar", "barracks", "nursery", "pest_house", "well", "idol",
 		"woodcutters_camp", "quarry", "goat_pen", "archery_range", "brazier", "granary", "morgue", "watchtower",
-		"gibbet", "fishing_hut", "shipyard", "torture_pit", "arena", "prison", "monument", "tenement"]
+		"gibbet", "fishing_hut", "shipyard", "torture_pit", "arena", "prison", "monument", "tenement", "graveyard"]
 	var portraits := BuildPortraits.new()
 	add(portraits)
 	for k: int in BuildingDefs.MENU.size():
