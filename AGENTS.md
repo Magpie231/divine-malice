@@ -112,13 +112,13 @@ Each item below has a slot path: when the file appears at that path, the game us
 - Commit the source `.glb` and textures. If you can't run Godot, don't worry about `.import` files; they are generated the next time the project is opened.
 
 ### WI-01 · The god hand
-- **Status:** done (rigged left hand with a one-second curl clip); gesture clips open (`slap`, `flick`, `point`, roadmap 61)
+- **Status:** done (rigged left hand with a one-second curl clip); gesture clips submitted (`slap`, `flick`, `point`, roadmap 61)
 - **Slot:** `assets/models/hand/god_hand.glb`
 - **What:** the player's left hand, the game's cursor and main character. Gaunt and clawed, with menace and some comedy.
 - **Orientation:** a left hand, palm down, fingers pointing along −Z, thumb on +X, forearm rising back and up towards +Z. Origin at the centre of the palm.
 - **Size:** palm about 1.7 m wide. The whole hand is about 4.5 m from wrist to fingertip. The game scales it with zoom.
 - **Rig and animation:** include an `AnimationPlayer` with an animation named `curl`. At 0 s the hand is flat and relaxed; at 1 s it is a closed grabbing fist. The game scrubs through it rather than playing it.
-- **Gesture clips (roadmap 61, open):** three more clips in the same `AnimationPlayer`, played once (the game stretches each to its own length and moves the whole hand itself: up, down to the target and back), each starting and ending on the relaxed `curl` 0 s pose so it blends back:
+- **Gesture clips (roadmap 61, submitted for playback review):** three more clips in the same `AnimationPlayer`, played once (the game stretches each to its own length and moves the whole hand itself: up, down to the target and back), each starting and ending on the relaxed `curl` 0 s pose so it blends back:
   - `slap` (0.5 s in the game): the hand cocked back at the wrist, fingers up, then brought down flat and hard, the palm landing at about 0.22 s with a little follow-through and the fingers splaying on impact, then relaxing.
   - `flick` (0.55 s): the index finger hooked behind the thumb, the tension held, then snapped out straight at about 0.3 s, the other fingers loosely curled.
   - `point` (1 s): the index finger extended and the others and the thumb curled in, the wrist tipping the fingertip down towards the ground at about 0.4 s, held, then easing back. Accusing and a little theatrical.
@@ -846,6 +846,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 
 ### WI-56 · Fidelity upgrade of the finished art
 - **Status:** reopened (Magpie, 2026-12-12: the rebuilt art falls well short of the bar and looks worse than the placeholders it replaced; Sol/Astra is reworking it, and Claude merges and wires in each batch). Every item below is held to the restated bar and the check before delivering, in the general specs above. Earlier deliveries: approved day and night frames; rebuilt hands, villagers, three huts, both tree crowns, all six terrain sets, temple, shrine, village buildings and props; updated miracle and weather flipbooks.
+- **Production rebuild:** the [asset plates and playable camera captures](docs/art/fidelity_2004/README.md#island-production-rebuild) cover the new architecture, terrain, vegetation, maritime art and WI-76 bodies. WI-56 stays open for visual review.
 - **Rework batch (Sol/Astra, merged 2026-12-12):** worn thatch, earthen walls, fitted civic roofs, open entrances, seasonal millet, tree boughs, soil, combustion flipbooks, village wares and a rigged courtyard resident. Character and hand fidelity remain open (WI-76). [Gameplay captures](docs/art/fidelity_2004/README.md).
 - **Close-up review (2026-12-12, Claude):** the hand, villager and champion rebuilds were exported broken (WI-76) and are back on stand-ins. Every other WI-56 model was checked from two sides at close range and renders whole.
 - **Gameplay camera review (2026-12-11, Claude):** merged into `main` and checked from the game's camera at 18, 52 and 84 m. Huts, temple, buildings, trees, terrain (with its AO maps), villagers and the hand read well and hold the approved frames' palette. One regression: the grass (WI-51, reopened above). The camera-review CI workflow on `art/wi56-camera-review` was not merged; screenshots are taken locally with `tools/screenshot.gd`.
@@ -1129,7 +1130,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Fidelity:** the 2003–2004 target in the general specs.
 
 ### WI-76 · Rebuild the hand, villager and champion meshes (broken export)
-- **Status:** villager in (2026-12-12, Claude: `villager.glb` now carries Sol/Astra's closed `courtyard_resident.glb` body, 2,984 triangles with every clip, tool and mesh kept); hand and champion still open
+- **Status:** submitted for integration and visual review. The replacement hand, villager and champion bodies are closed, their existing rig and equipment hooks are preserved, and the fitted indigo wrap uses Head and WrapTail. See the [Godot poses](docs/art/fidelity_2004/production-poses.jpg) and the [art handoff](docs/art/fidelity_2004/README.md#island-production-rebuild).
 - **Villager, still asked for (2026-12-12, Claude):** the `head_wrap` mesh is the older wrap, made for the earlier head. On the resident it is a tall, faceted, flat-shaded block of bright blue sitting on the crown. Rebuild it for the resident's head: smooth, with woven folds and an overlapping tail, an indigo cloth texture with its normal and AO maps, rigged to `Head` (with `WrapTail`). The resident paints its skin tone in the texture; the game now tints it relative to that, and tints the face material ("Raised brow and cheek pigment") with it, so keep both names.
 - **Found in the QA pass (2026-12-12, Claude; Magpie saw it first at the closest zoom):** the WI-56 rebuilds of `god_hand.glb`, `villager.glb` and `champion.glb` were exported broken. Their skin meshes are not closed surfaces: each triangle, or small group of triangles, is a separate, shrunken plate with gaps between them (about half of all edges are open, where the older models have under 5%). The baked atlases (`god_hand_albedo.jpg`, `villager_villager_pigment.png`, `champion_villager_pigment.png` and their relief, roughness and occlusion maps) hold one small oval per plate on black, so a third of every triangle samples the black. In the game the hand looks like purple scales with grass showing through, and the villagers look black with orange or green blotches.
 - **What the game uses until this is done:**
