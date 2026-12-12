@@ -40,8 +40,13 @@ static var pending_load: Dictionary = {}
 static var next_seed := -1
 var verts_per_side: int = 0
 var half_extent: float = 0.0
-## The home island's radius in metres (its coast is ragged round it).
+## The home island's radius in metres with one good god (its coast is
+## ragged round it). It grows with the gods: see [method radius_for].
 const HOME_RADIUS := 205.0
+## This island's home radius: [constant HOME_RADIUS] grown for the number
+## of good gods when it was made (roadmap 76), or as saved.
+var home_radius := HOME_RADIUS
+var _base_cells := 0
 ## The smaller islands offshore, as (x, z, radius), from the seed.
 var islets: Array[Vector3] = []
 var _landmass := PackedInt32Array()
@@ -97,6 +102,7 @@ func _ready() -> void:
 		# The size of the saved island (smaller before the islets came).
 		var side := int(round(sqrt(float(saved.heights.size()))))
 		cells = int(saved.get("cells", side - 1))
+		home_radius = float(saved.get("home_radius", HOME_RADIUS))
 		verts_per_side = cells + 1
 		half_extent = cells * cell_size * 0.5
 		heights = saved.heights
@@ -108,7 +114,7 @@ func _ready() -> void:
 		if saved.has("basalt"):
 			basalt = saved.basalt
 		islets.clear()
-		if half_extent > HOME_RADIUS * 1.5:
+		if half_extent > home_radius * 1.5:
 			islets = islet_layout()
 	if heights.is_empty() and next_seed >= 0:
 		map_seed = next_seed
@@ -126,8 +132,40 @@ static func new_island() -> void:
 	next_seed = rng.randi_range(0, 0x7FFFFFFF)
 
 
+## The home island's radius for [param gods] good gods: 15% more for each
+## after the first (roadmap 76).
+static func radius_for(gods: int) -> float:
+	return HOME_RADIUS * (1.0 + Balance.ISLAND_GROWTH_PER_GOD * maxi(gods - 1, 0))
+
+
+## How much bigger the map was made than the scene asked for, by area
+## (1 unless it grew for the gods): what scattering over the whole map is
+## scaled by, so the woods stay as thick.
+func map_scale() -> float:
+	return pow(float(cells) / _base_cells, 2.0) if _base_cells > 0 else 1.0
+
+
+## How much more land this island has than the one-god island, by area:
+## what wild things and props are scaled by.
+func area_scale() -> float:
+	return pow(home_radius / HOME_RADIUS, 2.0)
+
+
+## Grows a full-sized world for [member IslandRules.good_gods]: the home
+## island's radius, and the map round it so the channel and the islets
+## still fit. A small world (tests) is left as it is.
+func _size_for_gods() -> void:
+	if cells * cell_size * 0.5 <= HOME_RADIUS * 1.5:
+		return
+	home_radius = radius_for(IslandRules.good_gods)
+	_base_cells = cells
+	var needed := home_radius * 1.18 + Balance.ISLET_MAX_REACH
+	cells = maxi(cells, ceili(needed * 2.0 / cell_size / 2.0) * 2)
+
+
 ## Fills [member heights] with a procedural island for [member map_seed].
 func generate() -> void:
+	_size_for_gods()
 	verts_per_side = cells + 1
 	half_extent = cells * cell_size * 0.5
 	heights.resize(verts_per_side * verts_per_side)
@@ -148,9 +186,9 @@ func generate() -> void:
 
 	# The home island keeps its size in a bigger sea; a small world (tests)
 	# is all island, as before.
-	var island_radius := minf(HOME_RADIUS, half_extent * 0.8)
+	var island_radius := minf(home_radius, half_extent * 0.8)
 	islets.clear()
-	if half_extent > HOME_RADIUS * 1.5:
+	if half_extent > home_radius * 1.5:
 		islets = islet_layout()
 	for j: int in verts_per_side:
 		for i: int in verts_per_side:
@@ -177,20 +215,20 @@ func generate() -> void:
 
 
 ## Where the offshore islands lie for this seed, as (x, z, radius): three
-## or four of them round the home island, a channel of 50 to 70 m off its
-## nominal coast, each 30 to 55 m in radius, clear of each other and the
-## map's edge.
+## or four of them round the home island (one more for each good god after
+## the first), a channel of 50 to 70 m off its nominal coast, each 30 to
+## 55 m in radius, clear of each other and the map's edge.
 func islet_layout() -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	var rng := RandomNumberGenerator.new()
 	rng.seed = map_seed + 777
-	var count := rng.randi_range(3, 4)
+	var count := rng.randi_range(3, 4) + roundi((home_radius / HOME_RADIUS - 1.0) / Balance.ISLAND_GROWTH_PER_GOD)
 	var start := rng.randf() * TAU
 	var extent := cells * cell_size * 0.5
 	for k: int in count:
 		var radius := rng.randf_range(30.0, 55.0)
 		var angle := start + k * TAU / count + rng.randf_range(-0.35, 0.35)
-		var reach := HOME_RADIUS * 1.18 + rng.randf_range(15.0, 35.0) + radius
+		var reach := home_radius * 1.18 + rng.randf_range(15.0, 35.0) + radius
 		reach = minf(reach, extent - radius - 15.0)
 		out.append(Vector3(cos(angle) * reach, sin(angle) * reach, radius))
 	return out

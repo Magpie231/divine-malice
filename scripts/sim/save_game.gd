@@ -128,7 +128,7 @@ static func capture(main: Node) -> Dictionary:
 		"version": VERSION,
 		"meta": {},
 		"rules": IslandRules.capture(),
-		"terrain": {"seed": terrain.map_seed, "cells": terrain.cells, "heights": terrain.heights, "wear": terrain.wear, "paths": terrain.paths, "corruption": terrain.corruption, "basalt": terrain.basalt},
+		"terrain": {"seed": terrain.map_seed, "cells": terrain.cells, "home_radius": terrain.home_radius, "heights": terrain.heights, "wear": terrain.wear, "paths": terrain.paths, "corruption": terrain.corruption, "basalt": terrain.basalt},
 		"trees": [],
 		"boulders": [],
 		"villages": [],

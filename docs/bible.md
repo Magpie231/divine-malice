@@ -368,3 +368,4 @@ Corruption uses purple-black scorch and mauve ash. Provisional values (2026-12-1
   - Hunters, foragers, healers, apprentices, masters, friends and feuds, and a shape to the village's day.
   - Five miracles: Tidal Wave, Locust Swarm, Plague of Rats, Night Terrors and Call of the Wild.
   - The art for all of it is with Sol/Astra as WI-80 to WI-84, with 18 new sound rows in WI-26. Locusts get a bible colour, `#A68A40`.
+- **2026-12-12:** The island grows with the gods (roadmap 76). The usual three-god game now plays on a 266 m island in an 840 m sea, with five or six islets, and its woods, rocks and wild things are scaled to the land. One good god keeps the old 205 m island.
