@@ -152,6 +152,9 @@ func _ready() -> void:
 		_rig = _custom
 		_anim = _custom.find_child("AnimationPlayer", true, false) as AnimationPlayer
 		_spear = _custom.find_child("spear", true, false) as MeshInstance3D
+		var hunter_prop := _custom.find_child("throwing_spear", true, false) as Node3D
+		if hunter_prop:
+			hunter_prop.visible = false
 		_staff = _custom.find_child("staff", true, false) as MeshInstance3D
 		if _staff:
 			_staff.visible = _elder and not _hand_taken
