@@ -177,6 +177,12 @@ var _thrown := false
 var _forage_woods := false
 ## Herbs found on the way, handed in with the basket.
 var _herbs := 0
+## Seconds this person has worked at each trade (roadmap 80).
+var trade_time := {}
+## The housemate a child is learning a trade from, and the child a
+## teacher has at their side.
+var apprentice_to: Villager
+var pupil: Villager
 ## The mat a healer is tending, and how long is left there.
 var _tend_k := -1
 var _tend_left := 0.0
@@ -580,6 +586,13 @@ func grow_up() -> void:
 	is_child = false
 	_apply_size()
 	refresh_look()
+	# Grown at a parent's side: they take up the trade they learned.
+	var teacher := apprentice_to
+	end_apprenticeship()
+	if _can_teach(teacher):
+		set_job(teacher.job, teacher.work_center, teacher.work_target)
+		if settlement:
+			settlement.say(Quips.learned_trade(villager_name, Jobs.job_name(job).to_lower(), teacher.villager_name))
 
 
 ## Children are smaller. Physics bodies can't be scaled, so the model and
@@ -611,6 +624,8 @@ func set_job(new_job: Jobs.Job, center: Vector3, site: Node3D = null) -> void:
 		quarry = null
 	var was_armed := job == Jobs.Job.SOLDIER and not recruit
 	var old_arms := arms
+	if new_job != job and trade_time.has(job):
+		trade_time[job] = float(trade_time[job]) * Balance.MASTER_KEEP  # Out of practice.
 	job = new_job
 	work_center = center
 	if new_job != Jobs.Job.SOLDIER or champion:
@@ -675,7 +690,62 @@ func set_selected(on: bool) -> void:
 func trade_name() -> String:
 	if champion:
 		return "Champion"
-	return Jobs.ARMS_NAMES[arms] if job == Jobs.Job.SOLDIER else Jobs.job_name(job)
+	var trade: String = Jobs.ARMS_NAMES[arms] if job == Jobs.Job.SOLDIER else Jobs.job_name(job)
+	return "Master " + trade.to_lower() if is_master() else trade
+
+
+## Worked their trade long enough to be a master of it (roadmap 80).
+func is_master() -> bool:
+	return job != Jobs.Job.NONE and not is_child and float(trade_time.get(job, 0.0)) >= Balance.MASTER_TIME
+
+
+## A child goes to work beside [param teacher] to learn their trade.
+func apprentice_with(teacher: Villager) -> void:
+	if teacher == null or not is_child:
+		return
+	end_apprenticeship()
+	apprentice_to = teacher
+	teacher.pupil = self
+	end_leisure()
+	set_job(Jobs.Job.NONE, teacher.global_position)
+
+
+func end_apprenticeship() -> void:
+	if apprentice_to and is_instance_valid(apprentice_to) and apprentice_to.pupil == self:
+		apprentice_to.pupil = null
+	apprentice_to = null
+	if _model:
+		_model.working = false
+
+
+## Whether [param teacher] still has a trade to teach and is about it.
+func _can_teach(teacher: Villager) -> bool:
+	return teacher != null and is_instance_valid(teacher) and teacher.is_alive() and not teacher.is_child \
+		and teacher.job in Jobs.TAUGHT and teacher.settlement == settlement and not teacher.undead
+
+
+## Learning at a teacher's side: keeps close while they walk, and works
+## beside them while they work. Lapses when they have no trade to teach.
+func _tick_apprentice(delta: float) -> void:
+	if not _can_teach(apprentice_to):
+		end_apprenticeship()
+		return
+	var teacher := apprentice_to
+	var gap := _flat(global_position, teacher.global_position)
+	if teacher.indoors or teacher.state == State.SLEEPING:
+		_model.working = false
+		return  # Waits about until they come out.
+	if gap > 2.2:
+		_model.working = false
+		var behind := teacher.global_position + (global_position - teacher.global_position).normalized() * 0.9
+		_dest = behind
+		_walk(delta, Balance.WALK_SPEED * 1.1)
+		return
+	_face(teacher.global_position)
+	var busy := teacher.state == State.WORKING
+	if busy:
+		_model.work_animation = teacher.model().work_animation
+	_model.working = busy
 
 
 ## Takes up [param new_arms] as a soldier where they stand (the good god
@@ -920,6 +990,8 @@ func describe() -> String:
 	if not is_alive():
 		return "%s (dead)" % Chronicle.full_name(self)
 	var role := "child" if is_child else trade_name().to_lower()
+	if is_child and apprentice_to and is_instance_valid(apprentice_to):
+		role = "child, learning to be a %s from %s" % [Jobs.job_name(apprentice_to.job).to_lower(), apprentice_to.villager_name]
 	var text := "%s, %s" % [Chronicle.full_name(self), role]
 	if spectral:
 		text = "%s (a shade, %d min left), %s" % [villager_name, ceili(undead_time / 60.0), role]
@@ -3148,6 +3220,11 @@ func tick(delta: float) -> void:
 				if work_target is Watchtower and job == Jobs.Job.SOLDIER:
 					global_position = (work_target as Watchtower).platform_point()  # Up the ladder.
 		State.WORKING:
+			if job != Jobs.Job.NONE:
+				var before := float(trade_time.get(job, 0.0))
+				trade_time[job] = before + delta
+				if before < Balance.MASTER_TIME and before + delta >= Balance.MASTER_TIME and settlement:
+					settlement.say(Quips.became_master(villager_name, Jobs.job_name(job).to_lower()))
 			if broken or (not _works_open_ground() and not _site_valid()):
 				_climb_down()
 				_next_task()
@@ -3466,6 +3543,11 @@ func _tick_building(delta: float) -> void:
 ## Fear makes people hurry.
 func _work_rate() -> float:
 	var rate := settlement.work_multiplier(self) if settlement else 1.0
+	if is_master():
+		rate *= 1.0 + Balance.MASTER_BONUS
+	if pupil and is_instance_valid(pupil) and pupil.apprentice_to == self and pupil.is_alive() \
+			and _flat(pupil.global_position, global_position) <= Balance.APPRENTICE_REACH:
+		rate *= 1.0 + Balance.APPRENTICE_HELP  # A second pair of small hands.
 	if health == Health.SICK:
 		rate *= Balance.PLAGUE_WORK_RATE
 	if undead:
@@ -3564,6 +3646,9 @@ func _tick_idle(delta: float) -> void:
 		if _search_cooldown <= 0.0:
 			_next_task()  # Back by the door if they wandered off.
 		return  # Lies about coughing.
+	if apprentice_to:
+		_tick_apprentice(delta)
+		return
 	if leisure != Leisure.NONE:
 		_tick_leisure(delta)
 		return

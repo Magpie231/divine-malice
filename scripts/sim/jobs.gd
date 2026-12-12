@@ -4,6 +4,9 @@ class_name Jobs
 ## a job.
 
 enum Job { NONE, WOODCUTTER, QUARRIER, FARMER, FISHER, BUILDER, WORSHIPPER, CELEBRANT, SOLDIER, MORTICIAN, JAILER, MASON, GRAVEDIGGER, BOATWRIGHT, HUNTER, FORAGER, HEALER }
+## Trades a child can learn at a parent's side (roadmap 80): the plain,
+## everyday ones, not the temple's, the army's or the dead's.
+const TAUGHT: Array[Job] = [Job.WOODCUTTER, Job.QUARRIER, Job.FARMER, Job.FISHER, Job.BUILDER, Job.MASON, Job.BOATWRIGHT, Job.HUNTER, Job.FORAGER]
 ## What a soldier fights with, which says how they fight: a spear up close
 ## (the barracks), a bow from a distance (the archery range), or a torch for
 ## setting buildings alight (the brazier).

@@ -975,6 +975,17 @@ const PEST_HOUSE_HEALERS := 2
 const HEAL_BONUS := 0.4
 const HEALER_CATCH := 0.25
 const TEND_TIME := 6.0
+## Apprentices and masters (roadmap 80). A child FORAGE_CHILD_GROWTH grown
+## follows a housemate with a trade to work and helps: the teacher works
+## APPRENTICE_HELP faster while the apprentice is within APPRENTICE_REACH.
+## Grown up, they take that trade first.
+const APPRENTICE_HELP := 0.5
+const APPRENTICE_REACH := 4.0
+## Seconds at one trade that make a master, who works MASTER_BONUS faster.
+## Moved off it, they keep MASTER_KEEP of the time.
+const MASTER_TIME := 480.0
+const MASTER_BONUS := 0.25
+const MASTER_KEEP := 0.5
 const GRAVEYARD_DIGGERS := 2
 const GRAVEYARD_REACH := 90.0
 const GRAVEYARD_FRIGHT_GRAVES := 8

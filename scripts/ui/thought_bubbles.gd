@@ -281,6 +281,11 @@ static func _key_of(v: Villager) -> String:
 		return "despair"
 	if v.carrying != "" and v.job != Jobs.Job.BUILDER:
 		return "carrying"
+	if v.is_child and v.apprentice_to:
+		return "apprentice"
+	# A master can't help thinking about it, some of the time.
+	if v.is_master() and int(float(v.trade_time.get(v.job, 0.0)) / 20.0) % 3 == 0:
+		return "master"
 	match v.job:
 		Jobs.Job.BUILDER:
 			return "building" if site_of(v) else "carrying"

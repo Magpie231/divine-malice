@@ -124,9 +124,20 @@ func look_over(village: Settlement) -> void:
 static func at_leisure(v: Villager) -> bool:
 	if v == null or not v.is_alive() or v.is_held or v.state != Villager.State.IDLE or v.indoors:
 		return false
-	if v.job != Jobs.Job.NONE or v.broken or v.is_bedridden() or v.is_preacher() or v.missionary:
+	if v.job != Jobs.Job.NONE or v.broken or v.is_bedridden() or v.is_preacher() or v.missionary or v.apprentice_to != null:
 		return false
 	return v.carrying == ""
+
+
+## A housemate of [param child] with a trade to teach and no pupil yet, or
+## null (roadmap 80).
+static func teacher_for(child: Villager) -> Villager:
+	if child.home == null or not is_instance_valid(child.home):
+		return null
+	for adult in child.home.residents:
+		if adult != child and child._can_teach(adult) and (adult.pupil == null or not is_instance_valid(adult.pupil) or adult.pupil == child):
+			return adult
+	return null
 
 
 ## Your jobless, idle a while, take up what the village is shortest of.
@@ -145,6 +156,11 @@ func _self_work(village: Settlement) -> void:
 			asked = true
 		# The old and the nearly grown forage rather than stand about
 		# (roadmap 80); the old take up anything the village is short of.
+		if v.is_child:
+			var teacher := teacher_for(v)
+			if teacher:
+				v.apprentice_with(teacher)  # Off to work at a parent's side.
+				continue
 		if v.is_child or (v.is_elder() and want.is_empty()):
 			v.end_leisure()
 			var center: Vector3 = village.storehouse.global_position if village.storehouse else v.global_position

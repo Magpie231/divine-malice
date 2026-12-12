@@ -636,6 +636,23 @@ static func took_up_work(villager_name: String, job_name: String) -> String:
 	].pick_random() % [villager_name, job_name.to_lower()]
 
 
+## [param villager_name] has worked their trade long enough to be a master.
+static func became_master(villager_name: String, job_name: String) -> String:
+	return [
+		"%s is a master %s now. They will tell you so." % [villager_name, job_name],
+		"%s has been a %s long enough to be good at it. Faster, and unbearable about it." % [villager_name, job_name],
+		"Master %s %s. The title went straight to their head, then to their hands." % [job_name, villager_name],
+	].pick_random()
+
+
+## A grown apprentice takes up the trade they learned at [param teacher]'s side.
+static func learned_trade(villager_name: String, job_name: String, teacher: String) -> String:
+	return [
+		"%s is grown, and a %s like %s before them. The family business.",
+		"%s has grown up a %s, having watched %s at it since they could walk.",
+	].pick_random() % [villager_name, job_name, teacher]
+
+
 static func show_started(villager_name: String, drum: bool) -> String:
 	if drum:
 		return "%s has found a drum, and the idle are gathering round. Something is being celebrated. It isn't you." % villager_name
@@ -1520,6 +1537,8 @@ const THOUGHTS := {
 	"missionary": ["Have you heard the good news?", "Our god loves you. Probably.", "Smile. It helps."],
 	"hopeful": ["What a lovely, lovely day.", "Our god will keep us safe.", "Everything is going to be fine."],
 	"good": ["Our god is kind. Mostly.", "Someone should sweep that.", "Did you hear about the other village? Dreadful."],
+	"master": ["Watch. Learn. Don't touch.", "Nobody does it like me. Nobody.", "Thirty years at this. Feels like eight minutes.", "The young ones do it wrong."],
+	"apprentice": ["Like this? Like this?", "When do I get my own?", "I'm helping!", "Why do we do it this way?"],
 	"child": ["I'm bored.", "Why is the sky that colour?", "When I'm big I'll be a soldier."],
 	"elder": ["In my day the god was worse. Much worse.", "My knees know a storm's coming.", "I've outlived three huts."],
 	"idle": ["Nothing to do. Nice.", "Should I be doing something?", "If I stand still nobody will notice."],

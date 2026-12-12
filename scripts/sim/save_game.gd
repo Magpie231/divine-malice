@@ -357,6 +357,10 @@ static func _capture_people(village: Settlement, villages: Array, id: Callable) 
 			entry["jailed"] = {"in": id.call(jail), "time": jail.time_held(v), "own": jail.is_own(v)}
 		if v.spy_for:
 			entry["spy"] = {"for": villages.find(v.spy_for), "suspicion": v.suspicion}
+		if not v.trade_time.is_empty():
+			entry["mastery"] = v.trade_time.duplicate()
+		if v.apprentice_to and is_instance_valid(v.apprentice_to):
+			entry["apprentice_to"] = id.call(v.apprentice_to)
 		if v.title_key != "" or v.throws_survived > 0:
 			entry["title"] = {"key": v.title_key, "throws": v.throws_survived}
 		if v.is_raiding():
@@ -497,6 +501,9 @@ static func restore(main: Node, data: Dictionary) -> void:
 			if p.has("spy") and int(p.spy["for"]) >= 0 and int(p.spy["for"]) < villages.size():
 				v.spy_for = villages[int(p.spy["for"])]
 				v.suspicion = float(p.spy.suspicion)
+			if p.has("mastery"):
+				for trade: Variant in p.mastery:
+					v.trade_time[int(trade)] = float(p.mastery[trade])
 			if p.has("title"):
 				v.title_key = str(p.title.get("key", ""))
 				v.throws_survived = int(p.title.get("throws", 0))
@@ -819,6 +826,10 @@ static func _join_person(v: Villager, p: Dictionary, nodes: Dictionary) -> void:
 		v.home = home
 		if not home.residents.has(v):
 			home.residents.append(v)
+	var teacher := nodes.get(int(p.get("apprentice_to", -1))) as Villager
+	if teacher and v.is_child:
+		v.apprentice_to = teacher
+		teacher.pupil = v
 	var bed: PestHouse = nodes.get(int(p.sickbed)) as PestHouse
 	if bed and v.health == Villager.Health.SICK and bed.admit(v) >= 0:
 		v.sickbed = bed
