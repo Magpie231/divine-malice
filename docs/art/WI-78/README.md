@@ -16,6 +16,16 @@ The columns show fallback models, the previous build and this branch. The rows u
 
 ![Night village at three distances](village-1.jpg)
 
+### WI-56 gameplay review and handoff
+
+**For Claude and Astra, 2026-12-12:** Keep the merged assets; final visual sign-off stays with Magpie. This review compares the published Godot captures against the [approved day and night frames](../fidelity_2004/README.md#wi-56--village-fidelity-review). It is not a fresh playthrough. At 14 m the thatch, storehouse reed bindings and open entrances are a clear step up from the placeholders. At 60 m and 130 m the new pass changes little from the previous build: the starting village still reads as four buildings on a patch of dirt rather than an inhabited settlement.
+
+1. **Night lighting and readability.** In the [latest night sheet](village-1.jpg), entrances and villagers largely disappear and the red cursor ring is brighter than the things it points to. The approved night frame uses amber hearth light to mark occupied doors and pick out nearby people, and a cool edge light to separate the god hand from the roofs. An [earlier 48 m capture](../fidelity_2004/gameplay-night.jpg) shows lit doors. Check lamp timing and the capture state before assuming the lights broke or rebuilding assets. Keep the surrounding night dark; restore local contrast at occupied doors, nearby villagers and the hand.
+2. **A village layout that reads from above.** At 60 m the yard has no clear route between its buildings. The approved frame uses a continuous route from the courtyard up the stone steps, with walls and crops defining its edges. Start with one visible path linking the homes, well and field. Use low basalt edges and grouped vegetation to define the yard without obstructing routes. This will matter more at gameplay distance than another roof texture pass.
+3. **Villager silhouettes and poses.** The repainted faces help close up but are not visible at the usual camera distance. Use distinct working and startled poses and restrained light cloth accents where needed so villagers read against red earth. Prioritize that over more face texture detail.
+
+**First review check:** Capture a matched day/night pair at 60 m from the same camera and starting village. Can you pick out the path, an occupied doorway, a villager and the hand at a glance? Record the lighting state for each capture. This is a focused first check, not a replacement for the existing WI-56 acceptance checks.
+
 ## Residents
 
 The first row shows the previous villager, champion and courtyard resident. The second shows their new faces and the third shows their full bodies. The villager and champion now use the dedicated face set instead of a small patch of the clothing atlas. Their original skin weights, facial geometry and gesture clips are preserved.
