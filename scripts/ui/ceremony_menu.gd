@@ -34,7 +34,6 @@ func _ready() -> void:
 	for k: int in Ceremony.MENU.size():
 		var kind: Ceremony.Kind = Ceremony.MENU[k]
 		var button := Button.new()
-		button.text = "%d   %s   (%s): %s" % [k + 1, Ceremony.display_name(kind), Ceremony.cost_text(kind), Ceremony.summary(kind)]
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.focus_mode = Control.FOCUS_NONE
 		button.icon = UiIcons.ceremony(kind)
@@ -52,6 +51,8 @@ func _ready() -> void:
 		reason.add_theme_color_override("font_color", DIM_COLOR)
 		box.add_child(reason)
 		_reasons.append(reason)
+	_label_buttons()
+	Controls.bindings_changed.connect(_label_buttons)
 
 
 func open_menu() -> void:
@@ -104,3 +105,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("clear_selection") or event.is_action_pressed("hand_command"):
 		close_menu()
 		get_viewport().set_input_as_handled()
+
+
+## Each line with the key that holds it (roadmap 68: keys can be rebound).
+func _label_buttons() -> void:
+	for k: int in _buttons.size():
+		var kind: Ceremony.Kind = Ceremony.MENU[k]
+		_buttons[k].text = "%s   %s   (%s): %s" % [Controls.short_label("build_choice_%d" % (k + 1)), Ceremony.display_name(kind), Ceremony.cost_text(kind), Ceremony.summary(kind)]

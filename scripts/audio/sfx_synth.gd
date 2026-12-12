@@ -14,7 +14,7 @@ const NAMES: Array[StringName] = [
 	&"chop", &"quarry", &"dig", &"hammer", &"beat", &"deliver",
 	&"place", &"built", &"collapse", &"birth", &"crumble", &"splash",
 	&"fireball", &"explosion", &"thunder", &"cast", &"no_belief",
-	&"sacrifice", &"raise", &"blessing", &"miasma", &"freeze", &"soul", &"summon", &"banish", &"quake", &"fissure", &"eruption", &"bomb", &"steam", &"ritual_flare", &"blood_moon", &"hope_breaks", &"curse_barren", &"curse_ill_luck", &"curse_madness", &"anoint", &"avatar_rise", &"avatar_stomp", &"avatar_roar", &"avatar_dissolve",
+	&"sacrifice", &"raise", &"blessing", &"miasma", &"freeze", &"soul", &"summon", &"banish", &"quake", &"fissure", &"eruption", &"bomb", &"steam", &"ritual_flare", &"blood_moon", &"hope_breaks", &"curse_barren", &"curse_ill_luck", &"curse_madness", &"anoint", &"avatar_rise", &"avatar_stomp", &"avatar_roar", &"avatar_dissolve", &"island_rise", &"island_sink",
 	&"bleat", &"stampede", &"stitch", &"abomination_roar", &"gibbet_creak", &"bear_roar", &"whale_blow", &"wings", &"laugh", &"arena_cheer", &"prison_gate", &"smack", &"flick", &"point", &"monument_stage", &"immure", &"spy_caught", &"poison", &"season_turn", &"scroll", &"title",
 	&"strike", &"good_horn", &"war_drum", &"slap", &"bow",
 	&"click", &"message",
@@ -209,6 +209,27 @@ static func make(sound: StringName) -> AudioStreamWAV:
 				var at := rng.randf_range(0.1, 4.4)
 				_click(b, rng, at, rng.randf_range(0.15, 0.45), 2500.0)
 				_tone(b, at, 0.12, rng.randf_range(90.0, 220.0), 60.0, 0.2, 25.0)
+		&"island_rise":
+			# An island coming up out of the sea: a grinding, swelling roar of
+			# rock under water, the sea boiling and pouring off it.
+			b = _buf(6.0)
+			_rumble(b, rng, 0.0, 5.8, 0.8)
+			_tone(b, 0.0, 5.8, 30.0, 52.0, 0.5, 0.3, "tri", 2.0)
+			_band(b, rng, 0.8, 5.0, 0.4, 0.4, 1800.0, 8000.0, true)
+			_noise(b, rng, 1.5, 4.4, 0.3, 0.5, 700.0, 1.0, true)
+			for k: int in 12:
+				_click(b, rng, rng.randf_range(0.5, 5.5), rng.randf_range(0.1, 0.3), 2400.0)
+		&"island_sink":
+			# An island going under: a vast groan, rock splitting, and the sea
+			# rushing in and closing over it.
+			b = _buf(6.0)
+			_tone(b, 0.0, 5.0, 60.0, 24.0, 0.7, 0.5, "tri", 0.4, 1.5)
+			_rumble(b, rng, 0.0, 5.5, 0.7)
+			for k: int in 10:
+				var at := rng.randf_range(0.2, 3.0)
+				_click(b, rng, at, rng.randf_range(0.2, 0.5), 3000.0)
+			_noise(b, rng, 2.4, 3.5, 0.6, 0.8, 1400.0, 0.8, true)
+			_band(b, rng, 3.0, 2.9, 0.35, 1.2, 300.0, 2500.0)
 		&"fissure":
 			# The ground tearing open: a long splintering crack and a groan.
 			b = _buf(1.6)

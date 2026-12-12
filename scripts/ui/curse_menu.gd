@@ -39,7 +39,6 @@ func _ready() -> void:
 	for k: int in MiracleDefs.CURSES.size():
 		var kind: MiracleDefs.Kind = MiracleDefs.CURSES[k]
 		var button := Button.new()
-		button.text = "%d   %s   (%d belief): %s" % [k + 1, MiracleDefs.display_name(kind), roundi(MiracleDefs.cost(kind)), SUMMARIES[kind]]
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.focus_mode = Control.FOCUS_NONE
 		button.icon = UiIcons.curse(k)
@@ -53,6 +52,15 @@ func _ready() -> void:
 		button.pressed.connect(choose.bind(kind))
 		box.add_child(button)
 		_buttons.append(button)
+	_label_buttons()
+	Controls.bindings_changed.connect(_label_buttons)
+
+
+## Each line with the key that takes it up (roadmap 68: keys can be rebound).
+func _label_buttons() -> void:
+	for k: int in _buttons.size():
+		var kind: MiracleDefs.Kind = MiracleDefs.CURSES[k]
+		_buttons[k].text = "%s   %s   (%d belief): %s" % [Controls.short_label("build_choice_%d" % (k + 1)), MiracleDefs.display_name(kind), roundi(MiracleDefs.cost(kind)), SUMMARIES[kind]]
 
 
 func open_menu() -> void:

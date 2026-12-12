@@ -5,23 +5,25 @@ extends CanvasLayer
 ## help and the verdict. Each sits in a panel of the interface's one look
 ## (UiTheme, roadmap 66), laid out for 1600 × 900 and scaled to the window.
 
+## The help, with each action's key filled in from the player's bindings
+## (roadmap 68): see [method help_text].
 const HELP := """DIVINE MALICE (prototype)
-Left mouse: grab / throw · drag the land · double-click to fly
+{hand_primary}: grab / throw · drag the land · double-click to fly
   Set a follower down gently by a tree, rock, field or the sea to give them that job
-Right mouse: select a follower · drag a box to select many (Shift adds)
-  Then right-click a tree, rock, field, building site, the sea or the ground to give orders · Esc clears
+{hand_command}: select a follower · drag a box to select many (Shift adds)
+  Then right-click a tree, rock, field, building site, the sea or the ground to give orders · {clear_selection} clears
   Right-click the temple for worshippers (belief), an altar for celebrants, the barracks for soldiers
-  Ctrl+F1 … F8: remember the selection as a group · F1 … F8: select it again (twice: fly there)
-  . or the Idle button (top left): the next follower with nothing to do · Shift: all of them
-  , or the To arms button: send an idle man to the barracks, where he is handed a spear
-  U, or the Abominations button: send what the morgue has sewn to the nearest good village
-Z: slap whoever is under the hand (your own work harder) · F: flick them across the field
-G: point (a zealot or soldiers go where you point; your own are singled out)
-B: build menu (then 1, 2 … to choose, R to rotate, left click to plan it)
-C: ceremonies (then 1, 2 … to hold one): the Feast of Fear, the Blood Night,
+  Ctrl+{group_1} … {group_8}: remember the selection as a group · {group_1} … {group_8}: select it again (twice: fly there)
+  {next_idle} or the Idle button (top left): the next follower with nothing to do · Shift: all of them
+  {call_to_arms} or the To arms button: send an idle man to the barracks, where he is handed a spear
+  {unleash}, or the Abominations button: send what the morgue has sewn to the nearest good village
+{gesture_slap}: slap whoever is under the hand (your own work harder) · {gesture_flick}: flick them across the field
+{gesture_point}: point (a zealot or soldiers go where you point; your own are singled out)
+{build_menu}: build menu (then {build_choice_1}, {build_choice_2} … to choose, {build_rotate} to rotate, {hand_primary} to plan it)
+{ceremony_menu}: ceremonies (then {build_choice_1}, {build_choice_2} … to hold one): the Feast of Fear, the Blood Night,
   Anoint a Prophet (your most frightened follower preaches fear at home and among rivals)
-V: curses (then 1, 2, 3 to take one up, left click to lay it): Barrenness, Ill Luck, Madness
-1 to 9, 0, `, [, ], \\, ;, ' and /: miracles; left click to cast (right click or Esc puts it away)
+{curse_menu}: curses (then {build_choice_1}, {build_choice_2}, {build_choice_3} to take one up, {hand_primary} to lay it): Barrenness, Ill Luck, Madness
+{miracles}: miracles; {hand_primary} to cast ({hand_command} or {clear_selection} puts it away)
   Great miracles (Hellfire, Open the Graves, Bloodlust) also need 6 celebrants
   kneeling at an altar: right-click an altar to send them
   A full ring left chanting builds power (the sigil glows): its great miracle costs less
@@ -31,16 +33,18 @@ V: curses (then 1, 2, 3 to take one up, left click to lay it): Barrenness, Ill L
   Earthquake: drag across the land where it should split (belief and 12 souls)
   Volcano: a mountain rises where you point and blows (belief, six at the altar and 20 souls)
   Avatar: your own body climbs out of the ground and hunts the good god's people (belief, six and 40 souls)
+  Raise an Island: new land heaves up out of the open sea (belief, six and 25 souls)
+  The Drowning: the sea takes a whole island and every soul on it (belief, six and 40 souls)
 Souls: the dead near your temple, altars and idols are yours to bank
 Set a follower down on an altar to sacrifice them for belief
 Grab a good villager where your influence reaches, set them down in it: they are yours
 Soldiers (from the barracks): right-click inside a rival village to raid it
 Grab a cloud with the left mouse to drag it somewhere else
 Grab the sky (tilt the view up until you see it) and drag to move the sun or moon, and the hour (belief; terrifying)
-Middle mouse: rotate and tilt · Wheel: zoom
-WASD / arrows: pan · Q / E: rotate · Home: return home
-P: pause · = and -: game speed · M: mute · H: hide this help
-Esc or F10: menu (save, load, options) · K: the chronicle · F9: quick save · F12: quick load
+{cam_orbit}: rotate and tilt · {cam_zoom_in} / {cam_zoom_out}: zoom
+{pan}: pan · {cam_rotate_left} / {cam_rotate_right}: rotate · {cam_home}: return home
+{pause}: pause · {speed_up} and {speed_down}: game speed · {mute_sound}: mute · {toggle_help}: hide this help
+{game_menu} or {game_menu_always}: menu (save, load, options, controls) · {chronicle}: the chronicle · {quick_save}: quick save · {quick_load}: quick load
 To win, turn every good village: frighten its people until their awe of you
   outweighs their devotion and their hope is broken, or leave nobody in it
   Hope (the good god's blessings, prayers and missionaries) holds off despair;
@@ -54,6 +58,8 @@ const TEXT_COLOR := Color(0.96, 0.92, 0.86)
 @export var command_hand: CommandHand
 
 var _help: Label
+var _help_more: Label
+var _help_hint_label: Label
 var _help_panel: PanelContainer
 ## The small note standing in for the help while it is hidden.
 var _help_hint: PanelContainer
@@ -85,20 +91,15 @@ func _ready() -> void:
 	_help_panel.position = Vector2(12, 128)  # Below the buttons.
 	# In two columns, split where the miracles begin, so it stays clear of
 	# the bar.
-	var lines := HELP.split("\n")
-	var split := floori(lines.size() * 0.5)
-	for k: int in lines.size():
-		if lines[k].begins_with("1 to 9"):
-			split = k
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 22)
 	_help_panel.add_child(columns)
-	_help = _label("\n".join(lines.slice(0, split)), 13)
+	_help = _label("", 13)
 	_help.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	columns.add_child(_help)
-	var more := _label("\n".join(lines.slice(split)), 13)
-	more.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	columns.add_child(more)
+	_help_more = _label("", 13)
+	_help_more.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	columns.add_child(_help_more)
 
 	_resources_panel = _panel("ResourcesPanel")
 	_resources = _label("", 19)
@@ -137,11 +138,11 @@ func _ready() -> void:
 	_feed.alignment = BoxContainer.ALIGNMENT_END
 	add_child(_feed)
 
-	_idle = _badge_button("IdleButton", Vector2(16, 12), "Followers with nothing to do (.): each press picks out the next. Shift picks them all.")
+	_idle = _badge_button("IdleButton", Vector2(16, 12), "")
 	_idle.pressed.connect(_on_idle_pressed)
-	_arms = _badge_button("ArmsButton", Vector2(16, 50), "Call to arms (,): send the idle grown man nearest a barracks to it. He walks there and is handed a spear. The undead answer too.")
+	_arms = _badge_button("ArmsButton", Vector2(16, 50), "")
 	_arms.pressed.connect(_on_arms_pressed)
-	_abominations = _badge_button("AbominationsButton", Vector2(16, 88), "Unleash (U): every Abomination lurking by your morgues lurches off to the nearest good village to hunt its people.")
+	_abominations = _badge_button("AbominationsButton", Vector2(16, 88), "")
 	_abominations.pressed.connect(_on_abominations_pressed)
 	_abominations.visible = false
 
@@ -175,7 +176,10 @@ func _ready() -> void:
 	# when it is open it sits over the feed.
 	_help_hint = _panel("HelpHint")
 	_help_hint.position = _help_panel.position
-	_help_hint.add_child(_label("H: the controls", 13))
+	_help_hint_label = _label("", 13)
+	_help_hint.add_child(_help_hint_label)
+	_fill_help()
+	Controls.bindings_changed.connect(_fill_help)
 	_help_panel.move_to_front()
 	_verdict.move_to_front()
 	show_help(false)
@@ -184,6 +188,47 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Events.message.connect(_on_message)
 	_connect_game.call_deferred()
+
+
+## The help as the player's keys make it: two columns, split where the
+## miracles begin.
+static func help_text() -> PackedStringArray:
+	var keys := {}
+	for action: String in Controls.rebindable():
+		keys[action] = Controls.short_label(action)
+	var miracles: Array[String] = []
+	for k: int in MiracleDefs.BAR.size():
+		miracles.append(Controls.short_label("miracle_%d" % (k + 1)))
+	keys["miracles"] = ", ".join(miracles)
+	var first := ""
+	var second: Array[String] = []
+	for action: String in ["cam_forward", "cam_left", "cam_back", "cam_right"]:
+		var bound := Controls.bindings(action)
+		first += Controls.event_label(bound[0]) if not bound.is_empty() else "-"
+		if bound.size() > 1:
+			second.append(Controls.event_label(bound[1]))
+	var pan := first
+	if second == ["Up", "Left", "Down", "Right"]:
+		pan += " / arrows"
+	elif second.size() == 4:
+		pan += " / " + " ".join(second)
+	keys["pan"] = pan
+	var lines := HELP.format(keys).split("\n")
+	var split := floori(lines.size() * 0.5)
+	for k: int in lines.size():
+		if lines[k].ends_with("puts it away)") and lines[k].contains(": miracles;"):
+			split = k
+	return PackedStringArray(["\n".join(lines.slice(0, split)), "\n".join(lines.slice(split))])
+
+
+func _fill_help() -> void:
+	var text := help_text()
+	_help.text = text[0]
+	_help_more.text = text[1]
+	_help_hint_label.text = "%s: the controls" % Controls.short_label("toggle_help")
+	_idle.tooltip_text = "Followers with nothing to do (%s): each press picks out the next. Shift picks them all." % Controls.short_label("next_idle")
+	_arms.tooltip_text = "Call to arms (%s): send the idle grown man nearest a barracks to it. He walks there and is handed a spear. The undead answer too." % Controls.short_label("call_to_arms")
+	_abominations.tooltip_text = "Unleash (%s): every Abomination lurking by your morgues lurches off to the nearest good village to hunt its people." % Controls.short_label("unleash")
 
 
 func _process(delta: float) -> void:
@@ -310,7 +355,7 @@ func _clock_text() -> String:
 	if game == null:
 		return ""
 	if get_tree().paused:
-		return "Paused (P)"
+		return "Paused (%s)" % Controls.short_label("pause")
 	if game.speed() > 1.0:
 		return "Speed ×%d" % roundi(game.speed())
 	return ""
@@ -325,7 +370,7 @@ func _update_idle() -> void:
 	if count == _idle_count:
 		return
 	_idle_count = count
-	_idle.text = "Idle: %d  (.)" % count if count > 0 else "Nobody idle"
+	_idle.text = "Idle: %d  (%s)" % [count, Controls.short_label("next_idle")] if count > 0 else "Nobody idle"
 	_idle.disabled = count == 0
 
 
@@ -412,7 +457,7 @@ func _update_arms() -> void:
 	if count == _arms_count:
 		return
 	_arms_count = count
-	_arms.text = "To arms: %d  (,)" % count if count > 0 else "Nobody to call up"
+	_arms.text = "To arms: %d  (%s)" % [count, Controls.short_label("call_to_arms")] if count > 0 else "Nobody to call up"
 	_arms.disabled = count == 0
 
 
@@ -435,7 +480,7 @@ func _update_abominations() -> void:
 	_abomination_key = key
 	_abominations.visible = has_morgue or all > 0
 	if lurking > 0:
-		_abominations.text = "Unleash %d %s  (U)" % [lurking, "Abomination" if lurking == 1 else "Abominations"]
+		_abominations.text = "Unleash %d %s  (%s)" % [lurking, "Abomination" if lurking == 1 else "Abominations", Controls.short_label("unleash")]
 	elif all > 0:
 		_abominations.text = "Abominations loose: %d" % all
 	else:

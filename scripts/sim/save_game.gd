@@ -177,6 +177,17 @@ static func capture(main: Node) -> Dictionary:
 		if is_instance_valid(node) and not node.is_queued_for_deletion():
 			fissures.append(node.capture())
 	data["fissures"] = fissures
+	# Islands rising or greening, and islands going under (roadmap 69).
+	var islands: Array = []
+	for node in main.get_tree().get_nodes_in_group("raised_islands"):
+		if is_instance_valid(node) and not node.is_queued_for_deletion():
+			islands.append(node.capture())
+	data["raised_islands"] = islands
+	var drownings: Array = []
+	for node in main.get_tree().get_nodes_in_group("drownings"):
+		if is_instance_valid(node) and not node.is_queued_for_deletion():
+			drownings.append(node.capture())
+	data["drownings"] = drownings
 	if DayNight.current:
 		data["day_night"] = DayNight.current.capture()
 	if Seasons.current:
@@ -551,6 +562,10 @@ static func restore_late(data: Dictionary) -> void:
 	if LandShaper.current:
 		for entry: Dictionary in data.get("fissures", []):
 			LandShaper.current.get_parent().add_child(Fissure.restore(entry, LandShaper.current.terrain))
+		for entry: Dictionary in data.get("raised_islands", []):
+			LandShaper.current.get_parent().add_child(RaisedIsland.restore(entry, LandShaper.current.terrain))
+		for entry: Dictionary in data.get("drownings", []):
+			LandShaper.current.get_parent().add_child(Drowning.restore(entry, LandShaper.current.terrain))
 	if Herds.current and data.has("animals"):
 		Herds.current.restore(data.animals)
 	if Wildlife.current:

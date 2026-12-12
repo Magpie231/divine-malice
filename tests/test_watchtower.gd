@@ -70,7 +70,7 @@ func test_a_watchman_climbs_up_with_a_bow() -> void:
 	var tower: Watchtower = w.tower
 	await tree.process_frame
 	check(BuildingDefs.MENU.has(BuildingDefs.Kind.WATCHTOWER), "the watchtower is in the build menu")
-	check(BuildingDefs.MENU_KEYS[BuildingDefs.MENU.find(BuildingDefs.Kind.WATCHTOWER)] == "/", "on the / key")
+	check(BuildPlacer.menu_key(BuildingDefs.MENU.find(BuildingDefs.Kind.WATCHTOWER)) == "/", "on the / key")
 	check(InputMap.has_action("build_choice_%d" % BuildingDefs.MENU.size()), "with an action to match")
 	check(Settlement.building_word(tower) == "watchtower", "it has a name for the feed")
 	check(SaveGame._type_of(tower) == "watchtower", "and one for the save")

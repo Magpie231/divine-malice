@@ -79,7 +79,7 @@ func test_the_pit_and_the_arena_are_built_from_the_menu() -> void:
 	await tree.process_frame
 	for pair: Array in [[BuildingDefs.Kind.PIT, "T", w.pit, "torture pit", "pit"], [BuildingDefs.Kind.ARENA, "X", w.arena, "arena", "arena"]]:
 		var at := BuildingDefs.MENU.find(pair[0])
-		check(at >= 0 and BuildingDefs.MENU_KEYS[at] == pair[1], "%s is in the build menu on %s" % [pair[3], pair[1]])
+		check(at >= 0 and BuildPlacer.menu_key(at) == pair[1], "%s is in the build menu on %s" % [pair[3], pair[1]])
 		check(InputMap.has_action("build_choice_%d" % (at + 1)), "with an action to match")
 		check(Settlement.building_word(pair[2]) == pair[3] and SaveGame._type_of(pair[2]) == pair[4], "named for the feed and the save")
 	check(SfxSynth.NAMES.has(&"arena_cheer") and Sound.MIX.has(&"arena_cheer"), "the crowd's roar has a sound slot")

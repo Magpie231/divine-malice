@@ -2303,6 +2303,23 @@ func flee_from(point: Vector3) -> void:
 			return
 
 
+## Runs for [param point] because the sea is taking the land under them
+## (the Drowning): whatever they were about is dropped. If the way lies over
+## the sea, they wait on the shore for their village's boat like anyone
+## crossing. Returns whether they went.
+func run_for(point: Vector3) -> bool:
+	if not is_alive() or is_held or aboard != null or confined() or not _is_on_foot():
+		return false
+	if state == State.MOVING and _flat(_dest, point) < 3.0:
+		return true  # Already going.
+	_release_site()
+	_dest = point
+	_wandering = false
+	state = State.MOVING
+	_search_cooldown = Balance.DROWN_RUN_EVERY * 2.0
+	return true
+
+
 func _tick_raid(delta: float) -> void:
 	_raid_age += delta
 	if _satisfied():

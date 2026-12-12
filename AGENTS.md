@@ -290,7 +290,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-26 · Sound effects
-- **Status:** done (84 mastered 48 kHz mono cues, including the 37 miracle, creature and village-life additions); new rows open (`arena_cheer`, `prison_gate`, `smack`, `flick`, `point`, `monument_stage`, `immure`, `spy_caught`, `poison`, `season_turn`, `scroll`, `title`; still synthesised placeholders)
+- **Status:** done (84 mastered 48 kHz mono cues, including the 37 miracle, creature and village-life additions); new rows open (`arena_cheer`, `prison_gate`, `smack`, `flick`, `point`, `monument_stage`, `immure`, `spy_caught`, `poison`, `season_turn`, `scroll`, `title`, `island_rise`, `island_sink`; still synthesised placeholders)
 - **Slots:** `assets/audio/sfx/<name>.ogg` (or `.wav`), one file per name below. Every slot already has a synthesised placeholder, so they can be replaced one at a time, in any order.
 - **Direction:** follow the bible's "Sound" section: small, dry, handmade sounds for the mortals; enormous and slightly ridiculous for the god; real screams when villagers burn or fall; saccharine for the good god; wooden tines for the interface.
 - **Format:** Ogg Vorbis (quality 5 or better) or 16-bit WAV, mono, 44.1 or 48 kHz. Peaks at −1 dBFS at most. Trim silence at the start so sounds land on cue. Loops (`_loop`) must loop seamlessly with no click at the seam. One-shots don't loop.
@@ -367,6 +367,8 @@ Each item below has a slot path: when the file appears at that path, the game us
 | `scroll` | about 1.1 s | The chronicle unrolled: a dry rustle of barkcloth sliding off its roller and two soft wooden knocks. Interface, so quiet and wooden like `click`; played each time the chronicle opens. **Open.** |
 | `title` | about 1.2 s | A villager earning a title: a quick flourish on a skin drum (four light strokes and a deep one) and one bright tine left ringing. Island drums (bible, "Sound"); proud and a little mocking. Played where they stand. **Open.** |
 | `prison_gate` | about 1.1 s | The prison's stockade gate: a heavy wooden creak as it swings, a slam, and a bar dropped across it. Played as someone is locked up, let out or broken out; quiet, grim and a little final. **Open.** |
+| `island_rise` | about 6 s | An island coming up out of the sea (Raise an Island): a grinding, swelling roar of rock under water, the sea boiling and pouring off new stone, a hiss of steam. Heard over the whole island. **Open.** |
+| `island_sink` | about 6 s | An island going under (the Drowning): a vast, slow groan of rock, splitting cracks, then the sea rushing in and closing over it with a long roar. The biggest sad sound in the game; heard over the whole island. **Open.** |
 | `birth` | 0.6 s | A child arriving: a small pop and a bright tine. |
 | `fireball` | 0.7 s | A fireball igniting in the hand: a rising, roaring whoosh. |
 | `explosion` | 2.0 s | A fireball bursting: a heavy boom with a long tail. |
@@ -690,7 +692,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 ### WI-44 · Miracle icons and the belief gauge
 - **Status:** done (17 coloured miracle glyphs at the runtime paths)
 - **Asked for by Magpie (2026-12-11):** a gauge for belief and souls, icons for the miracles and an overhaul of the long miracle bar (design, "Controls"; bible log). The bar is now a row of round badges, each holding an icon, its key and its price, led by a red vessel of belief and an orb of banked souls. Every icon has a procedural placeholder (`scripts/ui/miracle_icons.gd`); the gauge is drawn in code (`scripts/ui/belief_gauge.gd`).
-- **Slots:** `assets/ui/miracles/<name>.png`, one per miracle: `fireball.png`, `lightning.png`, `rain.png`, `storm.png`, `wind.png`, `heatwave.png`, `pestilence.png`, `raise_the_dead.png`, `hellfire.png`, `open_the_graves.png`, `bloodlust.png`, `fog.png`, `cold_snap.png`, `soul_host.png`, `earthquake.png`, `volcano.png`, `avatar.png`. Each replaces its placeholder on its own, so they can arrive one at a time.
+- **Slots:** `assets/ui/miracles/<name>.png`, one per miracle: `fireball.png`, `lightning.png`, `rain.png`, `storm.png`, `wind.png`, `heatwave.png`, `pestilence.png`, `raise_the_dead.png`, `hellfire.png`, `open_the_graves.png`, `bloodlust.png`, `fog.png`, `cold_snap.png`, `soul_host.png`, `earthquake.png`, `volcano.png`, `avatar.png`, `raise_an_island.png`, `the_drowning.png`. Each replaces its placeholder on its own, so they can arrive one at a time.
 - **Spec:**
   - 128 × 128 PNG, transparent background, the glyph filling about 80% of the square, centred.
   - Drawn **in full colour**, in the miracle's own colour (the placeholders show it: the bar's badge edge is the same colour), with a dark outline so it reads on the badge. The game doesn't tint it; it dims it when the miracle can't be paid for.
@@ -1140,6 +1142,13 @@ Each item below has a slot path: when the file appears at that path, the game us
   - `god_hand.glb`: the earlier hand (commit 3d9ee3f), with its `curl` clip and `god_hand_hand_*` / `god_hand_claw_*` textures.
   - `villager.glb` and `champion.glb`: the current files, with every clip, rig, tool and mesh kept, but the `Island villager` body swapped for the earlier closed body (commit 73e22a5) and its `skin` and `cloth` materials. Its rig and bind pose are identical.
 - **What's asked:** re-export the three bodies as closed, welded meshes (no split or shrunken faces), with a properly unwrapped 1024² (2048² for the hand) atlas whose islands fill their triangles, baked again. Keep every node, material, bone and clip name. Check each export before committing: render it close at the nearest zoom (`tools/screenshot.gd`, or open the `.glb` in Godot or Blender with backface culling on). No background should show through, and no black should show in the albedo between islands.
+
+### WI-77 · Islands raised and drowned
+- **Status:** open
+- **Asked for by Magpie (2026-12-12):** miracles to raise new islands and to sink whole islands into the sea in a great calamity (design, "Miracles", Raise an Island and The Drowning; roadmap 69; bible log). The land itself needs no art: the terrain rises and sinks, its basalt layer (WI-38's colour) shows the raw new rock and weathers back, and the terrain textures (WI-04) do the rest. Sounds are the WI-26 rows `island_rise` and `island_sink`; icons the WI-44 slots `raise_an_island.png` and `the_drowning.png`.
+- **Slot:** `assets/effects/island_surge.tscn` (optional). Until it exists, the game plays the sea splash (WI-60, scaled 2 to 2.5) and the steam (WI-38) along the coast that is breaking or closing.
+- **The surge (`island_surge.tscn`):** a one-shot, about 2 seconds, origin on the sea's surface at a point of the coast as land breaks through it or goes under: white water heaving up and pouring off in sheets (or rushing in over it), a low wall of spray about 4 m across, and a puff of steam (the new rock is hot). Two or three play a second along the coast for half a minute, so under about 40 particles. The game frees it after 2.5 seconds. Cold sea colours (bible, sea and surf rows), steam white. It must work on the Compatibility renderer.
+- **Proposals welcome:** a raw basalt texture layer for the terrain (WI-04) for new land, if the tint the shader draws doesn't read as freshly cooled rock at the closest zoom; a floating-debris effect (planks, thatch, a drifting basket) for a drowned village. Say so here, with a slot.
 
 ### Coming later (not ready yet)
 Further miracle effects. Each gets a work item with a slot and specs once its system exists in code.

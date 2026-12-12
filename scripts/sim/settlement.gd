@@ -617,6 +617,17 @@ func in_influence(point: Vector3) -> bool:
 	return false
 
 
+## Whether [param point] lies within [param margin] metres of the god's
+## influence (inside it counts).
+func near_influence(point: Vector3, margin: float) -> bool:
+	if margin <= 0.0:
+		return in_influence(point)
+	for c in influence_circles():
+		if Vector2(point.x - c.x, point.z - c.y).length() <= c.z + margin:
+			return true
+	return false
+
+
 ## Living adults (the undead don't count: they don't pray or breed).
 func adult_count() -> int:
 	var n := 0

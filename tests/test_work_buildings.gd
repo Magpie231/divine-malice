@@ -163,7 +163,7 @@ func test_builders_fetch_wood_from_a_nearer_camp() -> void:
 
 func test_camp_and_quarry_are_in_the_build_menu_and_save() -> void:
 	check(BuildingDefs.MENU.has(BuildingDefs.Kind.CAMP) and BuildingDefs.MENU.has(BuildingDefs.Kind.QUARRY), "both can be built")
-	check(BuildingDefs.MENU_KEYS.size() == BuildingDefs.MENU.size(), "every entry has a key")
+	check(range(BuildingDefs.MENU.size()).all(func(k: int) -> bool: return BuildPlacer.menu_key(k) != "-"), "every entry has a key")
 	for k: int in BuildingDefs.MENU.size():
 		check(InputMap.has_action("build_choice_%d" % (k + 1)), "build_choice_%d is bound" % (k + 1))
 	var w := _world()

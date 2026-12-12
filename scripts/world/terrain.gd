@@ -214,6 +214,92 @@ func landmass_count() -> int:
 	return _landmass_total
 
 
+## How many cells (each [member cell_size] square) the landmass
+## [param mass] covers.
+func landmass_cells(mass: int) -> int:
+	if _landmass_dirty or _landmass.size() != cells * cells:
+		_label_landmasses()
+	if mass < 0:
+		return 0
+	var n := 0
+	for c in _landmass:
+		if c == mass:
+			n += 1
+	return n
+
+
+## The vertices of the landmass [param mass], and of the shallows round it
+## out to [param margin] vertices: everything the Drowning takes down.
+func landmass_vertices(mass: int, margin := 2) -> PackedInt32Array:
+	if _landmass_dirty or _landmass.size() != cells * cells:
+		_label_landmasses()
+	var mark := PackedByteArray()
+	mark.resize(verts_per_side * verts_per_side)
+	for c: int in cells * cells:
+		if _landmass[c] != mass:
+			continue
+		var ci := c % cells
+		var cj := c / cells
+		for j: int in range(maxi(cj - margin, 0), mini(cj + 1 + margin, cells) + 1):
+			for i: int in range(maxi(ci - margin, 0), mini(ci + 1 + margin, cells) + 1):
+				mark[j * verts_per_side + i] = 1
+	var out := PackedInt32Array()
+	for k: int in mark.size():
+		if mark[k] == 1:
+			out.append(k)
+	return out
+
+
+## Sets the heights of the vertices [param indices] to [param values] (one
+## each) at once, and everything that depends on them catches up. For the
+## miracles that move a whole island (see LandShaper.move).
+func set_vertex_heights(indices: PackedInt32Array, values: PackedFloat32Array) -> void:
+	if indices.is_empty():
+		return
+	var i0 := verts_per_side
+	var j0 := verts_per_side
+	var i1 := -1
+	var j1 := -1
+	for n: int in indices.size():
+		var k := indices[n]
+		heights[k] = maxf(values[n], sea_floor)
+		var i := k % verts_per_side
+		var j := k / verts_per_side
+		i0 = mini(i0, i)
+		i1 = maxi(i1, i)
+		j0 = mini(j0, j)
+		j1 = maxi(j1, j)
+	_heights_changed(i0, i1, j0, j1, false)
+
+
+## Keeps the cooled lava at each of the vertices [param indices] at or
+## under [param caps] (one each): a raised island's black rock weathering
+## to sand and green.
+func cap_basalt(indices: PackedInt32Array, caps: PackedFloat32Array) -> void:
+	if basalt.is_empty():
+		return
+	for n: int in indices.size():
+		var k := indices[n]
+		var was := basalt[k]
+		if was <= caps[n] + 0.001:
+			continue
+		basalt[k] = maxf(caps[n], 0.0)
+		if was - basalt[k] > 0.02 or basalt[k] <= 0.0:
+			_mark_vertex_dirty(k % verts_per_side, k / verts_per_side)
+
+
+## Lays cooled lava at each of the vertices [param indices], at least
+## [param amounts] (one each): a raised island's raw new rock.
+func set_basalt(indices: PackedInt32Array, amounts: PackedFloat32Array) -> void:
+	if basalt.is_empty():
+		return
+	for n: int in indices.size():
+		var k := indices[n]
+		if amounts[n] > basalt[k] + 0.02:
+			basalt[k] = minf(amounts[n], 1.0)
+			_mark_vertex_dirty(k % verts_per_side, k / verts_per_side)
+
+
 func _label_landmasses() -> void:
 	_landmass_dirty = false
 	_landmass.resize(cells * cells)

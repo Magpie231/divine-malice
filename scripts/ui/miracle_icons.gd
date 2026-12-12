@@ -150,6 +150,23 @@ static func _draw(kind: MiracleDefs.Kind) -> Texture2D:
 				var hand := Vector2(48 + side * 26.0, 70)
 				for k: int in 3:
 					line.call(hand, hand + Vector2(side * (k - 1) * 4.0, 9.0), 2.0, 1.0)
+		MiracleDefs.Kind.RAISE_ISLAND:
+			# A black cone coming up out of the waves, steam over it.
+			poly.call([Vector2(18, 70), Vector2(40, 38), Vector2(56, 38), Vector2(78, 70)], 5.0)
+			for k: int in 3:
+				var y := 70.0 + k * 9.0
+				poly.call([Vector2(8, y), Vector2(22, y - 5), Vector2(36, y), Vector2(50, y - 5), Vector2(64, y), Vector2(78, y - 5), Vector2(90, y)], 3.5)
+			pen.call(Vector2(44, 24), 6.0)
+			pen.call(Vector2(54, 14), 5.0)
+		MiracleDefs.Kind.DROWNING:
+			# An island's last peak going under, the sea closing over it.
+			poly.call([Vector2(32, 58), Vector2(46, 34), Vector2(60, 58)], 5.0)
+			for k: int in 3:
+				var y := 58.0 + k * 10.0
+				poly.call([Vector2(8, y), Vector2(22, y - 6), Vector2(36, y), Vector2(50, y - 6), Vector2(64, y), Vector2(78, y - 6), Vector2(90, y)], 4.0)
+			line.call(Vector2(46, 14), Vector2(46, 26), 4.0, 2.0)
+			line.call(Vector2(40, 20), Vector2(46, 28), 3.0, 2.0)
+			line.call(Vector2(52, 20), Vector2(46, 28), 3.0, 2.0)
 		_:
 			pen.call(Vector2(48, 48), 18.0)
 	var ink_color := MiracleDefs.color(kind).lightened(0.25)

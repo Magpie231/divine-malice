@@ -76,6 +76,16 @@ func _apply(center: Vector3, radius: float, rise: float) -> void:
 		return
 	var reach := radius + 1.0
 	var area := Rect2(center.x - reach, center.z - reach, reach * 2.0, reach * 2.0)
+	move(area, func() -> void: terrain.reshape(center, radius, rise))
+
+
+## Moves the land within [param area] (x, z) by calling [param change],
+## which changes the terrain's heights there, and brings everything on that
+## land along with it (see the class description). For the miracles that
+## move a whole island at once.
+func move(area: Rect2, change: Callable) -> void:
+	if terrain == null:
+		return
 	# Where every building's corners stood before, to see how unevenly the
 	# ground moved under it.
 	var before := {}
@@ -94,7 +104,7 @@ func _apply(center: Vector3, radius: float, rise: float) -> void:
 		var altar := node as Altar
 		if altar and altar.is_busy():
 			altars.append(altar)
-	terrain.reshape(center, radius, rise)
+	change.call()
 	for building: Node3D in before:
 		_move_building(building, before[building])
 	for group: StringName in [&"villagers", &"corpses"]:

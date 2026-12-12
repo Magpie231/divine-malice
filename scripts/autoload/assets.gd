@@ -87,6 +87,8 @@ const FX_RAISE := "res://assets/effects/raise.tscn"
 const FX_BLESSING := "res://assets/effects/blessing.tscn"
 const FX_SPLASH := "res://assets/effects/splash.tscn"
 const FX_SEA_SPLASH := "res://assets/effects/sea_splash.tscn"
+## White water and steam where an island breaks the surface or goes under (WI-77).
+const FX_ISLAND_SURGE := "res://assets/effects/island_surge.tscn"
 const FX_WHALE_SPOUT := "res://assets/effects/whale_spout.tscn"
 const FX_SNOW := "res://assets/effects/snow.tscn"
 const FX_CHIMNEY_SMOKE := "res://assets/effects/chimney_smoke.tscn"

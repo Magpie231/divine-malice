@@ -210,7 +210,8 @@ func check(point: Vector3) -> String:
 	if selected < 0 or settlement == null:
 		return "No miracle in hand."
 	var kind: MiracleDefs.Kind = MiracleDefs.PICK[selected]
-	if not settlement.in_influence(point) and not MiracleDefs.casts_far(kind):
+	if not settlement.in_influence(point) and not MiracleDefs.casts_far(kind) \
+			and not settlement.near_influence(point, MiracleDefs.beyond(kind)):
 		return Quips.out_of_reach()
 	if settlement.belief < cost_at(point):
 		return Quips.no_belief(MiracleDefs.display_name(kind), roundi(cost_at(point)))
@@ -229,6 +230,14 @@ func check(point: Vector3) -> String:
 		return Quips.avatar_no_water()
 	if kind in MiracleDefs.CURSES and Curse.targets(curse_of(kind), get_tree(), point).is_empty():
 		return Quips.nothing_to_wither() if kind == MiracleDefs.Kind.CURSE_BARREN else Quips.no_one_to_curse()
+	if kind == MiracleDefs.Kind.RAISE_ISLAND:
+		var room := RaisedIsland.room_for(settlement.terrain, point)
+		if room != "":
+			return Quips.island_no_room(room)
+	if kind == MiracleDefs.Kind.DROWNING:
+		var why := Drowning.refusal(settlement.terrain, point, settlement)
+		if why != "":
+			return Quips.drowning_refused(why)
 	var harvest := MiracleDefs.harvest(kind)
 	if harvest > settlement.souls:
 		return Quips.no_souls(MiracleDefs.display_name(kind), harvest, settlement.souls)
@@ -321,6 +330,14 @@ func cast(point: Vector3) -> Variant:
 			var avatar := Avatar.create(point, settlement, _rng.randi())
 			_world().add_child(avatar)
 			return avatar
+		MiracleDefs.Kind.RAISE_ISLAND:
+			var island := RaisedIsland.create(point, settlement.terrain, _rng.randi())
+			_world().add_child(island)
+			return island
+		MiracleDefs.Kind.DROWNING:
+			var drowning := Drowning.create(point, settlement.terrain, _rng.randi())
+			_world().add_child(drowning)
+			return drowning
 	return null
 
 
@@ -529,20 +546,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
-## Keys whose names read badly on the bar, as the player sees them.
-const KEY_NAMES := {KEY_QUOTELEFT: "`", KEY_BRACKETLEFT: "[", KEY_BRACKETRIGHT: "]", KEY_BACKSLASH: "\\", KEY_SEMICOLON: ";", KEY_APOSTROPHE: "'", KEY_SLASH: "/"}
-
-
-## The key that takes up miracle [param k] on the bar, as the player sees it.
+## The key that takes up miracle [param k] on the bar, as the player sees
+## it (their own binding, roadmap 68).
 static func key_label(k: int) -> String:
-	var action := "miracle_%d" % (k + 1)
-	if InputMap.has_action(action):
-		for event in InputMap.action_get_events(action):
-			var key := event as InputEventKey
-			if key:
-				var code := key.keycode if key.keycode != KEY_NONE else key.physical_keycode
-				return KEY_NAMES.get(code, OS.get_keycode_string(code))
-	return str(k + 1)
+	return Controls.short_label("miracle_%d" % (k + 1))
 
 
 ## The bar's flourish on the badge of a miracle just cast.

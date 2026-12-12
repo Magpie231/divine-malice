@@ -39,7 +39,7 @@ func test_a_fishing_hut_stands_by_the_water() -> void:
 	var player: Settlement = w.player
 	await tree.process_frame
 	check(BuildingDefs.MENU.has(BuildingDefs.Kind.FISHING_HUT), "the fishing hut is in the build menu")
-	check(BuildingDefs.MENU_KEYS[BuildingDefs.MENU.find(BuildingDefs.Kind.FISHING_HUT)] == "F", "on the F key")
+	check(BuildPlacer.menu_key(BuildingDefs.MENU.find(BuildingDefs.Kind.FISHING_HUT)) == "F", "on the F key")
 	check(InputMap.has_action("build_choice_%d" % BuildingDefs.MENU.size()), "with an action to match")
 	check(player.can_place(BuildingDefs.Kind.FISHING_HUT, Vector3(-10, 5, 20)) != "", "not inland")
 	check(player.can_place(BuildingDefs.Kind.FISHING_HUT, Vector3(44, 1, 10)) == "", "but on the beach")

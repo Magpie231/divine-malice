@@ -85,7 +85,7 @@ func test_a_shipyard_stands_on_the_shore_and_builds_boats() -> void:
 	var fleet: Fleet = w.fleet
 	await tree.process_frame
 	check(BuildingDefs.MENU.has(BuildingDefs.Kind.SHIPYARD), "the shipyard is in the build menu")
-	check(BuildingDefs.MENU_KEYS[BuildingDefs.MENU.find(BuildingDefs.Kind.SHIPYARD)] == "Y", "on the Y key")
+	check(BuildPlacer.menu_key(BuildingDefs.MENU.find(BuildingDefs.Kind.SHIPYARD)) == "Y", "on the Y key")
 	check(InputMap.has_action("build_choice_%d" % BuildingDefs.MENU.size()), "with an action to match")
 	check(not BuildingDefs.MENU.has(BuildingDefs.Kind.LANDING), "landing camps aren't built from the menu")
 	check(player.can_place(BuildingDefs.Kind.SHIPYARD, Vector3(-60, 5, 25)) != "", "not inland")

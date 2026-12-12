@@ -18,6 +18,9 @@ extends Node
 
 ## There is only one harvest. Set when the node enters the tree.
 static var current: Souls
+## Ground where every soul is the god's, however far from its temple: a
+## Drowning under way, as (x, z, radius).
+static var seized: Array[Vector3] = []
 
 ## Wisps in flight: {node, from, control, target (Node3D), offset, t,
 ## duration, village}.
@@ -52,6 +55,15 @@ static func catcher_for(point: Vector3) -> Dictionary:
 	if village == null or not is_instance_valid(village) or village.is_queued_for_deletion():
 		return {}
 	var temple := village.temple()
+	for area in seized:
+		if Vector2(point.x - area.x, point.z - area.y).length() <= area.z:
+			var keeper: Node3D = temple
+			if keeper == null and not village.altars().is_empty():
+				keeper = village.altars()[0]
+			if keeper == null and not village.stores.is_empty():
+				keeper = village.stores[0]
+			if keeper:
+				return {"village": village, "target": keeper}
 	# On a Blood Night the temple drags in every soul on the island.
 	if temple and (village.blood_night or _flat_distance(temple.global_position, point) <= Balance.SOUL_REACH_TEMPLE):
 		return {"village": village, "target": temple}

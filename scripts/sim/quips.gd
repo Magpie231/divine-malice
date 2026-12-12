@@ -449,6 +449,51 @@ static func volcano(killed: int) -> String:
 	return "The mountain has cooled. The village has started leaving it offerings, from a distance."
 
 
+## Raise an Island refused at a spot: "shallow", "land" or "edge".
+static func island_no_room(reason: String) -> String:
+	match reason:
+		"shallow":
+			return "The sea is too shallow there. An island needs deep water to come up out of."
+		"edge":
+			return "That is the edge of the world. Nothing grows out there, not even land."
+	return "Too near other land. A new island wants a sea of its own round it."
+
+
+static func island_risen() -> String:
+	return [
+		"The sea has given up an island. It is black, it steams, and it is yours.",
+		"New land stands where the sea was. It hisses quietly to itself. Nobody has gone near it yet.",
+	].pick_random()
+
+
+static func chronicle_island_risen() -> String:
+	return "The god raised an island out of the sea. It was black and steaming, and the fish were very surprised."
+
+
+## The Drowning refused: "sea", "mainland" or "temple".
+static func drowning_refused(reason: String) -> String:
+	match reason:
+		"mainland":
+			return "The sea won't swallow land that size. Only an island."
+		"temple":
+			return "Your own temple stands on that island. Even you have limits. Apparently."
+	return "There is no island there to drown. The sea already has it."
+
+
+static func drowning(killed: int) -> String:
+	if killed <= 0:
+		return "The island has gone under. Everyone got off it. The sea is disappointed; you needn't be."
+	if killed == 1:
+		return "The island has gone under, and one soul with it. Yours now."
+	return "The island has gone under. %d went with it, and every one of their souls is yours." % killed
+
+
+static func chronicle_drowning(killed: int) -> String:
+	if killed <= 0:
+		return "The god drowned an island. Its people ran in time, and remember it in their dreams."
+	return "The god drowned an island, and %d with it. The sea is calm there now, and very blue." % killed
+
+
 static func wind_needs_drag() -> String:
 	return "Drag across the land to show the wind which way to blow."
 
@@ -546,7 +591,7 @@ static func abomination_born() -> String:
 	return [
 		"Something has climbed off the slab at the morgue. It has two people's arms in it, and a goat's. It is looking for the door.",
 		"The morticians have finished their work. It stood up on its own. Nobody has asked it to sit back down.",
-		"An Abomination has been sewn together at the morgue. The stitches are holding, for now. Press U to send it to the good god's people.",
+		"An Abomination has been sewn together at the morgue. The stitches are holding, for now. Press %s to send it to the good god's people." % Controls.short_label("unleash"),
 	].pick_random()
 
 
@@ -760,7 +805,7 @@ static func called_up(villager_name: String) -> String:
 
 
 static func no_barracks() -> String:
-	return "There is no barracks to send anyone to. Build one first (B)."
+	return "There is no barracks to send anyone to. Build one first (%s)." % Controls.short_label("build_menu")
 
 
 static func barracks_full() -> String:

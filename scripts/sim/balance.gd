@@ -1422,6 +1422,46 @@ const AVATAR_FEAR := 0.04
 const AVATAR_FEAR_RADIUS := 45.0
 const LAVA_SEA_RISE := 1.6
 
+# --- Raising and drowning islands (roadmap 69) ---------------------------------
+## Raise an Island costs ISLAND_COST belief, RITUAL_SIZE celebrants and
+## ISLAND_SOULS banked souls.
+const ISLAND_COST := 90.0
+const ISLAND_SOULS := 25
+## Both island miracles reach this far (m) past the god's influence.
+const ISLAND_REACH := 90.0
+## The new island is about ISLAND_RADIUS round, its hill ISLAND_PEAK high
+## at most; it comes up over ISLAND_RISE_TIME seconds. It must be cast on
+## water at least ISLAND_MIN_DEPTH deep with no land within
+## ISLAND_CLEARANCE of the point.
+const ISLAND_RADIUS := 34.0
+const ISLAND_PEAK := 18.0
+const ISLAND_RISE_TIME := 30.0
+const ISLAND_MIN_DEPTH := 8.0
+const ISLAND_CLEARANCE := 57.0
+## Over ISLAND_GREEN_TIME seconds (two seasons) its black rock weathers to
+## sand and green; ISLAND_SAPLINGS saplings take root at half green and
+## again near the end.
+const ISLAND_GREEN_TIME := 1440.0
+const ISLAND_SAPLINGS := 10
+## The island miracles move the land every ISLAND_STEP seconds.
+const ISLAND_STEP := 0.2
+## The Drowning costs DROWN_COST belief, RITUAL_SIZE celebrants and
+## DROWN_SOULS banked souls. It takes an island no bigger than DROWN_MAX_AREA
+## (m²) down to DROWN_FLOOR under the sea over DROWN_TIME seconds, and
+## frightens everyone within DROWN_FEAR_REACH of it by DROWN_FEAR every
+## DROWN_FEAR_EVERY seconds.
+const DROWN_COST := 150.0
+const DROWN_SOULS := 40
+const DROWN_MAX_AREA := 30000.0
+const DROWN_FLOOR := -5.0
+const DROWN_TIME := 45.0
+const DROWN_FEAR_REACH := 60.0
+const DROWN_FEAR := 0.06
+const DROWN_FEAR_EVERY := 2.0
+## Those on a drowning island are told to run every DROWN_RUN_EVERY seconds.
+const DROWN_RUN_EVERY := 2.0
+
+
 # --- Rituals and ceremonies ---
 ## A full ring (RITUAL_SIZE or more) kneeling at an altar builds up power
 ## over RITUAL_CHARGE_TIME seconds, and loses it over RITUAL_DISCHARGE_TIME

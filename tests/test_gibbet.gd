@@ -53,7 +53,7 @@ func test_a_villager_set_down_on_the_gibbet_is_hanged() -> void:
 	var gibbet: Gibbet = w.gibbet
 	await tree.process_frame
 	check(BuildingDefs.MENU.has(BuildingDefs.Kind.GIBBET), "the gibbet is in the build menu")
-	check(BuildingDefs.MENU_KEYS[BuildingDefs.MENU.find(BuildingDefs.Kind.GIBBET)] == "G", "on the G key")
+	check(BuildPlacer.menu_key(BuildingDefs.MENU.find(BuildingDefs.Kind.GIBBET)) == "G", "on the G key")
 	check(InputMap.has_action("build_choice_%d" % BuildingDefs.MENU.size()), "with an action to match")
 	check(Settlement.building_word(gibbet) == "gibbet" and SaveGame._type_of(gibbet) == "gibbet", "named for the feed and the save")
 	var v := _person(w.player, Vector3(-25, 5, 4), "Kofi")

@@ -85,7 +85,6 @@ func _ready() -> void:
 		var choice: BuildingDefs.Kind = BuildingDefs.MENU[k]
 		var button := Button.new()
 		button.name = "Build_%s" % BuildPortraits.FILES[choice]
-		button.text = "%s  %s" % [BuildingDefs.MENU_KEYS[k], BuildingDefs.display_name(choice)]
 		button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 		button.expand_icon = true
@@ -120,7 +119,7 @@ func _ready() -> void:
 	_detail_text = _label("", 15)
 	_detail_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	words.add_child(_detail_text)
-	_hint = _label("Left click: plan it   ·   R: rotate   ·   Shift: plan several   ·   Right click / Esc: stop", 15)
+	_hint = _label("", 15)
 	_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -131,6 +130,8 @@ func _ready() -> void:
 	_reason = _label("", 16)
 	_reason.visible = false
 	layer.add_child(_reason)
+	_label_keys()
+	Controls.bindings_changed.connect(_label_keys)
 
 	ghost = PlacementGhost.new()
 	ghost.name = "Ghost"
@@ -138,6 +139,20 @@ func _ready() -> void:
 	_influence = InfluenceView.new()
 	_influence.settlement = settlement
 	add_child(_influence)
+
+
+## The key that chooses the [param k]th building, as the player has it bound.
+static func menu_key(k: int) -> String:
+	return Controls.short_label("build_choice_%d" % (k + 1))
+
+
+## The keys on the buttons and in the hint (roadmap 68: keys can be rebound).
+func _label_keys() -> void:
+	for k: int in _buttons.size():
+		_buttons[k].text = "%s  %s" % [menu_key(k), BuildingDefs.display_name(BuildingDefs.MENU[k])]
+	_hint.text = "%s: plan it   ·   %s: rotate   ·   Shift: plan several   ·   %s / %s: stop" % [
+		Controls.short_label("hand_primary"), Controls.short_label("build_rotate"),
+		Controls.short_label("hand_command"), Controls.short_label("clear_selection")]
 
 
 func open_menu() -> void:
@@ -167,7 +182,7 @@ func show_detail(choice: int) -> void:
 	_detail_picture.texture = _portraits.portrait(choice)
 	_detail_name.text = BuildingDefs.display_name(choice)
 	var k := BuildingDefs.MENU.find(choice)
-	_detail_cost.text = "%s   ·   key %s" % [cost_text(choice), BuildingDefs.MENU_KEYS[k] if k >= 0 else "?"]
+	_detail_cost.text = "%s   ·   key %s" % [cost_text(choice), menu_key(k) if k >= 0 else "?"]
 	_detail_text.text = Quips.building_summary(choice)
 
 

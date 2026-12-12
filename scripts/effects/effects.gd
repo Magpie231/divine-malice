@@ -360,6 +360,22 @@ static func splash(parent: Node, point: Vector3) -> Node3D:
 ## Something breaking the sea's surface (a dolphin leaping, a whale
 ## falling back): a ring of white drops and spray, [param size] metres
 ## across or so. Frees itself.
+## White water heaving and steam where an island breaks the surface or the
+## sea closes over one (WI-77): the artist's surge, or a big sea splash
+## with a puff of steam.
+static func island_surge(parent: Node, point: Vector3, steaming := true) -> Node3D:
+	var custom := Assets.instance_or_null(Assets.FX_ISLAND_SURGE)
+	if custom:
+		parent.add_child(custom)
+		custom.global_position = point
+		custom.get_tree().create_timer(2.5).timeout.connect(custom.queue_free)
+		return custom
+	var splash := sea_splash(parent, point, 2.3)
+	if steaming:
+		steam(parent, point)
+	return splash
+
+
 static func sea_splash(parent: Node, point: Vector3, size := 1.0) -> Node3D:
 	var custom := Assets.instance_or_null(Assets.FX_SEA_SPLASH)
 	if custom:

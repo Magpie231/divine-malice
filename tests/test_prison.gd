@@ -66,7 +66,7 @@ func test_the_prison_is_built_from_the_menu() -> void:
 	var w := _world()
 	await tree.process_frame
 	var at := BuildingDefs.MENU.find(BuildingDefs.Kind.PRISON)
-	check(at >= 0 and BuildingDefs.MENU_KEYS[at] == "J", "the prison is in the build menu on J")
+	check(at >= 0 and BuildPlacer.menu_key(at) == "J", "the prison is in the build menu on J")
 	check(InputMap.has_action("build_choice_%d" % (at + 1)), "with an action to match")
 	check(Settlement.building_word(w.jail) == "prison" and SaveGame._type_of(w.jail) == "prison", "named for the feed and the save")
 	check(SfxSynth.NAMES.has(&"prison_gate") and Sound.MIX.has(&"prison_gate"), "the gate has a sound slot")

@@ -19,6 +19,9 @@ var _title: Label
 var _was_paused := false
 var _autosave_at := Balance.AUTOSAVE_INTERVAL
 var _on_chronicle := false
+## The Controls screen's binding waiting for a key: [action, slot], or [].
+var capturing: Array = []
+var _capture_note: Label
 
 ## The menu in the running game, if there is one.
 static var current: GameMenu
@@ -260,7 +263,7 @@ func _show_options() -> void:
 	_slider("Grass", "grass")
 	_slider("Interface size", "ui_scale", Settings.UI_SCALE_MIN, Settings.UI_SCALE_MAX, true)
 	var mute := CheckButton.new()
-	mute.text = "Mute everything (M)"
+	mute.text = "Mute everything (%s)" % Controls.short_label("mute_sound")
 	mute.button_pressed = bool(Settings.get_value("muted"))
 	mute.toggled.connect(func(on: bool) -> void: Sound.set_muted(on))
 	_box.add_child(mute)
@@ -274,8 +277,124 @@ func _show_options() -> void:
 	thoughts.button_pressed = bool(Settings.get_value("thoughts"))
 	thoughts.toggled.connect(func(on: bool) -> void: Settings.set_value("thoughts", on))
 	_box.add_child(thoughts)
-	_note("The controls are listed in the help (H).", 13)
+	_button("Controls", _show_controls)
+	_note("The controls are listed in the help (%s)." % Controls.short_label("toggle_help"), 13)
 	_button("Back", _show_main)
+
+
+## Every control, with its keys: click one and press the key or button
+## that should do it (roadmap 68).
+func _show_controls() -> void:
+	_clear()
+	capturing = []
+	_title.text = "Controls"
+	_panel.custom_minimum_size = Vector2(760, 0)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(740, 540)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_box.add_child(scroll)
+	var rows := VBoxContainer.new()
+	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rows.add_theme_constant_override("separation", 3)
+	scroll.add_child(rows)
+	for section: Array in Controls.SECTIONS:
+		var heading := UiTheme.heading(section[0], 18)
+		rows.add_child(heading)
+		for action: String in Controls.section_actions(section):
+			var row := HBoxContainer.new()
+			row.name = "Row_" + action
+			row.add_theme_constant_override("separation", 8)
+			var name_label := Label.new()
+			name_label.text = action_name(action)
+			name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			name_label.clip_text = true
+			name_label.add_theme_font_size_override("font_size", 15)
+			name_label.add_theme_color_override("font_color", TEXT_COLOR)
+			row.add_child(name_label)
+			var bound := Controls.bindings(action)
+			for slot: int in Controls.SLOTS:
+				var b := Button.new()
+				b.name = "Slot%d" % slot
+				b.custom_minimum_size = Vector2(170, 0)
+				b.focus_mode = Control.FOCUS_NONE
+				b.add_theme_font_size_override("font_size", 15)
+				b.text = Controls.event_label(bound[slot]) if slot < bound.size() else "-"
+				b.pressed.connect(_start_capture.bind(action, slot, b))
+				row.add_child(b)
+			rows.add_child(row)
+	_capture_note = _note("Click a key to change it, then press the new key or mouse button. Esc cancels; Backspace clears it.", 13)
+	_button("Put them all back as they were", func() -> void:
+		Controls.reset_defaults()
+		_show_controls())
+	_button("Back", _show_options)
+
+
+## What [param action] is called on the Controls screen.
+static func action_name(action: String) -> String:
+	if action.begins_with("miracle_"):
+		var k := int(action.trim_prefix("miracle_")) - 1
+		if k >= 0 and k < MiracleDefs.BAR.size():
+			return MiracleDefs.display_name(MiracleDefs.BAR[k])
+	if action.begins_with("build_choice_"):
+		var k := int(action.trim_prefix("build_choice_")) - 1
+		if k >= 0 and k < BuildingDefs.MENU.size():
+			var line := BuildingDefs.display_name(BuildingDefs.MENU[k])
+			if k < Ceremony.MENU.size():
+				line += " · " + Ceremony.display_name(Ceremony.MENU[k])
+			if k < MiracleDefs.CURSES.size():
+				line += " · " + MiracleDefs.display_name(MiracleDefs.CURSES[k])
+			return line
+	return Controls.LABELS.get(action, action)
+
+
+func _start_capture(action: String, slot: int, button: Button) -> void:
+	capturing = [action, slot]
+	button.text = "press a key…"
+	_capture_note.text = "Press the key or mouse button for %s. Esc cancels; Backspace clears it." % action_name(action).to_lower()
+
+
+## While the Controls screen waits for a key, the next key or button is
+## the new binding (or Esc to cancel, Backspace to clear).
+func _input(event: InputEvent) -> void:
+	if capturing.is_empty() or not is_open():
+		return
+	var key := event as InputEventKey
+	var mouse := event as InputEventMouseButton
+	if key and key.pressed and not key.echo:
+		if key.physical_keycode == KEY_ESCAPE or key.keycode == KEY_ESCAPE:
+			_end_capture("")
+		elif key.physical_keycode == KEY_BACKSPACE or key.physical_keycode == KEY_DELETE:
+			_end_capture(bind_key(capturing[0], capturing[1], null))
+		elif not key.physical_keycode in [KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META]:
+			_end_capture(bind_key(capturing[0], capturing[1], key))
+	elif mouse and mouse.pressed:
+		_end_capture(bind_key(capturing[0], capturing[1], mouse))
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+## Binds [param event] to [param action] (null clears it). Returns what
+## the player should be told: who else uses that key, or why it can't.
+static func bind_key(action: String, slot: int, event: InputEvent) -> String:
+	if not Controls.set_binding(action, slot, event):
+		return "%s needs a key of its own: it can't be left without one." % action_name(action)
+	if event == null:
+		return "%s: cleared." % action_name(action)
+	var others := Controls.users_of(event, action)
+	if others.is_empty():
+		return "%s is now on %s." % [action_name(action), Controls.event_label(event)]
+	var names: Array[String] = []
+	for other: String in others:
+		names.append(action_name(other).to_lower())
+	return "%s is now on %s, which also does: %s." % [action_name(action), Controls.event_label(event), ", ".join(names)]
+
+
+func _end_capture(message: String) -> void:
+	capturing = []
+	_show_controls()
+	if message != "":
+		_capture_note.text = message
 
 
 ## A slider for the option [param key]. With [param on_release] the

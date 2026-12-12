@@ -31,6 +31,7 @@ static func load_and_apply() -> void:
 
 static func save() -> void:
 	var cfg := ConfigFile.new()
+	cfg.load(PATH)  # Keep the other sections (the controls).
 	for key: String in values:
 		cfg.set_value("options", key, values[key])
 	cfg.save(PATH)
