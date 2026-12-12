@@ -6,11 +6,11 @@ shader_type spatial;
 // wear. Mapping is planar (x, z).
 render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx;
 
-uniform sampler2DArray albedo_layers : source_color, filter_linear_mipmap, repeat_enable;
-uniform sampler2DArray normal_layers : filter_linear_mipmap, repeat_enable;
-uniform sampler2DArray roughness_layers : filter_linear_mipmap, repeat_enable;
+uniform sampler2DArray albedo_layers : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2DArray normal_layers : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2DArray roughness_layers : filter_linear_mipmap_anisotropic, repeat_enable;
 // Optional ambient-occlusion sets (`<layer>_ao.png`), used only when every layer has one.
-uniform sampler2DArray ao_layers : filter_linear_mipmap, repeat_enable;
+uniform sampler2DArray ao_layers : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform bool has_ao = false;
 // The dry grass set (WI-74) as a seventh layer in the arrays: the dry
 // seasons blend it over the grass instead of only tinting it.

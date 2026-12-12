@@ -156,6 +156,7 @@ const FX_GALE := "res://assets/effects/gale_debris.tscn"
 const BUSH := "res://assets/models/props/bush.glb"
 
 var _cache := {}
+var _sharpened := {}
 
 
 ## Returns a new instance of the asset at [param path], or null if the slot
@@ -166,7 +167,32 @@ func instance_or_null(path: String) -> Node3D:
 	var scene: PackedScene = _cache[path]
 	if scene == null:
 		return null
-	return scene.instantiate() as Node3D
+	var node := scene.instantiate() as Node3D
+	if node != null and not _sharpened.has(path):
+		_sharpened[path] = true
+		sharpen(node)
+	return node
+
+
+## Switches the imported materials under [param root] to anisotropic
+## filtering, so painted detail holds at the god's oblique camera instead of
+## blurring into the mipmaps. The materials are shared by every instance, so
+## this only needs doing once per scene.
+static func sharpen(root: Node) -> void:
+	for mi in root.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		if m.mesh == null:
+			continue
+		for i in m.mesh.get_surface_count():
+			_sharpen_material(m.mesh.surface_get_material(i))
+			_sharpen_material(m.get_surface_override_material(i))
+		_sharpen_material(m.material_override)
+
+
+static func _sharpen_material(material: Material) -> void:
+	var b := material as BaseMaterial3D
+	if b != null and b.texture_filter == BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS:
+		b.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 
 
 ## The texture at [param path], or null if the slot is still empty.

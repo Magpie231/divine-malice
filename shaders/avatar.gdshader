@@ -19,7 +19,7 @@ uniform float cut_y = 10000.0;
 uniform float scale = 1.6;
 // The art's own albedo (WI-43), darkened under the veins, if it has one.
 uniform bool has_skin = false;
-uniform sampler2D skin_tex : source_color, filter_linear_mipmap;
+uniform sampler2D skin_tex : source_color, filter_linear_mipmap_anisotropic;
 
 varying vec3 world_pos;
 

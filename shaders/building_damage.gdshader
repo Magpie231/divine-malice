@@ -14,15 +14,15 @@ render_mode cull_disabled;
 // Must compile on the Compatibility renderer.
 
 uniform vec4 albedo : source_color = vec4(1.0);
-uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform bool use_albedo_tex = false;
-uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform bool use_normal_tex = false;
 uniform float normal_scale = 1.0;
-uniform sampler2D roughness_tex : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform sampler2D roughness_tex : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform bool use_roughness_tex = false;
 uniform int roughness_channel = 1;
-uniform sampler2D ao_tex : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform sampler2D ao_tex : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform bool use_ao_tex = false;
 uniform int ao_channel = 0;
 uniform float ao_light_affect = 0.0;

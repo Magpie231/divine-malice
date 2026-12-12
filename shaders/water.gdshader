@@ -24,8 +24,8 @@ uniform float terrain_size = 512.0;
 uniform float sea_floor = -18.0;
 // Tiling detail: a normal map of small ripples and a greyscale foam
 // pattern (WI-62, or the placeholders Water makes).
-uniform sampler2D ripples : hint_normal, filter_linear_mipmap, repeat_enable;
-uniform sampler2D foam_pattern : filter_linear_mipmap, repeat_enable;
+uniform sampler2D ripples : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D foam_pattern : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float ripple_tile = 11.0;
 uniform float foam_tile = 7.0;
 // A cold snap freezes the shallows, 0 (open water) to 1 (hard frost).
