@@ -264,6 +264,8 @@ static func _capture_village(village: Settlement, id: Callable) -> Dictionary:
 			entry["whitewashed"] = (building as PestHouse).whitewashed
 		if building is FishingHut:
 			entry["dried"] = (building as FishingHut).dried
+		if building is HuntingLodge:
+			entry["hung"] = (building as HuntingLodge).hung
 		if building is Graveyard:
 			entry["whitewashed"] = (building as Graveyard).whitewashed
 			entry["bones"] = (building as Graveyard).bones
@@ -296,6 +298,7 @@ static func _type_of(building: Node3D) -> String:
 	if building is Nursery: return "nursery"
 	if building is Tenement: return "tenement"
 	if building is Graveyard: return "graveyard"
+	if building is HuntingLodge: return "hunting_lodge"
 	if building is House: return "house"
 	if building is PestHouse: return "pest_house"
 	if building is Altar: return "altar"
@@ -672,6 +675,9 @@ static func _make_building(village: Settlement, b: Dictionary) -> Node3D:
 			building = Graveyard.new()
 			(building as Graveyard).whitewashed = bool(b.get("whitewashed", false))
 			(building as Graveyard).bones = int(b.get("bones", 0))
+		"hunting_lodge":
+			building = HuntingLodge.new()
+			(building as HuntingLodge).hung = int(b.get("hung", 0))
 		"pest_house":
 			building = PestHouse.new()
 			(building as PestHouse).whitewashed = b.whitewashed

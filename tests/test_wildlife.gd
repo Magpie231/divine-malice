@@ -229,7 +229,8 @@ func test_birds_come_down_and_take_fright() -> void:
 		flock.step(0.1)
 		if flock.is_grounded():
 			break
-	_person(w.player, Vector3(-20, 5, 0), "Walker")
+	# Birds land anywhere within 6 m of the spot: walk right through one.
+	_person(w.player, flock._pos[0], "Walker")
 	for k: int in 6:
 		flock.step(0.1)
 	check(flock.mode == BirdFlock.Mode.SCATTER, "someone walking through flushes it")

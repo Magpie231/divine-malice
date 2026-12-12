@@ -965,7 +965,7 @@ func defect(villager: Villager, announce := true) -> void:
 	# The evil god's business, or a trade the good village has no building
 	# for (no morgue, prison or monument there): they farm.
 	if trade in [Jobs.Job.WORSHIPPER, Jobs.Job.CELEBRANT, Jobs.Job.SOLDIER, Jobs.Job.BUILDER, Jobs.Job.NONE,
-			Jobs.Job.MASON, Jobs.Job.JAILER, Jobs.Job.MORTICIAN, Jobs.Job.GRAVEDIGGER, Jobs.Job.BOATWRIGHT]:
+			Jobs.Job.MASON, Jobs.Job.JAILER, Jobs.Job.MORTICIAN, Jobs.Job.GRAVEDIGGER, Jobs.Job.BOATWRIGHT, Jobs.Job.HUNTER]:
 		trade = Jobs.Job.FARMER
 	settlement.adopt(villager)
 	_converts += 1

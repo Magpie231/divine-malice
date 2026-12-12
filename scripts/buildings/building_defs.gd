@@ -3,7 +3,7 @@ class_name BuildingDefs
 ## work it takes. Construction sites, the build menu and the settlement's
 ## placement checks all read from here. Tuning numbers live in Balance.
 
-enum Kind { HOUSE, FIELD, TEMPLE, ALTAR, BARRACKS, NURSERY, PEST_HOUSE, WELL, IDOL, CAMP, QUARRY, PEN, RANGE, BRAZIER, GRANARY, MORGUE, WATCHTOWER, GIBBET, FISHING_HUT, SHIPYARD, LANDING, PIT, ARENA, PRISON, MONUMENT, TENEMENT, GRAVEYARD }
+enum Kind { HOUSE, FIELD, TEMPLE, ALTAR, BARRACKS, NURSERY, PEST_HOUSE, WELL, IDOL, CAMP, QUARRY, PEN, RANGE, BRAZIER, GRANARY, MORGUE, WATCHTOWER, GIBBET, FISHING_HUT, SHIPYARD, LANDING, PIT, ARENA, PRISON, MONUMENT, TENEMENT, GRAVEYARD, LODGE }
 
 const DEFS := {
 	Kind.HOUSE: {
@@ -210,6 +210,14 @@ const DEFS := {
 		"work": Balance.TENEMENT_BUILD_TIME,
 		"blocks": true,
 	},
+	Kind.LODGE: {
+		"name": "Hunting lodge",
+		"size": Vector2(HuntingLodge.SIZE.x, HuntingLodge.SIZE.z),
+		"height": HuntingLodge.SIZE.y,
+		"cost": {"wood": Balance.HUNTING_LODGE_WOOD, "stone": Balance.HUNTING_LODGE_STONE},
+		"work": Balance.HUNTING_LODGE_BUILD_TIME,
+		"blocks": true,
+	},
 	Kind.GRAVEYARD: {
 		"name": "Graveyard",
 		"size": Vector2(Graveyard.SIZE.x, Graveyard.SIZE.z),
@@ -230,7 +238,7 @@ const DEFS := {
 }
 
 ## The order of the build menu.
-const MENU := [Kind.HOUSE, Kind.FIELD, Kind.TEMPLE, Kind.ALTAR, Kind.BARRACKS, Kind.NURSERY, Kind.PEST_HOUSE, Kind.WELL, Kind.IDOL, Kind.CAMP, Kind.QUARRY, Kind.PEN, Kind.RANGE, Kind.BRAZIER, Kind.GRANARY, Kind.MORGUE, Kind.WATCHTOWER, Kind.GIBBET, Kind.FISHING_HUT, Kind.SHIPYARD, Kind.PIT, Kind.ARENA, Kind.PRISON, Kind.MONUMENT, Kind.TENEMENT, Kind.GRAVEYARD]
+const MENU := [Kind.HOUSE, Kind.FIELD, Kind.TEMPLE, Kind.ALTAR, Kind.BARRACKS, Kind.NURSERY, Kind.PEST_HOUSE, Kind.WELL, Kind.IDOL, Kind.CAMP, Kind.QUARRY, Kind.PEN, Kind.RANGE, Kind.BRAZIER, Kind.GRANARY, Kind.MORGUE, Kind.WATCHTOWER, Kind.GIBBET, Kind.FISHING_HUT, Kind.SHIPYARD, Kind.PIT, Kind.ARENA, Kind.PRISON, Kind.MONUMENT, Kind.TENEMENT, Kind.GRAVEYARD, Kind.LODGE]
 ## The key shown beside each menu entry (actions build_choice_1 and on).
 
 
@@ -325,6 +333,8 @@ static func make_visual(kind: Kind, whitewashed := false) -> Node3D:
 			return Tenement.make_visual(1)
 		Kind.GRAVEYARD:
 			return Graveyard.make_visual(whitewashed)
+		Kind.LODGE:
+			return HuntingLodge.make_visual()
 	return null
 
 
@@ -402,6 +412,8 @@ static func is_kind(building: Node, kind: Kind) -> bool:
 			return building is Tenement
 		Kind.GRAVEYARD:
 			return building is Graveyard
+		Kind.LODGE:
+			return building is HuntingLodge
 	return false
 
 
@@ -465,4 +477,6 @@ static func create(kind: Kind, terrain: Terrain) -> Node3D:
 			return Tenement.new()
 		Kind.GRAVEYARD:
 			return Graveyard.new()
+		Kind.LODGE:
+			return HuntingLodge.new()
 	return null

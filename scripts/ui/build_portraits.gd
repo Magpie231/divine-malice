@@ -21,7 +21,7 @@ const FILES := {
 	BuildingDefs.Kind.MORGUE: "morgue", BuildingDefs.Kind.WATCHTOWER: "watchtower", BuildingDefs.Kind.GIBBET: "gibbet",
 	BuildingDefs.Kind.FISHING_HUT: "fishing_hut", BuildingDefs.Kind.SHIPYARD: "shipyard", BuildingDefs.Kind.PIT: "torture_pit",
 	BuildingDefs.Kind.ARENA: "arena", BuildingDefs.Kind.PRISON: "prison", BuildingDefs.Kind.MONUMENT: "monument",
-	BuildingDefs.Kind.TENEMENT: "tenement", BuildingDefs.Kind.GRAVEYARD: "graveyard",
+	BuildingDefs.Kind.TENEMENT: "tenement", BuildingDefs.Kind.GRAVEYARD: "graveyard", BuildingDefs.Kind.LODGE: "hunting_lodge",
 }
 const SANDY := [BuildingDefs.Kind.FISHING_HUT, BuildingDefs.Kind.SHIPYARD]
 const EARTH := Color(0.47, 0.25, 0.16)

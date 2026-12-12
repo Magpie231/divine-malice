@@ -92,6 +92,11 @@ const DRYING_RACK := "res://assets/models/props/drying_rack.glb"
 const FISH_NET := "res://assets/models/props/fish_net.glb"
 const ABOMINATION := "res://assets/models/monsters/abomination.glb"
 const BUCKET := "res://assets/models/props/bucket.glb"
+## Roadmap 80 (WI-83): the hunting lodge, a kill slung over a hunter's
+## shoulders and a forager's basket.
+const HUNTING_LODGE := "res://assets/models/buildings/hunting_lodge.glb"
+const CARCASS := "res://assets/models/props/carcass.glb"
+const FORAGE_BASKET := "res://assets/models/props/forage_basket.glb"
 ## Effect scenes (.tscn): see AGENTS.md for how each is scaled.
 const FX_FIRE := "res://assets/effects/fire.tscn"
 const FX_EXPLOSION := "res://assets/effects/explosion.tscn"

@@ -167,6 +167,12 @@ var labouring := false
 var aboard: Boat
 ## The fishing canoe they've signed on to crew (roadmap 79), or null.
 var canoe: FishingCanoe
+## Roadmap 80: what a hunter is after (a rabbit, fox, seal, wolf or wild
+## goat), how long they've been after it, and the throw in hand.
+var quarry: Node3D
+var _hunt_for := 0.0
+var _throw_left := 0.0
+var _thrown := false
 ## Where they're waiting on the shore for a boat, or INF.
 var _pickup := Vector3.INF
 var _path_version := -1
@@ -594,6 +600,8 @@ func set_job(new_job: Jobs.Job, center: Vector3, site: Node3D = null) -> void:
 		return  # No woman carries a spear, on either side.
 	_release_site()
 	_jail = null  # Given other work: the march to the prison is off.
+	if new_job != Jobs.Job.HUNTER:
+		quarry = null
 	var was_armed := job == Jobs.Job.SOLDIER and not recruit
 	var old_arms := arms
 	job = new_job
@@ -674,6 +682,123 @@ func arm_with(new_arms: Jobs.Arms) -> void:
 ## Whether they are a soldier with arms in hand (not a recruit on the way).
 func is_armed_soldier() -> bool:
 	return job == Jobs.Job.SOLDIER and not recruit
+
+
+## Whether they stand against a bear or a wolf and spear it rather than
+## run: an armed soldier, or a hunter (roadmap 80).
+func stands_and_fights() -> bool:
+	return is_armed_soldier() or (job == Jobs.Job.HUNTER and not is_child and carrying == "")
+
+
+# --- Hunting (roadmap 80) -------------------------------------------------
+
+## Whether they are a hunter creeping up on something, or throwing at it:
+## the wild notice them only at half the distance.
+func is_stalking() -> bool:
+	return job == Jobs.Job.HUNTER and state == State.WORKING and quarry != null and (_throw_left > 0.0 or (_model != null and _model.sneaking))
+
+
+## What the load over their head looks like: a hunter's food is a kill
+## slung across the shoulders.
+func _carry_look() -> String:
+	if carrying == "food" and job == Jobs.Job.HUNTER:
+		return "carcass"
+	return carrying
+
+
+## A hunter out from the lodge: finds something to hunt, walks out to it,
+## creeps the last stretch, throws, and carries the kill back.
+func _tick_hunter(delta: float) -> void:
+	var lodge := work_target as HuntingLodge
+	if lodge == null:
+		return
+	_model.working = false
+	if quarry != null and not is_instance_valid(quarry):
+		quarry = null
+	if quarry and HuntingLodge.is_kill(quarry):
+		if _flat(global_position, quarry.global_position) > 1.6:
+			_dest = quarry.global_position
+			_walk(delta, Balance.WALK_SPEED)
+			return
+		_take_kill(lodge)
+		return
+	if quarry != null and (not HuntingLodge.is_quarry(quarry) or _hunt_for > Balance.HUNT_GIVE_UP or _flat(global_position, quarry.global_position) > Balance.HUNT_LOSE_RANGE):
+		quarry = null  # Lost it: back to the lodge, and look again.
+		_search_cooldown = Balance.HUNT_LOOK_EVERY
+	if quarry == null:
+		_throw_left = 0.0
+		_search_cooldown -= delta
+		if _search_cooldown <= 0.0:
+			_search_cooldown = Balance.HUNT_LOOK_EVERY
+			quarry = lodge.quarry_for(self)
+			_hunt_for = 0.0
+		if quarry == null:
+			if _flat(global_position, lodge.global_position) > lodge.footprint_radius() + 3.0:
+				_dest = lodge.deposit_point(global_position)
+				_walk(delta, Balance.WALK_SPEED)
+			else:
+				_face(lodge.global_position)
+			return
+	_hunt_for += delta
+	if _throw_left > 0.0:
+		_face(quarry.global_position)
+		_throw_left -= delta
+		if not _thrown and _throw_left <= Balance.HUNT_THROW_TIME * 0.5:
+			_thrown = true
+			_loose_spear()
+		return
+	var gap := _flat(global_position, quarry.global_position)
+	if gap <= Balance.HUNT_THROW_RANGE:
+		_face(quarry.global_position)
+		_throw_left = Balance.HUNT_THROW_TIME
+		_thrown = false
+		_model.strike(&"throw_spear")
+		Sound.play(&"spear_throw", global_position, -4.0)
+		return
+	var speed := Balance.WALK_SPEED
+	if gap < Balance.HUNT_STALK_FROM:
+		speed = Balance.HUNT_SNEAK_SPEED
+		_model.sneaking = true
+		_model.sneak_pace = VillagerModel.SNEAK_PACE * Balance.HUNT_SNEAK_SPEED / 1.2
+	if _flat(_dest, quarry.global_position) > 2.0:
+		_dest = quarry.global_position
+	_walk(delta, speed)
+
+
+## The spear leaves the hand: it strikes home, or the quarry bolts.
+func _loose_spear() -> void:
+	if not HuntingLodge.is_quarry(quarry):
+		return
+	if _rng.randf() < Balance.HUNT_HIT:
+		if quarry is Critter:
+			(quarry as Critter).take_hit("speared", self)
+		elif quarry is Goat:
+			(quarry as Goat).die("speared")
+	elif quarry is Critter:
+		var c := quarry as Critter
+		if c.kind == Critter.Kind.WOLF:
+			c.prey = self  # A wolf that has been missed comes for the thrower.
+			c.state = Critter.State.HUNT
+		else:
+			c.bolt(global_position)
+	elif quarry is Goat:
+		(quarry as Goat).flee_from(global_position)
+
+
+## Picks up [param quarry], dead, and carries it home to [param lodge].
+func _take_kill(lodge: HuntingLodge) -> void:
+	var food := HuntingLodge.food_of(quarry)
+	var size := HuntingLodge.carcass_size(quarry)
+	quarry.queue_free()  # Slung over the shoulders; nothing is left lying.
+	quarry = null
+	_throw_left = 0.0
+	carrying = "food"
+	carry_amount = food
+	_model.set_carry(_carry_look())
+	_model.set_carcass_size(size)
+	_drop_at = lodge
+	_dest = lodge.deposit_point(global_position)
+	state = State.TO_STORE
 
 
 ## Makes them a recruit still on the way (or, with false, armed).
@@ -1502,7 +1627,7 @@ func _rebuild_model() -> void:
 		_model.set_undead()
 	if is_frenzied():
 		_model.set_frenzy(true)
-	_model.set_carry(carrying)
+	_model.set_carry(_carry_look())
 	_model.set_selected(selected)
 	_model.set_zeal(0.0 if spy_for else devotion, zealot and spy_for == null)  # A spy hides it.
 
@@ -1567,6 +1692,10 @@ func _leave_altar() -> void:
 func raid(point: Vector3, against: Settlement = null) -> bool:
 	if not is_alive() or job != Jobs.Job.SOLDIER or recruit:
 		return false  # Nobody raids with their bare hands.
+	return _go_raiding(point, against)
+
+
+func _go_raiding(point: Vector3, against: Settlement = null) -> bool:
 	if not _is_on_foot():
 		if is_held or state == State.PLACING:
 			_pending_raid = point
@@ -1596,7 +1725,8 @@ func defend(point: Vector3) -> bool:
 		return true
 	if not _is_on_foot():
 		return false  # Just set down, or worse: called again next time.
-	if not raid(point):
+	# A hunter turns their spears on raiders too (roadmap 80).
+	if not (raid(point) if job == Jobs.Job.SOLDIER else (job == Jobs.Job.HUNTER and carrying == "" and _go_raiding(point))):
 		return false
 	_raid_target = null
 	_defending = true
@@ -1707,7 +1837,7 @@ func _tick_bucket(delta: float, fire: FireSystem) -> void:
 			_timer -= delta
 			if _timer > 0.0:
 				return
-			_model.set_carry(carrying)
+			_model.set_carry(_carry_look())
 			var toward := (target.global_position - global_position)
 			toward.y = 0.0
 			var wet := global_position + toward.limit_length(2.5) + Vector3.UP * 1.6
@@ -1729,7 +1859,7 @@ func _stop_firefighting() -> void:
 	fire_target = null
 	if _model:
 		_model.working = false
-		_model.set_carry(carrying)
+		_model.set_carry(_carry_look())
 	_next_task()
 
 
@@ -1737,7 +1867,7 @@ func _stop_firefighting() -> void:
 ## or sent off, they put it down.
 func _drop_bucket() -> void:
 	if _model and _model.carry_kind() == "water":
-		_model.set_carry(carrying)
+		_model.set_carry(_carry_look())
 
 
 ## Sends an idle follower to bury [param body]. Returns whether they went.
@@ -1838,7 +1968,7 @@ func _tick_slaughtering(delta: float) -> void:
 	goat.queue_free()  # Butchered where it fell; nothing is left lying about.
 	carrying = "food"
 	carry_amount = Balance.GOAT_MEAT
-	_model.set_carry(carrying)
+	_model.set_carry(_carry_look())
 	_go_to_store()
 
 
@@ -1939,7 +2069,7 @@ func _tick_hauling(delta: float) -> void:
 	body.queue_free()
 	carrying = "body"
 	carry_amount = 1
-	_model.set_carry(carrying)
+	_model.set_carry(_carry_look())
 	_dest = morgue.deposit_point(global_position)
 
 
@@ -2462,7 +2592,8 @@ func _satisfied() -> bool:
 func _end_raid() -> void:
 	_defending = false
 	state = State.IDLE
-	set_job(Jobs.Job.SOLDIER, work_center)  # Back to the barracks, or their post.
+	# Back to the barracks or their post, or a hunter back to the lodge.
+	set_job(Jobs.Job.HUNTER if job == Jobs.Job.HUNTER else Jobs.Job.SOLDIER, work_center)
 
 
 ## Steps straight at [param point], for the last few metres of a chase.
@@ -2859,6 +2990,7 @@ func tick(delta: float) -> void:
 	_model.set_zeal(0.0 if spy_for else devotion, zealot and spy_for == null)  # A spy hides it.
 	_model.leisure = &""
 	_model.sneaking = state == State.DEED and deed in [Deed.ARSON, Deed.KIDNAP]
+	_model.sneak_pace = VillagerModel.SNEAK_PACE
 	if state != State.FIREFIGHTING:
 		_drop_bucket()
 	if champion and champion_wounds > 0:
@@ -2948,6 +3080,9 @@ func tick(delta: float) -> void:
 				return
 			if job == Jobs.Job.GRAVEDIGGER:
 				_tick_gravedigger(delta)
+				return
+			if job == Jobs.Job.HUNTER:
+				_tick_hunter(delta)
 				return
 			if job == Jobs.Job.BOATWRIGHT:
 				var yard := work_target as Shipyard
@@ -3153,7 +3288,7 @@ func _finish_work() -> void:
 	if got > 0:
 		carrying = Jobs.resource_of(job)
 		carry_amount = got
-		_model.set_carry(carrying)
+		_model.set_carry(_carry_look())
 		_go_to_store()
 	else:
 		_next_task()
@@ -3197,7 +3332,7 @@ func _pick_up_materials() -> void:
 	site.reserve(self, _fetch_kind, got)
 	carrying = _fetch_kind
 	carry_amount = got
-	_model.set_carry(carrying)
+	_model.set_carry(_carry_look())
 	_dest = Jobs.work_position(site, global_position, _rng)
 	state = State.DELIVERING
 
@@ -3303,6 +3438,8 @@ func _drop_off() -> void:
 	carrying = ""
 	carry_amount = 0
 	_model.set_carry("")
+	if _drop_at is HuntingLodge and brought == "food" and job == Jobs.Job.HUNTER:
+		(_drop_at as HuntingLodge).took_kill()
 	if _drop_at is LumberCamp and brought == "wood":
 		(_drop_at as LumberCamp).replant()
 	if _drop_at is Storehouse:
@@ -3730,7 +3867,7 @@ func landed_catch(amount: int) -> void:
 		return
 	carrying = Jobs.resource_of(job)
 	carry_amount = amount
-	_model.set_carry(carrying)
+	_model.set_carry(_carry_look())
 	_go_to_store()
 
 

@@ -278,7 +278,7 @@ func _strike(target: Node3D) -> void:
 func _soldiers_strike(delta: float) -> void:
 	for node in get_tree().get_nodes_in_group("villagers"):
 		var v := node as Villager
-		if v == null or not v.is_alive() or v.is_held or not v.is_armed_soldier():
+		if v == null or not v.is_alive() or v.is_held or not v.stands_and_fights():
 			continue
 		if _flat(v.global_position, global_position) > Balance.BEAR_REACH + 0.6:
 			continue
@@ -296,7 +296,7 @@ func _scare(delta: float) -> void:
 	_scare_timer = 1.0
 	for node in get_tree().get_nodes_in_group("villagers"):
 		var v := node as Villager
-		if v == null or not v.is_alive() or v.is_held or v.is_armed_soldier():
+		if v == null or not v.is_alive() or v.is_held or v.stands_and_fights():
 			continue
 		if _flat(v.global_position, global_position) < Balance.BEAR_SCARE_RADIUS:
 			v.flee_from(global_position)

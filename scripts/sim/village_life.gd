@@ -178,6 +178,10 @@ static func pick_work(village: Settlement) -> Dictionary:
 		if count.get(Jobs.Job.FARMER, 0) < fields.size() * Balance.FIELD_WORKERS:
 			var field := fields[count.get(Jobs.Job.FARMER, 0) % fields.size()]
 			return {"job": Jobs.Job.FARMER, "center": field.global_position}
+		for child in village.get_children():
+			var lodge := child as HuntingLodge
+			if lodge and not lodge.is_queued_for_deletion() and lodge.work_slots.count() < Balance.HUNTING_LODGE_HUNTERS:
+				return {"job": Jobs.Job.HUNTER, "center": lodge.global_position, "site": lodge}
 		var shore := village.shore_near(village.storehouse) if village.storehouse else Vector3.INF
 		if shore != Vector3.INF and shore.distance_to(home) < 90.0:
 			return {"job": Jobs.Job.FISHER, "center": shore}

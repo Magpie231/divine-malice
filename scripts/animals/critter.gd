@@ -312,6 +312,8 @@ func _person_near(radius: float, from := Vector3.INF) -> Villager:
 		if v == null or not v.is_alive() or v.is_held or v.indoors or v.spectral:
 			continue
 		var d := _flat(v.global_position, at)
+		if v.is_stalking():
+			d *= 2.0  # A hunter creeping up is noticed at half the distance.
 		if d < best_d:
 			best_d = d
 			best = v
@@ -418,7 +420,7 @@ func _strike(target: Node3D) -> void:
 func _soldiers_strike(delta: float) -> void:
 	for node in get_tree().get_nodes_in_group("villagers"):
 		var v := node as Villager
-		if v == null or not v.is_alive() or v.is_held or not v.is_armed_soldier():
+		if v == null or not v.is_alive() or v.is_held or not v.stands_and_fights():
 			continue
 		if _flat(v.global_position, global_position) > Balance.WOLF_REACH + 0.6:
 			continue

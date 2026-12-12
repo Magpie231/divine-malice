@@ -237,8 +237,10 @@ func call_to_arms(intruders: Array[Villager] = []) -> int:
 		return 0
 	var sent := 0
 	for soldier in villagers:
-		if soldier.job != Jobs.Job.SOLDIER or not soldier.is_alive() or soldier.is_raiding() or soldier.is_held:
+		if soldier.job not in [Jobs.Job.SOLDIER, Jobs.Job.HUNTER] or not soldier.is_alive() or soldier.is_raiding() or soldier.is_held:
 			continue
+		if soldier.job == Jobs.Job.HUNTER and not in_influence(soldier.global_position):
+			continue  # Out on the hunt, too far to hear.
 		if soldier.is_on_watch():
 			continue  # They shoot from up there.
 		var nearest := intruders[0]
@@ -271,7 +273,7 @@ func scatter_from_raiders() -> int:
 			if d < nearest_d:
 				nearest_d = d
 				nearest = raider
-		if nearest and villager.state != Villager.State.MOVING and villager.job != Jobs.Job.SOLDIER:
+		if nearest and villager.state != Villager.State.MOVING and villager.job not in [Jobs.Job.SOLDIER, Jobs.Job.HUNTER]:
 			villager.flee_from(nearest.global_position)
 			ran += 1
 	return ran
@@ -1340,6 +1342,8 @@ static func building_word(node: Node) -> String:
 		return "field"
 	if node is Storehouse:
 		return "storehouse"
+	if node is HuntingLodge:
+		return "hunting lodge"
 	if node is ConstructionSite:
 		return "building site"
 	if node is Barracks:

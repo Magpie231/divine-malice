@@ -1504,6 +1504,7 @@ const THOUGHTS := {
 	"worshipper": ["Please be pleased. Please be pleased.", "I'm praying. Look, I'm praying.", "Not me. Anyone but me."],
 	"celebrant": ["I hope it's not my turn on the slab.", "Chant louder. It likes it loud.", "Hmmmmmm. Hmmmmm."],
 	"gravedigger": ["Sixteen plots. Sixteen. Count them.", "Deeper. They always want to come back up.", "Somebody's aunt. Somebody's nobody.", "The bones go in the hut. The hut is getting full."],
+	"hunter": ["Downwind. Always downwind.", "Quiet feet, quiet feet.", "That rabbit knows.", "Three of us for a wolf. Two of us come back, usually."],
 	"boatwright": ["Hollow it out. Then hollow it out more.", "If it floats, it's a boat.", "Mind the adze. Mind your toes.", "Twelve seats. Who's counting the coming back?"],
 	"mortician": ["Left leg. Goat leg. Close enough.", "Hold still. You're dead, hold still.", "Needle, thread, neighbour."],
 	"carrying": ["Nearly there. Nearly there.", "Heavy. So heavy.", "Who put this much in one load?"],
@@ -2019,4 +2020,6 @@ static func building_summary(kind: int) -> String:
 			return "Six beds a storey, stacked as high as the village will pay for. It grows while it's full."
 		BuildingDefs.Kind.GRAVEYARD:
 			return "Sixteen plots in rows. Gravediggers fetch the dead, and the graves keep for Open the Graves."
+		BuildingDefs.Kind.LODGE:
+			return "Hunters bring in rabbits, foxes, seals and wild goats. Wolves they take on three at a time."
 	return ""

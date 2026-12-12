@@ -929,6 +929,33 @@ const GRANARY_YIELD := 1.4
 const GRAVEYARD_WOOD := 40
 const GRAVEYARD_STONE := 30
 const GRAVEYARD_BUILD_TIME := 14.0
+
+## The hunting lodge (roadmap 80): HUNTING_LODGE_WOOD to build. Its
+## hunters go after rabbits, foxes, seals and wild goats within HUNT_RANGE
+## metres of it: they walk to within HUNT_STALK_FROM metres, creep the rest
+## at HUNT_SNEAK_SPEED, and throw from HUNT_THROW_RANGE, each throw taking
+## HUNT_THROW_TIME seconds and striking home HUNT_HIT of the time (a miss
+## sends the quarry running). The kill is carried back to the lodge as
+## HUNT_FOOD. Wolves are hunted only by HUNT_WOLF_PARTY together. A chase
+## longer than HUNT_GIVE_UP seconds, or quarry that gets HUNT_LOSE_RANGE
+## away, is given up.
+const HUNTING_LODGE_WOOD := 40
+const HUNTING_LODGE_STONE := 0
+## Hunters one lodge takes.
+const HUNTING_LODGE_HUNTERS := 6
+const HUNTING_LODGE_BUILD_TIME := 10.0
+const HUNT_RANGE := 150.0
+const HUNT_STALK_FROM := 30.0
+const HUNT_SNEAK_SPEED := 0.8
+const HUNT_THROW_RANGE := 12.0
+const HUNT_THROW_TIME := 0.9
+const HUNT_HIT := 0.7
+const HUNT_FOOD := {"rabbit": 4, "fox": 6, "goat": 16, "seal": 14, "wolf": 8}
+const HUNT_WOLF_PARTY := 3
+const HUNT_GIVE_UP := 75.0
+const HUNT_LOSE_RANGE := 70.0
+## A hunter at the lodge with nothing to hunt looks again this often.
+const HUNT_LOOK_EVERY := 6.0
 const GRAVEYARD_DIGGERS := 2
 const GRAVEYARD_REACH := 90.0
 const GRAVEYARD_FRIGHT_GRAVES := 8
@@ -1113,7 +1140,7 @@ const LIGHTNING_STRUCTURE_DAMAGE := 0.15
 const MAX_DEBRIS := 220
 const DEBRIS_LIFETIME := 30.0
 ## Toughness of each building, relative to a house.
-const TOUGHNESS := {"house": 1.0, "nursery": 1.1, "pest_house": 0.8, "barracks": 1.6, "storehouse": 2.0, "altar": 3.0, "temple": 4.0, "well": 1.5, "idol": 2.0, "camp": 0.9, "quarry": 3.0, "range": 1.0, "brazier": 2.0, "granary": 1.2, "morgue": 1.4, "watchtower": 0.9, "gibbet": 1.0, "fishing_hut": 0.8, "shipyard": 1.0, "landing": 0.6, "pit": 2.5, "arena": 1.4, "prison": 1.6, "monument": 6.0, "tenement": 1.8, "graveyard": 3.0}
+const TOUGHNESS := {"house": 1.0, "nursery": 1.1, "pest_house": 0.8, "barracks": 1.6, "storehouse": 2.0, "altar": 3.0, "temple": 4.0, "well": 1.5, "idol": 2.0, "camp": 0.9, "quarry": 3.0, "range": 1.0, "brazier": 2.0, "granary": 1.2, "morgue": 1.4, "watchtower": 0.9, "gibbet": 1.0, "fishing_hut": 0.8, "shipyard": 1.0, "landing": 0.6, "pit": 2.5, "arena": 1.4, "prison": 1.6, "monument": 6.0, "tenement": 1.8, "graveyard": 3.0, "hunting_lodge": 0.9}
 ## Mending: integrity restored per second of a builder's work, and the wood
 ## each tenth of a building's integrity costs.
 const REPAIR_RATE := 0.04

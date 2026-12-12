@@ -24,6 +24,8 @@ const JOB_COLORS := {
 	Jobs.Job.GRAVEDIGGER: Color(0.40, 0.24, 0.16),
 	## Boatwrights: sawdust and pitch.
 	Jobs.Job.BOATWRIGHT: Color(0.62, 0.46, 0.28),
+	## Hunters: hide-brown, darker than the boatwrights' sawdust.
+	Jobs.Job.HUNTER: Color(0.34, 0.26, 0.16),
 }
 const SKIN := Color(0.22, 0.13, 0.09)
 ## Undyed barkcloth and plant fibre.
@@ -56,6 +58,9 @@ var leisure: StringName = &""
 ## the `sneak` clip in place of the walk, when the model has it (WI-65).
 ## Reset every tick by the villager.
 var sneaking := false
+## How fast the sneak clip plays: a zealot creeps at about twice the pace
+## it was made for, a hunter at two-thirds.
+var sneak_pace := SNEAK_PACE
 ## The artist's clips each pastime looks for, best first.
 const LEISURE_CLIPS := {
 	&"drum": [&"drum", &"beat", &"work"],
@@ -122,6 +127,9 @@ var _woman := false
 var _wrap: Node3D
 var _wrap_material := StandardMaterial3D.new()
 var _spear: MeshInstance3D
+## A hunter's light throwing spear (roadmap 80): the model's own
+## `throwing_spear`, or one made here.
+var _hunt_spear: Node3D
 ## What a soldier carries instead of the spear: a bow or a torch, the
 ## model's own `bow` or `torch` mesh if it has one, or one made here.
 var _weapon := Jobs.Arms.SPEAR
@@ -160,9 +168,9 @@ func _ready() -> void:
 		_rig = _custom
 		_anim = _custom.find_child("AnimationPlayer", true, false) as AnimationPlayer
 		_spear = _custom.find_child("spear", true, false) as MeshInstance3D
-		var hunter_prop := _custom.find_child("throwing_spear", true, false) as Node3D
-		if hunter_prop:
-			hunter_prop.visible = false
+		_hunt_spear = _custom.find_child("throwing_spear", true, false) as Node3D
+		if _hunt_spear:
+			_hunt_spear.visible = _job == Jobs.Job.HUNTER
 		_staff = _custom.find_child("staff", true, false) as MeshInstance3D
 		if _staff:
 			_staff.visible = _elder and not _hand_taken
@@ -186,6 +194,7 @@ func _ready() -> void:
 		_dress_champion()
 	_build_carry_items()
 	_build_ring()
+	_show_hunt_spear(_job == Jobs.Job.HUNTER)
 
 
 ## Which arms a soldier carries (Jobs.Arms); shown with the job.
@@ -199,6 +208,34 @@ func set_job(job: Jobs.Job) -> void:
 	_job_color = JOB_COLORS.get(job, JOB_COLORS[Jobs.Job.NONE])
 	_apply_tunic()
 	_show_spear(job == Jobs.Job.SOLDIER)
+	_show_hunt_spear(job == Jobs.Job.HUNTER)
+
+
+## A hunter carries a light throwing spear in the right hand.
+func _show_hunt_spear(on: bool) -> void:
+	if on and _hunt_spear == null and _rig:
+		var spear := MeshInstance3D.new()
+		var shaft := CylinderMesh.new()
+		shaft.top_radius = 0.018
+		shaft.bottom_radius = 0.022
+		shaft.height = 1.6
+		spear.mesh = shaft
+		spear.material_override = _flat(Color(0.40, 0.29, 0.18))
+		spear.position = Vector3(0.36, 1.0, -0.05)
+		spear.rotation.x = -0.15
+		var tip := MeshInstance3D.new()
+		var cone := CylinderMesh.new()
+		cone.top_radius = 0.0
+		cone.bottom_radius = 0.04
+		cone.height = 0.2
+		tip.mesh = cone
+		tip.position.y = 0.9
+		tip.material_override = _flat(Color(0.30, 0.28, 0.26))
+		spear.add_child(tip)
+		_rig.add_child(spear)
+		_hunt_spear = spear
+	if _hunt_spear:
+		_hunt_spear.visible = on
 
 
 ## Soldiers carry their arms at their side: a tall spear upright, a bow,
@@ -719,6 +756,13 @@ func carry_kind() -> String:
 	return _carrying_kind
 
 
+## How big the hunter's kill is (0.5 for a rabbit, 1.2 for a seal).
+func set_carcass_size(size: float) -> void:
+	var item: Node3D = _carry.get("carcass")
+	if item:
+		item.scale = Vector3.ONE * size
+
+
 func set_carry(kind: String) -> void:
 	_carrying_kind = kind
 	for k: String in _carry:
@@ -988,7 +1032,7 @@ func _play_custom() -> void:
 		return
 	if _anim.has_animation(anim_name) and _anim.current_animation != anim_name:
 		# The sneak is made for 1.2 m/s; a zealot creeps at about twice that.
-		_anim.play(anim_name, -1.0, SNEAK_PACE if anim_name == "sneak" else 1.0)
+		_anim.play(anim_name, -1.0, sneak_pace if anim_name == "sneak" else 1.0)
 
 
 func _leisure_clip() -> StringName:
@@ -1148,16 +1192,31 @@ func _build_carry_items() -> void:
 		bundle.height = 1.7
 		bundle.radial_segments = 8
 		bundle.rings = 3
-		_carry_meshes = {"wood": log_mesh, "stone": stone, "food": sack, "water": Well.bucket_mesh(), "body": bundle}
+		# A hunter's kill slung across the shoulders, and a forager's basket
+		# (roadmap 80).
+		var kill := CapsuleMesh.new()
+		kill.radius = 0.2
+		kill.height = 1.0
+		kill.radial_segments = 8
+		kill.rings = 3
+		var basket := CylinderMesh.new()
+		basket.top_radius = 0.28
+		basket.bottom_radius = 0.2
+		basket.height = 0.3
+		basket.radial_segments = 10
+		_carry_meshes = {"wood": log_mesh, "stone": stone, "food": sack, "water": Well.bucket_mesh(), "body": bundle, "carcass": kill, "basket": basket}
 		_carry_materials = {
 			"wood": _flat(Color(0.50, 0.32, 0.16)),
 			"stone": _flat(Color(0.62, 0.60, 0.57)),
 			"food": _flat(Color(0.88, 0.80, 0.50)),
 			"water": _flat(Color(0.45, 0.30, 0.16)),
 			"body": _flat(Color(0.52, 0.45, 0.36)),
+			"carcass": _flat(Color(0.42, 0.30, 0.20)),
+			"basket": _flat(Color(0.62, 0.48, 0.28)),
 		}
 	for kind: String in _carry_meshes:
-		var custom := Assets.instance_or_null(Assets.BUCKET) if kind == "water" else null
+		var slot: String = {"water": Assets.BUCKET, "carcass": Assets.CARCASS, "basket": Assets.FORAGE_BASKET}.get(kind, "")
+		var custom := Assets.instance_or_null(slot) if slot != "" else null
 		if custom:
 			custom.position.y = 1.95
 			custom.visible = false
@@ -1180,7 +1239,7 @@ func _build_carry_items() -> void:
 			surface.material_override = _flat(Color(0.55, 0.70, 0.80))
 			surface.position.y = 0.19
 			item.add_child(surface)
-		if kind == "wood" or kind == "body":
+		if kind in ["wood", "body", "carcass"]:
 			item.rotation_degrees.z = 90.0
 		item.visible = false
 		_rig.add_child(item)
