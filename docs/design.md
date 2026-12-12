@@ -661,6 +661,93 @@ Roadmap 51 (Magpie's call; designed by Claude): more of the island alive. Bears 
 - [ ] **73. Island events.** Things that happen to the island unbidden: castaways washed ashore (take them in or spend them), a comet hanging in the sky for a day (an omen: fear at home, awe among the good), locusts on the fields, a trader's canoe that swaps goods, a plague ship. Each with its own art slot and feed lines. Design pass first.
 - [ ] **74. The god's ledger.** Graphs of the game so far in the game menu: followers, belief, food, fear, despair and the good villages' awe over time, with the chronicle's great events marked along them.
 - [ ] **75. The good gods stand together.** Good villages help one another: a besieged sister gets defenders, food or healing from the others, and their gods' hands come down together.
+- [ ] **76. The island grows with the gods.** (Magpie's call; designed by Claude.) More good gods need more room. The home island's radius is 205 m with one good god, 236 m with two and 266 m with three (15% more for each god after the first). The map grows with it so the channel and the islets still fit: 768 m across with one god, up to 840 m with three. There is one more islet for each god after the first. Wild things scale with the land's area: goat herds, bear caves, bird flocks, the starting trees and boulders, and the new wildlife (78). Good villages are spread over the larger island at the same distance apart. The island's radius is kept in a save (older saves are 205 m). No art is needed.
+- [ ] **77. A graveyard.** (Magpie's call; designed by Claude.) A walled plot where the village buries its dead in rows, instead of wherever they fell.
+  - **The building** (40 wood, 30 stone, 12 × 10 m, key ' in the build menu): a low wall of dry stone with a gap for a gate on the +Z side, 16 plots in four rows of four, an ossuary hut of bones and clay at the back, and a twisted dead tree. It doesn't burn; it can be smashed.
+  - **Gravediggers:** a new job. Up to two followers set down on the graveyard dig there. A body that has lain for 30 seconds within 90 m of a graveyard with a free plot is carried there by a gravedigger, laid in the next plot and buried (eight seconds of digging), instead of being buried by the nearest idle follower where it lay. With no gravedigger, the old burial rule holds. Graves in a graveyard don't sink away. When all 16 plots are full, the oldest grave is dug over: its bones go into the ossuary, and that body can't be raised any more.
+  - **What it does:**
+    - Mourners kneel at the grave rather than the body. At dusk, a dead villager's housemates sometimes walk to their grave and kneel for a while, and each visit takes a little of their despair. Grief has somewhere to go.
+    - A buried plague body stops spreading, as before.
+    - Open the Graves cast on a graveyard raises every grave in it, however old, at full strength. A full graveyard is the god's larder of undead.
+    - Morticians take bodies from graveyard graves (the freshest first) when no fresh corpse is in reach. The feed notices grave-robbing.
+    - At night, a graveyard holding eight or more graves frightens anyone walking past within 12 m, a little. Pale wisps drift over the plots on a Blood Night.
+  - **The good gods** build one too, once they have 20 people. Theirs is whitewashed and has flowers.
+  - Art: WI-80.
+- [ ] **78. More wildlife: rabbits, foxes, wolves, seals and crabs.** (Magpie's call; designed by Claude.) The island's food chain, each animal on the goats' and bears' rules (grabbable, throwable, frightened by miracles, killed by fire and lightning). They are scaled to the island (76). Their numbers are in `Balance` under Wildlife.
+  - **Rabbits:** eight warrens on the open grass, away from villages, each holding three to eight rabbits.
+    - They graze within 15 m of the warren. At any fright, or anyone within 10 m, they bolt underground and come out a few seconds later.
+    - They breed fast: a kit every 60 seconds per warren while the island holds fewer than 70 rabbits. A warren with no rabbits left fills in after a minute.
+    - Rabbits within 20 m of a field nibble it, taking 1% of each harvest each, up to 30%. The first sign of a plague of rabbits is a poor harvest.
+    - The hand can scoop up a rabbit. Thrown, it dies. They are food for foxes, wolves and hunters (80).
+  - **Foxes:** six, each with a den at the edge of a wood.
+    - They hunt rabbits by day. At night they slink into villages: a penned kid, an unwatched goat, or 4 food stolen from a store with nobody within 12 m.
+    - They are wary: they run from anyone within 14 m. Only hunters and the hand catch them.
+    - A fox set down in a pen kills a goat and runs. It is a petty weapon.
+  - **Wolves:** two packs of three to five in the hills and the deep woods, each with a lair.
+    - They hunt goats, rabbits and foxes, and at night anyone alone outside a village's influence. A pack will take on two people, but not three.
+    - They howl at dusk and at midnight. Any village within 90 m of a pack feels a little fear at each howl (0.03 a howl, 0.06 on a Blood Night).
+    - On a Blood Night every pack comes down to the nearest good village and hunts there.
+    - The hand can lift a wolf (it snarls and snaps). Set down, it is enraged for 30 seconds, like a bear but smaller and quicker: a single wolf is a cheap terror.
+    - Soldiers kill wolves in two blows. A lost pack comes back three minutes after its last wolf dies, from the island's edge.
+  - **Seals:** two colonies of five to nine on rocky or sandy shores, more often on islets.
+    - They bask on the beach by day and fish in the sea at dusk.
+    - They flop into the water when anyone comes within 18 m, or at any fright, and haul out again once it is quiet.
+    - A colony within 60 m of a fishing hut takes 20% of its catch. Fishers grumble about it.
+    - Hunters club them for 14 food. The hand can lift one; a seal thrown inland can't get back and dies.
+  - **Crabs:** dozens on every beach, scuttling sideways.
+    - They dig into the sand when anyone comes near and come out in crowds at night.
+    - Bodies left on a beach are picked clean by them in 90 seconds, and can't be raised after that. Bury your drowned quickly, or don't.
+    - Foragers (80) gather them for 2 food a basket. Children chase them.
+  - Saving: warrens, dens, lairs and colonies are saved with their numbers. The animals are put back fresh when a game loads, like the birds.
+  - Art: WI-81.
+- [ ] **79. The sea and the shore, worked.** (Magpie's call; designed by Claude.) Fishing and boats made into a trade the player can see and steer.
+  - **Fish shoals:** six to ten shoals swim the water 3 to 15 m deep within 120 m of the land, drifting slowly. They show as dark, glittering patches with birds over them. Each shoal holds 60 to 120 fish.
+    - Fishing takes from the nearest shoal, and a fished-out shoal thins and moves away. Shoals grow back at 1 fish every 6 seconds, up to their size.
+    - In the cold season they go deeper and farther out.
+    - The hand can scoop up a shoal from the sea: it comes up in the fist as a writhing net of fish and lands as 30 food where it is dropped, and that shoal is gone for three minutes.
+  - **Fishing canoes:** a fishing hut keeps one small canoe (two seats).
+    - Two of its fishers paddle it to the nearest shoal within 120 m, cast a net for 20 seconds and bring home three times what a shore fisher lands.
+    - The others fish from the beach, as now, a load at a time.
+    - A canoe caught out in a storm may capsize (one chance in five each storm), and anyone in it drowns unless the hand plucks them out.
+  - **Drying racks:** half of every catch delivered to a fishing hut is dried there, up to 120 fish. Dried fish doesn't spoil at the turn of the season, and the village eats it when the store is empty. The racks fill visibly.
+  - **Boatwrights:** a new job. The shipyard no longer conjures boats on a timer: up to two boatwrights work it.
+    - Each boat is a hull that grows on the slipway in four visible stages (a log, hollowed, ribbed, rigged) over 60 seconds of work, paid as it goes (30 wood).
+    - Boatwrights also mend damaged boats that come back to the dock.
+  - **War canoes:** once a shipyard has its two crossing boats, its boatwrights build a war canoe (60 wood, 20 stone): a long hull seating twelve, with a carved prow.
+    - Raids across the sea sail in war canoes, which land the whole party at once. Archers in a war canoe shoot from it.
+    - Lightning or a fireball holes a war canoe rather than sinking it outright: two hits sink it.
+  - **Blood on the bow:** a follower sacrificed on the slipway at a boat's launch (dropped on the hull as it is finished) blesses the boat. It sails 30% faster, never capsizes in a storm, and carries a red pennant.
+  - **Landing beaches:** boats run up onto sand rather than stopping at the waterline, and passengers wade ashore.
+  - Saving: shoals, the stage of each hull on its slipway, the dried fish and war canoes are saved.
+  - Art: WI-82.
+- [ ] **80. Villagers with trades and lives.** (Magpie's call; designed by Claude.) More roles, and more going on inside each person's day.
+  - **New jobs** (each set by dropping a follower on its building or ground, chosen by the idle for themselves when the village is short, and listed in the job panel):
+    - **Hunter** (needs a hunting lodge, a new building: 40 wood, 6 × 5 m, a bark shelter hung with hides and a drying frame). Hunters walk out with a spear to rabbits, foxes, seals and wild goats within 150 m. They creep up (more slowly than walking), throw from 12 m, and carry the kill to the lodge: rabbit 4, fox 6, goat 16, seal 14 food. They hunt wolves only in threes. Hunters are armed: a raid finds them fighting back, and they stand against bears.
+    - **Forager:** elders and anyone the village has no other work for can forage. They walk the shore for crabs and shellfish and the woods' edges for roots and berries, a basket of 2 food a trip. It is slow, but it never runs out and needs no building. The old and the very young (three-quarters grown) forage instead of idling.
+    - **Healer** (works the pest house). A healer tends the sick there, so each patient recovers 40% more often. The healer catches the plague a quarter as often as anyone else in the yard. They use herbs gathered by foragers when there are any (no herbs, half the benefit).
+    - **Gravedigger** (77) and **boatwright** (79).
+  - **Apprentices:** a child three-quarters grown follows one of their parents to work and helps, at half speed. When they grow up they take that parent's trade first. Families of fishers and woodcutters form on their own.
+  - **Masters:** anyone who has worked one trade for eight minutes is a master of it and works 25% faster. "Master" goes in front of their job in the panel, and the thought bubbles show some pride. Being moved off the trade loses half of it.
+  - **Friends and feuds:**
+    - Two grown-ups who work or rest within 10 m of each other often become friends. Friends walk to and from work together and sit together at shows.
+    - The death of a friend counts as a housemate's death for mourning.
+    - People become enemies after a theft (a fox's steal blamed on a neighbour, one time in three), after being slapped while working beside each other, or after one testifies in a petition (72) that gets the other punished. Enemies mutter in thought bubbles and, when a riot breaks out, go for each other first.
+  - **A day's shape:**
+    - At dawn the village gathers at the well to drink and wash for a moment before work. At midday the workers near the store take a short meal together in the shade.
+    - At dusk anyone who isn't working sits by their house's door (with a fire in the cold season) before going in to sleep.
+    - Children are called in at dusk by a parent's shout.
+  - Saving: jobs, mastery, friendships and feuds are saved. Routines aren't.
+  - Art: WI-83.
+- [ ] **81. More miracles.** (Magpie's call; designed by Claude.) Five new miracles, each on the bar with its own icon, cast effect and sounds, priced and limited like the rest. Their numbers are in `Balance`.
+  - **Tidal Wave** (DRAG from the sea towards a coast, 120 belief):
+    - A wall of water 4 to 7 m high, as wide as the drag is long (up to 60 m), runs in from the sea and up the shore 30 to 60 m, according to the drag's strength.
+    - It knocks down and carries anyone in it (and drowns some), swamps fields (fallow for a season), knocks flat huts and reed buildings, capsizes boats and puts out fires.
+    - It leaves a stranded catch of fish (20 food) and debris on the land.
+  - **Locust Swarm** (PLACED, 60 belief): a whirring cloud that eats every field within 20 m bare in 20 seconds, then drifts downwind for a minute, eating as it goes. It frightens people but doesn't hurt them. Rain or a cold snap kills it, and so does fire.
+  - **Plague of Rats** (PLACED on a store or granary, 70 belief): rats pour out of the ground and swarm the store, eating 40% of its food over 30 seconds, a granary's kept food first. One time in three they carry the plague into the village. People flee them, and children squeal.
+  - **Night Terrors** (PLACED on a village, night only, 50 belief): everyone asleep within 30 m wakes screaming and runs outside. They take fear (0.25), and nobody breeds or rests for the rest of the night, so they are slow the next day. Good villagers lose hope.
+  - **Call of the Wild** (PLACED, 90 belief): a howl from the god's throat. For 60 seconds every wolf, bear and fox within 200 m comes running to the spot, enraged, and attacks whoever is there. It is the wildlife made into a weapon (78).
+  - Art: WI-84 (effects and icons); sounds in WI-26.
 
 **Known gaps**
 - The interface's art (WI-70) is in (the painted frame, badge rim, portraits, flipbooks and marks), except the display font: headings still use the plain one.

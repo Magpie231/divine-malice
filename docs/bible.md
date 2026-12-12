@@ -360,3 +360,11 @@ Corruption uses purple-black scorch and mauve ash. Provisional values (2026-12-1
 - **2026-12-12:** WI-56 and WI-78 art pass. Villagers and champions use the dedicated face map, the three huts have distinct reed and earth tones, and the storehouse has palm bindings fixed to its detachable roof. Full-colour PNGs replace the remaining indexed and JPEG assets. Fine detail was reconstructed from available sources. [Island, resident and coast checks](art/WI-78/README.md).
 - **2026-12-12:** WI-79 adds the [tenement and its build portrait](art/WI-79/README.md). The gallery ladders alternate sides. Eight lamp cards per floor and the chimney marker move with the existing scripts.
 - **2026-12-12:** Astra's WI-56, WI-77, WI-78 and WI-79 batch is merged into `main`. The tenement model replaces the placeholder at every height. The island surge plays on the coast. The remaining texture sets are now full-colour PNGs, and the unused loose maps are gone. `test_art_delivery` keeps palette PNGs and lossy data maps out of `assets/`.
+- **2026-12-12:** Magpie asked for six more things, designed by Claude as roadmap 76 to 81:
+  - The home island grows with the number of good gods: 205, 236 or 266 m in radius.
+  - A walled graveyard with gravediggers. A full graveyard is a larder for Open the Graves.
+  - Rabbits, foxes, wolves, seals and crabs, as a food chain the god can turn into a weapon. Wolves howl fear into villages, and on a Blood Night they hunt the good.
+  - Fishing and boats worked as a trade: shoals, fishing canoes, drying racks, boatwrights, war canoes, and blood on the bow.
+  - Hunters, foragers, healers, apprentices, masters, friends and feuds, and a shape to the village's day.
+  - Five miracles: Tidal Wave, Locust Swarm, Plague of Rats, Night Terrors and Call of the Wild.
+  - The art for all of it is with Sol/Astra as WI-80 to WI-84, with 18 new sound rows in WI-26. Locusts get a bible colour, `#A68A40`.

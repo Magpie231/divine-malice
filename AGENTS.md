@@ -370,6 +370,24 @@ Each item below has a slot path: when the file appears at that path, the game us
 | `prison_gate` | about 1.1 s | The prison's stockade gate: a heavy wooden creak as it swings, a slam, and a bar dropped across it. Played as someone is locked up, let out or broken out; quiet, grim and a little final. **Open.** |
 | `island_rise` | about 6 s | An island coming up out of the sea (Raise an Island): a grinding, swelling roar of rock under water, the sea boiling and pouring off new stone, a hiss of steam. Heard over the whole island. **Open.** |
 | `island_sink` | about 6 s | An island going under (the Drowning): a vast, slow groan of rock, splitting cracks, then the sea rushing in and closing over it with a long roar. The biggest sad sound in the game; heard over the whole island. **Open.** |
+| `ossuary` | about 1.4 s | A grave dug over: bones tipped from a basket into the ossuary, a dry clatter and a settling rattle. Quiet and matter-of-fact. **Open.** |
+| `wolf_howl` | about 4 s | A wolf pack howling: one long rising howl, then two or three more joining off pitch. Heard far off at dusk and midnight; it frightens the village. **Open.** |
+| `wolf_snarl` | about 1 s | A wolf snarling and snapping close up: lips back, a bark-snap at the end. Played when it is held or lunges. **Open.** |
+| `fox_bark` | about 0.8 s | A fox's harsh, almost human scream-bark, once or twice. At night, near villages. **Open.** |
+| `seal_bark` | about 1.2 s | A seal colony barking and grunting, two or three voices. Played now and then at a colony, and as they flop into the sea. **Open.** |
+| `rabbit_squeal` | about 0.4 s | A rabbit's thin squeal when grabbed or caught. Short. **Open.** |
+| `crab_scuttle` | about 0.8 s | Many small claws clicking over sand and pebbles. Quiet; played where crabs run. **Open.** |
+| `net_cast` | about 1.2 s | A net flung out: a whirl of cord and a broad slap of water. **Open.** |
+| `capsize` | about 1.8 s | A canoe rolling over: a wooden knock, a heavy splash and voices cut off by the water. **Open.** |
+| `launch` | about 2 s | A boat run down the slipway: logs rumbling under it, a big splash, and a ragged cheer. **Open.** |
+| `paddle_loop` | about 2.4 s, seamless loop | Paddles dipping and pulling, two paddlers out of step. **Open.** |
+| `spear_throw` | about 0.5 s | A light spear thrown: a grunt, a whip of air, a thud. **Open.** |
+| `call_home` | about 1.4 s | A parent calling children in at dusk: one voice, two invented syllables, long and carrying. Same voice and pitch rule as `scream` (women's voices most often). **Open.** |
+| `tidal_wave` | about 6 s | A wall of water coming ashore: a rising roar, the crash of the crest, a long rushing hiss of water running up over the land and dragging back. Heard over the whole island. **Open.** |
+| `locusts_loop` | about 3 s, seamless loop | A locust swarm: a dense, dry whirring and clicking that swells and thins. **Open.** |
+| `rats_loop` | about 2.5 s, seamless loop | Rats pouring over the ground: squeaking, scrabbling claws, gnawing. **Open.** |
+| `night_terror` | about 3 s | A village waking screaming: a low swell, then many voices crying out at once in the dark, and doors banging. **Open.** |
+| `god_howl` | about 4 s | The god howling (Call of the Wild): vast, hoarse, not quite a wolf, rolling over the island, answered by a far-off howl or two. **Open.** |
 | `birth` | 0.6 s | A child arriving: a small pop and a bright tine. |
 | `fireball` | 0.7 s | A fireball igniting in the hand: a rising, roaring whoosh. |
 | `explosion` | 2.0 s | A fireball bursting: a heavy boom with a long tail. |
@@ -1181,6 +1199,110 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Damage:** the top storey falls into the street when the block is battered or burned (the game hides it and throws rubble). Standard PBR materials only, so the damage shader cracks, chars and stains it.
 - **Fidelity:** the 2003–2004 bar in the general specs: sculpted clay with cracks and handprints, bark with lashings, frayed thatch at the eaves, baked normal and AO maps. 2048² for the set (a large building).
 - **Budget:** the large-building row of the bible's table for all five storeys together.
+
+### WI-80 · Graveyard
+- **Status:** open
+- **Asked for by Magpie (2026-12-12):** a graveyard (design, roadmap 77; bible log). The game will have a procedural placeholder (`Graveyard.make_visual`). The graves inside it are the existing grave model (WI-23), placed by the game on the plots. Gravediggers use the villager's `dig` clip and spade (WI-06).
+- **Slots:** `assets/models/buildings/graveyard.glb`, `assets/models/buildings/graveyard_good.glb` (optional), `assets/effects/grave_wisps.tscn`, `assets/ui/buildings/graveyard.png` (WI-70 portrait spec).
+- **The graveyard (`graveyard.glb`):**
+  - **What:** a walled plot of the island's dead:
+    - A knee-high wall of dry-laid red and grey stones, with a gap for a gate in the middle of the +Z side and two leaning posts on either side of it, hung with a string of small bones and shells.
+    - Inside, trodden red earth with patches of coarse grass.
+    - At the back (−Z), a small round ossuary hut of clay and stacked bones with a low dark doorway and a reed cap. Bones must read as bones from above: pale long bones in courses, a few skulls set into the clay.
+    - In one corner, a twisted dead tree, black and bare.
+    - The tone is grim, tended in a hurry, a little proud of itself. The good gods' version (`graveyard_good.glb`) is whitewashed, with flowers on the wall and a gold sun disc over the ossuary's door.
+  - **Spec:** footprint 12 × 10 m (long side along X), origin at ground level in the centre, facing −Z.
+    - 16 empty **`plot_0` to `plot_15`** `Marker3D`s in four rows of four, each the centre of a 0.9 × 2 m grave lying along Z, between x = −4.2 and +4.2 and z = −2.0 and +3.4. Plot 0 is front left. The game puts a grave mound (WI-23) on each plot in use, so leave the plots clear and flat.
+    - An **`ossuary`** node holding the hut. The ossuary's collision is a 3 × 2.6 × 2.4 m box centred at (0, 0, −3.6). The rest of the yard is walked through.
+    - The gate's outside point is (0, 0, 5.8).
+    - Keep the ossuary's cap under a node named `roof` (WI-45). It doesn't burn; it can be smashed: standard PBR materials only.
+  - **Budget:** the small-building row.
+- **The wisps (`grave_wisps.tscn`):** looping, origin at the centre of a plot on the ground. A few pale motes and a thin mist rising off a grave and drifting a metre or two before fading, the souls' colour (`#DBCCFF`), faint. The game starts it on every plot on a Blood Night and stops it at dawn by setting `emitting`. Under 12 particles each, no lights. `CPUParticles3D`.
+- **Sound:** WI-26 row `ossuary` (bones tipped into the ossuary when a grave is dug over).
+- **Fidelity:** the 2003–2004 bar in the general specs.
+
+### WI-81 · Rabbits, foxes, wolves, seals and crabs
+- **Status:** open
+- **Asked for by Magpie (2026-12-12):** more wildlife with its own behaviour and places (design, roadmap 78; bible palette rows to come with the art). Each animal has a procedural placeholder in code. They follow the goat's and bear's conventions (WI-47, WI-60): origin at the feet, facing −Z, Y up, 1 unit = 1 m, standard PBR materials, clips in an `AnimationPlayer` played by the names below (clips not listed fall back to `idle`).
+- **Slots:** `assets/models/animals/rabbit.glb`, `fox.glb`, `wolf.glb`, `seal.glb`, `crab.glb`; `assets/models/props/warren.glb`, `fox_den.glb`, `wolf_lair.glb`.
+- **Order of work:** the wolf (it is seen most and is the scariest), then the seal, fox, rabbit and crab, then the three homes.
+- **The wolf (`wolf.glb`):** a lean, rangy island wolf, about 0.8 m at the shoulder and 1.5 m nose to tail. Grizzled grey-brown with a dark saddle, a pale muzzle and belly, long legs and a bushy, low-carried tail. Hungry rather than noble; nothing from a famous wolf. The collision is a 0.5 × 0.8 × 1.4 m box; the hand holds it 0.8 m up. **Clips:** `idle`, `walk` (1.4 m/s), `run` (a loping gallop for 6 m/s), `strike` (a lunge and bite, landing 0.25 s in, about 0.6 s), `howl` (sitting, head thrown back, about 3 s), `held` (snapping and twisting, looping), `dead`. Under 3,000 triangles, a 1024² set.
+- **The seal (`seal.glb`):** a grey, spotted island seal about 1.7 m long, plump, with front flippers and a pale belly. **Clips:** `bask` (lying on its side, a flipper lifting now and then; looping), `flop` (humping along the sand at 1 m/s; looping), `swim` (a sinuous body beat; looping; the game moves it in the water), `bark` (head up, barking, about 1 s), `held` (wriggling; looping), `dead`. The collision is a 0.5 × 0.5 × 1.6 m box. Under 2,500 triangles.
+- **The fox (`fox.glb`):** a small, sharp island fox about 0.4 m at the shoulder and 0.9 m long with its tail. Sandy red with black ear-backs and a white tail tip, big ears. **Clips:** `idle`, `walk` (1.2 m/s), `run` (6.5 m/s), `pounce` (a high arcing leap onto prey, about 0.8 s), `sleep` (curled, tail over the nose; looping), `held` (looping), `dead`. Under 2,000 triangles.
+- **The rabbit (`rabbit.glb`):** a brown-grey hare-like rabbit about 0.45 m long, long ears and a white scut that flashes when it runs. **Clips:** `idle` (sitting up, ears turning), `graze`, `hop` (1.5 m/s), `run` (a zigzag bolt for 8 m/s), `held` (kicking), `dead`. Under 800 triangles (up to 70 at once).
+- **The crab (`crab.glb`):** a sand-coloured shore crab about 0.25 m across, one claw bigger than the other, eyes on stalks. Dozens are drawn at once, so the game draws it with one static mesh per crab and scuttles it in code. **Model one mesh, no rig, no clips.** Keep the legs splayed flat so a small side-to-side wobble reads as scuttling. Under 300 triangles, a 256² set.
+- **The homes:**
+  - `warren.glb`: a low grassy mound about 3 m across with three or four dark burrow mouths and scattered droppings and scratched earth. Origin at the centre on the ground. The game puts burrow mouths at the mound's edge, so model them there. Under 1,500 triangles.
+  - `fox_den.glb`: a burrow under the roots of a fallen tree trunk, about 3 × 2 m, with a tumble of bones and feathers at the mouth. The mouth faces +Z. Under 2,000 triangles.
+  - `wolf_lair.glb`: a hollow under an overhang of dark rock about 6 × 4 m and 2.5 m tall, its mouth on +Z, with gnawed bones and a scatter of fur. The game turns it to face downhill, like the bear cave (WI-60). The collision is a 5 × 2.5 × 3 m box centred 0.8 m behind the origin. A small-building budget.
+- **Sounds:** WI-26 rows `wolf_howl`, `wolf_snarl`, `fox_bark`, `seal_bark`, `rabbit_squeal`, `crab_scuttle`.
+- **Fidelity:** the 2003–2004 bar: fur and hide sculpted and baked to normal and AO maps, and clips at 30 fps with anticipation and follow-through.
+
+### WI-82 · The sea and the shore: shoals, canoes, war canoes and drying racks
+- **Status:** open
+- **Asked for by Magpie (2026-12-12):** fishing and boats fleshed out (design, roadmap 79). Everything has a procedural placeholder in code. The existing boat (WI-64) stays the crossing boat.
+- **Slots:** `assets/models/boats/fishing_canoe.glb`, `assets/models/boats/war_canoe.glb`, `assets/models/boats/war_canoe_good.glb` (optional), `assets/models/boats/hull_stages.glb`, `assets/models/props/drying_rack.glb`, `assets/models/props/fish_net.glb`, `assets/effects/fish_shoal.tscn`, `assets/effects/net_cast.tscn`; villager clips `paddle`, `cast_net`, `haul_net` and `adze` in `villager.glb` (WI-06).
+- **Fishing canoe (`fishing_canoe.glb`):** a small dugout about 4.5 m long and 0.7 m across, no sail, two paddles, a coiled net and a basket of fish in the bottom. It follows the boat's conventions (WI-64): origin at the waterline in the middle of the hull, bow towards −Z. Two seats at z = −0.9 and +0.9 m, 0.15 m up. Under 1,500 triangles.
+- **War canoe (`war_canoe.glb`):** a long dugout about 12 m, outriggers on both sides, a tall carved prow (the god's eye in red, `#F2334D`, a fringe of fibre and teeth), shields lashed along the gunwales, and a red pennant on a short mast. It seats twelve in single file from z = −4.5 to +4.5 m, 0.2 m up. Menacing and a little proud of itself. The good gods' version is bleached, with a gold sun on the prow. Under 5,000 triangles, a 2048² set.
+  - **`pennant` node (both boats):** a mesh the game shows only on a boat with blood on its bow (roadmap 79). Keep it a separate mesh in the god's red.
+- **Hull stages (`hull_stages.glb`):** four sibling nodes `stage_0` to `stage_3`, all with the boat's origin and orientation, for the hull growing on the shipyard's slipway:
+  - `stage_0`: a felled log with its bark half stripped.
+  - `stage_1`: hollowed, rough adze marks and chips.
+  - `stage_2`: shaped, with the outrigger poles lashed on.
+  - `stage_3`: rigged, the mast stepped and the sail furled.
+  - The game sets the one in progress at the slipway's head and scales it to the boat being built. Under 3,000 triangles each.
+- **Drying rack (`drying_rack.glb`):** a frame of bark poles about 3 m long and 1.8 m high, hung with split silver fish. Four sibling nodes `fish_0` to `fish_3` each hold a quarter of the fish, and the game shows as many as the rack is full. Origin at ground level in the centre. The game sets one beside each fishing hut, at its +X end. Under 2,000 triangles.
+- **Fish net (`fish_net.glb`):** a sagging net bulging with writhing fish, about 1.5 m across. The god's hand holds it when it scoops a shoal. Origin at the top, where the fist grips it. Optional clip `writhe` (looping). Under 2,000 triangles.
+- **Shoal (`fish_shoal.tscn`):** looping, origin at the water's surface at the shoal's centre, built for a shoal 10 m across. The game scales it (0.6 to 1.4) by how many fish are left. Show dark darting shapes just under the surface, glints and flicks breaking it, and a few flecks of foam. The game also sends a few birds over it. Under 40 particles. It must work on the Compatibility renderer.
+- **Net cast (`net_cast.tscn`):** a one-shot, about 1.5 s, origin on the water beside a canoe: a net flung out, spreading in a circle about 3 m across and slapping down with a ring of spray. Under 30 particles.
+- **Villager clips (WI-06):**
+  - `paddle`: sitting, a paddle stroke on alternating sides, about 1.2 s, looping.
+  - `cast_net`: standing in a canoe, a twisting throw, about 1.6 s.
+  - `haul_net`: hand over hand, leaning back, about 2 s, looping.
+  - `adze`: kneeling at a log, an adze chopping in, about 0.9 s, looping, for boatwrights.
+  - The game uses `work` until these exist.
+- **Sounds:** WI-26 rows `net_cast`, `capsize`, `launch`, `paddle_loop`.
+
+### WI-83 · Trades: the hunting lodge and the new jobs' clips
+- **Status:** open
+- **Asked for by Magpie (2026-12-12):** more villager roles and more of their day (design, roadmap 80). The game has procedural placeholders and falls back to older clips.
+- **Slots:** `assets/models/buildings/hunting_lodge.glb`, `assets/ui/buildings/hunting_lodge.png`, `assets/models/props/carcass.glb`, `assets/models/props/forage_basket.glb`; villager clips in `villager.glb`; a `throwing_spear` mesh rigged to the right hand.
+- **Hunting lodge (`hunting_lodge.glb`):** a low bark shelter with a steep reed roof open on the +Z side. Hides are stretched on frames beside it, a rack of spears and throwing sticks stands by the entrance, and a drying frame of meat strips and a goat skull sit on a post. Footprint 6 × 5 m (long side along X), origin at ground level in the centre, facing −Z, about 3.4 m tall. The collision is a 6 × 3 × 4 m box at the back; hunters drop their kill 0.8 m in front of the +Z edge. Keep the roof under `roof` (WI-45). It burns: standard PBR materials. A small-building budget.
+- **Carcass (`carcass.glb`):** a dead animal slung over a hunter's shoulders: a limp rabbit, fox or seal shape, about 1 m long, simple. The game scales it per kind (0.5 for a rabbit, 1 for a seal) and holds it at the villager's carry point. Origin at its middle. Under 800 triangles.
+- **Forage basket (`forage_basket.glb`):** a woven basket of crabs, shellfish, roots and berries, carried on the head. About 0.5 m across, origin at its base. Under 600 triangles.
+- **Throwing spear:** a light spear about 1.6 m long, rigged to the right hand in `villager.glb` and named `throwing_spear`. The game shows it on hunters.
+- **Villager clips (WI-06),** each with the fallback the game uses until it exists:
+  - `sneak`: a crouched, stalking walk for 0.8 m/s, looping. Fallback `walk`, slowed.
+  - `throw_spear`: a run-up step and an overarm throw, the spear leaving at 0.45 s, about 0.9 s. Fallback `strike`.
+  - `forage`: stooping, picking at the ground and dropping into the basket, about 2 s, looping. Fallback `dig`.
+  - `tend`: kneeling beside someone lying down and wiping their brow, about 3 s, looping. Fallback `pray`.
+  - `sit`: sitting on the ground by a door, knees up, arms resting on them, an occasional stretch, about 4 s, looping. Fallback `listen` (WI-61).
+  - `wash`: cupping water from a bucket to the face and shaking the hands, about 2.5 s. Fallback `idle`.
+  - `eat`: sitting and eating from a bowl in the lap, about 3 s, looping. Fallback `listen`.
+  - `call`: cupped hands to the mouth, calling across the village, about 1.5 s. Fallback `idle`.
+- **Sounds:** WI-26 rows `spear_throw`, `call_home`.
+- **Fidelity:** the 2003–2004 bar: clips at 30 fps with weight, anticipation and follow-through, and the wraps moving.
+
+### WI-84 · Five new miracles
+- **Status:** open
+- **Asked for by Magpie (2026-12-12):** more miracles (design, roadmap 81). Each has a procedural placeholder in code (`MiracleEffects` and `MiracleIcons`).
+- **Slots:**
+  - Icons: `assets/ui/miracles/tidal_wave.png`, `locust_swarm.png`, `plague_of_rats.png`, `night_terrors.png`, `call_of_the_wild.png`, each with an optional `<name>_anim.png` flipbook (the WI-70 spec).
+  - Effects: `assets/effects/tidal_wave.tscn`, `locusts.tscn`, `rats.tscn`, `night_terror.tscn`, `call_of_the_wild.tscn`.
+  - Model: `assets/models/miracles/rat.glb`.
+- **Tidal Wave (`tidal_wave.tscn`):** looping while the wave runs. Origin at the middle of the wave's foot, facing the way it runs (−Z), built for a wave **10 m wide and 5 m high**. The game scales it on X to the drag's length (up to 60 m) and on Y to its height (4 to 7 m), and moves it up the shore itself.
+  - Show a curling green-grey wall of water with a white crest breaking along its top, spray blown back off it, and foam and churning debris at its foot.
+  - A mesh with an animated or scrolling material is welcome for the wall. Keep its material standard or a shader that compiles on Compatibility.
+  - When the game stops it (`emitting` off on every particle node), it should collapse into foam and spray over about 2 s. Under 200 particles.
+  - Colours: the bible's sea and surf rows.
+- **Locusts (`locusts.tscn`):** looping, origin on the ground at the swarm's centre, built for a swarm **20 m across** and 2 to 8 m high. A churning brown-gold cloud of insects, thick at the core and ragged at the edges, with individuals readable at the closest zoom (a flipbook of wing-blurred locusts on cards). It must lean with the wind: `CPUParticles3D` with `local_coords` off. Stopped by `emitting`. Under 250 particles. Bible colour to add: locusts `#A68A40`.
+- **Rats (`rats.tscn` and `rat.glb`):**
+  - `rat.glb` is one rat about 0.3 m long with a naked tail. The game draws dozens of them pouring over the ground and scuttles them in code, so model **one static mesh, no rig**. Under 200 triangles.
+  - `rats.tscn` is a one-shot, about 2 s, origin on the ground: the earth breaking open in a few places with a spray of dirt as the rats come up. Under 40 particles.
+- **Night Terrors (`night_terror.tscn`):** a one-shot, about 3 s, origin on the ground at the village. A dark violet ripple runs out over the roofs to 30 m, with shadowy hands and faces rising off the huts and dissolving. Unsettling, not gory. The game adds its own flicker of light. Under 120 particles.
+- **Call of the Wild (`call_of_the_wild.tscn`):** a one-shot, about 3 s, origin on the ground where it is cast. A ring of the god's red pulsing out along the ground in three rings to 200 m, with a column of torn mist rising and the shape of a howling muzzle half seen in it. Under 120 particles.
+- **Sounds:** WI-26 rows `tidal_wave`, `locusts_loop`, `rats_loop`, `night_terror`, `god_howl`.
+- **Everything must work on the Compatibility renderer.**
 
 ### Coming later (not ready yet)
 Further miracle effects. Each gets a work item with a slot and specs once its system exists in code.
