@@ -113,6 +113,18 @@ func _cast_cloud_shadows() -> void:
 	var toward_sun := sun.global_basis.z if sun else Vector3.UP
 	if DayNight.current:
 		toward_sun = DayNight.current.light_direction()
+	# A locust swarm darkens the ground under it like a low cloud. The
+	# terrain casts every shadow from cloud height, so its disc is moved to
+	# land where a swarm a few metres up would throw it.
+	if is_inside_tree():
+		var slope := Vector2(toward_sun.x, toward_sun.z) / maxf(toward_sun.y, 0.2)
+		for node in get_tree().get_nodes_in_group("locust_swarms"):
+			var swarm := node as Node3D
+			if swarm == null or swarm.get(&"dead"):
+				continue
+			var p := swarm.global_position
+			var c := Vector2(p.x, p.z) + slope * (Cloud.ALTITUDE - p.y - LocustSwarm.FLIGHT)
+			discs.append(Vector4(c.x, c.y, Balance.LOCUST_RADIUS * 0.8, LocustSwarm.SHADOW))
 	terrain.set_cloud_shadows(discs, toward_sun)
 
 

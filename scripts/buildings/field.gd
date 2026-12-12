@@ -71,10 +71,18 @@ func contains(point: Vector3) -> bool:
 func trample() -> bool:
 	if fallow_time > 0.0:
 		return false
-	fallow_time = Balance.FIELD_TRAMPLE_TIME
-	_show_crops()
-	_tint_soil()
-	return true
+	return strip(Balance.FIELD_TRAMPLE_TIME)
+
+
+## Eaten bare (locusts) or swamped with salt water (a tidal wave): no crops
+## for at least [param seconds]. Returns whether anything was growing.
+func strip(seconds: float) -> bool:
+	var growing := fallow_time <= 0.0
+	fallow_time = maxf(fallow_time, seconds)
+	if growing:
+		_show_crops()
+		_tint_soil()
+	return growing
 
 
 ## How much a harvest from this field yields, compared with normal.

@@ -2,7 +2,7 @@ class_name MiracleDefs
 ## The god's miracles: what they cost and how they are cast. The miracle
 ## caster reads from here; tuning lives in Balance.
 
-enum Kind { FIREBALL, LIGHTNING, RAIN, STORM, WIND, HEATWAVE, PESTILENCE, RAISE_DEAD, HELLFIRE, OPEN_GRAVES, BLOODLUST, FOG, COLD_SNAP, SOUL_HOST, EARTHQUAKE, VOLCANO, CURSE_BARREN, CURSE_ILL_LUCK, CURSE_MADNESS, AVATAR, RAISE_ISLAND, DROWNING }
+enum Kind { FIREBALL, LIGHTNING, RAIN, STORM, WIND, HEATWAVE, PESTILENCE, RAISE_DEAD, HELLFIRE, OPEN_GRAVES, BLOODLUST, FOG, COLD_SNAP, SOUL_HOST, EARTHQUAKE, VOLCANO, CURSE_BARREN, CURSE_ILL_LUCK, CURSE_MADNESS, AVATAR, RAISE_ISLAND, DROWNING, TIDAL_WAVE, LOCUST_SWARM, PLAGUE_OF_RATS, NIGHT_TERRORS, CALL_OF_THE_WILD }
 
 ## How a miracle is cast with the hand.
 enum Cast {
@@ -44,6 +44,13 @@ const DEFS := {
 	# island, so they reach past the god's influence ("beyond", metres).
 	Kind.RAISE_ISLAND: {"name": "Raise an Island", "cost": Balance.ISLAND_COST, "cast": Cast.PLACED, "color": Color(0.42, 0.40, 0.44), "souls": Balance.RITUAL_SIZE, "harvest": Balance.ISLAND_SOULS, "beyond": Balance.ISLAND_REACH},
 	Kind.DROWNING: {"name": "The Drowning", "cost": Balance.DROWN_COST, "cast": Cast.PLACED, "color": Color(0.20, 0.42, 0.62), "souls": Balance.RITUAL_SIZE, "harvest": Balance.DROWN_SOULS, "beyond": Balance.ISLAND_REACH},
+	# Roadmap 81. The wave is dragged from the sea, so it may start out
+	# past the god's influence.
+	Kind.TIDAL_WAVE: {"name": "Tidal Wave", "cost": Balance.TIDE_COST, "cast": Cast.DRAG, "color": Color(0.36, 0.66, 0.68), "beyond": Balance.TIDE_BEYOND},
+	Kind.LOCUST_SWARM: {"name": "Locust Swarm", "cost": Balance.LOCUST_COST, "cast": Cast.PLACED, "color": Color(0.65, 0.54, 0.25)},
+	Kind.PLAGUE_OF_RATS: {"name": "Plague of Rats", "cost": Balance.RATS_COST, "cast": Cast.PLACED, "color": Color(0.62, 0.50, 0.44)},
+	Kind.NIGHT_TERRORS: {"name": "Night Terrors", "cost": Balance.TERROR_COST, "cast": Cast.PLACED, "color": Color(0.56, 0.34, 0.86)},
+	Kind.CALL_OF_THE_WILD: {"name": "Call of the Wild", "cost": Balance.WILD_COST, "cast": Cast.PLACED, "color": Color(0.82, 0.36, 0.24)},
 	# Curses: taken up from the curse menu (V), not the bar.
 	Kind.CURSE_BARREN: {"name": "Barrenness", "cost": Balance.CURSE_BARREN_COST, "cast": Cast.PLACED, "color": Color(0.62, 0.55, 0.40)},
 	Kind.CURSE_ILL_LUCK: {"name": "Ill Luck", "cost": Balance.CURSE_ILL_LUCK_COST, "cast": Cast.PLACED, "color": Color(0.55, 0.70, 0.35)},
@@ -51,12 +58,12 @@ const DEFS := {
 }
 
 ## The order of the miracle bar (number keys 1, 2, ...).
-const BAR := [Kind.FIREBALL, Kind.LIGHTNING, Kind.RAIN, Kind.STORM, Kind.WIND, Kind.HEATWAVE, Kind.PESTILENCE, Kind.RAISE_DEAD, Kind.HELLFIRE, Kind.OPEN_GRAVES, Kind.BLOODLUST, Kind.FOG, Kind.COLD_SNAP, Kind.SOUL_HOST, Kind.EARTHQUAKE, Kind.VOLCANO, Kind.AVATAR, Kind.RAISE_ISLAND, Kind.DROWNING]
+const BAR := [Kind.FIREBALL, Kind.LIGHTNING, Kind.RAIN, Kind.STORM, Kind.WIND, Kind.HEATWAVE, Kind.PESTILENCE, Kind.RAISE_DEAD, Kind.HELLFIRE, Kind.OPEN_GRAVES, Kind.BLOODLUST, Kind.FOG, Kind.COLD_SNAP, Kind.SOUL_HOST, Kind.EARTHQUAKE, Kind.VOLCANO, Kind.AVATAR, Kind.RAISE_ISLAND, Kind.DROWNING, Kind.TIDAL_WAVE, Kind.LOCUST_SWARM, Kind.PLAGUE_OF_RATS, Kind.NIGHT_TERRORS, Kind.CALL_OF_THE_WILD]
 ## The curses, in the curse menu's order (V, then 1, 2, 3).
 const CURSES := [Kind.CURSE_BARREN, Kind.CURSE_ILL_LUCK, Kind.CURSE_MADNESS]
 ## Everything the caster can take up: the bar, then the curses. The caster's
 ## selected index counts through this.
-const PICK := [Kind.FIREBALL, Kind.LIGHTNING, Kind.RAIN, Kind.STORM, Kind.WIND, Kind.HEATWAVE, Kind.PESTILENCE, Kind.RAISE_DEAD, Kind.HELLFIRE, Kind.OPEN_GRAVES, Kind.BLOODLUST, Kind.FOG, Kind.COLD_SNAP, Kind.SOUL_HOST, Kind.EARTHQUAKE, Kind.VOLCANO, Kind.AVATAR, Kind.RAISE_ISLAND, Kind.DROWNING, Kind.CURSE_BARREN, Kind.CURSE_ILL_LUCK, Kind.CURSE_MADNESS]
+const PICK := [Kind.FIREBALL, Kind.LIGHTNING, Kind.RAIN, Kind.STORM, Kind.WIND, Kind.HEATWAVE, Kind.PESTILENCE, Kind.RAISE_DEAD, Kind.HELLFIRE, Kind.OPEN_GRAVES, Kind.BLOODLUST, Kind.FOG, Kind.COLD_SNAP, Kind.SOUL_HOST, Kind.EARTHQUAKE, Kind.VOLCANO, Kind.AVATAR, Kind.RAISE_ISLAND, Kind.DROWNING, Kind.TIDAL_WAVE, Kind.LOCUST_SWARM, Kind.PLAGUE_OF_RATS, Kind.NIGHT_TERRORS, Kind.CALL_OF_THE_WILD, Kind.CURSE_BARREN, Kind.CURSE_ILL_LUCK, Kind.CURSE_MADNESS]
 
 
 static func display_name(kind: Kind) -> String:
@@ -118,6 +125,14 @@ static func reach(kind: Kind) -> float:
 			return Balance.AVATAR_STOMP_RADIUS
 		Kind.RAISE_ISLAND, Kind.DROWNING:
 			return Balance.ISLAND_RADIUS  # The Drowning's ring marks an island-sized mark under the hand.
+		Kind.LOCUST_SWARM:
+			return Balance.LOCUST_RADIUS
+		Kind.PLAGUE_OF_RATS:
+			return Balance.RATS_REACH
+		Kind.NIGHT_TERRORS:
+			return Balance.TERROR_RADIUS
+		Kind.CALL_OF_THE_WILD:
+			return Balance.WILD_FIGHT  # The ring shows where they will fight; they come from much further.
 		Kind.CURSE_BARREN:
 			return Balance.CURSE_BARREN_RADIUS
 		Kind.CURSE_ILL_LUCK, Kind.CURSE_MADNESS:

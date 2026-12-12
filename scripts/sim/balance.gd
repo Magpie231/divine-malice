@@ -2294,3 +2294,80 @@ const BOAT_CAPSIZE := 0.2
 ## until the water under them is this shallow.
 const BOAT_RUN_UP_SPEED := 2.5
 const BOAT_RUN_UP_DEPTH := -0.4
+
+## Roadmap 81: five new miracles (design, "Miracles").
+## The Tidal Wave is dragged from the sea towards a coast: it costs
+## TIDE_COST belief and may start up to TIDE_BEYOND metres past the god's
+## influence. The drag must start in water at least TIDE_START_DEPTH deep.
+## The wave is as wide as the drag (TIDE_WIDTH_MIN to TIDE_WIDTH_MAX m) and
+## TIDE_HEIGHT_MIN to TIDE_HEIGHT_MAX m high, and runs TIDE_RUN_MIN to
+## TIDE_RUN_MAX m up the shore by the drag's length (the most at
+## TIDE_DRAG_FULL m), at TIDE_SPEED m/s, losing its height as it runs. It
+## carries off anyone in it (TIDE_DROWN_CHANCE of them drown), swamps fields
+## (fallow for SEASON_LENGTH), knocks flat any building no tougher than
+## TIDE_FLATTENS and batters the rest by TIDE_BATTER, capsizes boats and puts
+## out fires. Where it ends it strands TIDE_CATCH food for the nearest
+## village's store and TIDE_DEBRIS pieces of wreckage.
+const TIDE_COST := 120.0
+const TIDE_BEYOND := 80.0
+const TIDE_START_DEPTH := 0.5
+const TIDE_WIDTH_MIN := 12.0
+const TIDE_WIDTH_MAX := 60.0
+const TIDE_HEIGHT_MIN := 4.0
+const TIDE_HEIGHT_MAX := 7.0
+const TIDE_RUN_MIN := 30.0
+const TIDE_RUN_MAX := 60.0
+const TIDE_DRAG_FULL := 60.0
+const TIDE_SPEED := 9.0
+const TIDE_DROWN_CHANCE := 0.25
+const TIDE_FLATTENS := 1.0
+const TIDE_BATTER := 0.6
+const TIDE_FEAR := 0.35
+const TIDE_CATCH := 20
+const TIDE_DEBRIS := 14
+## The Locust Swarm (LOCUST_COST belief) eats every field within
+## LOCUST_RADIUS of it bare in LOCUST_EAT_TIME seconds, then drifts downwind
+## for LOCUST_DRIFT_TIME seconds at LOCUST_DRIFT_MIN to LOCUST_DRIFT_MAX m/s
+## (by the wind), eating whatever fields it passes over. An eaten field lies
+## fallow for LOCUST_FALLOW seconds. People under it gain LOCUST_FEAR fear a
+## second and now and then run from it; nobody is hurt. Rain, a cold snap
+## or a fire within its reach kills it.
+const LOCUST_COST := 60.0
+const LOCUST_RADIUS := 20.0
+const LOCUST_EAT_TIME := 20.0
+const LOCUST_DRIFT_TIME := 60.0
+const LOCUST_DRIFT_MIN := 0.8
+const LOCUST_DRIFT_MAX := 3.0
+const LOCUST_FALLOW := 300.0
+const LOCUST_FEAR := 0.03
+const LOCUST_FLEE := 0.25
+## The Plague of Rats (RATS_COST belief) is laid on a store or a granary
+## (within RATS_REACH of the hand). RATS_COUNT rats eat RATS_SHARE of that
+## village's food over RATS_TIME seconds, and one time in
+## 1 / RATS_PLAGUE_CHANCE carry the plague to RATS_PLAGUE_PEOPLE of the
+## people nearest. Everyone within RATS_SCARE runs from them.
+const RATS_COST := 70.0
+const RATS_REACH := 12.0
+const RATS_COUNT := 40
+const RATS_TIME := 30.0
+const RATS_SHARE := 0.4
+const RATS_PLAGUE_CHANCE := 0.34
+const RATS_PLAGUE_PEOPLE := 2
+const RATS_SCARE := 9.0
+## Night Terrors (TERROR_COST belief, cast at night only) wake everyone
+## asleep within TERROR_RADIUS screaming: fear + TERROR_FEAR, out of doors,
+## no sleep or children for the rest of the night. A good village's people
+## lose TERROR_HOPE hope.
+const TERROR_COST := 50.0
+const TERROR_RADIUS := 30.0
+const TERROR_FEAR := 0.25
+const TERROR_HOPE := 0.2
+## The Call of the Wild (WILD_COST belief): for WILD_TIME seconds every
+## wolf, bear and fox within WILD_REACH comes running to where it was cast,
+## enraged, and attacks whoever is within WILD_FIGHT of that spot. A fox's
+## bite kills one time in 1 / WILD_FOX_KILL.
+const WILD_COST := 90.0
+const WILD_TIME := 60.0
+const WILD_REACH := 200.0
+const WILD_FIGHT := 25.0
+const WILD_FOX_KILL := 0.1

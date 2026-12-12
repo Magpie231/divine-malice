@@ -31,6 +31,10 @@ const DEATHS := {
 		"%s has been eaten by a bear, mostly.",
 		"%s met a bear. The bear came off better.",
 	],
+	"fox": [
+		"%s has been killed by a fox. Nobody will ever let this be forgotten.",
+		"%s was bitten by a fox the god had sent, and did not get up.",
+	],
 	"wolves": [
 		"%s was out alone after dark. The wolves were not.",
 		"%s has been taken by the wolves. They left the sandals.",
@@ -551,6 +555,87 @@ static func drowning_refused(reason: String) -> String:
 		"temple":
 			return "Your own temple stands on that island. Even you have limits. Apparently."
 	return "There is no island there to drown. The sea already has it."
+
+
+# --- Roadmap 81's miracles ---------------------------------------------------
+
+static func tide_needs_drag() -> String:
+	return "Drag from the sea towards the shore: the wave needs somewhere to come from and somewhere to go."
+
+
+static func tide_refused(reason: String) -> String:
+	match reason:
+		"dry":
+			return "Start the drag out at sea. Waves are not raised on dry land, even by you."
+		"shore":
+			return "Drag towards a shore. There is nothing that way but more sea."
+	return "The sea won't rise there."
+
+
+static func tidal_wave(drowned: int, flattened: int) -> String:
+	var after := "" if flattened <= 0 else " It flattened %d %s on the way." % [flattened, "building" if flattened == 1 else "buildings"]
+	if drowned <= 0:
+		return "The sea came ashore and went back again, taking nobody with it.%s" % after
+	if drowned == 1:
+		return "The sea came ashore and took one back with it.%s" % after
+	return "The sea came ashore and took %d back with it.%s" % [drowned, after]
+
+
+static func tide_catch(food: int) -> String:
+	return "The sea has left %d food's worth of fish flapping on the land. Somebody should pick it up before the gulls do." % food
+
+
+static func locusts_gone(eaten: int, why: String) -> String:
+	var fields := "nothing" if eaten <= 0 else ("one field" if eaten == 1 else "%d fields" % eaten)
+	match why:
+		"rain":
+			return "The rain has beaten the locusts out of the air, after %s." % fields
+		"cold":
+			return "The cold has killed the locusts, after %s." % fields
+		"fire":
+			return "The locusts flew into the smoke and died of it, after %s." % fields
+	return "The locusts have gone. They ate %s, and the village will feel it until the next crop." % fields
+
+
+static func rats_came() -> String:
+	return ["Rats are pouring out of the ground round the store. Everyone is standing on something.",
+		"The ground round the store is moving. It is rats.",
+	].pick_random()
+
+
+static func rats_refused(reason: String) -> String:
+	if reason == "empty":
+		return "There is no food in there. Even the rats can see that."
+	return "Lay the rats on a store or a granary. They need something to eat."
+
+
+static func rats_gone(eaten: int, plague: bool) -> String:
+	var line := "The rats have gone back underground, %d food the fatter." % eaten
+	if plague:
+		line += " They left the plague behind them."
+	return line
+
+
+static func terror_refused(reason: String) -> String:
+	if reason == "day":
+		return "Terrors need the dark. Wait for night."
+	return "Nobody is asleep there to dream it."
+
+
+static func night_terrors(woken: int) -> String:
+	if woken == 1:
+		return "One sleeper woke screaming and will not lie down again tonight."
+	return "%d sleepers woke screaming and ran out into the dark. Nobody will sleep there again tonight." % woken
+
+
+static func wild_none() -> String:
+	return "You howl, and nothing out there howls back. There are no wolves, bears or foxes within earshot."
+
+
+static func wild_call(answered: int) -> String:
+	if answered == 1:
+		return "You howl. Something in the hills answers, and comes running."
+	return "You howl. %d things in the hills answer, and come running." % answered
 
 
 static func drowning(killed: int) -> String:
@@ -1931,6 +2016,7 @@ const TALLY_WORDS := {
 	"mauled": "%d have been mauled to death.",
 	"bear": "Bears have eaten %d.",
 	"wolves": "The wolves have taken %d.",
+	"fox": "Foxes have killed %d, which is embarrassing for everyone.",
 	"madness": "Madness has killed %d.",
 	"cold": "%d have frozen to death.",
 	"slain": "%d have been killed in fighting.",

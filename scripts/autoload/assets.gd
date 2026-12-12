@@ -155,6 +155,14 @@ const AVATAR := "res://assets/models/miracles/avatar.glb"
 const FX_AVATAR_RISE := "res://assets/effects/avatar_rise.tscn"
 const FX_AVATAR_STOMP := "res://assets/effects/avatar_stomp.tscn"
 const FX_AVATAR_DISSOLVE := "res://assets/effects/avatar_dissolve.tscn"
+## Roadmap 81's miracles (WI-84): the wave, the swarm, the rats coming up,
+## the terrors over the roofs and the Call's rings; and one rat.
+const FX_TIDAL_WAVE := "res://assets/effects/tidal_wave.tscn"
+const FX_LOCUSTS := "res://assets/effects/locusts.tscn"
+const FX_RATS := "res://assets/effects/rats.tscn"
+const FX_NIGHT_TERROR := "res://assets/effects/night_terror.tscn"
+const FX_CALL_OF_THE_WILD := "res://assets/effects/call_of_the_wild.tscn"
+const RAT := "res://assets/models/miracles/rat.glb"
 ## Curse marks over the cursed: curse_barren.png, curse_ill_luck.png,
 ## curse_madness.png (Curse.NAMES).
 const CURSE_ICON_DIR := "res://assets/textures/fx/curse_"

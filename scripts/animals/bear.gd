@@ -29,6 +29,8 @@ var hits := Balance.BEAR_HITS
 var hunger := Balance.BEAR_HUNT_INTERVAL
 ## Seconds of rage left, while roused.
 var rage := 0.0
+## Where the god's Call of the Wild summoned it (INF when it wasn't).
+var called_to := Vector3.INF
 var kills := 0
 ## What it is after: a Goat or a Villager.
 var prey: Node3D
@@ -180,6 +182,38 @@ func rouse() -> void:
 	prey = null
 	if was != State.ROUSED:
 		roar()
+
+
+## The god's Call of the Wild (roadmap 81): it comes running to
+## [param point] in a rage for [param seconds] and goes for whoever is
+## there. Returns whether it answered.
+func answer_call(point: Vector3, seconds: float) -> bool:
+	if not is_alive() or is_held or state in [State.AIRBORNE, State.PLACING]:
+		return false
+	var was := state
+	state = State.ROUSED
+	rage = seconds
+	prey = null
+	called_to = point
+	if was != State.ROUSED:
+		roar()
+	return true
+
+
+## Someone to maul where the god called it: the nearest person within
+## WILD_FIGHT of the call.
+func _called_prey() -> Node3D:
+	var best: Node3D = null
+	var best_d := Balance.WILD_FIGHT
+	for node in get_tree().get_nodes_in_group("villagers"):
+		var v := node as Villager
+		if v == null or not v.is_alive() or v.is_held or v.spectral or v.indoors:
+			continue
+		var d := _flat(v.global_position, called_to)
+		if d < best_d:
+			best_d = d
+			best = v
+	return best
 
 
 ## Rears up and bellows: everyone near is frightened, and goats and birds
@@ -421,6 +455,7 @@ func tick(delta: float) -> void:
 			if rage <= 0.0:
 				state = State.HOME
 				prey = null
+				called_to = Vector3.INF
 			else:
 				_tick_hunt(delta, true)
 		State.FEED:
@@ -458,10 +493,17 @@ func _tick_hunt(delta: float, enraged: bool) -> void:
 		return
 	_scare(delta)
 	if not _prey_alive(prey):
-		prey = find_prey(global_position, Balance.BEAR_RAGE_RANGE, true) if enraged else null
+		if enraged and called_to != Vector3.INF:
+			prey = _called_prey()
+		else:
+			prey = find_prey(global_position, Balance.BEAR_RAGE_RANGE, true) if enraged else null
 		if prey == null:
 			if not enraged:
 				state = State.HOME
+			elif called_to != Vector3.INF and _flat(global_position, called_to) > 4.0:
+				_moving = true
+				_running = true
+				_step_towards(called_to, Balance.BEAR_SPEED * 1.1, delta)
 			return
 	if not enraged and _flat(prey.global_position, den_point()) > Balance.BEAR_GIVE_UP:
 		prey = null

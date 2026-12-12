@@ -63,6 +63,8 @@ var raid_village: Settlement
 var stranded := 0.0
 ## The day a fox last raided a village.
 var raided_day := -1
+## Where the god's Call of the Wild summoned it (INF when it wasn't).
+var called_to := Vector3.INF
 
 var _rng := RandomNumberGenerator.new()
 var _dest := Vector3.ZERO
@@ -407,9 +409,9 @@ func _strike(target: Node3D) -> void:
 	var away := v.global_position - global_position
 	away.y = 0.0
 	away = away.normalized() if away.length() > 0.01 else Vector3.FORWARD
-	if _rng.randf() < Balance.WOLF_KILL_CHANCE:
+	if _rng.randf() < (Balance.WILD_FOX_KILL if kind == Kind.FOX else Balance.WOLF_KILL_CHANCE):
 		kills += 1
-		v.die("wolves")
+		v.die("fox" if kind == Kind.FOX else "wolves")
 	else:
 		v.add_fear(0.25)
 		v.knock(away * Balance.WOLF_KNOCK + Vector3.UP * 2.5, true)
@@ -440,6 +442,45 @@ func rouse() -> void:
 	prey = null
 	Sound.play(&"wolf_snarl", global_position)
 	Events.terrify(global_position, 0.2, 15.0, true)
+
+
+## The god's Call of the Wild (roadmap 81): a wolf or a fox comes running
+## to [param point] in a rage for [param seconds] and goes for whoever is
+## there. Returns whether it answered.
+func answer_call(point: Vector3, seconds: float) -> bool:
+	if not is_alive() or is_held or kind in [Kind.RABBIT, Kind.SEAL] or state in [State.AIRBORNE, State.PLACING]:
+		return false
+	state = State.ROUSED
+	rage = seconds
+	prey = null
+	called_to = point
+	if kind == Kind.WOLF:
+		howl(true)
+	return true
+
+
+## Someone to attack where the god called it: the nearest person within
+## WILD_FIGHT of the call.
+func _called_prey() -> Node3D:
+	var best: Node3D = null
+	var best_d := Balance.WILD_FIGHT
+	for node in get_tree().get_nodes_in_group("villagers"):
+		var v := node as Villager
+		if not _prey_alive(v):
+			continue
+		var d := _flat(v.global_position, called_to)
+		if d < best_d:
+			best_d = d
+			best = v
+	return best
+
+
+func _run_speed() -> float:
+	return Balance.FOX_RUN_SPEED if kind == Kind.FOX else Balance.WOLF_RUN_SPEED
+
+
+func _reach() -> float:
+	return Balance.FOX_REACH if kind == Kind.FOX else Balance.WOLF_REACH
 
 
 ## Sitting back on its haunches and howling (the pack leader is heard).
@@ -637,6 +678,9 @@ func _graze(delta: float, reach: float, speed: float) -> void:
 
 
 func _tick_fox(delta: float, look: bool) -> void:
+	if state == State.ROUSED:
+		_tick_wolf_hunt(delta)  # Called by the god: it hunts like a wolf.
+		return
 	if look and state != State.FLEE and _person_near(Balance.FOX_SHY):
 		var who := _person_near(Balance.FOX_SHY)
 		_flee(who.global_position)
@@ -798,13 +842,16 @@ func _tick_wolf_hunt(delta: float) -> void:
 	if enraged:
 		rage -= delta
 		if rage <= 0.0:
+			called_to = Vector3.INF
 			go_home()
 			prey = null
 			return
 	var raiding := raid_village != null and is_instance_valid(raid_village)
 	if not _prey_alive(prey):
 		prey = null
-		if enraged:
+		if enraged and called_to != Vector3.INF:
+			prey = _called_prey()
+		elif enraged:
 			prey = find_prey(global_position, Balance.WOLF_RAGE_RANGE, true)
 		elif raiding:
 			prey = _raid_prey()
@@ -813,6 +860,10 @@ func _tick_wolf_hunt(delta: float) -> void:
 				_moving = true
 				_running = true
 				_step_towards(raid_village.storehouse.global_position, Balance.WOLF_RUN_SPEED, delta)
+			elif enraged and called_to != Vector3.INF and _flat(global_position, called_to) > 4.0:
+				_moving = true
+				_running = true
+				_step_towards(called_to, _run_speed(), delta)
 			elif not enraged:
 				go_home()
 			return
@@ -821,7 +872,7 @@ func _tick_wolf_hunt(delta: float) -> void:
 		go_home()
 		return
 	var d := _flat(prey.global_position, global_position)
-	if d <= Balance.WOLF_REACH:
+	if d <= _reach():
 		_face(prey.global_position)
 		if _strike_timer <= 0.0:
 			var target := prey
@@ -839,7 +890,7 @@ func _tick_wolf_hunt(delta: float) -> void:
 		return
 	_moving = true
 	_running = true
-	if _step_towards(prey.global_position, Balance.WOLF_RUN_SPEED * (1.1 if enraged else 1.0), delta) and _blocked:
+	if _step_towards(prey.global_position, _run_speed() * (1.1 if enraged else 1.0), delta) and _blocked:
 		prey = null
 		if not enraged and not raiding:
 			go_home()

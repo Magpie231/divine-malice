@@ -133,7 +133,13 @@ func select(index: int) -> void:
 		MiracleDefs.Cast.AIMED:
 			verb = "strike (hold to keep striking; free under a storm cloud)"
 		MiracleDefs.Cast.DRAG:
-			verb = "drag across the land where it should split" if kind == MiracleDefs.Kind.EARTHQUAKE else "drag across the land the way the wind should blow"
+			match kind:
+				MiracleDefs.Kind.EARTHQUAKE:
+					verb = "drag across the land where it should split"
+				MiracleDefs.Kind.TIDAL_WAVE:
+					verb = "drag from the sea towards the shore it should hit"
+				_:
+					verb = "drag across the land the way the wind should blow"
 		_:
 			match kind:
 				MiracleDefs.Kind.CURSE_BARREN:
@@ -144,6 +150,12 @@ func select(index: int) -> void:
 					verb = "curse the one nearest the hand"
 				MiracleDefs.Kind.AVATAR:
 					verb = "rise here in your own body"
+				MiracleDefs.Kind.PLAGUE_OF_RATS:
+					verb = "lay them on a store or a granary"
+				MiracleDefs.Kind.NIGHT_TERRORS:
+					verb = "send them into a sleeping village (at night)"
+				MiracleDefs.Kind.CALL_OF_THE_WILD:
+					verb = "howl here: every beast in earshot comes"
 				_:
 					verb = "cast it here"
 	_hint.text = "%s   ·   Left click: %s   ·   Right click / Esc: put it away" % [MiracleDefs.display_name(kind), verb]
@@ -238,6 +250,18 @@ func check(point: Vector3) -> String:
 		var why := Drowning.refusal(settlement.terrain, point, settlement)
 		if why != "":
 			return Quips.drowning_refused(why)
+	if kind == MiracleDefs.Kind.PLAGUE_OF_RATS:
+		var why := RatPlague.refusal(get_tree(), point)
+		if why != "":
+			return Quips.rats_refused(why)
+	if kind == MiracleDefs.Kind.NIGHT_TERRORS:
+		var why := NightTerror.refusal(get_tree(), point)
+		if why != "":
+			return Quips.terror_refused(why)
+	if kind == MiracleDefs.Kind.CALL_OF_THE_WILD and WildCall.listeners(get_tree(), point).is_empty():
+		return Quips.wild_none()
+	if kind == MiracleDefs.Kind.TIDAL_WAVE and settlement.terrain and settlement.terrain.height_at(point.x, point.z) > -Balance.TIDE_START_DEPTH:
+		return Quips.tide_refused("dry")
 	var harvest := MiracleDefs.harvest(kind)
 	if harvest > settlement.souls:
 		return Quips.no_souls(MiracleDefs.display_name(kind), harvest, settlement.souls)
@@ -269,8 +293,8 @@ func cast(point: Vector3) -> Variant:
 			Sound.play(&"fireball", god_hand.hold_point() if god_hand else point)
 		MiracleDefs.Kind.LIGHTNING:
 			pass  # The thunder says it all.
-		_ when kind in MiracleDefs.CURSES or kind == MiracleDefs.Kind.AVATAR:
-			pass  # Each curse, and the Avatar, has its own sound.
+		_ when kind in MiracleDefs.CURSES or kind in [MiracleDefs.Kind.AVATAR, MiracleDefs.Kind.NIGHT_TERRORS, MiracleDefs.Kind.CALL_OF_THE_WILD]:
+			pass  # Each curse, the Avatar, the terrors and the howl have their own sound.
 		_:
 			Sound.play(&"cast", point)
 	if MiracleDefs.souls(kind) > 0:
@@ -338,6 +362,18 @@ func cast(point: Vector3) -> Variant:
 			var drowning := Drowning.create(point, settlement.terrain, _rng.randi())
 			_world().add_child(drowning)
 			return drowning
+		MiracleDefs.Kind.LOCUST_SWARM:
+			var swarm := LocustSwarm.create(point, settlement.terrain, _rng.randi())
+			_world().add_child(swarm)
+			return swarm
+		MiracleDefs.Kind.PLAGUE_OF_RATS:
+			var rats := RatPlague.create(RatPlague.target_at(get_tree(), point), settlement.terrain, _rng.randi())
+			_world().add_child(rats)
+			return rats
+		MiracleDefs.Kind.NIGHT_TERRORS:
+			return NightTerror.cast(_world(), point)
+		MiracleDefs.Kind.CALL_OF_THE_WILD:
+			return WildCall.cast(_world(), point)
 	return null
 
 
@@ -376,7 +412,33 @@ func _consume_ring(kind: MiracleDefs.Kind) -> void:
 func cast_drag(from: Vector3, to: Vector3) -> bool:
 	if selected >= 0 and MiracleDefs.PICK[selected] == MiracleDefs.Kind.EARTHQUAKE:
 		return cast_quake(from, to) != null
+	if selected >= 0 and MiracleDefs.PICK[selected] == MiracleDefs.Kind.TIDAL_WAVE:
+		return cast_tide(from, to) != null
 	return cast_wind(from, to)
+
+
+## Raises a wave out at sea at [param from] and sends it towards
+## [param to], onto whatever shore lies that way. Returns the wave, or null
+## if it couldn't be cast.
+func cast_tide(from: Vector3, to: Vector3) -> TidalWave:
+	var reason := check(from)
+	if reason == "" and Vector2(to.x - from.x, to.z - from.z).length() < 3.0:
+		reason = Quips.tide_needs_drag()
+	if reason == "":
+		var why := TidalWave.refusal(settlement.terrain, from, to)
+		if why != "":
+			reason = Quips.tide_refused(why)
+	if reason != "":
+		Events.say(reason)
+		Sound.play(&"no_belief")
+		return null
+	settlement.spend_belief(cost_at(from))
+	_flourish(MiracleDefs.Kind.TIDAL_WAVE)
+	Sound.play(&"cast", from)
+	_refresh_bar()
+	var wave := TidalWave.create(from, to, settlement.terrain, _rng.randi())
+	_world().add_child(wave)
+	return wave
 
 
 ## Splits the land along the drag from [param from] to [param to]. Returns

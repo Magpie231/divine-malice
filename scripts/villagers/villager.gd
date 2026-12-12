@@ -76,6 +76,8 @@ var female := false
 ## they are inside it yet (hidden, out of the hand's reach).
 var tryst_house: House
 var indoors := false
+## Woken by Night Terrors: no sleep (and no children) until the night is over.
+var sleepless := false
 var _outdoor_layer := 0
 ## 0 calm to 1 terrified. Makes them work and pray harder.
 var fear := 0.0
@@ -405,10 +407,27 @@ func is_woman() -> bool:
 func wants_sleep() -> bool:
 	var sky := DayNight.current
 	if sky == null or not sky.is_night(_sleep_offset):
+		sleepless = false  # The night that frightened them is over.
+		return false
+	if sleepless:
 		return false
 	if not is_alive() or undead or is_preacher() or burning or is_held or _bedridden() or is_frenzied():
 		return false
 	return job != Jobs.Job.SOLDIER
+
+
+## Woken screaming by Night Terrors cast at [param point]: out of bed and
+## out of doors, more afraid, and no sleep or children for the rest of the
+## night. The good god's people lose hope too.
+func terrorise(point: Vector3) -> void:
+	if not is_alive():
+		return
+	sleepless = true
+	wake()
+	add_fear(Balance.TERROR_FEAR)
+	if settlement and settlement.good:
+		add_hope(-Balance.TERROR_HOPE)
+	flee_from(point)
 
 
 func is_asleep() -> bool:
@@ -477,7 +496,7 @@ func _rouse() -> void:
 func can_tryst() -> bool:
 	if not is_alive() or is_child or undead or is_held or is_preacher() or broken or is_elder():
 		return false
-	if health == Health.SICK or burning or carrying != "":
+	if health == Health.SICK or burning or carrying != "" or sleepless:
 		return false
 	if indoors:
 		return state in [State.SLEEPING, State.SHELTERING]  # At home already: no walk needed.

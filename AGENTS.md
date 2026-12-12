@@ -1285,7 +1285,10 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Fidelity:** the 2003–2004 bar: clips at 30 fps with weight, anticipation and follow-through, and the wraps moving.
 
 ### WI-84 · Five new miracles
-- **Status:** merged 2026-12-12, to be wired in with roadmap 81. Delivered: five icon pairs, five effects and the rat. [Renders and checks](docs/art/roadmap/README.md). Audio tracked separately in WI-26.
+- **Status:** done, and wired in with roadmap 81 (2026-12-12): the icons are on the bar, the wave is scaled to the drag and moved up the shore, the swarm drifts with the wind, the rats scuttle round the store in code, and the terrors and the Call play where cast. Delivered: five icon pairs, five effects and the rat. [Renders and checks](docs/art/roadmap/README.md). Audio tracked separately in WI-26.
+- **Gameplay camera review (2026-12-12, Claude):** the wave, the terrors and the Call read well. Two don't read from the game's camera:
+  - **Locusts:** at 60 m the swarm vanishes. The cards are too fine and the haze too faint against the grass, and even at 30 m it reads as a few scattered insects rather than a cloud. The game now lays a dense core of dark specks (`MiracleEffects.locust_core`) under the artist's swarm and darkens the ground beneath it. Asked for: a thick, dark-brown core that reads as one churning mass from 60 m, with the readable individuals kept round its edge. If the scene has its own particle node named `Core`, the game leaves it alone.
+  - **Rats:** a 0.35 m grey rat is about five pixels at the closest zoom and lost against red earth from 55 m. The game now draws `rat.glb` at 2.5 times its size, 40 at once, packed close round the store. A darker, warmer coat would stand out better on the soil.
 - **Asked for by Magpie (2026-12-12):** more miracles (design, roadmap 81). Each has a procedural placeholder in code (`MiracleEffects` and `MiracleIcons`).
 - **Slots:**
   - Icons: `assets/ui/miracles/tidal_wave.png`, `locust_swarm.png`, `plague_of_rats.png`, `night_terrors.png`, `call_of_the_wild.png`, each with an optional `<name>_anim.png` flipbook (the WI-70 spec).

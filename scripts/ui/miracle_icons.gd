@@ -167,6 +167,43 @@ static func _draw(kind: MiracleDefs.Kind) -> Texture2D:
 			line.call(Vector2(46, 14), Vector2(46, 26), 4.0, 2.0)
 			line.call(Vector2(40, 20), Vector2(46, 28), 3.0, 2.0)
 			line.call(Vector2(52, 20), Vector2(46, 28), 3.0, 2.0)
+		MiracleDefs.Kind.TIDAL_WAVE:
+			# A curling wall of water breaking over a hut.
+			poly.call([Vector2(12, 84), Vector2(22, 50), Vector2(40, 24), Vector2(62, 16), Vector2(78, 24), Vector2(80, 38), Vector2(68, 40), Vector2(62, 32)], 6.0)
+			poly.call([Vector2(56, 84), Vector2(56, 68), Vector2(66, 60), Vector2(76, 68), Vector2(76, 84)], 3.5)
+			wave.call(86.0, 8.0, 88.0, 3.0, 3.5)
+		MiracleDefs.Kind.LOCUST_SWARM:
+			# A fat locust over a scatter of the swarm.
+			line.call(Vector2(28, 52), Vector2(66, 40), 7.0, 5.0)
+			pen.call(Vector2(70, 38), 7.0)
+			line.call(Vector2(40, 48), Vector2(30, 26), 3.0, 2.0)
+			line.call(Vector2(46, 46), Vector2(58, 24), 3.0, 2.0)
+			line.call(Vector2(36, 54), Vector2(26, 70), 2.5, 1.5)
+			line.call(Vector2(52, 50), Vector2(58, 70), 2.5, 1.5)
+			for p: Vector2 in [Vector2(16, 20), Vector2(80, 66), Vector2(20, 82), Vector2(84, 20), Vector2(46, 82), Vector2(70, 84)]:
+				pen.call(p, 3.0)
+		MiracleDefs.Kind.PLAGUE_OF_RATS:
+			# A rat, nose down, its long tail looping.
+			pen.call(Vector2(46, 56), 16.0)
+			pen.call(Vector2(28, 62), 9.0)
+			pen.call(Vector2(20, 66), 4.0)
+			pen.call(Vector2(36, 42), 6.0)
+			poly.call([Vector2(60, 64), Vector2(76, 72), Vector2(84, 60), Vector2(76, 46), Vector2(66, 50)], 2.5)
+			line.call(Vector2(40, 70), Vector2(38, 80), 3.0)
+			line.call(Vector2(54, 70), Vector2(56, 80), 3.0)
+		MiracleDefs.Kind.NIGHT_TERRORS:
+			# A crescent moon and a screaming face.
+			poly.call([Vector2(66, 10), Vector2(78, 18), Vector2(82, 32), Vector2(74, 42), Vector2(64, 44)], 4.0)
+			pen.call(Vector2(40, 58), 20.0)
+			poly.call([Vector2(28, 46), Vector2(34, 50)], 2.5)
+			poly.call([Vector2(52, 46), Vector2(46, 50)], 2.5)
+		MiracleDefs.Kind.CALL_OF_THE_WILD:
+			# A howling muzzle raised to rings of sound.
+			poly.call([Vector2(26, 86), Vector2(34, 54), Vector2(50, 34), Vector2(62, 20), Vector2(56, 40), Vector2(48, 58), Vector2(46, 86)], 6.0)
+			line.call(Vector2(40, 46), Vector2(44, 30), 3.0, 1.5)
+			for k: int in 3:
+				var r := 14.0 + k * 10.0
+				poly.call([Vector2(68 + r * 0.2, 30 - r * 0.6), Vector2(68 + r * 0.6, 30 - r * 0.2), Vector2(68 + r * 0.6, 30 + r * 0.2)], 2.5)
 		_:
 			pen.call(Vector2(48, 48), 18.0)
 	var ink_color := MiracleDefs.color(kind).lightened(0.25)

@@ -18,10 +18,12 @@ const NAMES: Array[StringName] = [
 	&"bleat", &"stampede", &"stitch", &"abomination_roar", &"gibbet_creak", &"bear_roar", &"whale_blow", &"wings", &"laugh", &"arena_cheer", &"prison_gate", &"ossuary", &"smack", &"flick", &"point", &"monument_stage", &"immure", &"spy_caught", &"poison", &"season_turn", &"scroll", &"title",
 	&"wolf_howl", &"wolf_snarl", &"fox_bark", &"seal_bark", &"rabbit_squeal", &"crab_scuttle",
 	&"net_cast", &"capsize", &"launch", &"spear_throw", &"call_home",
+	&"tidal_wave", &"night_terror", &"god_howl",
 	&"strike", &"good_horn", &"war_drum", &"slap", &"bow",
 	&"click", &"message",
 	&"fire_loop", &"rain_loop", &"wind_loop", &"sea_loop", &"creak_loop",
 	&"paddle_loop", &"night_loop", &"sky_loop", &"hand_drum_loop", &"story_loop", &"children_loop", &"chant_loop", &"drum_loop", &"sermon_loop", &"homily_loop",
+	&"locusts_loop", &"rats_loop",
 ]
 
 
@@ -422,6 +424,33 @@ static func make(sound: StringName) -> AudioStreamWAV:
 			b = _buf(1.4)
 			_voice(b, rng, 0.0, 0.45, [0.0, 330.0, 0.5, 380.0, 1.0, 370.0], EH, 0.45, 0.15)
 			_voice(b, rng, 0.5, 0.85, [0.0, 390.0, 0.3, 360.0, 1.0, 250.0], AH, 0.45, 0.15)
+		&"tidal_wave":
+			# A wall of water coming ashore: a rising roar, the crest
+			# crashing, a long hiss of water running up the land and back.
+			b = _buf(6.0)
+			_band(b, rng, 0.0, 2.6, 0.5, 0.3, 120.0, 900.0, true)
+			_rumble(b, rng, 0.0, 3.2, 0.6)
+			_noise(b, rng, 2.4, 1.2, 0.8, 2.5, 2500.0, 0.01)
+			_tone(b, 2.4, 0.8, 70.0, 40.0, 0.6, 4.0)
+			_band(b, rng, 3.0, 2.9, 0.4, 0.9, 1500.0, 7000.0)
+		&"night_terror":
+			# A village waking screaming: a low swell, then many voices crying
+			# out at once in the dark, and doors banging.
+			b = _buf(3.0)
+			_tone(b, 0.0, 1.2, 55.0, 75.0, 0.4, 0.6, "tri", 0.8)
+			for k: int in 6:
+				var at := 0.9 + rng.randf_range(0.0, 0.5)
+				var f := rng.randf_range(380.0, 620.0)
+				_voice(b, rng, at, rng.randf_range(0.7, 1.3), [0.0, f, 0.3, f * 1.35, 1.0, f * 0.8], AH if k % 2 else EH, 0.14, 0.5)
+			for k: int in 4:
+				_tone(b, rng.randf_range(1.2, 2.6), 0.15, 140.0, 90.0, 0.35, 20.0, "sine", 0.001)
+		&"god_howl":
+			# The god howling: vast, hoarse, not quite a wolf, answered from
+			# far off.
+			b = _buf(4.0)
+			_voice(b, rng, 0.0, 2.4, [0.0, 110.0, 0.35, 185.0, 0.8, 170.0, 1.0, 120.0], Vector3(500.0, 900.0, 2400.0), 0.55, 0.6)
+			_tone(b, 0.0, 2.4, 55.0, 85.0, 0.3, 0.8, "tri", 0.3)
+			_voice(b, rng, 2.6, 1.3, [0.0, 420.0, 0.4, 560.0, 1.0, 470.0], Vector3(400.0, 800.0, 2600.0), 0.12, 0.2)
 		&"launch":
 			# A boat run down the slipway: logs rumbling under it, a big
 			# splash and a ragged cheer.
@@ -678,6 +707,23 @@ static func make(sound: StringName) -> AudioStreamWAV:
 			_band(b, rng, 0.0, 2.3, 0.35, 0.0, 400.0, 4500.0)
 			for k: int in 60:
 				_click(b, rng, rng.randf_range(0.0, 2.25), rng.randf_range(0.03, 0.12), 7000.0)
+			return _stream(_loopify(b, 0.3), true)
+		&"locusts_loop":
+			# A locust swarm: a dense, dry whirring and clicking.
+			b = _buf(3.0)
+			_band(b, rng, 0.0, 3.0, 0.3, 0.0, 2500.0, 7000.0)
+			_modulate(b, 9.0, 0.3)
+			for k: int in 140:
+				_click(b, rng, rng.randf_range(0.0, 2.95), rng.randf_range(0.03, 0.12), 8000.0)
+			return _stream(_loopify(b, 0.3), true)
+		&"rats_loop":
+			# Rats pouring over the ground: squeaks, scrabbling and gnawing.
+			b = _buf(2.5)
+			for k: int in 90:
+				_click(b, rng, rng.randf_range(0.0, 2.45), rng.randf_range(0.03, 0.15), 4500.0)
+			for k: int in 9:
+				var f := rng.randf_range(2600.0, 3800.0)
+				_tone(b, rng.randf_range(0.0, 2.3), 0.08, f, f * 1.2, 0.08, 25.0, "tri", 0.005)
 			return _stream(_loopify(b, 0.3), true)
 		&"wind_loop":
 			b = _buf(4.0)
