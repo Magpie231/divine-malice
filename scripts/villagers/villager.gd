@@ -183,6 +183,13 @@ var trade_time := {}
 ## teacher has at their side.
 var apprentice_to: Villager
 var pupil: Villager
+## Friends and enemies (roadmap 80, Friendship), and seconds spent near
+## each grown-up who isn't one yet (kept on one of each pair).
+var friends: Array[Villager] = []
+var enemies: Array[Villager] = []
+var company := {}
+## The enemy a rioter goes for before the god's building, or null.
+var _grudge: Villager
 ## The mat a healer is tending, and how long is left there.
 var _tend_k := -1
 var _tend_left := 0.0
@@ -986,6 +993,33 @@ func _show_job() -> void:
 	_model.set_job(Jobs.Job.NONE if recruit else job)
 
 
+## How fast to walk to or from work, as a share of the usual: slower when
+## a friend is walking the same way a little behind (roadmap 80).
+func _pace() -> float:
+	for f in friends:
+		if not is_instance_valid(f) or not f.is_alive() or f.state not in [State.TO_WORK, State.TO_STORE]:
+			continue
+		if _flat(f._dest, _dest) > Balance.FRIEND_SAME_WAY:
+			continue
+		var gap := _flat(f.global_position, global_position)
+		if gap < Balance.FRIEND_WALK_GAP or gap > Balance.FRIEND_WALK_REACH:
+			continue
+		if _flat(global_position, _dest) < _flat(f.global_position, f._dest):
+			return Balance.FRIEND_WAIT_PACE  # Ahead: wait for them.
+	return 1.0
+
+
+## A friend walking beside [param v] on the way to or from work, or null.
+func walking_friend() -> Villager:
+	if state not in [State.TO_WORK, State.TO_STORE]:
+		return null
+	for f in friends:
+		if is_instance_valid(f) and f.is_alive() and f.state in [State.TO_WORK, State.TO_STORE] \
+				and _flat(f.global_position, global_position) <= Balance.FRIEND_WALK_REACH:
+			return f
+	return null
+
+
 func describe() -> String:
 	if not is_alive():
 		return "%s (dead)" % Chronicle.full_name(self)
@@ -1035,7 +1069,20 @@ func describe() -> String:
 		text += ", out of food"
 	if not has_home():
 		text += ", homeless"
+	var friend := _first_living(friends)
+	if friend:
+		text += ", friends with %s" % friend.villager_name
+	var enemy := _first_living(enemies)
+	if enemy:
+		text += ", at odds with %s" % enemy.villager_name
 	return text
+
+
+static func _first_living(people: Array[Villager]) -> Villager:
+	for v in people:
+		if is_instance_valid(v) and v.is_alive():
+			return v
+	return null
 
 
 ## How a shade can be undone: blows, coming apart, the sea.
@@ -2440,6 +2487,7 @@ func join_riot(target: Node3D) -> bool:
 	_dest = _riot_spot
 	_riot_blow = _rng.randf_range(0.2, 1.5)
 	state = State.RIOTING
+	_grudge = Friendship.nearest_enemy(self, Balance.RIOT_GRUDGE_RANGE)  # Them first (roadmap 80).
 	return true
 
 
@@ -2451,6 +2499,9 @@ func _tick_riot(delta: float) -> void:
 	if riot_target == null or not is_instance_valid(riot_target) or riot_target.is_queued_for_deletion() \
 			or fear >= Balance.RIOT_SCATTER_FEAR or despair <= Balance.RIOT_CALM:
 		_stop_rioting()
+		return
+	if _grudge != null:
+		_settle_grudge(delta)
 		return
 	if _flat(global_position, _riot_spot) > 1.0 and not _walk(delta, Balance.WALK_SPEED * 1.2):
 		return
@@ -2476,8 +2527,35 @@ func stop_rioting() -> void:
 		_stop_rioting()
 
 
+## A rioter going for their enemy (roadmap 80): one blow, then on to the
+## god's building.
+func _settle_grudge(delta: float) -> void:
+	var foe := _grudge
+	if not is_instance_valid(foe) or not foe.is_alive() or foe.is_held or foe.indoors or foe.state == State.AIRBORNE:
+		_grudge = null
+		_dest = _riot_spot
+		return
+	if _flat(global_position, foe.global_position) > 1.3:
+		_dest = foe.global_position
+		_walk(delta, Balance.WALK_SPEED * 1.3)
+		return
+	_face(foe.global_position)
+	_model.strike()
+	var along := foe.global_position - global_position
+	along.y = 0.0
+	along = along.normalized() if along.length() > 0.01 else -global_basis.z
+	foe.add_fear(Balance.GRUDGE_FEAR)
+	foe.knock(along * Balance.GRUDGE_KNOCK + Vector3.UP * Balance.GRUDGE_KNOCK * 0.6, true)
+	Sound.play(&"smack", foe.global_position, -3.0)
+	if settlement and not settlement.good:
+		settlement.say(Quips.grudge_blow(villager_name, foe.villager_name))
+	_grudge = null
+	_dest = _riot_spot
+
+
 func _stop_rioting() -> void:
 	riot_target = null
+	_grudge = null
 	_riot_spot = Vector3.INF
 	_model.working = false
 	if state == State.RIOTING:
@@ -3201,7 +3279,7 @@ func tick(delta: float) -> void:
 		State.TO_WORK:
 			if not _works_open_ground() and not _site_valid():
 				_next_task()
-			elif _walk(delta, Balance.WALK_SPEED):
+			elif _walk(delta, Balance.WALK_SPEED * _pace()):
 				if job == Jobs.Job.FISHER and canoe != null:
 					# Down at the canoe (roadmap 79): in they get.
 					if not is_instance_valid(canoe) or not canoe.board(self):
@@ -3279,7 +3357,7 @@ func tick(delta: float) -> void:
 		State.TO_STORE:
 			if settlement == null or not _drop_valid():
 				_go_to_store()  # Gone: somewhere else, or nowhere (idle).
-			elif _walk(delta, Balance.CARRY_SPEED if carrying != "" else Balance.WALK_SPEED):
+			elif _walk(delta, (Balance.CARRY_SPEED if carrying != "" else Balance.WALK_SPEED) * _pace()):
 				_drop_off()
 		State.FIREFIGHTING:
 			_tick_firefighting(delta)

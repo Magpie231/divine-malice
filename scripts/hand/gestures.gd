@@ -47,6 +47,8 @@ static func slap(villager: Villager, along: Vector3) -> bool:
 	var at := villager.global_position
 	var own := villager.serves_the_god()
 	var put_to_work := false
+	if own and villager.state == Villager.State.WORKING and not villager.is_child:
+		Friendship.slapped_at_work(villager)  # Why me and not them? (roadmap 80)
 	if own:
 		villager.smarting = Balance.SLAP_SMART_TIME
 		if villager.is_idle_follower() and not villager.undead:

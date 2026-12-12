@@ -193,6 +193,12 @@ static func thought_of(v: Villager, rng: RandomNumberGenerator = null) -> Dictio
 		fill = BuildingDefs.display_name(site.kind).to_lower()
 	elif key == "mourning":
 		fill = v.bereaved[-1] if not v.bereaved.is_empty() else "them"
+	elif key == "enemy":
+		var foe := Friendship.nearest_enemy(v, Balance.MUTTER_REACH)
+		fill = foe.villager_name if foe else "them"
+	elif key == "friend":
+		var friend := v.walking_friend()
+		fill = friend.villager_name if friend else "them"
 	return {"key": key, "text": Quips.thought(key, fill, rng)}
 
 
@@ -279,6 +285,12 @@ static func _key_of(v: Villager) -> String:
 		return "hungry"
 	if v.despair > 0.6:
 		return "despair"
+	# Feuds and friendships (roadmap 80), some of the time.
+	var turn := (v.get_instance_id() / 5 + Time.get_ticks_msec() / 7000) % 2 == 0
+	if turn and not v.enemies.is_empty() and Friendship.nearest_enemy(v, Balance.MUTTER_REACH):
+		return "enemy"
+	if turn and v.walking_friend():
+		return "friend"
 	if v.carrying != "" and v.job != Jobs.Job.BUILDER:
 		return "carrying"
 	if v.is_child and v.apprentice_to:

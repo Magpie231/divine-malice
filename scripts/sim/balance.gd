@@ -986,6 +986,38 @@ const APPRENTICE_REACH := 4.0
 const MASTER_TIME := 480.0
 const MASTER_BONUS := 0.25
 const MASTER_KEEP := 0.5
+
+## Friends and feuds (roadmap 80). Every FRIEND_TICK seconds, grown-ups who
+## work or rest within FRIEND_NEAR metres of each other add up time in each
+## other's company; after FRIEND_TIME seconds of it they become friends
+## FRIEND_CHANCE of the time (otherwise the count starts again). Nobody has
+## more than FRIENDS_MAX friends or ENEMIES_MAX enemies. A friend walking the
+## same way (their goal within FRIEND_SAME_WAY metres of yours) and between
+## FRIEND_WALK_GAP and FRIEND_WALK_REACH metres behind makes the one ahead
+## slow to FRIEND_WAIT_PACE until they catch up.
+const FRIEND_TICK := 5.0
+const FRIEND_NEAR := 10.0
+const FRIEND_TIME := 120.0
+const FRIEND_CHANCE := 0.6
+const FRIENDS_MAX := 3
+const ENEMIES_MAX := 3
+const FRIEND_SAME_WAY := 12.0
+const FRIEND_WALK_GAP := 2.5
+const FRIEND_WALK_REACH := 10.0
+const FRIEND_WAIT_PACE := 0.7
+## A fox's theft is blamed on a neighbour THEFT_BLAME_CHANCE of the time.
+## Slapped at work, a follower blames whoever was working within
+## SLAP_GRUDGE_REACH metres and wasn't slapped.
+const THEFT_BLAME_CHANCE := 0.34
+const SLAP_GRUDGE_REACH := 5.0
+## When a riot breaks out, a rioter with an enemy within RIOT_GRUDGE_RANGE
+## metres goes for them first: one blow, knocking them GRUDGE_KNOCK m/s off
+## their feet, harmlessly, with GRUDGE_FEAR. Enemies within MUTTER_REACH
+## metres of each other mutter in their thoughts.
+const RIOT_GRUDGE_RANGE := 40.0
+const GRUDGE_KNOCK := 3.5
+const GRUDGE_FEAR := 0.1
+const MUTTER_REACH := 12.0
 const GRAVEYARD_DIGGERS := 2
 const GRAVEYARD_REACH := 90.0
 const GRAVEYARD_FRIGHT_GRAVES := 8

@@ -320,6 +320,38 @@ static func mourning(mourner: String, dead: String) -> String:
 	return "%s is mourning %s. It is not affecting their output yet, but it will." % [mourner, dead]
 
 
+# --- Friends and feuds (roadmap 80) ----------------------------------------
+
+static func made_friends(a: String, b: String) -> String:
+	return ([
+		"%s and %s have become friends. Something else to take away from them.",
+		"%s and %s are friends now. They finish each other's complaints.",
+		"%s and %s have decided they like each other. Note it down.",
+	].pick_random() as String) % [a, b]
+
+
+static func blamed_for_theft(accuser: String, accused: String) -> String:
+	return ([
+		"A fox took the food, but %s blames %s. They are no longer speaking.",
+		"%s says %s left the store open for the fox. Words follow, then a pot.",
+		"%s has decided %s is a thief. The fox is not named.",
+	].pick_random() as String) % [accuser, accused]
+
+
+static func slap_grudge(slapped: String, blamed: String) -> String:
+	return ([
+		"%s was slapped and %s, working right beside them, wasn't. That will not be forgotten.",
+		"%s can't forgive %s for not being slapped.",
+	].pick_random() as String) % [slapped, blamed]
+
+
+static func grudge_blow(rioter: String, foe: String) -> String:
+	return ([
+		"In the riot, %s goes for %s first. Old business.",
+		"%s settles a score with %s before getting round to the god's things.",
+	].pick_random() as String) % [rioter, foe]
+
+
 ## A building flattened by something the god threw (or dropped, or blew up).
 static func knocked_down(building_word: String) -> String:
 	match building_word:
@@ -1539,6 +1571,8 @@ const THOUGHTS := {
 	"good": ["Our god is kind. Mostly.", "Someone should sweep that.", "Did you hear about the other village? Dreadful."],
 	"master": ["Watch. Learn. Don't touch.", "Nobody does it like me. Nobody.", "Thirty years at this. Feels like eight minutes.", "The young ones do it wrong."],
 	"apprentice": ["Like this? Like this?", "When do I get my own?", "I'm helping!", "Why do we do it this way?"],
+	"enemy": ["There's %s. Look at them. Just look.", "%s knows what they did.", "I'll not forget, %s.", "Smiling, %s? Keep smiling."],
+	"friend": ["Me and %s, same as ever.", "%s says the god is in a mood today.", "Wait for me, %s.", "Don't tell %s I said this, but..."],
 	"child": ["I'm bored.", "Why is the sky that colour?", "When I'm big I'll be a soldier."],
 	"elder": ["In my day the god was worse. Much worse.", "My knees know a storm's coming.", "I've outlived three huts."],
 	"idle": ["Nothing to do. Nice.", "Should I be doing something?", "If I stand still nobody will notice."],

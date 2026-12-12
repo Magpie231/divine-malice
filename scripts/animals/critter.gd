@@ -748,6 +748,7 @@ func _tick_raid(delta: float) -> void:
 			var took := village.take_resource("food", Balance.FOX_STEAL)
 			if took > 0:
 				Settlement.tell(village, Quips.fox_stole(took))
+				Friendship.blame_theft(village, _rng)  # Somebody must have left it open.
 	Sound.play(&"fox_bark", global_position, -4.0)
 	prey = null
 	_run_home()

@@ -361,6 +361,13 @@ static func _capture_people(village: Settlement, villages: Array, id: Callable) 
 			entry["mastery"] = v.trade_time.duplicate()
 		if v.apprentice_to and is_instance_valid(v.apprentice_to):
 			entry["apprentice_to"] = id.call(v.apprentice_to)
+		for list_name in ["friends", "enemies"]:
+			var ids := []
+			for other: Villager in v.get(list_name):
+				if is_instance_valid(other) and other.is_alive():
+					ids.append(id.call(other))
+			if not ids.is_empty():
+				entry[list_name] = ids
 		if v.title_key != "" or v.throws_survived > 0:
 			entry["title"] = {"key": v.title_key, "throws": v.throws_survived}
 		if v.is_raiding():
@@ -830,6 +837,14 @@ static func _join_person(v: Villager, p: Dictionary, nodes: Dictionary) -> void:
 	if teacher and v.is_child:
 		v.apprentice_to = teacher
 		teacher.pupil = v
+	for other_id in p.get("friends", []):
+		var friend := nodes.get(int(other_id)) as Villager
+		if friend and not v.friends.has(friend):
+			v.friends.append(friend)
+	for other_id in p.get("enemies", []):
+		var enemy := nodes.get(int(other_id)) as Villager
+		if enemy and not v.enemies.has(enemy):
+			v.enemies.append(enemy)
 	var bed: PestHouse = nodes.get(int(p.sickbed)) as PestHouse
 	if bed and v.health == Villager.Health.SICK and bed.admit(v) >= 0:
 		v.sickbed = bed

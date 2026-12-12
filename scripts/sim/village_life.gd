@@ -280,13 +280,21 @@ func _join_shows(village: Settlement) -> void:
 	var g := show_of(village)
 	if g == null:
 		return
-	for v in _free_adults(village):
+	var free := _free_adults(village)
+	for v in free:
 		if g.living().size() > Balance.SHOW_AUDIENCE:
 			return
-		if v.global_position.distance_to(g.spot) > Balance.SHOW_REACH:
+		if v.leisure != Villager.Leisure.NONE or v.global_position.distance_to(g.spot) > Balance.SHOW_REACH:
 			continue
 		g.members.append(v)
 		v.begin_leisure(Villager.Leisure.WATCH, g, g.slot(g.members.size() - 2))
+		# Friends come along and sit beside them (roadmap 80), from further off.
+		for f in v.friends:
+			if g.living().size() > Balance.SHOW_AUDIENCE:
+				return
+			if free.has(f) and f.leisure == Villager.Leisure.NONE and f.global_position.distance_to(g.spot) <= Balance.SHOW_REACH * 1.5:
+				g.members.append(f)
+				f.begin_leisure(Villager.Leisure.WATCH, g, g.slot(g.members.size() - 2))
 	for v in village.villagers:
 		if v.is_child and at_leisure(v) and v.leisure == Villager.Leisure.NONE and v.global_position.distance_to(g.spot) < 25.0 and g.living().size() <= Balance.SHOW_AUDIENCE:
 			g.members.append(v)

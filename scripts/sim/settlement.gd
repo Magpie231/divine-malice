@@ -41,6 +41,8 @@ var devotion := 0.0
 ## How much the evil god's displays have impressed a good village.
 var awe := 0.0
 var _fire_timer := 0.0
+## Seconds until friendships are next looked over (roadmap 80).
+var _friend_timer := 0.0
 var _guard_timer := 0.0
 var _quarantine_quiet := 0.0
 var _rioting := false
@@ -128,6 +130,10 @@ func simulate_life(delta: float) -> void:
 		freeze(1.0)
 		if not _vacancies.is_empty():
 			fill_vacancies()
+	_friend_timer -= delta
+	if _friend_timer <= 0.0:
+		_friend_timer = Balance.FRIEND_TICK
+		Friendship.tick(self, Balance.FRIEND_TICK, _rng)
 	_rally_quiet += delta
 	_tryst_quiet -= delta
 	_quarantine_quiet -= delta
@@ -2151,13 +2157,16 @@ func _volunteers(dt: float) -> void:
 			villager.volunteer(nearest)
 
 
-## The dead's housemates nearby go and kneel by the body.
+## The dead's housemates and friends nearby go and kneel by the body.
 func _mourn(body: Villager, cause: String) -> void:
-	if body.undead or cause in ["decayed", "ritual", "sacrificed"] or body.home == null or not is_instance_valid(body.home):
+	if body.undead or cause in ["decayed", "ritual", "sacrificed"]:
 		return
+	var home: Node3D = body.home if body.home != null and is_instance_valid(body.home) else null
 	var said := false
 	for villager in villagers:
-		if villager == body or villager.home != body.home or not villager.is_alive():
+		if villager == body or not villager.is_alive():
+			continue
+		if (home == null or villager.home != home) and not villager.friends.has(body):
 			continue
 		if _flat_distance(villager.global_position, body.global_position) > Balance.MOURN_RADIUS:
 			continue
