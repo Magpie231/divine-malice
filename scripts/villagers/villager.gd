@@ -58,6 +58,8 @@ var _food_check := 0.0
 var carry_amount := 0
 var selected := false
 var cause_of_death := ""
+## Picked clean by the crabs on a beach (roadmap 78): nothing left to raise.
+var picked_clean := false
 ## 0 just fed, 1 due a meal; starving past Balance.STARVE_AFTER_MEALS.
 var hunger := 0.0
 var is_child := false
@@ -1161,7 +1163,7 @@ func _go_home_sick() -> void:
 ## crisp, not fallen apart already, and not in the hand.
 func can_rise() -> bool:
 	return state == State.DEAD and not is_child and not is_held and not is_queued_for_deletion() \
-		and not undead and not cause_of_death in ["burned", "lightning", "decayed", "ritual"]  # A great miracle took the soul.
+		and not undead and not picked_clean and not cause_of_death in ["burned", "lightning", "decayed", "ritual"]  # A great miracle took the soul.
 
 
 ## Climbs out of a fresh grave: someone just spawned for the god, made
@@ -3097,10 +3099,17 @@ func _finish_work() -> void:
 		Jobs.Job.FISHER:
 			# The shallows freeze in a cold snap: little or nothing comes up.
 			var ice := Weather.current.cold if Weather.current else 0.0
-			got = roundi(Balance.FISH_LOAD * (1.0 - ice))
+			# A seal colony nearby takes its share (roadmap 78).
+			var seals := Wildlife.seal_share_at(global_position)
+			got = roundi(Balance.FISH_LOAD * (1.0 - ice) * seals)
+			if seals < 1.0 and Wildlife.current:
+				Wildlife.current.grumble(settlement, "seals", Quips.seals_at_catch())
 		Jobs.Job.FARMER:
 			var field := work_target as Field
 			got = roundi(Balance.FARM_LOAD * (field.yield_factor() if field and is_instance_valid(field) else 1.0))
+			var nibbled := Wildlife.nibble_at(field.global_position) if field and is_instance_valid(field) else 1.0
+			if nibbled <= 0.9 and Wildlife.current:
+				Wildlife.current.grumble(settlement, "rabbits", Quips.rabbits_at_harvest(roundi((1.0 - nibbled) * 100.0)))
 		_:
 			if _site_valid() and work_target.has_method("take"):
 				got = work_target.take(Balance.GATHER_LOAD)

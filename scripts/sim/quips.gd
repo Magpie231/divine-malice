@@ -31,6 +31,11 @@ const DEATHS := {
 		"%s has been eaten by a bear, mostly.",
 		"%s met a bear. The bear came off better.",
 	],
+	"wolves": [
+		"%s was out alone after dark. The wolves were not.",
+		"%s has been taken by the wolves. They left the sandals.",
+		"%s heard the howling and walked towards it, for some reason.",
+	],
 	"mauled": [
 		"%s was caught by something sewn together out of their neighbours. It was not gentle.",
 		"%s has been torn apart by an Abomination, which then forgot what it was doing.",
@@ -654,6 +659,72 @@ static func bear_set_down() -> String:
 		"A bear has been set down among them, wide awake and very cross about it.",
 		"The god has brought a bear to visit. It is not here to be fed.",
 		"A bear has arrived from the sky. It is taking it out on whoever is nearest.",
+	].pick_random()
+
+
+static func wolf_set_down() -> String:
+	return [
+		"A wolf has been set down among them, all teeth, and it is in no mood.",
+		"The god has dropped a wolf into the village. It is going round biting people to see who is best.",
+	].pick_random()
+
+
+static func wolf_killed() -> String:
+	return [
+		"The soldiers have speared a wolf. They hold it up by the tail for anyone who'll look.",
+		"A wolf is dead. The pack is not, and it heard.",
+	].pick_random()
+
+
+static func wolves_howl(blood: bool) -> String:
+	if blood:
+		return "The wolves are howling at the red moon, and they are coming down off the hills."
+	return [
+		"Wolves are howling in the hills. Nobody wants to fetch the water now.",
+		"The wolves howl. Doors are barred that have never had bars.",
+	].pick_random()
+
+
+static func fox_in_pen() -> String:
+	return [
+		"The god has put a fox in with the goats. One goat fewer. The fox is long gone.",
+		"A fox has been dropped into the goat pen from on high. It took the hint, and a goat.",
+	].pick_random()
+
+
+static func fox_took_kid() -> String:
+	return [
+		"A fox got into the pen in the night and took a kid. The mother will not stop shouting about it.",
+		"A kid is missing from the pen. There are fox prints and nothing else.",
+	].pick_random()
+
+
+static func fox_took_goat() -> String:
+	return "A fox has taken a goat that nobody was watching. Nobody is watching the others either."
+
+
+static func fox_stole(amount: int) -> String:
+	return [
+		"A fox got into the store in the night and took %d food. It left the door as it found it, open." % amount,
+		"Something has been at the food store: %d food gone and a smell of fox." % amount,
+	].pick_random()
+
+
+static func picked_clean(villager_name: String) -> String:
+	return [
+		"The crabs have finished with %s. There is nothing left to raise, or to bury." % villager_name,
+		"%s lay too long on the beach. The crabs saw to it." % villager_name,
+	].pick_random()
+
+
+static func rabbits_at_harvest(share: int) -> String:
+	return "Rabbits have had %d%% of the harvest. Somebody suggests a dog. Nobody knows what that is." % share
+
+
+static func seals_at_catch() -> String:
+	return [
+		"The fishers say the seals take the best of the catch. The seals say nothing, smugly.",
+		"Half the fish come up bitten. The seals are fat this year.",
 	].pick_random()
 
 
@@ -1731,6 +1802,7 @@ const TALLY_WORDS := {
 	"trampled": "%d have been trampled.",
 	"mauled": "%d have been mauled to death.",
 	"bear": "Bears have eaten %d.",
+	"wolves": "The wolves have taken %d.",
 	"madness": "Madness has killed %d.",
 	"cold": "%d have frozen to death.",
 	"slain": "%d have been killed in fighting.",

@@ -210,7 +210,7 @@ func _drown_the_deep() -> void:
 		if is_on_it(p) and terrain.height_at(p.x, p.z) < deep:
 			v.die("drowned")
 			killed += 1
-	for group: StringName in [&"goats", &"bears", &"abominations"]:
+	for group: StringName in [&"goats", &"bears", &"abominations", &"rabbits", &"foxes", &"wolves"]:
 		for node in get_tree().get_nodes_in_group(group):
 			var beast := node as Node3D
 			if beast == null or beast.is_queued_for_deletion() or not is_on_it(beast.global_position):

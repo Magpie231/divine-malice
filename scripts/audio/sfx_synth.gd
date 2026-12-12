@@ -16,6 +16,7 @@ const NAMES: Array[StringName] = [
 	&"fireball", &"explosion", &"thunder", &"cast", &"no_belief",
 	&"sacrifice", &"raise", &"blessing", &"miasma", &"freeze", &"soul", &"summon", &"banish", &"quake", &"fissure", &"eruption", &"bomb", &"steam", &"ritual_flare", &"blood_moon", &"hope_breaks", &"curse_barren", &"curse_ill_luck", &"curse_madness", &"anoint", &"avatar_rise", &"avatar_stomp", &"avatar_roar", &"avatar_dissolve", &"island_rise", &"island_sink",
 	&"bleat", &"stampede", &"stitch", &"abomination_roar", &"gibbet_creak", &"bear_roar", &"whale_blow", &"wings", &"laugh", &"arena_cheer", &"prison_gate", &"ossuary", &"smack", &"flick", &"point", &"monument_stage", &"immure", &"spy_caught", &"poison", &"season_turn", &"scroll", &"title",
+	&"wolf_howl", &"wolf_snarl", &"fox_bark", &"seal_bark", &"rabbit_squeal", &"crab_scuttle",
 	&"strike", &"good_horn", &"war_drum", &"slap", &"bow",
 	&"click", &"message",
 	&"fire_loop", &"rain_loop", &"wind_loop", &"sea_loop", &"creak_loop",
@@ -371,6 +372,42 @@ static func make(sound: StringName) -> AudioStreamWAV:
 			_noise(b, rng, 0.45, 0.15, 0.35, 12.0, 1400.0, 0.01)
 			_click(b, rng, 0.78, 0.4, 1800.0)
 			_tone(b, 0.78, 0.25, 160.0, 120.0, 0.25, 14.0, "sine", 0.001)
+		&"wolf_howl":
+			# A pack howling: one long rising howl, then two or three
+			# joining off pitch.
+			b = _buf(4.0)
+			_voice(b, rng, 0.0, 2.6, [0.0, 330.0, 0.25, 520.0, 0.7, 560.0, 1.0, 420.0], Vector3(400.0, 800.0, 2600.0), 0.35, 0.15)
+			_voice(b, rng, 0.9, 2.4, [0.0, 380.0, 0.3, 610.0, 0.8, 640.0, 1.0, 470.0], Vector3(380.0, 760.0, 2500.0), 0.25, 0.15)
+			_voice(b, rng, 1.5, 2.3, [0.0, 300.0, 0.35, 480.0, 1.0, 360.0], Vector3(420.0, 820.0, 2600.0), 0.2, 0.2)
+		&"wolf_snarl":
+			# A wolf close up: a rough snarl and a snap at the end.
+			b = _buf(1.0)
+			_voice(b, rng, 0.0, 0.75, [0.0, 140.0, 0.5, 180.0, 1.0, 120.0], EH, 0.4, 1.0)
+			_noise(b, rng, 0.0, 0.7, 0.15, 2.0, 1500.0, 0.05)
+			_click(b, rng, 0.8, 0.5, 3000.0)
+			_tone(b, 0.8, 0.08, 400.0, 200.0, 0.3, 40.0, "sine", 0.001)
+		&"fox_bark":
+			# A fox's harsh, almost human scream-bark, twice.
+			b = _buf(0.8)
+			for t: float in [0.0, 0.38]:
+				_voice(b, rng, t, 0.28, [0.0, 700.0, 0.3, 1000.0, 1.0, 600.0], EH, 0.45, 0.7)
+		&"seal_bark":
+			# Seals barking and grunting, two or three voices.
+			b = _buf(1.2)
+			for k: int in 4:
+				var t := k * 0.26 + rng.randf_range(0.0, 0.06)
+				var f := rng.randf_range(220.0, 340.0)
+				_voice(b, rng, t, 0.2, [0.0, f, 0.4, f * 1.25, 1.0, f * 0.8], AH, 0.4, 0.6)
+		&"rabbit_squeal":
+			# A rabbit's thin squeal.
+			b = _buf(0.4)
+			_voice(b, rng, 0.0, 0.32, [0.0, 1600.0, 0.3, 2200.0, 1.0, 1400.0], Vector3(1200.0, 2600.0, 3600.0), 0.3, 0.3)
+		&"crab_scuttle":
+			# Many small claws clicking over sand and pebbles.
+			b = _buf(0.8)
+			for k: int in 28:
+				_click(b, rng, rng.randf_range(0.0, 0.75), rng.randf_range(0.05, 0.16), rng.randf_range(3000.0, 7000.0))
+			_noise(b, rng, 0.0, 0.8, 0.03, 2.0, 3000.0, 0.05)
 		&"bear_roar":
 			# A bear rearing up: a deep, rough, rolling bellow with a growl
 			# under it.

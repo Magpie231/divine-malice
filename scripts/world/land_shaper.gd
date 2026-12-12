@@ -128,7 +128,7 @@ func move(area: Rect2, change: Callable) -> void:
 	# Standing trees, graves, bear caves and the beasts on their feet ride
 	# the ground; anything lying loose under physics (a fallen tree, a
 	# thrown goat) is woken and lifted.
-	for group: StringName in [&"trees", &"graves", &"bear_caves", &"goats", &"bears", &"abominations"]:
+	for group: StringName in [&"trees", &"graves", &"bear_caves", &"critter_homes", &"goats", &"bears", &"abominations", &"critters"]:
 		for node in get_tree().get_nodes_in_group(group):
 			var thing := node as Node3D
 			if thing == null or not _inside(area, thing.global_position):

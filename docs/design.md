@@ -674,7 +674,7 @@ Roadmap 51 (Magpie's call; designed by Claude): more of the island alive. Bears 
   - **The good gods** build one too, once they have 20 people. Theirs is whitewashed and has flowers.
   - Art: WI-80.
   - **Done:** `Graveyard` (`scripts/buildings/graveyard.gd`) with the gravedigger job, plots that keep their graves, the ossuary and its `bones` count, grave-robbing by morticians, the night fright and the Blood Night wisps; the good gods build and staff one at 20 people. Saved with its plots and bones. Tests in `tests/test_graveyard.gd`. Key U, because ' was already taken.
-- [ ] **78. More wildlife: rabbits, foxes, wolves, seals and crabs.** (Magpie's call; designed by Claude.) The island's food chain, each animal on the goats' and bears' rules (grabbable, throwable, frightened by miracles, killed by fire and lightning). They are scaled to the island (76). Their numbers are in `Balance` under Wildlife.
+- [x] **78. More wildlife: rabbits, foxes, wolves, seals and crabs.** (Magpie's call; designed by Claude.) The island's food chain, each animal on the goats' and bears' rules (grabbable, throwable, frightened by miracles, killed by fire and lightning). They are scaled to the island (76). Their numbers are in `Balance` under Wildlife.
   - **Rabbits:** eight warrens on the open grass, away from villages, each holding three to eight rabbits.
     - They graze within 15 m of the warren. At any fright, or anyone within 10 m, they bolt underground and come out a few seconds later.
     - They breed fast: a kit every 60 seconds per warren while the island holds fewer than 70 rabbits. A warren with no rabbits left fills in after a minute.
@@ -701,6 +701,7 @@ Roadmap 51 (Magpie's call; designed by Claude): more of the island alive. Bears 
     - Foragers (80) gather them for 2 food a basket. Children chase them.
   - Saving: warrens, dens, lairs and colonies are saved with their numbers. The animals are put back fresh when a game loads, like the birds.
   - Art: WI-81.
+  - **Done:** `Critter` (`scripts/animals/critter.gd`) for rabbits, foxes, wolves and seals; `CritterHome` for warrens, dens, lairs and colonies; `CrabBeach` draws a beach's crabs as one MultiMesh. `Wildlife` places them (the pickiest homes first, colonies on islets seven times in ten), breeds the warrens, refills empty homes, has the wolves howl and sends them at the good villages on a Blood Night. Rabbits cut a field's `yield_factor`, a colony cuts a fisher's catch (each grumbled about at most every four minutes), and the fireball, lightning, the Drowning and the land moving all reach them. Foragers' crabs and hunters' seals wait for roadmap 80. Tests in `tests/test_critters.gd`.
 - [ ] **79. The sea and the shore, worked.** (Magpie's call; designed by Claude.) Fishing and boats made into a trade the player can see and steer.
   - **Fish shoals:** six to ten shoals swim the water 3 to 15 m deep within 120 m of the land, drifting slowly. They show as dark, glittering patches with birds over them. Each shoal holds 60 to 120 fish.
     - Fishing takes from the nearest shoal, and a fished-out shoal thins and moves away. Shoals grow back at 1 fish every 6 seconds, up to their size.

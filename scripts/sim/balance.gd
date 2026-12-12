@@ -1795,6 +1795,111 @@ const SEA_STORM_MARGIN := 25.0
 ## Birds on the ground take off when the hand comes within BIRD_SHY_RADIUS.
 const BIRD_SHY_RADIUS := 9.0
 
+# --- Wildlife: rabbits, foxes, wolves, seals, crabs (roadmap 78) -------------
+## Counts are for the one-god island; Wildlife scales them with the land.
+const WARRENS := 8
+const WARREN_START := Vector2i(3, 8)
+const FOX_DENS := 6
+const WOLF_PACKS := 2
+const WOLF_PACK_SIZE := Vector2i(3, 5)
+const SEAL_COLONIES := 2
+const SEAL_COLONY_SIZE := Vector2i(5, 9)
+const CRAB_BEACHES := 6
+const CRABS_PER_BEACH := Vector2i(10, 18)
+## Homes keep this far from any village's store (metres).
+const WARREN_CLEAR := 45.0
+const DEN_CLEAR := 40.0
+const LAIR_CLEAR := 70.0
+const HOME_SPACING := 30.0
+## Rabbits graze within RABBIT_RANGE of their warren and bolt underground
+## when anyone comes within RABBIT_SHY or anything frightens them, coming
+## out RABBIT_HIDE_TIME seconds after it is quiet again.
+const RABBIT_RANGE := 15.0
+const RABBIT_SHY := 10.0
+const RABBIT_HIDE_TIME := 5.0
+const RABBIT_HOP_SPEED := 1.5
+const RABBIT_RUN_SPEED := 8.0
+## A warren breeds a kit every RABBIT_BREED_TIME seconds while the island
+## holds fewer than RABBIT_CAP rabbits (scaled with the land), up to
+## RABBIT_WARREN_MAX in one warren. An empty warren fills in after
+## WARREN_FILL_TIME.
+const RABBIT_BREED_TIME := 60.0
+const RABBIT_CAP := 70
+const RABBIT_WARREN_MAX := 12
+const WARREN_FILL_TIME := 60.0
+## Each rabbit within RABBIT_NIBBLE_RANGE of a field takes RABBIT_NIBBLE of
+## its harvest, up to RABBIT_NIBBLE_MAX.
+const RABBIT_NIBBLE_RANGE := 20.0
+const RABBIT_NIBBLE := 0.01
+const RABBIT_NIBBLE_MAX := 0.3
+## Foxes: wary of anyone within FOX_SHY; they hunt rabbits within
+## FOX_HUNT_RANGE of the den by day, every FOX_HUNT_INTERVAL seconds, and
+## raid a village within FOX_RAID_RANGE once a night, taking a penned kid,
+## an unwatched goat, or FOX_STEAL food from a store with nobody within
+## FOX_UNWATCHED.
+const FOX_SHY := 14.0
+const FOX_HUNT_RANGE := 45.0
+const FOX_HUNT_INTERVAL := 90.0
+const FOX_RAID_RANGE := 140.0
+const FOX_STEAL := 4
+const FOX_UNWATCHED := 12.0
+const FOX_WALK_SPEED := 1.2
+const FOX_RUN_SPEED := 6.5
+const FOX_REACH := 1.6
+const FOX_RETURN_TIME := 240.0
+## Wolves: packs hunt every WOLF_HUNT_INTERVAL seconds within
+## WOLF_HUNT_RANGE of the lair: goats, rabbits, foxes, and at night anyone
+## outside every village's influence with at most WOLF_DARE others within
+## WOLF_COMPANY metres. A blow kills a person with WOLF_KILL_CHANCE.
+const WOLF_HUNT_INTERVAL := 150.0
+const WOLF_HUNT_RANGE := 90.0
+const WOLF_GIVE_UP := 130.0
+const WOLF_DARE := 1
+const WOLF_COMPANY := 8.0
+const WOLF_WALK_SPEED := 1.4
+const WOLF_RUN_SPEED := 6.0
+const WOLF_REACH := 1.5
+const WOLF_STRIKE_TIME := 1.1
+const WOLF_KILL_CHANCE := 0.3
+const WOLF_KNOCK := 5.0
+## Soldiers kill a wolf in WOLF_HITS blows.
+const WOLF_HITS := 2
+const WOLF_SOLDIER_HIT := 1.2
+const WOLF_SCARE_RADIUS := 10.0
+## Set down by the hand, a wolf is enraged for WOLF_RAGE_TIME seconds and
+## goes for anyone within WOLF_RAGE_RANGE.
+const WOLF_RAGE_TIME := 30.0
+const WOLF_RAGE_RANGE := 25.0
+## Howls at dusk and midnight frighten the villagers within WOLF_HOWL_RANGE.
+const WOLF_HOWL_RANGE := 90.0
+const WOLF_HOWL_FEAR := 0.03
+const WOLF_HOWL_FEAR_BLOOD := 0.06
+## A lost pack comes back from the island's edge after this many seconds.
+const WOLF_RETURN_TIME := 180.0
+const WOLF_FEED_TIME := 25.0
+## Seals: they flop into the sea when anyone comes within SEAL_SHY, and
+## haul out SEAL_QUIET_TIME seconds after it is quiet. A colony within
+## SEAL_THIEF_RANGE of a fisher's patch takes SEAL_THIEF_SHARE of the catch.
+## Set down more than SEAL_INLAND from the sea, a seal can't get back and
+## dies after SEAL_STRANDED_TIME.
+const SEAL_SHY := 18.0
+const SEAL_QUIET_TIME := 15.0
+const SEAL_FLOP_SPEED := 1.0
+const SEAL_SWIM_SPEED := 3.0
+const SEAL_THIEF_RANGE := 60.0
+const SEAL_THIEF_SHARE := 0.2
+const SEAL_INLAND := 25.0
+const SEAL_STRANDED_TIME := 60.0
+const SEAL_FOOD := 14
+const SEAL_RETURN_TIME := 300.0
+## Crabs dig in when anyone comes within CRAB_SHY, and pick a body lying
+## on their beach clean in CRAB_PICK_TIME seconds.
+const CRAB_SHY := 5.0
+const CRAB_BEACH_RADIUS := 10.0
+const CRAB_PICK_TIME := 90.0
+## How long a dead wild animal lies before it is gone (seconds).
+const CRITTER_DEAD_TIME := 90.0
+
 # --- Village life (roadmap 52) -------------------------------------------------
 
 ## How often the village looks over its idle (seconds).
