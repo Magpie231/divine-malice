@@ -216,6 +216,16 @@ static func button_box(state: String) -> StyleBox:
 	return box
 
 
+## A choice that is chosen (one of a row, such as the new island's): the
+## pressed button warmed through with the god's red so it reads at a glance.
+static func chosen_box() -> StyleBox:
+	var box := button_box("pressed")
+	if box is FrameBox:
+		(box as FrameBox).fill = CLOTH_LIGHT.lerp(RED, 0.3)
+		(box as FrameBox).binding = RED
+	return box
+
+
 static func focus_box() -> StyleBox:
 	var box := StyleBoxFlat.new()
 	box.draw_center = false

@@ -1436,6 +1436,30 @@ static func pointed_nobody() -> String:
 	].pick_random()
 
 
+# --- A new island, your way (roadmap 71) ------------------------------------
+
+## The first line of a new island played with other than the usual choices.
+static func island_rules(good_gods: int, raids: int, start: int) -> String:
+	var parts: Array[String] = []
+	if good_gods == 1:
+		parts.append("Only one good god has heard of this island")
+	elif good_gods == 2:
+		parts.append("Only two good gods have their eye on this island")
+	var faithful: String = ["its faithful", "their faithful", "the good gods' faithful"][clampi(good_gods, 1, 3) - 1]
+	if raids == IslandRules.Raids.GENTLE:
+		parts.append("%s raid like people who'd rather not" % faithful)
+	elif raids == IslandRules.Raids.MERCILESS:
+		parts.append("%s have stopped sparing anyone, women and children included" % faithful)
+	if start == IslandRules.Start.LEAN:
+		parts.append("your village starts with very little, which is more than it deserves")
+	elif start == IslandRules.Start.RICH:
+		parts.append("your village starts rich, and will learn to regret it")
+	if parts.is_empty():
+		return ""
+	var line := "; ".join(parts) + "."
+	return line[0].to_upper() + line.substr(1)
+
+
 # --- Tenements (roadmap 70) ------------------------------------------------
 
 ## A tenement has grown to [param storeys] storeys.

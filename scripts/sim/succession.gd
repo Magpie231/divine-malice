@@ -4,7 +4,7 @@ extends Node
 ## Olumbeni is there from the start. Once every good village on the island
 ## is the player's, word crosses the sea, and after a lull the next good god
 ## lands its faithful far from anyone's influence, stronger than the last.
-## The island is only won when the last of Balance.GOOD_GODS has fallen
+## The island is only won when the last of IslandRules.good_gods has fallen
 ## (see [GameState]). The village itself is laid out by [member founder].
 
 ## How many good gods have landed so far (Olumbeni counts).
@@ -36,7 +36,7 @@ func _physics_process(delta: float) -> void:
 
 ## How many good gods are still to come.
 func remaining() -> int:
-	return maxi(Balance.GOOD_GODS - arrivals, 0)
+	return maxi(IslandRules.good_gods - arrivals, 0)
 
 
 ## Whether the next good god is on its way.
@@ -72,7 +72,7 @@ func land() -> Settlement:
 	if village == null:
 		tries += 1
 		if tries >= Balance.SUCCESSION_TRIES:
-			arrivals = Balance.GOOD_GODS  # Nobody else wants this island.
+			arrivals = IslandRules.good_gods  # Nobody else wants this island.
 			lull = -1.0
 			Events.say(Quips.good_gods_gave_up())
 		else:

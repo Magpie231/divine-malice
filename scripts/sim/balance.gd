@@ -538,6 +538,25 @@ const STARTING_VILLAGERS := 10
 const STARTING_WOOD := 90
 const STARTING_STONE := 60
 const STARTING_FOOD := 60
+## A new island, your way (roadmap 71): how the village starts. A lean
+## start has this share of the wood, stone, food and belief, two houses and
+## two fewer idle hands; a rich one this share, four houses and
+## START_RICH_FOUNDERS more people.
+const START_LEAN_SHARE := 0.5
+const START_RICH_SHARE := 2.0
+const START_RICH_FOUNDERS := 4
+## How fierce the good gods' raids are. Gentle raids come this many times
+## later, a raider fewer and a soul fewer each; merciless ones sooner, with
+## more raiders who each save more souls, spare women and children no
+## longer, and stay out longer.
+const RAIDS_GENTLE_DELAY := 1.6
+const RAIDS_GENTLE_PARTY := -1
+const RAIDS_GENTLE_SOULS := -1
+const RAIDS_MERCILESS_DELAY := 0.6
+const RAIDS_MERCILESS_PARTY := 2
+const RAIDS_MERCILESS_SOULS := 1
+const RAIDS_MERCILESS_MAX := 14
+const RAIDS_MERCILESS_TIME := 1.5
 
 # Rival good gods
 ## How far the rival village is founded from the player's, at least.

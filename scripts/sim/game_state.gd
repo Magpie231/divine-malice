@@ -141,7 +141,7 @@ func verdict_showing() -> bool:
 	return hud.verdict_showing() if hud.has_method("verdict_showing") else true
 
 
-## Starts again on a new island.
+## Starts again on a new island, with the same choices (IslandRules).
 func restart() -> void:
 	Terrain.new_island()
 	get_tree().paused = false
