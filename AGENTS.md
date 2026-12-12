@@ -1034,7 +1034,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-70 · Interface: portraits, animated icons and a hand-made frame
-- **Status:** done (17 miracle flipbooks, 24 model portraits, eight frame textures and curse and ceremony icons; wired in by roadmap 66. The display font is still open)
+- **Status:** done (17 miracle flipbooks, 25 model portraits, eight frame textures and curse and ceremony icons; wired in by roadmap 66. Display font proposed below)
 - **Asked for by Magpie (2026-12-11):** a major UI pass: an interface that scales with the resolution, portraits of the structures in the build menu, and cooler miracle icons with subtle animations (roadmap step 66; design, "Controls"; bible log). Each slot below has a placeholder in code, so the art can arrive a piece at a time, in any order.
 - **Order of work:** the miracle icons first (the player looks at the bar all game), then the build portraits, then the interface frame, then the curse and ceremony icons.
 - **Resolution:** the interface is laid out for **1600 × 900** and scaled to the window, from 1280 × 720 up to 3840 × 2160, with a UI scale option of 75% to 150% on top. So paint everything at **2×** the size it is shown at 1600 × 900 (the sizes below are already 2×), and keep strokes and outlines thick enough to survive being shown at half that.
@@ -1054,7 +1054,7 @@ Each item below has a slot path: when the file appears at that path, the game us
   - `tooltip.png` (128 × 64, nine-sliced with 16 px borders): a scrap of pale barkcloth (`#F2EBD9`, the thought bubble's paper) with a scratchy ink edge.
   - `divider.png` (512 × 16): a crooked painted rule for between sections.
   - Keep them flat-lit (the game adds no lighting), with the light kept out of the painting, and nothing glossy, chrome or sci-fi.
-- **Font (proposal):** a display font for headings and the feed (`assets/ui/fonts/display.ttf`), an open-licence font with a hand-cut, slightly crooked look that reads at 16 px, listed in a credits file. Propose one here; the body text stays plain for legibility.
+- **Font (proposal):** a display font for headings and the feed (`assets/ui/fonts/display.ttf`), an open-licence font with a hand-cut, slightly crooked look that reads at 16 px, listed in a credits file. Proposed for a 16 px trial: [Alegreya SemiBold](https://fonts.google.com/specimen/Alegreya) by Juan Pablo del Peral and Huerta Tipográfica (SIL Open Font License 1.1). Its uneven serifs suit the carved frame. Keep body text plain. Include the licence and credits if adopted.
 - **Curse and ceremony icons (`assets/ui/curses/<name>.png`, `assets/ui/ceremonies/<name>.png`):** the proposal under WI-44, now wanted. Curses: `barrenness`, `ill_luck`, `madness` (one family with their marks, WI-41). Ceremonies: one per entry in the ceremony menu (Feast of Fear, Blood Night, Anoint a Prophet; named in snake case). Same spec as the miracle icons, sheets optional.
 - **How the game uses them (roadmap 66):**
   - The frame: `panel.png` and the button states are drawn as nine-slices at **half** their painted size (`UiTheme.NineBox`), so a 48 px painted border shows as 24 px. `tooltip.png` and `divider.png` likewise. `badge.png` is the miracle bar's rim (wired in by the QA pass): the game draws it under each icon, dimmed when the miracle can't be paid for, with a thin line of the miracle's colour inside the rim.
@@ -1167,7 +1167,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Done when:** no committed texture is a palette image or a JPG normal map, sizes meet the table, and the hand shows its wrinkles and veins in the game as painted.
 
 ### WI-79 · Tenement
-- **Status:** open
+- **Status:** done. Five independent storeys, movable roof, 40 lamp cards, chimney marker and build portrait. [Godot renders and comparison](docs/art/WI-79/README.md).
 - **Asked for by Magpie (2026-12-12):** larger houses that grow tall to hold more people (design, "Population", Tenements; roadmap 70; bible log). The game has a procedural placeholder (`Tenement._placeholder`) built from the hut's own clay, rock, bark and reed sets (WI-33). The build portrait is `assets/ui/buildings/tenement.png` (WI-70).
 - **Slot:** `assets/models/buildings/tenement.glb`
 - **What:** a crowded family block of the island's culture: stacked storeys of red clay packed round bark frames, each a hand's breadth narrower than the one below, on a basalt plinth. Small windows on every side; a plank gallery with a rail along the front of each upper storey, notched-log ladders zigzagging between them, washing lines strung under the galleries (barkcloth wraps in indigo, ochre, undyed and red), pots and a sleeping mat on a gallery or two. A thatched reed hip roof with a clay chimney. Lived-in, patched and overfull rather than grand: the island's poor stacked up. From the high camera it must read as many homes on one patch, not a temple or a tower.
