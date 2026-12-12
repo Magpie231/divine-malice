@@ -53,6 +53,11 @@ func step(dt: float) -> void:
 			spawn_bear(cave)
 
 
+## How many more wild things a bigger island holds (roadmap 76).
+func _scale() -> float:
+	return terrain.area_scale() if terrain else 1.0
+
+
 ## Caves with their bears in the hills away from [param avoid] (the
 ## villages' clearings), then the sea creatures and the birds. Returns how
 ## many caves it made.
@@ -60,7 +65,7 @@ func populate(avoid: Array[Vector3] = []) -> int:
 	var made := 0
 	for slope: float in [0.9, 0.95]:
 		var guard := 0
-		while made < Balance.BEAR_CAVES and guard < 600:
+		while made < roundi(Balance.BEAR_CAVES * _scale()) and guard < 600:
 			guard += 1
 			var at := _cave_spot(avoid, slope)
 			if at == Vector3.INF:
@@ -103,11 +108,11 @@ func spawn_scenery() -> void:
 		node.queue_free()
 	for node in get_tree().get_nodes_in_group("bird_flocks"):
 		node.queue_free()
-	for _k: int in Balance.WHALES:
+	for _k: int in roundi(Balance.WHALES * _scale()):
 		var at := _sea_spot(14.0)
 		if at != Vector3.INF:
 			add_sea_creature(SeaCreature.Kind.WHALE, at)
-	for _k: int in Balance.DOLPHIN_PODS:
+	for _k: int in roundi(Balance.DOLPHIN_PODS * _scale()):
 		var at := _sea_spot(5.0)
 		if at == Vector3.INF:
 			continue
@@ -118,7 +123,7 @@ func spawn_scenery() -> void:
 			mate.leader = lead
 			mate.pod_offset = offset
 			mate.heading = lead.heading
-	for _k: int in Balance.BIRD_FLOCKS:
+	for _k: int in roundi(Balance.BIRD_FLOCKS * _scale()):
 		var at := _land_spot()
 		if at == Vector3.INF:
 			continue

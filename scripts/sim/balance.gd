@@ -763,6 +763,12 @@ const FISHING_HUT_WOOD := 40
 const FISHING_HUT_STONE := 0
 const FISHING_HUT_BUILD_TIME := 10.0
 const FISHING_HUT_SHORE := 14.0
+## The island grows with the gods (roadmap 76): the home island's radius
+## is Terrain.HOME_RADIUS times 1 + ISLAND_GROWTH_PER_GOD for each good god
+## after the first, and the map grows so ISLET_MAX_REACH (the widest
+## channel, the largest islet and a margin) still fits beyond its coast.
+const ISLAND_GROWTH_PER_GOD := 0.15
+const ISLET_MAX_REACH := 105.0
 ## The shipyard and boats (roadmap 55). A shipyard stands within
 ## SHIPYARD_SHORE metres of the water and, while its village has the wood,
 ## builds a boat every BOAT_BUILD_TIME seconds, up to SHIPYARD_BOATS. A boat

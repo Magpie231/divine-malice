@@ -190,7 +190,7 @@ func find_start_point() -> Vector3:
 	var best := Vector3.ZERO
 	var best_score := INF
 	var step := terrain.cell_size * 4.0
-	var r := minf(terrain.half_extent * 0.6, Terrain.HOME_RADIUS * 0.75)
+	var r := minf(terrain.half_extent * 0.6, terrain.home_radius * 0.75)
 	var x := -r
 	while x <= r:
 		var z := -r
@@ -222,7 +222,7 @@ func find_clear_point(avoid: Array[Vector3], clearance: float, on_islet := false
 	var best := Vector3.INF
 	var best_score := INF
 	var step := terrain.cell_size * 4.0
-	var r := terrain.half_extent * 0.92 if on_islet else minf(terrain.half_extent * 0.75, Terrain.HOME_RADIUS * 0.94)
+	var r := terrain.half_extent * 0.92 if on_islet else minf(terrain.half_extent * 0.75, terrain.home_radius * 0.94)
 	var x := -r
 	while x <= r:
 		var z := -r
@@ -416,7 +416,7 @@ func _populate() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = terrain.map_seed
 	var extent := terrain.half_extent
-	for _k: int in tree_attempts:
+	for _k: int in roundi(tree_attempts * terrain.map_scale()):
 		var p := _random_land_point(rng, extent)
 		if p == Vector3.INF or _in_clearing(p):
 			continue
@@ -440,7 +440,8 @@ func _populate() -> void:
 		props.add_child(tree)
 	var placed := 0
 	var guard := 0
-	while placed < boulder_count and guard < boulder_count * 20:
+	var boulders := roundi(boulder_count * terrain.area_scale())
+	while placed < boulders and guard < boulders * 20:
 		guard += 1
 		var p := _random_land_point(rng, extent)
 		if p == Vector3.INF or p.y < 1.0 or _in_clearing(p):
@@ -460,7 +461,8 @@ func _populate() -> void:
 func _scree(rng: RandomNumberGenerator, extent: float) -> void:
 	var heaps := 0
 	var guard := 0
-	while heaps < scree_count and guard < scree_count * 60:
+	var count := roundi(scree_count * terrain.area_scale())
+	while heaps < count and guard < count * 60:
 		guard += 1
 		var p := _random_land_point(rng, extent)
 		if p == Vector3.INF or p.y < 3.0 or _in_clearing(p):

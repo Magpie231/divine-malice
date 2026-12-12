@@ -69,7 +69,7 @@ func populate(avoid: Array[Vector3] = []) -> int:
 	var herds_made := 0
 	var guard := 0
 	var extent := terrain.half_extent * 0.9
-	while herds_made < Balance.GOAT_HERDS and guard < 400:
+	while herds_made < roundi(Balance.GOAT_HERDS * (terrain.area_scale() if terrain else 1.0)) and guard < 400:
 		guard += 1
 		var p := Vector3(_rng.randf_range(-extent, extent), 0.0, _rng.randf_range(-extent, extent))
 		p.y = terrain.height_at(p.x, p.z)
