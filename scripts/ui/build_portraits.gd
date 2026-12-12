@@ -101,7 +101,7 @@ func _render(kind: int) -> Texture2D:
 	ground.material_override = ground_material
 	viewport.add_child(ground)
 	# The building.
-	var model := _model(kind, footprint)
+	var model := model_for(kind, footprint)
 	if model:
 		viewport.add_child(model)
 	# The game's camera: about 50° down, from the front-left.
@@ -119,14 +119,22 @@ func _render(kind: int) -> Texture2D:
 	return viewport.get_texture()
 
 
-static func _model(kind: int, footprint: Vector2) -> Node3D:
+## The finished building of [param kind] as a model of its own: one look
+## of the hut, the field in leaf. The placement ghost uses it too.
+static func model_for(kind: int, footprint: Vector2) -> Node3D:
 	var model := BuildingDefs.make_visual(kind)
 	if model:
+		House.pick_variant(model, Vector3.ZERO)
 		return model
 	if kind == BuildingDefs.Kind.FIELD:
 		var art := Assets.instance_or_null(Assets.FIELD)
 		if art:
 			art.scale = Vector3(footprint.x / 14.0, 1.0, footprint.y / 10.0)
+			# Growing, not ripe or cut (WI-08).
+			for stage: String in ["Crops_ripe", "Crops_stubble"]:
+				var hidden := art.find_child(stage, true, false) as Node3D
+				if hidden:
+					hidden.visible = false
 			return art
 		# Soil and rows of millet.
 		var field := Node3D.new()

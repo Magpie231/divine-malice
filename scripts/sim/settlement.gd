@@ -1703,6 +1703,14 @@ func _level_ground(at: Vector3, rect: Rect2) -> float:
 	return ground
 
 
+## The height a building of [param kind] at [param at] will stand at: its
+## footprint's average, as [method place_site] levels it.
+func ground_height(kind: BuildingDefs.Kind, at: Vector3, quarter := 0) -> float:
+	if terrain == null:
+		return at.y
+	return _average_height(BuildingDefs.footprint_rect(at, BuildingDefs.size(kind), quarter))
+
+
 func _average_height(rect: Rect2) -> float:
 	var total := 0.0
 	for u: float in [0.0, 0.5, 1.0]:

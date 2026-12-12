@@ -2,7 +2,9 @@ class_name BuildPlacer
 extends Node3D
 ## The build menu and the placement ghost. B opens the menu; pick a
 ## building with a button or its number key, then left-click to plan it.
-## The ghost turns red with the reason when it can't go there. R rotates,
+## The ghost (PlacementGhost, roadmap 67) is the finished building drawn
+## see-through, its footprint and door marked on the ground; it turns red
+## with the reason when it can't go there. R rotates,
 ## Shift keeps placing, and right-click or Esc cancels.
 ##
 ## The menu is a grid of portraits (BuildPortraits, roadmap 66), each with
@@ -12,8 +14,6 @@ extends Node3D
 ## This node sits last in the main scene so it sees input before the hands
 ## do, and swallows the clicks it uses.
 
-const GHOST_OK := Color(0.35, 0.85, 0.35, 0.5)
-const GHOST_BAD := Color(0.95, 0.20, 0.15, 0.55)
 const SNAP := 0.5
 const TEXT_COLOR := Color(0.96, 0.92, 0.86)
 const COLUMNS := 6
@@ -42,9 +42,7 @@ var _detail_text: Label
 var detail_kind := -1
 var _hint: Label
 var _reason: Label
-var _ghost: MeshInstance3D
-var _ghost_mesh := BoxMesh.new()
-var _ghost_material := StandardMaterial3D.new()
+var ghost: PlacementGhost
 var _ghost_at := Vector3.INF
 var _ghost_reason := ""
 var _mouse_mode_before := Input.MOUSE_MODE_VISIBLE
@@ -134,16 +132,9 @@ func _ready() -> void:
 	_reason.visible = false
 	layer.add_child(_reason)
 
-	_ghost_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_ghost_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_ghost_material.no_depth_test = false
-	_ghost = MeshInstance3D.new()
-	_ghost.mesh = _ghost_mesh
-	_ghost.material_override = _ghost_material
-	_ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_ghost.top_level = true
-	_ghost.visible = false
-	add_child(_ghost)
+	ghost = PlacementGhost.new()
+	ghost.name = "Ghost"
+	add_child(ghost)
 	_influence = InfluenceView.new()
 	_influence.settlement = settlement
 	add_child(_influence)
@@ -208,7 +199,7 @@ func stop_placing() -> void:
 	placing = false
 	_hint.visible = false
 	_influence.show_influence(false)
-	_ghost.visible = false
+	ghost.hide_ghost()
 	_reason.visible = false
 	_ghost_at = Vector3.INF
 
@@ -216,17 +207,12 @@ func stop_placing() -> void:
 ## Moves the ghost to [param point] and checks the spot. Returns the reason
 ## it can't be built there, or "".
 func preview(point: Vector3) -> String:
-	var at := Vector3(snappedf(point.x, SNAP), 0.0, snappedf(point.z, SNAP))
-	var terrain := settlement.terrain
-	at.y = terrain.height_at(at.x, at.z) if terrain else point.y
+	var at := Vector3(snappedf(point.x, SNAP), point.y, snappedf(point.z, SNAP))
+	# Where the finished building will stand: its footprint's average height.
+	at.y = settlement.ground_height(kind, at, quarter)
 	_ghost_at = at
 	_ghost_reason = settlement.can_place(kind, at, quarter)
-	var footprint := BuildingDefs.size(kind)
-	var tall := maxf(BuildingDefs.height(kind), 0.4)
-	_ghost_mesh.size = Vector3(footprint.x, tall, footprint.y)
-	_ghost.global_transform = Transform3D(Basis(Vector3.UP, quarter * PI * 0.5), at + Vector3.UP * tall * 0.5)
-	_ghost_material.albedo_color = GHOST_OK if _ghost_reason == "" else GHOST_BAD
-	_ghost.visible = true
+	ghost.show_at(kind, at, quarter, _ghost_reason == "", settlement.terrain)
 	return _ghost_reason
 
 
@@ -259,7 +245,7 @@ func _process(_delta: float) -> void:
 	var mouse := get_viewport().get_mouse_position()
 	var hit := god_camera.pick_ground(mouse)
 	if hit.is_empty():
-		_ghost.visible = false
+		ghost.hide_ghost()
 		_reason.visible = false
 		_ghost_at = Vector3.INF
 		return
