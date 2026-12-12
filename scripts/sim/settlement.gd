@@ -121,6 +121,7 @@ func simulate_life(delta: float) -> void:
 		_fire_timer = 1.0
 		fight_fires()
 		bury_the_dead()
+		grow_tenements()
 		repair_buildings()
 		visit_graves()
 		despair_acts(1.0)
@@ -1037,6 +1038,8 @@ func birth_rate(house: House) -> float:
 	var boost := Balance.NURSERY_BIRTH_BOOST if nursery_for(house) else 1.0
 	if DayNight.current and DayNight.current.is_night():
 		boost *= Balance.NIGHT_BIRTHS  # What else is there to do?
+	if house is Tenement:
+		boost *= maxf(house.couples(), 1)  # A couple to a storey, all at it.
 	return boost * maxf(1.0 - despair * Balance.DESPAIR_BIRTH_PENALTY, 0.0)
 
 
@@ -1236,15 +1239,16 @@ func shore_near(target: Node3D) -> Vector3:
 ## Sends an idle follower to mend each damaged building that nobody is
 ## mending yet, the nearest first, while there is wood to mend it with.
 func repair_buildings() -> void:
-	if stock.get("wood", 0) < Balance.REPAIR_WOOD:
-		return
+	var has_wood: bool = stock.get("wood", 0) >= Balance.REPAIR_WOOD
 	var all: Array = buildings.duplicate()
 	all.append_array(stores)
 	for building in all:
 		if not is_instance_valid(building) or building.is_queued_for_deletion():
 			continue
 		var structure := Structure.of(building)
-		if structure == null or not structure.needs_repair():
+		var mending := has_wood and structure != null and structure.needs_repair()
+		# A tenement's new storey is paid for already, so it needs no wood.
+		if not mending and not (building is Tenement and building.needs_raising()):
 			continue
 		var taken := false
 		for villager in villagers:
@@ -1264,6 +1268,22 @@ func repair_buildings() -> void:
 				best = villager
 		if best:
 			best.repair(building)
+
+
+## Pays for another storey on every tenement that is full and whole, while
+## the store can afford it (design, "Population", Tenements). The work is
+## done by an idle follower (repair_buildings).
+func grow_tenements() -> void:
+	for building in buildings:
+		if not building is Tenement or not is_instance_valid(building):
+			continue
+		if not building.wants_storey():
+			continue
+		if stock.get("wood", 0) < Balance.TENEMENT_STOREY_WOOD or stock.get("stone", 0) < Balance.TENEMENT_STOREY_STONE:
+			return
+		take_resource("wood", Balance.TENEMENT_STOREY_WOOD)
+		take_resource("stone", Balance.TENEMENT_STOREY_STONE)
+		building.begin_storey()
 
 
 ## Sends idle followers to bury the bodies lying in the village's
@@ -1298,6 +1318,8 @@ static func building_word(node: Node) -> String:
 		return "nursery"
 	if node is PestHouse:
 		return "pest house"
+	if node is Tenement:
+		return "tenement"
 	if node is House:
 		return "house"
 	if node is Field:

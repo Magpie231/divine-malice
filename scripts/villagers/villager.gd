@@ -1946,7 +1946,7 @@ func repair(building: Node3D) -> bool:
 	if not is_alive() or burning or is_child or broken or is_preacher() or state != State.IDLE:
 		return false
 	var structure := Structure.of(building)
-	if structure == null or not structure.needs_repair():
+	if structure == null or not (structure.needs_repair() or _raising(building)):
 		return false
 	_wandering = false
 	repair_target = building
@@ -1954,6 +1954,11 @@ func repair(building: Node3D) -> bool:
 	_dest = _beside(structure)
 	state = State.REPAIRING
 	return true
+
+
+## Whether [param building] is a tenement with a storey to build.
+static func _raising(building: Node) -> bool:
+	return building is Tenement and building.needs_raising()
 
 
 func is_repairing() -> bool:
@@ -1973,7 +1978,7 @@ func _beside(structure: Structure) -> Vector3:
 func _tick_repairing(delta: float) -> void:
 	var building := repair_target
 	var structure := Structure.of(building) if building and is_instance_valid(building) else null
-	if structure == null or not structure.needs_repair() or settlement == null:
+	if structure == null or settlement == null or not (structure.needs_repair() or _raising(building)):
 		_stop_repairing()
 		return
 	if _flat(global_position, _dest) > 1.2 and not _walk(delta, Balance.WALK_SPEED):
@@ -1981,6 +1986,11 @@ func _tick_repairing(delta: float) -> void:
 	_face(structure.center())
 	_model.work_animation = &"work"
 	_model.working = true
+	if not structure.needs_repair():
+		# Building a tenement's new storey: already paid for.
+		if building.raise_work(delta * _work_rate()):
+			_stop_repairing()
+		return
 	if _mended >= Balance.REPAIR_STEP:
 		# Every piece of mending costs wood from the store.
 		if not settlement.take_all("wood", Balance.REPAIR_WOOD):
@@ -1992,7 +2002,8 @@ func _tick_repairing(delta: float) -> void:
 	structure.repair(amount)
 	if structure.integrity >= 1.0:
 		Settlement.tell_about(building, Quips.mended(Settlement.building_word(building)))
-		_stop_repairing()
+		if not _raising(building):
+			_stop_repairing()
 
 
 func _stop_repairing() -> void:

@@ -1436,6 +1436,52 @@ static func pointed_nobody() -> String:
 	].pick_random()
 
 
+# --- Tenements (roadmap 70) ------------------------------------------------
+
+## A tenement has grown to [param storeys] storeys.
+static func tenement_storey(storeys: int) -> String:
+	match storeys:
+		2:
+			return [
+				"The tenement has a second storey. The family on the ground floor can hear every step.",
+				"Someone has built a floor on top of the tenement and moved six people onto it. Nobody asked the ground floor.",
+			].pick_random()
+		3:
+			return [
+				"The tenement is three storeys high now, and the washing hangs between them like flags.",
+				"A third storey on the tenement. The ladder has become a matter of life and death.",
+			].pick_random()
+		4:
+			return [
+				"Four storeys of tenement. From the top you can see the temple, and the temple can see you.",
+				"The tenement has a fourth storey. The walls at the bottom have started to complain.",
+			].pick_random()
+	return [
+		"The tenement is five storeys high: the tallest home on the island, and the most crowded. Your people stack well.",
+		"Five storeys. The tenement can't go any higher, and nobody on the top floor has been down in days.",
+	].pick_random()
+
+
+## The top storey of a [param storeys_before]-storey tenement fell, killing
+## [param crushed].
+static func tenement_storey_fell(storeys_before: int, crushed: int) -> String:
+	var floor_name := "top storey" if storeys_before > 2 else "upper storey"
+	if crushed <= 0:
+		return [
+			"The tenement's %s came down into the street. By some miracle (not yours) nobody was under it." % floor_name,
+			"The tenement's %s has fallen in. Its families are homeless, and furious about it." % floor_name,
+		].pick_random()
+	if crushed == 1:
+		return [
+			"The tenement's %s came down and took someone with it." % floor_name,
+			"The tenement's %s fell into the street. One of your people was underneath." % floor_name,
+		].pick_random()
+	return [
+		"The tenement's %s came down on the street: %d dead under the rubble." % [floor_name, crushed],
+		"%d of your people died when the tenement's %s fell. Stacking them was cheaper; this is the other side of it." % [crushed, floor_name],
+	].pick_random()
+
+
 # --- The monument (roadmap 62) ---------------------------------------------
 
 ## The monument has risen to [param stage] of [param stages].
@@ -1783,4 +1829,6 @@ static func building_summary(kind: int) -> String:
 			return "Holds captives as hostages, and your own as a warning."
 		BuildingDefs.Kind.MONUMENT:
 			return "Your likeness in stone, raised stage by stage and paid for in lives."
+		BuildingDefs.Kind.TENEMENT:
+			return "Six beds a storey, stacked as high as the village will pay for. It grows while it's full."
 	return ""

@@ -228,6 +228,10 @@ static func _capture_village(village: Settlement, id: Callable) -> Dictionary:
 			"rect": village._footprints.get(building, Rect2())}
 		if building is House:
 			entry["birth_timer"] = (building as House).birth_timer
+		if building is Tenement:
+			entry["storeys"] = (building as Tenement).storeys
+			entry["raising"] = (building as Tenement).raising
+			entry["raise_progress"] = (building as Tenement).raise_progress
 		if building is Field:
 			var field := building as Field
 			entry["size"] = field.size
@@ -274,6 +278,7 @@ static func _type_of(building: Node3D) -> String:
 	if building is Storehouse: return "store"
 	if building is Field: return "field"
 	if building is Nursery: return "nursery"
+	if building is Tenement: return "tenement"
 	if building is House: return "house"
 	if building is PestHouse: return "pest_house"
 	if building is Altar: return "altar"
@@ -641,6 +646,9 @@ static func _make_building(village: Settlement, b: Dictionary) -> Node3D:
 			building = House.new()
 		"nursery":
 			building = Nursery.new()
+		"tenement":
+			building = Tenement.new()
+			(building as Tenement).restore(int(b.get("storeys", 1)), bool(b.get("raising", false)), float(b.get("raise_progress", 0.0)))
 		"pest_house":
 			building = PestHouse.new()
 			(building as PestHouse).whitewashed = b.whitewashed

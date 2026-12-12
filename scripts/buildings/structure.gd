@@ -443,6 +443,12 @@ func raise_roof() -> void:
 
 ## [param count] pieces of the building flying off from [param point] with
 ## [param velocity] (plus some scatter).
+## Throws [param count] pieces of the walls out from [param point] (a
+## tenement's falling storey, say).
+func throw_rubble(point: Vector3, velocity: Vector3, count: int, burning := false) -> void:
+	_burst(point, velocity, count, burning)
+
+
 func _burst(point: Vector3, velocity: Vector3, count: int, burning := false) -> void:
 	var parent := building.get_parent()
 	if parent == null:

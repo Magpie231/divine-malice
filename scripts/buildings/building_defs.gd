@@ -3,7 +3,7 @@ class_name BuildingDefs
 ## work it takes. Construction sites, the build menu and the settlement's
 ## placement checks all read from here. Tuning numbers live in Balance.
 
-enum Kind { HOUSE, FIELD, TEMPLE, ALTAR, BARRACKS, NURSERY, PEST_HOUSE, WELL, IDOL, CAMP, QUARRY, PEN, RANGE, BRAZIER, GRANARY, MORGUE, WATCHTOWER, GIBBET, FISHING_HUT, SHIPYARD, LANDING, PIT, ARENA, PRISON, MONUMENT }
+enum Kind { HOUSE, FIELD, TEMPLE, ALTAR, BARRACKS, NURSERY, PEST_HOUSE, WELL, IDOL, CAMP, QUARRY, PEN, RANGE, BRAZIER, GRANARY, MORGUE, WATCHTOWER, GIBBET, FISHING_HUT, SHIPYARD, LANDING, PIT, ARENA, PRISON, MONUMENT, TENEMENT }
 
 const DEFS := {
 	Kind.HOUSE: {
@@ -202,6 +202,14 @@ const DEFS := {
 		"unique": true,
 		"level": true,
 	},
+	Kind.TENEMENT: {
+		"name": "Tenement",
+		"size": Tenement.FOOTPRINT,
+		"height": Tenement.PLINTH + Tenement.STOREY + 1.6,
+		"cost": {"wood": Balance.TENEMENT_WOOD, "stone": Balance.TENEMENT_STONE},
+		"work": Balance.TENEMENT_BUILD_TIME,
+		"blocks": true,
+	},
 	# Not in the menu: a boat's landing plants it (Fleet.make_landing).
 	Kind.LANDING: {
 		"name": "Landing camp",
@@ -214,7 +222,7 @@ const DEFS := {
 }
 
 ## The order of the build menu.
-const MENU := [Kind.HOUSE, Kind.FIELD, Kind.TEMPLE, Kind.ALTAR, Kind.BARRACKS, Kind.NURSERY, Kind.PEST_HOUSE, Kind.WELL, Kind.IDOL, Kind.CAMP, Kind.QUARRY, Kind.PEN, Kind.RANGE, Kind.BRAZIER, Kind.GRANARY, Kind.MORGUE, Kind.WATCHTOWER, Kind.GIBBET, Kind.FISHING_HUT, Kind.SHIPYARD, Kind.PIT, Kind.ARENA, Kind.PRISON, Kind.MONUMENT]
+const MENU := [Kind.HOUSE, Kind.FIELD, Kind.TEMPLE, Kind.ALTAR, Kind.BARRACKS, Kind.NURSERY, Kind.PEST_HOUSE, Kind.WELL, Kind.IDOL, Kind.CAMP, Kind.QUARRY, Kind.PEN, Kind.RANGE, Kind.BRAZIER, Kind.GRANARY, Kind.MORGUE, Kind.WATCHTOWER, Kind.GIBBET, Kind.FISHING_HUT, Kind.SHIPYARD, Kind.PIT, Kind.ARENA, Kind.PRISON, Kind.MONUMENT, Kind.TENEMENT]
 ## The key shown beside each menu entry (actions build_choice_1 and on).
 
 
@@ -305,6 +313,8 @@ static func make_visual(kind: Kind, whitewashed := false) -> Node3D:
 			return Prison.make_visual()
 		Kind.MONUMENT:
 			return Monument.make_visual(0)
+		Kind.TENEMENT:
+			return Tenement.make_visual(1)
 	return null
 
 
@@ -329,7 +339,7 @@ static func footprint_rect(center: Vector3, footprint: Vector2, quarter: int) ->
 static func is_kind(building: Node, kind: Kind) -> bool:
 	match kind:
 		Kind.HOUSE:
-			return building is House and not building is Nursery
+			return building is House and not building is Nursery and not building is Tenement
 		Kind.FIELD:
 			return building is Field
 		Kind.TEMPLE:
@@ -378,6 +388,8 @@ static func is_kind(building: Node, kind: Kind) -> bool:
 			return building is Prison
 		Kind.MONUMENT:
 			return building is Monument
+		Kind.TENEMENT:
+			return building is Tenement
 	return false
 
 
@@ -437,4 +449,6 @@ static func create(kind: Kind, terrain: Terrain) -> Node3D:
 			return Prison.new()
 		Kind.MONUMENT:
 			return Monument.new()
+		Kind.TENEMENT:
+			return Tenement.new()
 	return null
