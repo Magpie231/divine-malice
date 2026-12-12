@@ -71,7 +71,18 @@ static func describe(slot: String) -> String:
 	if data.is_empty():
 		return ""
 	var meta: Dictionary = data.get("meta", {})
-	return "%s · %d min · %d followers" % [meta.get("saved_at", "?"), int(meta.get("minutes", 0)), int(meta.get("followers", 0))]
+	var line := "%s · %d min · %d followers" % [meta.get("saved_at", "?"), int(meta.get("minutes", 0)), int(meta.get("followers", 0))]
+	var rules: Dictionary = data.get("rules", {})
+	var parts: Array[String] = []
+	if int(rules.get("good_gods", Balance.GOOD_GODS)) != Balance.GOOD_GODS:
+		parts.append(IslandRules.good_gods_text(int(rules.good_gods)))
+	if int(rules.get("raids", IslandRules.Raids.USUAL)) != IslandRules.Raids.USUAL:
+		parts.append(IslandRules.raids_text(int(rules.raids)))
+	if int(rules.get("start", IslandRules.Start.USUAL)) != IslandRules.Start.USUAL:
+		parts.append(IslandRules.start_text(int(rules.start)))
+	if not parts.is_empty():
+		line += " · " + ", ".join(parts)
+	return line
 
 
 ## Saves the running game in [param main] to [param slot].
@@ -116,6 +127,7 @@ static func capture(main: Node) -> Dictionary:
 	var data := {
 		"version": VERSION,
 		"meta": {},
+		"rules": IslandRules.capture(),
 		"terrain": {"seed": terrain.map_seed, "cells": terrain.cells, "heights": terrain.heights, "wear": terrain.wear, "paths": terrain.paths, "corruption": terrain.corruption, "basalt": terrain.basalt},
 		"trees": [],
 		"boulders": [],
@@ -405,6 +417,7 @@ static func _capture_good_god(god: GoodGod, _id: Callable) -> Dictionary:
 ## has already taken the saved heights.
 static func restore(main: Node, data: Dictionary) -> void:
 	Sound.hush(1.0)  # Fires catching again and the like are old news.
+	IslandRules.restore(data.get("rules", {}))  # The choices it was started with (roadmap 71).
 	var nodes := {}  # id -> Node
 	var props: Node3D = main.props
 	for t: Dictionary in data.trees:

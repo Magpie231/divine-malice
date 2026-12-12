@@ -206,13 +206,114 @@ func _show_main() -> void:
 	_button("Load a game", _show_load)
 	_button("Options", _show_options)
 	_button("The chronicle", _show_chronicle)
-	_button("A new island", func() -> void:
-		Terrain.new_island()
-		get_tree().paused = false
-		Engine.time_scale = 1.0
-		get_tree().reload_current_scene())
+	_button("A new island", _show_new_island)
 	_button("Quit", func() -> void: get_tree().quit())
 	_note("F9 saves quickly, F12 loads that save. The game saves itself every %d minutes." % roundi(Balance.AUTOSAVE_INTERVAL / 60.0), 13)
+
+
+## The choices before a new island (roadmap 71): which island, how many
+## good gods, how fierce their raids, and how the village starts. They
+## start as this game's, so "Begin" with nothing changed is the same game
+## on a fresh island.
+func _show_new_island() -> void:
+	_clear()
+	_title.text = "A new island"
+	_panel.custom_minimum_size = Vector2(560, 0)
+	var choice := {"good_gods": IslandRules.good_gods, "raids": IslandRules.raids, "start": IslandRules.start}
+	var here := _current_seed()
+	_note("Each island grows from a number. Leave it empty for one nobody has seen; a word works as well as a number.%s" % ("" if here < 0 else " This one is %d." % here), 13)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	var seed_edit := LineEdit.new()
+	seed_edit.name = "Seed"
+	seed_edit.placeholder_text = "a new island"
+	seed_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	seed_edit.add_theme_font_size_override("font_size", 17)
+	row.add_child(seed_edit)
+	if here >= 0:
+		var again := Button.new()
+		again.text = "This one again"
+		again.add_theme_font_size_override("font_size", 16)
+		again.pressed.connect(func() -> void:
+			Sound.play(&"click")
+			seed_edit.text = str(here))
+		row.add_child(again)
+	_box.add_child(row)
+	_choices("Good gods", "good_gods", choice, [[1, "One"], [2, "Two"], [3, "Three"]])
+	_choices("Their raids", "raids", choice, [[IslandRules.Raids.GENTLE, "Gentle"], [IslandRules.Raids.USUAL, "As now"], [IslandRules.Raids.MERCILESS, "Merciless"]])
+	_choices("Your village", "start", choice, [[IslandRules.Start.LEAN, "Lean"], [IslandRules.Start.USUAL, "As now"], [IslandRules.Start.RICH, "Rich"]])
+	_note("Gentle raids come later and smaller; merciless ones come sooner and bigger, stay longer, and spare nobody but the last few. A lean village starts with half the goods, two houses and fewer hands; a rich one with twice the goods, four houses and four more people.", 13)
+	_button("Begin", func() -> void:
+		begin_new_island(seed_edit.text, choice)).grab_focus.call_deferred()
+	_button("Back", _show_main)
+
+
+## A row of buttons for one choice, [param options] being [value, label]
+## pairs; the pressed one is [param key]'s value in [param choice].
+func _choices(text: String, key: String, choice: Dictionary, options: Array) -> void:
+	var row := HBoxContainer.new()
+	row.name = "Choice_" + key
+	row.add_theme_constant_override("separation", 6)
+	var label := Label.new()
+	label.text = text
+	label.custom_minimum_size = Vector2(140, 0)
+	label.add_theme_font_size_override("font_size", 17)
+	label.add_theme_color_override("font_color", TEXT_COLOR)
+	row.add_child(label)
+	var group := ButtonGroup.new()
+	for option: Array in options:
+		var b := Button.new()
+		b.name = str(option[0])
+		b.text = option[1]
+		b.toggle_mode = true
+		b.button_group = group
+		b.button_pressed = int(choice[key]) == int(option[0])
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size", 16)
+		b.add_theme_stylebox_override("pressed", UiTheme.chosen_box())
+		b.add_theme_stylebox_override("hover_pressed", UiTheme.chosen_box())
+		b.add_theme_color_override("font_color", UiTheme.DIM)
+		b.add_theme_color_override("font_pressed_color", UiTheme.TEXT)
+		b.add_theme_color_override("font_hover_pressed_color", UiTheme.TEXT)
+		b.pressed.connect(func() -> void:
+			Sound.play(&"click")
+			choice[key] = option[0])
+		row.add_child(b)
+	_box.add_child(row)
+
+
+## The island's seed for what was typed: a number as it is, a word made
+## into one, or -1 for nothing typed (a new island nobody has seen).
+static func seed_from(text: String) -> int:
+	var typed := text.strip_edges()
+	if typed == "":
+		return -1
+	if typed.is_valid_int():
+		return clampi(typed.to_int(), 0, 0x7FFFFFFF)
+	return typed.hash() & 0x7FFFFFFF
+
+
+## The seed of the island being played, or -1.
+func _current_seed() -> int:
+	var main := get_parent()
+	if main and "terrain" in main and main.terrain:
+		return int(main.terrain.map_seed)
+	return -1
+
+
+## Starts a new island from [param seed_text] (empty: a random one) with
+## the choices in [param choice].
+func begin_new_island(seed_text: String, choice: Dictionary) -> void:
+	IslandRules.good_gods = clampi(int(choice.good_gods), 1, Balance.GOOD_GODS)
+	IslandRules.raids = int(choice.raids) as IslandRules.Raids
+	IslandRules.start = int(choice.start) as IslandRules.Start
+	Terrain.new_island()
+	var chosen := seed_from(seed_text)
+	if chosen >= 0:
+		Terrain.next_seed = chosen
+	get_tree().paused = false
+	Engine.time_scale = 1.0
+	get_tree().reload_current_scene()
 
 
 func _slot_label(slot: String, title: String) -> String:

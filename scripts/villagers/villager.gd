@@ -2674,9 +2674,10 @@ func _pick_foe() -> Villager:
 
 
 ## Whom the good god's raiders won't strike: women, children, and anyone in
-## a village down to its last few. Mercy will be their undoing.
+## a village down to its last few. Mercy will be their undoing. Merciless
+## raids (IslandRules) spare only the last few.
 static func _spared(v: Villager) -> bool:
-	if v.female or v.is_child:
+	if (v.female or v.is_child) and IslandRules.raiders_spare_the_weak():
 		return true
 	return v.settlement != null and v.settlement.living_count() <= Balance.GOOD_MERCY_FLOOR
 

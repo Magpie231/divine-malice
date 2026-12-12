@@ -284,7 +284,7 @@ func threat_level() -> float:
 
 ## Seconds until the next raid after one sets out.
 func raid_interval() -> float:
-	return Balance.GOOD_RAID_INTERVAL / (1.0 + threat_level() * Balance.THREAT_HASTE)
+	return Balance.GOOD_RAID_INTERVAL / (1.0 + threat_level() * Balance.THREAT_HASTE) * IslandRules.raid_delay()
 
 
 ## Turns one calm adult into a defender, if the village wants more, can pay
@@ -466,9 +466,9 @@ func defenders_at_home() -> Array[Villager]:
 ## it takes.
 func raid_party_size(at_home: int) -> int:
 	var level := threat_level()
-	var wanted := Balance.GOOD_RAID_FIRST_PARTY + raids_sent + roundi(level * Balance.THREAT_PARTY)
+	var wanted := maxi(Balance.GOOD_RAID_FIRST_PARTY + raids_sent + roundi(level * Balance.THREAT_PARTY) + IslandRules.raid_party(), 1)
 	var share := 0.5 + level * Balance.THREAT_SHARE
-	return mini(mini(wanted, Balance.GOOD_RAID_MAX), floori(at_home * share))
+	return mini(mini(wanted, IslandRules.raid_max()), floori(at_home * share))
 
 
 ## Sends a party of defenders to raid the evil god's village, if the
@@ -493,8 +493,8 @@ func send_raid() -> Array[Villager]:
 	var level := threat_level()
 	for v in at_home.slice(0, raid_party_size(at_home.size())):
 		if v.raid(target, player):
-			v.raid_quota = Balance.GOOD_RAID_KILLS + roundi(level)
-			v.raid_time_limit = Balance.GOOD_RAID_TIME + level * Balance.THREAT_RAID_TIME
+			v.raid_quota = maxi(Balance.GOOD_RAID_KILLS + roundi(level) + IslandRules.raid_souls(), 1)
+			v.raid_time_limit = (Balance.GOOD_RAID_TIME + level * Balance.THREAT_RAID_TIME) * IslandRules.raid_time()
 			party.append(v)
 	if party.is_empty():
 		return party

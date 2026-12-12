@@ -80,6 +80,8 @@ func _ready() -> void:
 	(get_node("Herds") as Herds).populate(_clearings)
 	(get_node("Wildlife") as Wildlife).populate(_clearings)
 	Succession.current.arrivals = good_gods.size()
+	if not IslandRules.usual():
+		Events.say(Quips.island_rules(IslandRules.good_gods, IslandRules.raids, IslandRules.start))
 
 
 ## Shadows only as far as the camera needs them, so the shadow map's detail
@@ -245,11 +247,13 @@ func find_clear_point(avoid: Array[Vector3], clearance: float, on_islet := false
 
 
 func _found_village(start: Vector3) -> void:
-	_lay_out(settlement, start, STARTING_JOBS, 3, 505)
-	settlement.add_resource("wood", Balance.STARTING_WOOD)
-	settlement.add_resource("stone", Balance.STARTING_STONE)
-	settlement.add_resource("food", Balance.STARTING_FOOD)
-	settlement.add_belief(Balance.STARTING_BELIEF)
+	# Lean, usual or rich, as chosen for this island (roadmap 71).
+	_lay_out(settlement, start, IslandRules.start_jobs(STARTING_JOBS), IslandRules.start_houses(), 505)
+	var share := IslandRules.start_share()
+	settlement.add_resource("wood", roundi(Balance.STARTING_WOOD * share))
+	settlement.add_resource("stone", roundi(Balance.STARTING_STONE * share))
+	settlement.add_resource("food", roundi(Balance.STARTING_FOOD * share))
+	settlement.add_belief(Balance.STARTING_BELIEF * share)
 
 
 ## Good village number [param index] (0 is Olumbeni), landed by
@@ -326,7 +330,7 @@ func _found_rival(start: Vector3, index := 0) -> Settlement:
 	var god := GoodGod.new()
 	god.name = "GoodGod" if index == 0 else "GoodGod%d" % (index + 1)
 	god.settlement = village
-	god._raid_timer = Balance.GOOD_RAID_FIRST / (1.0 + index)
+	god._raid_timer = Balance.GOOD_RAID_FIRST / (1.0 + index) * IslandRules.raid_delay()
 	god.archer_share = Balance.SUCCESSOR_ARCHERS[mini(index, Balance.SUCCESSOR_ARCHERS.size() - 1)]
 	add_child(god)
 	# Later gods come armed: men who aren't praying take up spears at once.
