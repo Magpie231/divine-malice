@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64">
+<defs><linearGradient id="dye" x2="0.25" y2="1"><stop stop-color="#ffe69e"/><stop offset="1" stop-color="#c4751f"/></linearGradient></defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+<path fill="url(#dye)" stroke="#281821" stroke-width="3.5" d="M32 2L38 17 53 11 47 26 62 32 47 38 53 54 38 47 32 62 26 47 10 54 17 38 2 32 17 26 11 11 26 17Z"/>
+<path fill="none" stroke="#4b2730" stroke-width="3" d="M20 32A12 12 0 1 0 44 32A12 12 0 1 0 20 32"/>
+<path fill="none" stroke="#fff2ce" stroke-width="2.5" d="M32 26L32 38M26 32H38"/>
+</g></svg>
