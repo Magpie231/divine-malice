@@ -1,0 +1,95 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://assets/effects/shore_visions.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/textures/fx/muzzle.png" id="t2"]
+[ext_resource type="Texture2D" path="res://assets/textures/fx/volcanic_ash.png" id="t1"]
+
+
+[sub_resource type="Gradient" id="fade1"]
+offsets = PackedFloat32Array(0,0.11,0.64,1)
+colors = PackedColorArray(0.95, 0.2, 0.3,0,0.95, 0.2, 0.3,0.61,0.95, 0.2, 0.3,0.4636,0.95, 0.2, 0.3,0)
+
+[sub_resource type="StandardMaterial3D" id="mat1"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+albedo_texture = ExtResource("t1")
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+
+[sub_resource type="QuadMesh" id="quad1"]
+material = SubResource("mat1")
+size = Vector2(4.1, 5.7)
+
+[sub_resource type="Gradient" id="fade2"]
+offsets = PackedFloat32Array(0,0.11,0.64,1)
+colors = PackedColorArray(1, 0.39, 0.29,0,1, 0.39, 0.29,0.67,1, 0.39, 0.29,0.5092,1, 0.39, 0.29,0)
+
+[sub_resource type="StandardMaterial3D" id="mat2"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+albedo_texture = ExtResource("t2")
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+
+[sub_resource type="QuadMesh" id="quad2"]
+material = SubResource("mat2")
+size = Vector2(6, 6)
+
+[node name="call_of_the_wild" type="Node3D"]
+script = ExtResource("script")
+kind = "call_of_the_wild"
+
+[node name="Mist" type="CPUParticles3D" parent="."]
+position = Vector3(0, 1, 0)
+amount = 45
+lifetime = 2.45
+one_shot = true
+explosiveness = 0.81
+preprocess = 0
+local_coords = false
+cast_shadow = 0
+mesh = SubResource("quad1")
+emission_shape = 1
+emission_sphere_radius = 1.64
+emission_box_extents = Vector3(1, 1, 1)
+spread = 19
+gravity = Vector3(0, 1.2, 0)
+initial_velocity_min = 2.6455
+initial_velocity_max = 4.81
+angle_min = -16.0
+angle_max = 16.0
+anim_speed_min = 0.8
+anim_speed_max = 1.0
+scale_amount_min = 0.62
+scale_amount_max = 1.28
+color_ramp = SubResource("fade1")
+
+
+[node name="Muzzle" type="CPUParticles3D" parent="."]
+position = Vector3(0, 1.5, 0)
+amount = 3
+lifetime = 2.51
+one_shot = true
+explosiveness = 0.81
+preprocess = 0
+local_coords = false
+cast_shadow = 0
+mesh = SubResource("quad2")
+emission_shape = 1
+emission_sphere_radius = 0.29
+emission_box_extents = Vector3(1, 1, 1)
+spread = 8
+gravity = Vector3(0, 0.91, 0)
+initial_velocity_min = 1.6500000000000001
+initial_velocity_max = 3
+angle_min = -16.0
+angle_max = 16.0
+anim_speed_min = 0.8
+anim_speed_max = 1.0
+scale_amount_min = 0.62
+scale_amount_max = 1.28
+color_ramp = SubResource("fade2")
+

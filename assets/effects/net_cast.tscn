@@ -1,0 +1,50 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://assets/effects/shore_visions.gd" id="script"]
+
+
+[sub_resource type="Gradient" id="fade1"]
+offsets = PackedFloat32Array(0,0.11,0.64,1)
+colors = PackedColorArray(0.92, 0.96, 0.95,0,0.92, 0.96, 0.95,0.93,0.92, 0.96, 0.95,0.7068000000000001,0.92, 0.96, 0.95,0)
+
+[sub_resource type="StandardMaterial3D" id="mat1"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+
+[sub_resource type="QuadMesh" id="quad1"]
+material = SubResource("mat1")
+size = Vector2(0.046, 0.114)
+
+[node name="net_cast" type="Node3D"]
+script = ExtResource("script")
+kind = "net_cast"
+
+[node name="Splash" type="CPUParticles3D" parent="."]
+position = Vector3(0, 0.13, 0)
+amount = 26
+lifetime = 0.64
+one_shot = true
+explosiveness = 0.81
+preprocess = 0
+local_coords = false
+cast_shadow = 0
+mesh = SubResource("quad1")
+emission_shape = 6
+emission_sphere_radius = 0.07
+emission_box_extents = Vector3(1, 1, 1)
+spread = 34
+gravity = Vector3(0, -7.6, 0)
+initial_velocity_min = 1.3035
+initial_velocity_max = 2.37
+angle_min = -16.0
+angle_max = 16.0
+anim_speed_min = 0.8
+anim_speed_max = 1.0
+scale_amount_min = 0.62
+scale_amount_max = 1.28
+color_ramp = SubResource("fade1")
+emitting = false
+emission_ring_radius = 1.5
+emission_ring_inner_radius = 1.29
+emission_ring_axis = Vector3(0,1,0)

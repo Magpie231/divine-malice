@@ -1,0 +1,47 @@
+[gd_scene format=3]
+[ext_resource type="Texture2D" path="res://assets/textures/fx/volcanic_ash.png" id="t1"]
+
+
+[sub_resource type="Gradient" id="fade1"]
+offsets = PackedFloat32Array(0,0.11,0.64,1)
+colors = PackedColorArray(0.86, 0.8, 1,0,0.86, 0.8, 1,0.51,0.86, 0.8, 1,0.3876,0.86, 0.8, 1,0)
+
+[sub_resource type="StandardMaterial3D" id="mat1"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+albedo_texture = ExtResource("t1")
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+
+[sub_resource type="QuadMesh" id="quad1"]
+material = SubResource("mat1")
+size = Vector2(0.53, 0.57)
+
+
+[node name="Souls" type="CPUParticles3D"]
+position = Vector3(0, 0.24, 0)
+amount = 8
+lifetime = 3.1
+one_shot = false
+explosiveness = 0
+preprocess = 3.1
+local_coords = false
+cast_shadow = 0
+mesh = SubResource("quad1")
+emission_shape = 1
+emission_sphere_radius = 0.25
+emission_box_extents = Vector3(1, 1, 1)
+spread = 32
+gravity = Vector3(0.11, 0.09, 0.03)
+initial_velocity_min = 0.30800000000000005
+initial_velocity_max = 0.56
+angle_min = -16.0
+angle_max = 16.0
+anim_speed_min = 0.8
+anim_speed_max = 1.0
+scale_amount_min = 0.62
+scale_amount_max = 1.28
+color_ramp = SubResource("fade1")
+

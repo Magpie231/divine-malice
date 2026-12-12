@@ -82,6 +82,8 @@ static func theme() -> Theme:
 	t.set_type_variation("HudPanel", "PanelContainer")
 	t.set_stylebox("panel", "HudPanel", hud_box())
 	t.set_type_variation("FeedLabel", "Label")
+	if display_font():
+		t.set_font("font", "FeedLabel", display_font())
 	t.set_stylebox("normal", "FeedLabel", feed_box())
 	# Tooltips: a scrap of pale barkcloth with an ink edge.
 	t.set_stylebox("panel", "TooltipPanel", tooltip_box())

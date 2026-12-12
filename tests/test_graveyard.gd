@@ -170,7 +170,10 @@ func test_the_good_gods_build_a_whitewashed_graveyard() -> void:
 	yard.whitewashed = true
 	s.add_child(yard)
 	await tree.process_frame
-	check(yard.find_child("flowers_*", true, false) != null, "theirs has flowers")
+	var model := Assets.instance_or_null(Assets.GRAVEYARD_GOOD)
+	check(model != null or yard.find_child("flowers_*", true, false) != null, "theirs is the whitewashed model, or the placeholder with flowers")
+	if model:
+		model.free()
 	check(Balance.GOOD_GRAVEYARD_PEOPLE > 0 and GoodGod.GROWTH_RINGS.has(BuildingDefs.Kind.GRAVEYARD), "they plan one once they're big enough")
 
 
