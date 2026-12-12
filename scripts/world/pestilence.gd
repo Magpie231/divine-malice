@@ -168,14 +168,22 @@ func _advance_illness(v: Villager, dt: float) -> void:
 ## within reach: further downwind, hardly at all upwind.
 func _spread(people: Array, dt: float) -> void:
 	var sources: Array[Dictionary] = []  # {at, strength}
+	# Indoors in a tenement, the whole block breathes the same air: the sick
+	# inside reach everyone else inside, whatever the storey.
+	var blocks := {}  # Tenement -> the strength of the sick inside it
 	for node in people:
 		var v := node as Villager
 		if v == null or not v.is_alive():
 			continue
+		var strength := 0.0
 		if v.health == Villager.Health.SICK:
+			strength = 1.0
 			sources.append({"at": v.global_position, "strength": 1.0, "seen": true})
 		elif v.health == Villager.Health.INCUBATING:
+			strength = INCUBATING_SHARE
 			sources.append({"at": v.global_position, "strength": INCUBATING_SHARE, "seen": false})
+		if strength > 0.0 and v.indoors and v.home is Tenement:
+			blocks[v.home] = blocks.get(v.home, 0.0) + strength
 	for corpse in _corpses:
 		if is_instance_valid(corpse):
 			sources.append({"at": (corpse as Node3D).global_position, "strength": 1.0, "seen": true})
@@ -218,6 +226,8 @@ func _spread(people: Array, dt: float) -> void:
 		var p := target.global_position
 		var target_ward: PestHouse = PestHouse.containing(get_tree(), p) if quarantine else null
 		var exposure := 0.0
+		if target.indoors and blocks.has(target.home):
+			exposure += Balance.TENEMENT_CONTAGION * float(blocks[target.home])
 		for s in sources:
 			if quarantine and s.ward != null and s.ward != target_ward:
 				continue

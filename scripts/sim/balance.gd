@@ -135,6 +135,28 @@ const HOUSE_STONE := 40
 const HOUSE_BUILD_TIME := 20.0
 ## Residents per house (used from step 4, population).
 const HOUSE_CAPACITY := 4
+## Tenements (roadmap 70): the first storey's cost and work, and its beds.
+const TENEMENT_WOOD := 100
+const TENEMENT_STONE := 80
+const TENEMENT_BUILD_TIME := 35.0
+const TENEMENT_BEDS := 6
+## Storeys at most, what each one after the first costs, and the seconds of
+## one follower's work that raise it.
+const TENEMENT_STOREYS := 5
+const TENEMENT_STOREY_WOOD := 40
+const TENEMENT_STOREY_STONE := 50
+const TENEMENT_STOREY_WORK := 25.0
+## How readily it catches fire (a house is 0.45), and how much longer it
+## burns for each storey over the first.
+const TENEMENT_FLAMMABILITY := 0.6
+const TENEMENT_BURN_PER_STOREY := 0.35
+## A falling storey crushes whoever is outside within this many metres of
+## its walls, except this share, who are flung clear.
+const TENEMENT_FALL_REACH := 3.5
+const TENEMENT_FALL_SPARED := 0.3
+## Plague exposure, for everyone indoors, from each sick neighbour indoors
+## under the same roof (one sick neighbour at arm's length is 1).
+const TENEMENT_CONTAGION := 1.0
 const FIELD_WOOD := 30
 const FIELD_BUILD_TIME := 8.0
 ## How many builders can work one site at once.
@@ -1045,7 +1067,7 @@ const LIGHTNING_STRUCTURE_DAMAGE := 0.15
 const MAX_DEBRIS := 220
 const DEBRIS_LIFETIME := 30.0
 ## Toughness of each building, relative to a house.
-const TOUGHNESS := {"house": 1.0, "nursery": 1.1, "pest_house": 0.8, "barracks": 1.6, "storehouse": 2.0, "altar": 3.0, "temple": 4.0, "well": 1.5, "idol": 2.0, "camp": 0.9, "quarry": 3.0, "range": 1.0, "brazier": 2.0, "granary": 1.2, "morgue": 1.4, "watchtower": 0.9, "gibbet": 1.0, "fishing_hut": 0.8, "shipyard": 1.0, "landing": 0.6, "pit": 2.5, "arena": 1.4, "prison": 1.6, "monument": 6.0}
+const TOUGHNESS := {"house": 1.0, "nursery": 1.1, "pest_house": 0.8, "barracks": 1.6, "storehouse": 2.0, "altar": 3.0, "temple": 4.0, "well": 1.5, "idol": 2.0, "camp": 0.9, "quarry": 3.0, "range": 1.0, "brazier": 2.0, "granary": 1.2, "morgue": 1.4, "watchtower": 0.9, "gibbet": 1.0, "fishing_hut": 0.8, "shipyard": 1.0, "landing": 0.6, "pit": 2.5, "arena": 1.4, "prison": 1.6, "monument": 6.0, "tenement": 1.8}
 ## Mending: integrity restored per second of a builder's work, and the wood
 ## each tenth of a building's integrity costs.
 const REPAIR_RATE := 0.04
