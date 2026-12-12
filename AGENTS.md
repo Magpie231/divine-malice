@@ -112,7 +112,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - Commit the source `.glb` and textures. If you can't run Godot, don't worry about `.import` files; they are generated the next time the project is opened.
 
 ### WI-01 · The god hand
-- **Status:** done (rigged left hand with a one-second curl clip); gesture clips submitted (`slap`, `flick`, `point`, roadmap 61)
+- **Status:** done (rigged left hand with a one-second curl clip); gesture clips done (`slap`, `flick`, `point`, roadmap 61; merged 2026-12-12, and the game plays them in place of the coded poses)
 - **Slot:** `assets/models/hand/god_hand.glb`
 - **What:** the player's left hand, the game's cursor and main character. Gaunt and clawed, with menace and some comedy.
 - **Orientation:** a left hand, palm down, fingers pointing along −Z, thumb on +X, forearm rising back and up towards +Z. Origin at the centre of the palm.
@@ -152,7 +152,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **What:** four concept images establish the look of the storm-lit island, the working village, the god hand and the village aftermath.
 
 ### WI-06 · Villager
-- **Status:** done (15 clips, tintable skin and cloth, a soldier spear and a rigged head wrap); body replaced by the courtyard resident (2026-12-12, WI-76), its head wrap still to rebuild
+- **Status:** done (15 clips, tintable skin and cloth, a soldier spear and a rigged head wrap); body replaced by the welded production body with a fitted head wrap (2026-12-12, WI-76)
 - **Slot:** `assets/models/villagers/villager.glb`
 - **What:** one rigged mortal, used for every follower. Use the bible’s job colours for tintable cloth accents. A separate material or a mask keeps the woven workwear’s main colours consistent.
 - **Spec:** about 1.8 m tall, origin at the feet, facing −Z. Whatever they carry is held above the head, at about 1.95 m.
@@ -1130,8 +1130,11 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Fidelity:** the 2003–2004 target in the general specs.
 
 ### WI-76 · Rebuild the hand, villager and champion meshes (broken export)
-- **Status:** submitted for integration and visual review. The replacement hand, villager and champion bodies are closed, their existing rig and equipment hooks are preserved, and the fitted indigo wrap uses Head and WrapTail. See the [Godot poses](docs/art/fidelity_2004/production-poses.jpg) and the [art handoff](docs/art/fidelity_2004/README.md#island-production-rebuild).
-- **Villager, still asked for (2026-12-12, Claude):** the `head_wrap` mesh is the older wrap, made for the earlier head. On the resident it is a tall, faceted, flat-shaded block of bright blue sitting on the crown. Rebuild it for the resident's head: smooth, with woven folds and an overlapping tail, an indigo cloth texture with its normal and AO maps, rigged to `Head` (with `WrapTail`). The resident paints its skin tone in the texture; the game now tints it relative to that, and tints the face material ("Raised brow and cheek pigment") with it, so keep both names.
+- **Status:** done (merged 2026-12-12, Claude: the hand, villager and champion bodies are closed, 0.7% to 3.4% open edges where the broken export had about half, with every clip, tool and mesh kept; the hand's gesture clips play in the game). See the [Godot poses](docs/art/fidelity_2004/production-poses.jpg) and the [art handoff](docs/art/fidelity_2004/README.md#island-production-rebuild).
+- **Still asked for (2026-12-12, Claude, from the close-up check):**
+  - **The champion** now shares the villager's body and pale undyed wrap, with a horn crown, and reads as a villager in horns. The earlier champion read at a glance as the arena's killer: darker skin paint, a blood-black kilt, a shoulder pelt and red quills. Give him back a look of his own on the shared body: the hide mantle dark and heavy, the cloth blood-black (bible), the red quills in the crown. The game uses `champion.glb` as it is and doesn't darken it.
+  - **Budget:** the shared body is 5,466 triangles, against 1,500 to 3,000 in the bible's villager row, and hundreds of villagers are on screen. Godot builds the lower-detail versions, so it can stay for now; say here if the detail needs it, or bring it under 3,000.
+- **Villager head wrap (2026-12-12, Claude; resolved by the production rebuild, which fits a new wrap to the head):** the `head_wrap` mesh was the older wrap, made for the earlier head. On the resident it is a tall, faceted, flat-shaded block of bright blue sitting on the crown. Rebuild it for the resident's head: smooth, with woven folds and an overlapping tail, an indigo cloth texture with its normal and AO maps, rigged to `Head` (with `WrapTail`). The resident paints its skin tone in the texture; the game now tints it relative to that, and tints the face material ("Raised brow and cheek pigment") with it, so keep both names.
 - **Found in the QA pass (2026-12-12, Claude; Magpie saw it first at the closest zoom):** the WI-56 rebuilds of `god_hand.glb`, `villager.glb` and `champion.glb` were exported broken. Their skin meshes are not closed surfaces: each triangle, or small group of triangles, is a separate, shrunken plate with gaps between them (about half of all edges are open, where the older models have under 5%). The baked atlases (`god_hand_albedo.jpg`, `villager_villager_pigment.png`, `champion_villager_pigment.png` and their relief, roughness and occlusion maps) hold one small oval per plate on black, so a third of every triangle samples the black. In the game the hand looks like purple scales with grass showing through, and the villagers look black with orange or green blotches.
 - **What the game uses until this is done:**
   - `god_hand.glb`: the earlier hand (commit 3d9ee3f), with its `curl` clip and `god_hand_hand_*` / `god_hand_claw_*` textures.

@@ -165,6 +165,10 @@ func _ready() -> void:
 		var paint := _custom.find_child("zealot_paint", true, false) as Node3D
 		if paint:
 			paint.visible = _zealot
+		# The artist's irons stay hidden until someone is put in chains.
+		_shackles = _custom.find_child("shackles", true, false) as Node3D
+		if _shackles:
+			_shackles.visible = _shackled
 	else:
 		_build_placeholder()
 	if champion and own == null:

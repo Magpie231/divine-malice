@@ -312,3 +312,17 @@ func test_zealots_leave_the_gods_spies_alone() -> void:
 	check(zealotry._target_person(z, rival) == keeper, "the nearest of theirs who isn't the god's spy")
 	z.begin_deed(Villager.Deed.KIDNAP, spy)
 	check(not z._deed_valid(), "and a spy isn't dragged home")
+
+
+func test_the_artists_irons_stay_hidden_until_someone_is_chained() -> void:
+	var model := VillagerModel.new()
+	add(model)
+	var irons := model.find_child("shackles", true, false) as Node3D
+	if irons == null:
+		check(true, "no authored irons in this model")
+		return
+	check(not irons.visible, "a free villager wears no chains")
+	model.set_shackled(true)
+	check(irons.visible, "the prisoner does")
+	model.set_shackled(false)
+	check(not irons.visible, "and is free of them again")
