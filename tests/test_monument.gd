@@ -98,6 +98,36 @@ func test_a_follower_set_down_on_it_is_walled_in_and_one_beside_it_works_it() ->
 	check(is_equal_approx(m.progress, Balance.MONUMENT_IMMURE_WORK / Balance.MONUMENT_STAGE_WORK), "and worth a quarter of a stage (%.2f)" % m.progress)
 
 
+## Magpie's crash: walling in someone with a home freed them on the spot,
+## and their house went on reading the freed villager every tick.
+func test_one_walled_in_leaves_their_house_and_lingers_out_of_sight() -> void:
+	var w := _world()
+	var player: Settlement = w.player
+	await tree.process_frame
+	var m := _monument(player)
+	var house := player.build_now(BuildingDefs.Kind.HOUSE, Vector3(-40, 5, 0)) as House
+	await tree.process_frame
+	var wife := _person(player, Vector3(-40, 5, 4), "Esi")
+	wife.female = true
+	var husband := _person(player, Vector3(-40, 5, 5), "Kwame")
+	husband.female = false
+	house.move_in(wife)
+	house.move_in(husband)
+	check(Settlement.has_parents(house), "a couple at home")
+	husband.grab()
+	check(Jobs.assign_from_drop(husband, m.global_position) == Jobs.Job.NONE, "set down on the stone")
+	husband.drop_at(m.global_position)  # The hand lets go after, as in the game.
+	check(not husband.is_alive() and husband.entombed and is_instance_valid(husband), "walled in, and not freed under anyone")
+	check(not house.residents.has(husband) and husband.home == null, "gone from his house")
+	check(not husband.visible and not husband.is_in_group("corpses") and husband.collision_layer == 0, "nothing left to see, bury or grab")
+	check(not Settlement.has_parents(house) and house.has_room(), "the house knows she is alone")
+	husband._on_corpse_expired(husband._corpse_id)
+	await tree.process_frame
+	await tree.process_frame
+	check(not is_instance_valid(husband), "freed when his corpse time is up")
+	check(not Settlement.has_parents(house) and house.residents == [wife], "and the house still reads cleanly")
+
+
 func test_masons_fall_from_it() -> void:
 	var w := _world()
 	var player: Settlement = w.player

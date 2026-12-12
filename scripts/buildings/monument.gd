@@ -146,8 +146,7 @@ func immure(villager: Villager) -> bool:
 	var village := Settlement.owner_of(self)
 	immured += 1
 	villager.die("immured")
-	villager.visible = false
-	villager.queue_free()
+	villager.entomb()
 	Sound.play(&"immure", global_position)
 	Events.terrify(at, Balance.MONUMENT_IMMURE_FEAR, Balance.WITNESS_RADIUS, true)
 	Events.say(Quips.immured(villager.villager_name))

@@ -1793,7 +1793,7 @@ static func has_parents(house: House) -> bool:
 	var woman := false
 	var man := false
 	for resident in house.residents:
-		if resident.is_child or resident.undead or not resident.is_alive() or resident.is_elder():
+		if not is_instance_valid(resident) or resident.is_child or resident.undead or not resident.is_alive() or resident.is_elder():
 			continue
 		if resident.female:
 			woman = true

@@ -218,6 +218,8 @@ var _harmless_flight := false
 ## Which death this body belongs to, so an old corpse timer can't clear a
 ## body that has since risen.
 var _corpse_id := 0
+## Walled into the monument: dead, out of sight and out of reach.
+var entombed := false
 ## Their fear just before the hand last picked them up: a sacrifice is
 ## judged by the terror they brought with them, not the handling.
 var fear_before_hand := 0.0
@@ -1269,6 +1271,8 @@ func release(velocity: Vector3) -> void:
 
 ## Set down gently by the hand: float to the ground, then get on with it.
 func drop_at(point: Vector3) -> void:
+	if entombed:
+		return  # Already in the stone.
 	_jail = null
 	if not is_alive():
 		super(point)
@@ -2236,6 +2240,24 @@ func _tick_ceremony(delta: float) -> void:
 		# Waiting for the rest: swaying to the drums.
 		_model.work_animation = &"beat"
 		_model.working = true
+
+
+## Walled into the monument: dead, with nothing left to see, bury, stitch
+## or raise. The node itself stays until its corpse time runs out, like any
+## body, so whoever still knew them (a housemate, a mourner) finds them dead
+## rather than freed out from under them.
+func entomb() -> void:
+	entombed = true
+	visible = false
+	remove_from_group("corpses")
+	if has_home():
+		home.residents.erase(self)
+	home = null
+	is_held = false
+	freeze = true
+	linear_velocity = Vector3.ZERO
+	collision_layer = 0
+	collision_mask = 0
 
 
 ## Buried by [param digger]: gone, with a grave where they lay.
