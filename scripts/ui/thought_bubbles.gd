@@ -118,6 +118,20 @@ func show_thought(v: Villager, seconds := AMBIENT_LIFE, pinned := false) -> Bubb
 	return b
 
 
+## Shows [param text] over [param v] for [param seconds]: something said
+## to the god (a petition), not one of their own thoughts.
+func show_text(v: Villager, text: String, seconds: float) -> Bubble:
+	var b := bubble_of(v)
+	if b == null:
+		b = Bubble.new()
+		b.villager = v
+		bubbles.append(b)
+	b.key = "petition"
+	b.text = text
+	b.life = maxf(b.age + seconds, b.life)
+	return b
+
+
 func bubble_of(v: Villager) -> Bubble:
 	for b in bubbles:
 		if b.villager == v:
@@ -216,6 +230,8 @@ static func _key_of(v: Villager) -> String:
 		return "held"
 	if v.burning:
 		return "burning"
+	if v.state == Villager.State.ROUTINE and v.routine == Villager.Routine.PETITION:
+		return "petition"
 	if v.state == Villager.State.TORMENTED:
 		return "tormented"
 	if v.state == Villager.State.IMPRISONED:

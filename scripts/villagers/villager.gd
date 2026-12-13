@@ -24,7 +24,8 @@ enum Leisure { NONE, EXPLORE, PERFORM, WATCH, PLAY, SIT }
 
 ## A moment in the day's shape (roadmap 80): a wash at the well at dawn, a
 ## meal by the store at midday.
-enum Routine { NONE, WELL, MEAL }
+## (Roadmap 72) Standing at the temple's door asking the god for something.
+enum Routine { NONE, WELL, MEAL, PETITION }
 
 ## Plague: well, carrying it unknowing, sick, or recovered for good.
 enum Health { WELL, INCUBATING, SICK, IMMUNE }
@@ -1079,7 +1080,7 @@ func describe() -> String:
 	elif state == State.SHELTERING:
 		text += ", in out of the rain" if indoors else ", running in out of the rain"
 	elif state == State.ROUTINE:
-		text += ", at the well" if routine == Routine.WELL else ", at the midday meal"
+		text += {Routine.WELL: ", at the well", Routine.MEAL: ", at the midday meal", Routine.PETITION: ", asking the god for something"}.get(routine, "")
 	elif leisure == Leisure.SIT:
 		text += ", sitting by the door"
 	if missionary:
@@ -3093,6 +3094,8 @@ func _wound(foe: Villager, kill_chance: float) -> void:
 	var their_village := foe.settlement
 	var by_the_good := settlement != null and settlement.good
 	foe.die("saved" if by_the_good else "slain")
+	if by_the_good and is_raiding() and their_village and not their_village.good:
+		Petitions.note_raid_death(their_village)  # Roadmap 72: they'll want vengeance.
 	_raid_kills += 1
 	if their_village and their_village.good:
 		# A good village keeps its own news quiet; the player hears of it here.
@@ -3849,12 +3852,23 @@ func _tick_routine(delta: float) -> void:
 		_model.walking = true
 		return
 	_face(routine_at.global_position)
-	_model.leisure = &"wash" if routine == Routine.WELL else &"eat"
+	_model.leisure = ROUTINE_POSES[routine]
 	_routine_left -= delta
 	if _routine_left > 0.0:
 		return
 	if routine == Routine.MEAL and settlement and settlement.take_resource("food", 1) > 0:
 		hunger = minf(hunger, 0.0)  # Fed for a while.
+	_end_routine()
+	_next_task()
+
+
+const ROUTINE_POSES := {Routine.WELL: &"wash", Routine.MEAL: &"eat", Routine.PETITION: &"plead"}
+
+
+## Breaks off the routine (a petition answered) and goes back to work.
+func end_routine() -> void:
+	if state != State.ROUTINE:
+		return
 	_end_routine()
 	_next_task()
 

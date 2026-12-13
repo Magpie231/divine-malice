@@ -120,6 +120,9 @@ func _start_systems(home: Vector3) -> void:
 	var zealotry := Zealotry.new()
 	zealotry.name = "Zealotry"
 	add_child(zealotry)
+	var petitions := Petitions.new()
+	petitions.name = "Petitions"
+	add_child(petitions)
 	var spies := Spies.new()
 	spies.name = "Spies"
 	add_child(spies)

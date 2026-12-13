@@ -422,6 +422,8 @@ Each item below has a slot path: when the file appears at that path, the game us
 
 **WI-06 women:** every villager is a woman or a man, and the game tells them apart from above by a tall indigo head wrap on women. The model includes the woven `head_wrap` mesh rigged to `Head`. The game hides it by default and shows it on women, with the bible colour, a bleached tint for the rival and a darkened tint for the undead. If the mesh is missing, the game builds a placeholder and attaches it to the same bone. Other differences (a wrap skirt, a slighter build) are welcome if they share the rig and clips.
 
+**WI-06 petitions (roadmap 72, proposal):** a villager asking the god for something stands at the temple door pleading. A `plead` clip (on the knees or standing, arms raised to the sky, hands open and shaking a little, the head bobbing; about 2 s, looping) would replace the coded pose (fallback `pray`); say so here if you add it to `villager.glb` and it will be used.
+
 **WI-06 elders:** villagers grow old. The game shows an elder by stooping the model forward (about 11°), slowing its clips to 75%, fading the cloth towards grey and carrying a 1.6 m forked palm staff. The `staff` mesh is rigged to the right hand and hidden until the villager grows old. Mourners kneel by the dead using the `mope` clip.
 
 **WI-06 variants:** the `spear` mesh appears on soldiers, including the good god's defenders in bleached cloth, and animates with the `strike` clip. The `cloth` material takes the rival’s bleached colour and returns to barkcloth on conversion. The `skin` and `cloth` materials carry the sickness, undead and charred tints.

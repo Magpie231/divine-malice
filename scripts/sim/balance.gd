@@ -2371,3 +2371,40 @@ const WILD_TIME := 60.0
 const WILD_REACH := 200.0
 const WILD_FIGHT := 25.0
 const WILD_FOX_KILL := 0.1
+
+
+# --- Petitions (roadmap 72) -------------------------------------------------
+## Each of the god's villages looks for a need every PETITION_CHECK seconds,
+## not before PETITION_FIRST seconds into the game, and asks again at most
+## PETITION_GAP seconds after its last petition closed (PETITION_PUNISH_GAP
+## after the asker was punished). A petition is open for PETITION_TIME; the
+## asker stands PETITION_ASK_TIME at the temple's door, PETITION_DOOR m out.
+const PETITION_CHECK := 5.0
+const PETITION_FIRST := 120.0
+const PETITION_GAP := 150.0
+const PETITION_PUNISH_GAP := 240.0
+const PETITION_TIME := 120.0
+const PETITION_ASK_TIME := 20.0
+const PETITION_DOOR := 6.0
+## Vengeance: asked within this many seconds of a raider killing one of
+## theirs; granted when this many of the good villages' people have died.
+const PETITION_VENGEANCE_WINDOW := 90.0
+const PETITION_VENGEANCE_KILLS := 3
+## Food: asked in a famine or when this share are hungry; granted when the
+## store holds this much a head.
+const PETITION_HUNGRY_SHARE := 0.25
+const PETITION_FOOD_PER_HEAD := 3
+## Room: asked when this many grown-ups have no home.
+const PETITION_HOMELESS := 2
+## A sacrifice: asked by this many zealots, this long after the last one.
+const PETITION_ZEALOTS := 3
+const PETITION_SACRIFICE_GAP := 300.0
+## Granted: devotion to each, belief to the god. Ignored: despair to each.
+const PETITION_DEVOTION := 0.1
+const PETITION_BELIEF := 15.0
+const PETITION_DESPAIR := 0.06
+## The asker punished: fear to everyone else, and the village works
+## PETITION_COWED_WORK times as hard for PETITION_COWED_TIME seconds.
+const PETITION_PUNISH_FEAR := 0.12
+const PETITION_COWED_TIME := 90.0
+const PETITION_COWED_WORK := 1.2

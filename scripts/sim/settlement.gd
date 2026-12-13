@@ -70,6 +70,9 @@ var soul_names: Array[String] = []
 ## Seconds left of a Feast of Fear's afterglow: fear turns to despair more
 ## slowly (see Ceremony).
 var feast_time := 0.0
+## Seconds left of working harder after the god punished a petitioner
+## (roadmap 72).
+var cowed_time := 0.0
 ## A Blood Night is on: until dawn every death inside the influence feeds
 ## the god and every soul on the island is dragged to the temple.
 var blood_night := false
@@ -115,6 +118,7 @@ func _physics_process(delta: float) -> void:
 ## Meals, growing up, homes and births, advanced by [param delta] seconds.
 func simulate_life(delta: float) -> void:
 	feast_time = maxf(feast_time - delta, 0.0)
+	cowed_time = maxf(cowed_time - delta, 0.0)
 	if blood_night and DayNight.current and not DayNight.current.is_night():
 		blood_night = false
 		say(Quips.blood_night_ends())
@@ -528,7 +532,8 @@ func worship_multiplier(villager: Villager) -> float:
 func work_multiplier(villager: Villager) -> float:
 	var luck := Balance.CURSE_ILL_LUCK_WORK if Curse.of(villager, Curse.Kind.ILL_LUCK) else 1.0
 	var sting := Balance.SLAP_WORK_BOOST if villager.smarting > 0.0 else 1.0
-	return (1.0 + villager.fear * Balance.FEAR_WORK_BONUS) * luck * sting
+	var cowed := Balance.PETITION_COWED_WORK if cowed_time > 0.0 else 1.0
+	return (1.0 + villager.fear * Balance.FEAR_WORK_BONUS) * luck * sting * cowed
 
 
 func temple() -> Temple:
