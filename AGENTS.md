@@ -1380,5 +1380,38 @@ Each item below has a slot path: when the file appears at that path, the game us
   - **Trees:** leaf cards may stay alpha-cut in LOD1 (a handful of big cards on the atlas); in LOD2 the crown should be one closed, opaque shape.
 - **Fidelity:** a stage must not look worse than the game's own from its distances. Check each from the game's camera (about 50° down) at 120, 180, 260 and 400 m, by day and by night, beside the full model and the game's stage (`tools/bench_settlement.gd` builds a big village for this; move the file aside to see the game's stage), and attach the renders under `docs/art/WI-88/`.
 
+### WI-89 · Resource icons for the top bar
+- **Status:** open (every icon has a hand-scratched placeholder drawn in code, `scripts/ui/resource_icons.gd`; each painted file replaces its own placeholder)
+- **Asked for by Magpie (2026-12-13):** a UI polish pass replacing the top bar's line of text with one bespoke icon per resource (design, "The interface"; bible log and palette, "Interface"). The bar is now two centred rows of chips, each an icon and its number: the village's stock above (wood, stone, food, herbs, followers, beds and the troubles when there are any), its mood below (fear, despair, devotion, hope, the prophet, a Blood Night, a feast). Hovering a chip shows what it means. The stock chips flash gold when the number rises and red when it falls.
+- **Slots:** `assets/ui/resources/<name>.png`, one per name below. Each replaces its placeholder on its own, in any order.
+- **Spec:**
+  - **256 × 256** PNG, transparent background, the figure filling about 80% of the square, centred (the WI-70 rule: painted at twice what a 1600 × 900 screen needs, so the outline survives being shown at half).
+  - The game draws them about **28 px** across on the dark panel (WI-70 `panel.png`), at the left of a pale 18 px number. So keep them flat and bold: one figure, two or three values, thick shapes, nothing finer than about a twelfth of the square.
+  - **In full colour, in each one's own colour** (the table: the placeholders use the same), lit from the top left with a little depth (a lit edge, a shadowed underside) like the WI-70 miracle icons, and a **dark outline** (`#1A1214` or near it, about 8 px at 256²) so it reads on the dark panel and through the gold or red flash the game gives a changing stock. The game doesn't tint them.
+  - The scratchy, hand-made family of the miracle icons (WI-44, WI-70), the curse marks (WI-41) and the sigil (WI-39). No real-world currency, religious or occult symbols, and nothing that looks like another game's resource icons.
+  - The order of work: the stock five first (the player reads them all game), then the mood four, then the rest.
+
+| Name | Colour | What it shows (the placeholder's idea; better ideas welcome) |
+|---|---|---|
+| `wood` | `#B07A45` | Two or three cut logs stacked, the ends showing rings. |
+| `stone` | `#A39D94` | A squared block of island rock with a loose stone beside it, tool marks on the face. |
+| `food` | `#E8C46A` | A clay bowl heaped with millet (or a bowed head of millet over it). |
+| `herbs` | `#7FA65A` | A sprig of bitter leaves tied at the stem with fibre. |
+| `followers` | `#D9A37A` | Three heads and shoulders in a huddle, the middle one taller. |
+| `beds` | `#C9AE78` | The hut's front: a curved reed roof over a dark doorway (WI-33's silhouette). |
+| `cots` | `#D9C7A3` | A sling cradle of barkcloth hung from a crossed pole. |
+| `hungry` | `#C98A3A` | An empty bowl with a crack down it. |
+| `sick` | `#A6B347` | Blobs of miasma rising (the pestilence icon's haze, smaller and sicker). |
+| `broken` | `#948AA8` | A figure sitting hunched, head in hands. |
+| `fear` | `#B3A6D1` | One wide, staring eye. |
+| `despair` | `#E0E0ED` | A single falling tear, pale and heavy. |
+| `devotion` | `#F2334D` | Two raised arms reaching up, open-handed (the god's red). |
+| `hope` | `#FFD161` | The good god's sun on the horizon, a few short rays (the shrine's disc, WI-20). |
+| `prophet` | `#C41F38` | The prophet's staff: a crooked stave crowned with thorns round an eye (WI-42). |
+| `blood_night` | `#F2291F` | A red moon with drops running off its lower edge. |
+| `feast` | `#FF9E4D` | A bonfire with a bowl or a bone beside it (the Feast of Fear, WI-39). |
+
+- **Fidelity:** check them in the game at 1600 × 900 and at 1280 × 720 (the screenshot tool, "Running the project"), on the panel by day and by night and mid-flash, beside the placeholders (move the file out of its slot). Each must be plainly better than its placeholder and read as what it is at 28 px without its tooltip.
+
 ### Coming later (not ready yet)
 Further miracle effects. Each gets a work item with a slot and specs once its system exists in code.

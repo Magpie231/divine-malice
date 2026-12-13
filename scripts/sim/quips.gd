@@ -2368,3 +2368,25 @@ static func building_summary(kind: int) -> String:
 		BuildingDefs.Kind.LODGE:
 			return "Hunters bring in rabbits, foxes, seals and wild goats. Wolves they take on three at a time."
 	return ""
+
+
+## The top bar's figures (ResourceIcons), a line each on hover.
+const RESOURCE_TIPS := {
+	&"wood": "Wood in the store. Woodcutters bring it; every building eats it.",
+	&"stone": "Stone in the store. Quarriers break it off boulders and the quarry face.",
+	&"food": "Food in the store. Fields, fishers, hunters and goats fill it; everyone empties it.",
+	&"herbs": "Herbs the foragers have gathered. Healers spend them on the sick.",
+	&"followers": "Your followers, the living ones. The undead and the shades are counted beside them.",
+	&"beds": "Followers with a bed, out of the beds there are. The homeless curl up on the ground by the store.",
+	&"cots": "Children in the nursery's cots, out of the cots there are.",
+	&"hungry": "Followers with nothing left to eat. Three missed meals and they starve.",
+	&"sick": "Followers carrying the plague. Keep them apart, or don't.",
+	&"broken": "Followers whose despair has hollowed them out. They work like ghosts and burn beautifully on the altar.",
+	&"fear": "How afraid of you the village is, on average. Fear makes them work faster and pray harder.",
+	&"despair": "How far the village has given up, on average. A little is useful. A lot riots.",
+	&"devotion": "How much the village loves you for it, on average. The devout pray harder and never riot.",
+	&"hope": "Hope, the good god's gift. It softens fear. Crush it.",
+	&"prophet": "Your prophet, preaching fear from pulpit to pulpit.",
+	&"blood_night": "A Blood Night: the moon is red until dawn.",
+	&"feast": "The village has feasted in your name. For a while its fear turns to despair only slowly.",
+}

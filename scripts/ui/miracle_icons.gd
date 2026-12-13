@@ -207,22 +207,4 @@ static func _draw(kind: MiracleDefs.Kind) -> Texture2D:
 		_:
 			pen.call(Vector2(48, 48), 18.0)
 	var ink_color := MiracleDefs.color(kind).lightened(0.25)
-	var image := Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
-	image.fill(Color(0, 0, 0, 0))
-	for pass_k: int in 2:
-		var ink := Color(0.04, 0.02, 0.05) if pass_k == 0 else ink_color
-		var grow := 3.0 if pass_k == 0 else 0.0
-		for stroke: Array in strokes:
-			var p: Vector2 = stroke[0]
-			var r: float = stroke[1] + grow
-			for y: int in range(maxi(int(p.y - r) - 1, 0), mini(int(p.y + r) + 2, SIZE)):
-				for x: int in range(maxi(int(p.x - r) - 1, 0), mini(int(p.x + r) + 2, SIZE)):
-					var a := clampf(r + 0.5 - Vector2(x, y).distance_to(p), 0.0, 1.0)
-					if a <= 0.0:
-						continue
-					var old := image.get_pixel(x, y)
-					if pass_k == 1:
-						image.set_pixel(x, y, Color(old.lerp(ink, a), maxf(old.a, a)))
-					elif a > old.a:
-						image.set_pixel(x, y, Color(ink, a * 0.9))
-	return ImageTexture.create_from_image(image)
+	return GlyphInk.rasterize(strokes, ink_color, SIZE)
