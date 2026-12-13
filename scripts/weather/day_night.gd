@@ -123,6 +123,10 @@ func _ready() -> void:
 		if tex:
 			_sky.set_shader_parameter("moon_texture", tex)
 			_sky.set_shader_parameter("has_moon_texture", true)
+		var comet_tex: Texture2D = Assets.texture_or_null(Assets.COMET_TEXTURE)
+		if comet_tex:
+			_sky.set_shader_parameter("comet_texture", comet_tex)
+			_sky.set_shader_parameter("has_comet_texture", true)
 		var clouds: Texture2D = Assets.texture_or_null(Assets.SKY_CLOUDS_TEXTURE)
 		if clouds:
 			_sky.set_shader_parameter("cloud_texture", clouds)
@@ -157,6 +161,15 @@ func _ready() -> void:
 
 # --- The clock ------------------------------------------------------------
 
+## Where the comet hangs: low in the east, a little to the north,
+## climbing through its day from 12 to about 38 degrees.
+func comet_direction() -> Vector3:
+	var lift := deg_to_rad(lerpf(12.0, 38.0, clampf(comet_age, 0.0, 1.0)))
+	var east := _east if _east.length() > 0.5 else Vector3.RIGHT
+	var flat := (east + Vector3(0.0, 0.0, -0.35)).normalized()
+	return (flat * cos(lift) + Vector3.UP * sin(lift)).normalized()
+
+
 ## The hour of the day, 0 to 24.
 func hour() -> float:
 	return fposmod(clock, 1.0) * 24.0
@@ -176,6 +189,10 @@ func step(dt: float) -> void:
 
 ## 0 to 1: how red the moon has turned (a Blood Night; see Ceremony).
 var blood := 0.0
+## The comet (roadmap 73): how plainly it shows (0 to 1, set by
+## IslandEvents) and how far through its day it is (0 to 1).
+var comet := 0.0
+var comet_age := 0.0
 ## How much of the sky the high cloud layer covers, 0 to 1. The weather
 ## sets it from how overcast it is.
 var sky_cover := 0.35
@@ -303,6 +320,11 @@ func _apply() -> void:
 		_sky.set_shader_parameter("stars", smoothstep(0.55, 0.95, darkness()))
 		_sky.set_shader_parameter("haze", clampf(0.15 + warm * 0.85, 0.0, 1.0))
 		_sky.set_shader_parameter("cloud_cover", sky_cover)
+		_sky.set_shader_parameter("comet_strength", comet * lerpf(0.3, 1.0, darkness()))
+		if comet > 0.0:
+			var c := comet_direction()
+			_sky.set_shader_parameter("comet_dir", c)
+			_sky.set_shader_parameter("comet_tail", -s if absf(s.dot(c)) < 0.98 else Vector3.UP)
 
 
 ## Sets the lights and the environment, with the weather's [param dim]

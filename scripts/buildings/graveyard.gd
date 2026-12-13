@@ -178,9 +178,22 @@ func nearest_body(from: Vector3) -> Villager:
 	return best
 
 
-## Whether someone works here who will come for the dead.
+## Whether someone works here who will come for the dead: a gravedigger of
+## its village posted here, even one away at the well, at a meal or asleep.
 func has_digger() -> bool:
-	return work_slots.count() > 0
+	return diggers() > 0 or work_slots.count() > 0
+
+
+## How many of its village's gravediggers are posted here and able to work.
+func diggers() -> int:
+	var village := Settlement.owner_of(self)
+	if village == null:
+		return work_slots.count()
+	var n := 0
+	for v in village.villagers:
+		if v.is_alive() and v.job == Jobs.Job.GRAVEDIGGER and not v.is_bedridden() and (v.work_target == self or _flat(v.work_center, global_position) < 3.0):
+			n += 1
+	return n
 
 
 ## Where a body is carried: through the gate to its plot.

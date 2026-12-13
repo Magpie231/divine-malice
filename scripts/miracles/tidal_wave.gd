@@ -156,6 +156,11 @@ func _sweep(a: float, b: float) -> void:
 			(boat as Boat).roll_storm(0.0)  # Over it goes, unless blessed.
 		elif boat.has_method(&"capsize"):
 			boat.call(&"capsize")
+	for node in tree.get_nodes_in_group("event_boats"):
+		var visitor := node as EventBoat
+		if visitor and not _hit.has(visitor) and _in_band(visitor.global_position, a, b):
+			_hit[visitor] = true
+			visitor.capsize()
 	for node in tree.get_nodes_in_group("fields"):
 		var field := node as Field
 		if field and not _hit.has(field) and _in_band(field.global_position, a, b):

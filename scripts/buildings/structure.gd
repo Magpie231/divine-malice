@@ -98,6 +98,17 @@ func _ready() -> void:
 	building = get_parent() as Node3D
 	_rng.randomize()
 	refit()
+	# Its lower levels of detail, once its look has settled (a hut picks its
+	# variant and sets out its wares on the next frame).
+	_apply_lod.call_deferred()
+
+
+## Gives the building its far stages (Lod), and shows the damage on them.
+func _apply_lod() -> void:
+	if not is_instance_valid(building) or building.is_queued_for_deletion():
+		return
+	Lod.apply(building, roof_parts())
+	Lod.show_damage(building, charred, roof_fallen)
 
 
 ## Takes the box its walls fill from the building's first box collision
@@ -388,6 +399,7 @@ func drop_roof(animate := true, quiet := false) -> void:
 		_roof_rest[part] = part.transform
 	if _roof_tween:
 		_roof_tween.kill()
+	Lod.show_damage(building, charred, true)
 	if not animate or not building.is_inside_tree():
 		for part in parts:
 			part.visible = false
@@ -437,6 +449,7 @@ func raise_roof() -> void:
 		part.transform = _roof_rest.get(part, part.transform)
 		part.visible = true
 	_roof_rest.clear()
+	Lod.show_damage(building, charred, false)
 
 
 # --- Debris --------------------------------------------------------------
@@ -526,6 +539,7 @@ static func debris_count() -> int:
 # --- Look ----------------------------------------------------------------
 
 func _refresh() -> void:
+	Lod.show_damage(building, charred, roof_fallen)
 	var damaged := not holes.is_empty() or burnt > 0.0 or charred > 0.0 or corruption > 0.02
 	if not damaged:
 		_restore_materials()
@@ -647,6 +661,7 @@ func visual_changed() -> void:
 			if not _roof_rest.has(part):
 				_roof_rest[part] = part.transform
 			part.visible = false
+	_apply_lod.call_deferred()
 	_refresh()
 
 

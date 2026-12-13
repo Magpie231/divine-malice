@@ -27,6 +27,13 @@ uniform sampler2D cloud_texture : source_color, filter_linear_mipmap, repeat_ena
 // How much the low sun's haze and glare spread, 0 to 1 (more at dawn and dusk).
 uniform float haze = 0.3;
 uniform float moon_size = 0.99905;
+// The comet (roadmap 73, island events): a pale head and a long tail
+// pointing away from the sun, painted (comet.png) or drawn here.
+uniform vec3 comet_dir = vec3(1.0, 0.3, 0.0);
+uniform vec3 comet_tail = vec3(0.0, 1.0, 0.0);
+uniform float comet_strength = 0.0;
+uniform bool has_comet_texture = false;
+uniform sampler2D comet_texture : source_color, filter_linear_mipmap;
 
 float hash3(vec3 p) {
 	p = fract(p * vec3(443.897, 441.423, 437.195));
@@ -108,6 +115,31 @@ void sky() {
 			}
 			if (!AT_CUBEMAP_PASS) {
 				col = mix(col, face * (0.9 + 1.6 * moon_strength), edge * clamp(moon_strength * 2.0, 0.0, 1.0));
+			}
+		}
+	}
+
+	// The comet: across the tail (b) and along it from the head (a), in
+	// radians; it reaches about 0.35 rad back from its head.
+	if (!AT_CUBEMAP_PASS && comet_strength > 0.0) {
+		vec3 c = normalize(comet_dir);
+		vec3 t = normalize(comet_tail - c * dot(comet_tail, c));
+		vec3 n = cross(c, t);
+		if (dot(d, c) > 0.9) {
+			float a = dot(d, t);
+			float b = dot(d, n);
+			vec3 comet_col = vec3(0.80, 0.90, 1.0);
+			float glow;
+			if (has_comet_texture) {
+				vec2 uv = vec2(a / 0.38 + 0.05, b / 0.08 * 0.5 + 0.5);
+				vec4 tx = (uv.x > 0.0 && uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0) ? texture(comet_texture, uv) : vec4(0.0);
+				col += tx.rgb * tx.a * comet_strength * 1.6;
+			} else {
+				float width = 0.0035 + max(a, 0.0) * 0.11;
+				float tail = smoothstep(-0.004, 0.012, a) * exp(-max(a, 0.0) / 0.16) * exp(-(b * b) / (width * width));
+				float streak = noise2(vec2(a * 60.0 - TIME * 0.05, b / width * 2.0)) * 0.5 + 0.5;
+				glow = tail * (0.45 + 0.55 * streak) * 0.9 + pow(max(dot(d, c), 0.0), 60000.0) * 3.5 + pow(max(dot(d, c), 0.0), 4000.0) * 0.5;
+				col += comet_col * glow * comet_strength;
 			}
 		}
 	}

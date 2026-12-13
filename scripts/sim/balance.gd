@@ -583,6 +583,9 @@ const SUCCESSION_LULL := 120.0
 const SUCCESSION_CLEARANCE := 60.0
 const SUCCESSION_RETRY := 30.0
 const SUCCESSION_TRIES := 4
+## When the good gods come together (roadmap 75), the next lands this many
+## seconds after the last even if its village still stands (the lull included).
+const SUCCESSION_OVERLAP := 1200.0
 ## Each later arrival (the k-th after Olumbeni) is stronger: k ×
 ## SUCCESSOR_PEOPLE more founders, k × SUCCESSOR_DEFENDERS of them already
 ## armed, k more houses, k × SUCCESSOR_BELIEF more belief, k ×
@@ -2408,3 +2411,116 @@ const PETITION_DESPAIR := 0.06
 const PETITION_PUNISH_FEAR := 0.12
 const PETITION_COWED_TIME := 90.0
 const PETITION_COWED_WORK := 1.2
+
+# --- Island events (roadmap 73) -------------------------------------------
+## The first comes EVENT_FIRST seconds in, then one every EVENT_GAP_MIN to
+## EVENT_GAP_MAX seconds after the last has ended.
+const EVENT_FIRST := 360.0
+const EVENT_GAP_MIN := 300.0
+const EVENT_GAP_MAX := 540.0
+## How far from a village its beach may be, for a wreck or a boat.
+const EVENT_SHORE_REACH := 200.0
+## Castaways: how many, how long they sit dazed, how frightened they are
+## when they reach their village, how long the wreck lies there, how much
+## more a stranger is worth on the altar, and how much more often they wash
+## up by the god's villages than by any other.
+const EVENT_CASTAWAYS_MIN := 2
+const EVENT_CASTAWAYS_MAX := 4
+const EVENT_DAZED_TIME := 25.0
+const EVENT_CASTAWAY_FEAR := 0.3
+const EVENT_WRECK_TIME := 300.0
+const EVENT_STRANGER_OFFERING := 1.5
+const EVENT_OWN_WEIGHT := 2.0
+## A castaway who hasn't joined by then joins wherever they are.
+const EVENT_ARRIVE_TIME := 150.0
+## The comet: up for one day; fear per second among the god's people, awe
+## per second among the good.
+const EVENT_COMET_FEAR := 0.001
+const EVENT_COMET_AWE := 0.0004
+## The trader: waits two minutes, takes EVENT_TRADE_TAKE of the most
+## plentiful good and gives EVENT_TRADE_GIVE of the scarcest; sunk, it
+## washes EVENT_TRADE_WRECK of each ashore.
+const EVENT_TRADER_WAIT := 120.0
+const EVENT_TRADER_SAIL := 20.0
+const EVENT_TRADE_TAKE := 30
+const EVENT_TRADE_GIVE := 25
+const EVENT_TRADE_WRECK := 50
+## The plague ship drifts in over EVENT_PLAGUE_DRIFT seconds and puts
+## EVENT_PLAGUE_SICK sick strangers ashore.
+const EVENT_PLAGUE_DRIFT := 60.0
+const EVENT_PLAGUE_SICK := 2
+## How far out the boats start.
+const EVENT_OFFSHORE := 70.0
+
+# --- The god's ledger (roadmap 74) -----------------------------------------
+## A reading every LEDGER_STEP seconds; past LEDGER_MAX readings every other
+## one is dropped and the step doubles. The chronicle's LEDGER_MARKS
+## heaviest entries (of at least LEDGER_MARK_WEIGHT) are marked on it.
+const LEDGER_STEP := 30.0
+const LEDGER_MAX := 240
+const LEDGER_MARKS := 8
+const LEDGER_MARK_WEIGHT := 2.0
+
+## The good gods stand together (roadmap 75; design, "Rival good gods"). Every
+## ALLY_CHECK seconds each good village helps one sister in trouble:
+## a relief party (half its defenders at home, ALLY_RELIEF_MIN to
+## ALLY_RELIEF_MAX, from a village with ALLY_RELIEF_HOME at home, for
+## ALLY_RELIEF_COST belief) to a sister with armed intruders on its land, or
+## a porter with ALLY_FOOD food to one with less than ALLY_HUNGRY_MEALS meals
+## a head, from a village left with ALLY_SPARE_MEALS. A god with nobody sick
+## heals a sister's sick at ALLY_HEAL_SHARE of the price, and pays for a
+## sister's shields it can't. A sister lost costs the rest ALLY_LOSS_HOPE
+## hope and ALLY_LOSS_FEAR fear each. Lines about it at most every
+## ALLY_NEWS_GAP seconds per god.
+const ALLY_CHECK := 15.0
+const ALLY_RELIEF_COST := 15.0
+const ALLY_RELIEF_HOME := 3
+const ALLY_RELIEF_MIN := 2
+const ALLY_RELIEF_MAX := 6
+const ALLY_FOOD := 30
+const ALLY_HUNGRY_MEALS := 2.0
+const ALLY_SPARE_MEALS := 6.0
+const ALLY_HEAL_SHARE := 1.5
+const ALLY_LOSS_HOPE := 0.1
+const ALLY_LOSS_FEAR := 0.1
+const ALLY_NEWS_GAP := 30.0
+
+## Walking (behaviour pass): a walker who hasn't come WALK_PROGRESS metres
+## closer to where they are going in WALK_NO_PROGRESS seconds stops there,
+## as if arrived. A routine (the well, the meal) not done within its time
+## and ROUTINE_GRACE seconds more is given up.
+const WALK_PROGRESS := 0.5
+const WALK_NO_PROGRESS := 6.0
+const ROUTINE_GRACE := 40.0
+## A worker who finds nothing to do at their trade this many times in a row
+## (one look every WORK_RETRY_DELAY seconds) lays it down (behaviour pass).
+const WORK_GIVE_UP_TRIES := 20
+## A dread champion (an undead soldier who won in the arena) takes
+## DREAD_TOUGHNESS killing blows to bring down (a champion
+## CHAMPION_TOUGHNESS), and every blow it swings frightens everyone within
+## DREAD_FEAR_RADIUS metres by DREAD_FEAR. It doesn't rot.
+const DREAD_TOUGHNESS := 5
+const DREAD_FEAR := 0.12
+const DREAD_FEAR_RADIUS := 12.0
+
+## Levels of detail (Lod, the LOD pass): a building or tree shows its full
+## model out to LOD_NEAR metres from the camera, its simplified LOD1 out to
+## LOD_FAR, and its far LOD2 beyond. LOD_MARGIN is the overlap either side
+## of each boundary that stops a model flickering between two stages. The
+## wares by a door are hidden from LOD_SMALL out.
+const LOD_NEAR := 110.0
+const LOD_FAR := 240.0
+const LOD_MARGIN := 6.0
+const LOD_SMALL := 70.0
+## The grid (metres) each stage snaps a model's corners to (Lod's vertex
+## clustering): pieces closer than this fuse, smaller ones drop out.
+const LOD1_CELL := 0.3
+const LOD2_CELL := 0.6
+## Villagers beyond LOD_NEAR step their clips every VILLAGER_ANIM_STRIDE
+## frames (twice that beyond LOD_FAR) and cast no shadow; each looks at the
+## camera every VILLAGER_LOD_CHECK seconds or so.
+const VILLAGER_ANIM_STRIDE := 2
+const VILLAGER_LOD_CHECK := 0.5
+## The far stages' colours are taken from the model's materials and shaded
+## by this to match the full model's creases and occlusion.
+const LOD_SHADE := 0.85

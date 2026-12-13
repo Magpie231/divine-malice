@@ -80,6 +80,8 @@ static func describe(slot: String) -> String:
 		parts.append(IslandRules.raids_text(int(rules.raids)))
 	if int(rules.get("start", IslandRules.Start.USUAL)) != IslandRules.Start.USUAL:
 		parts.append(IslandRules.start_text(int(rules.start)))
+	if int(rules.get("arrival", IslandRules.Arrival.ONE_BY_ONE)) != IslandRules.Arrival.TOGETHER and int(rules.get("good_gods", Balance.GOOD_GODS)) > 1:
+		parts.append(IslandRules.arrival_text(int(rules.get("arrival", IslandRules.Arrival.ONE_BY_ONE))))
 	if not parts.is_empty():
 		line += " · " + ", ".join(parts)
 	return line
@@ -206,6 +208,10 @@ static func capture(main: Node) -> Dictionary:
 		data["seasons"] = Seasons.current.capture()
 	if Chronicle.current:
 		data["chronicle"] = Chronicle.current.capture()
+	if IslandEvents.current:
+		data["island_events"] = IslandEvents.current.capture()
+	if Ledger.current:
+		data["ledger"] = Ledger.current.capture()
 	if Herds.current:
 		data["animals"] = Herds.current.capture()
 	if Wildlife.current:
@@ -598,6 +604,10 @@ static func restore_late(data: Dictionary) -> void:
 		DayNight.current.restore(data.day_night)
 	if Seasons.current and data.has("seasons"):
 		Seasons.current.restore(data.seasons)
+	if Ledger.current and data.has("ledger"):
+		Ledger.current.restore(data.ledger)
+	if IslandEvents.current and data.has("island_events"):
+		IslandEvents.current.restore(data.island_events)
 	if Chronicle.current and data.has("chronicle"):
 		Chronicle.current.restore(data.chronicle)
 	if LandShaper.current:

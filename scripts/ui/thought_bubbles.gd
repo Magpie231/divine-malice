@@ -268,7 +268,7 @@ static func _key_of(v: Villager) -> String:
 			Villager.Deed.KIDNAP:
 				return "deed_kidnap"
 	if v.champion:
-		return "champion"
+		return "dread" if v.is_dread() else "champion"
 	# The titled think about it now and then (a third of the time).
 	if v.title_key in ["thrown", "plague", "last", "pit"] and (v.get_instance_id() / 7 + Time.get_ticks_msec() / 9000) % 3 == 0:
 		return "title_" + v.title_key
@@ -300,7 +300,14 @@ static func _key_of(v: Villager) -> String:
 		Villager.Leisure.SIT:
 			return "doorstep"
 	if v.state == Villager.State.ROUTINE:
-		return "well" if v.routine == Villager.Routine.WELL else "meal"
+		match v.routine:
+			Villager.Routine.WELL:
+				return "well"
+			Villager.Routine.DAZED:
+				return "dazed"
+			Villager.Routine.ARRIVE:
+				return "arrive"
+		return "meal"
 	if v.hunger >= 1.0:
 		return "hungry"
 	if v.despair > 0.6:

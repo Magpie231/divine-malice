@@ -7,11 +7,15 @@ class_name IslandRules
 
 enum Raids { GENTLE, USUAL, MERCILESS }
 enum Start { LEAN, USUAL, RICH }
+## How the good gods come (roadmap 75): the next also lands while the last
+## still stands, or only once it has fallen.
+enum Arrival { TOGETHER, ONE_BY_ONE }
 
 ## How many good gods come to the island, one after another (1 to 3).
 static var good_gods := Balance.GOOD_GODS
 static var raids := Raids.USUAL
 static var start := Start.USUAL
+static var arrival := Arrival.TOGETHER
 
 
 ## Back to the rules the game was made with.
@@ -19,23 +23,26 @@ static func reset() -> void:
 	good_gods = Balance.GOOD_GODS
 	raids = Raids.USUAL
 	start = Start.USUAL
+	arrival = Arrival.TOGETHER
 
 
 static func capture() -> Dictionary:
-	return {"good_gods": good_gods, "raids": raids, "start": start}
+	return {"good_gods": good_gods, "raids": raids, "start": start, "arrival": arrival}
 
 
 ## The rules a save was played with. A save from before there were choices
-## was played with the usual ones.
+## was played with the usual ones; one from before the good gods stood
+## together had them come one by one.
 static func restore(data: Dictionary) -> void:
 	good_gods = clampi(int(data.get("good_gods", Balance.GOOD_GODS)), 1, Balance.GOOD_GODS)
 	raids = clampi(int(data.get("raids", Raids.USUAL)), Raids.GENTLE, Raids.MERCILESS) as Raids
 	start = clampi(int(data.get("start", Start.USUAL)), Start.LEAN, Start.RICH) as Start
+	arrival = clampi(int(data.get("arrival", Arrival.ONE_BY_ONE)), Arrival.TOGETHER, Arrival.ONE_BY_ONE) as Arrival
 
 
 ## Whether anything differs from the usual game.
 static func usual() -> bool:
-	return good_gods == Balance.GOOD_GODS and raids == Raids.USUAL and start == Start.USUAL
+	return good_gods == Balance.GOOD_GODS and raids == Raids.USUAL and start == Start.USUAL and arrival == Arrival.TOGETHER
 
 
 # --- The village's start ----------------------------------------------------
@@ -137,6 +144,16 @@ static func start_text(s := start) -> String:
 	return ["a lean start", "the usual start", "a rich start"][s]
 
 
+static func arrival_text(a := arrival) -> String:
+	return ["good gods together", "good gods one by one"][a]
+
+
+## Whether the next good god lands while the last still stands.
+static func together() -> bool:
+	return arrival == Arrival.TOGETHER
+
+
 ## "two good gods, merciless raids, a lean start"
 static func summary() -> String:
-	return "%s, %s, %s" % [good_gods_text(), raids_text(), start_text()]
+	var line := "%s, %s, %s" % [good_gods_text(), raids_text(), start_text()]
+	return line if together() or good_gods <= 1 else line + ", " + arrival_text()

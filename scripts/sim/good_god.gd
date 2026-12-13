@@ -34,6 +34,7 @@ var raids_sent := 0
 var _announced_threat := 0
 var _alarm_quiet := INF
 var _last_shield_message := -INF
+var _last_ally_message := -INF
 var _rng := RandomNumberGenerator.new()
 
 ## The missionary out now, if any, and how their visit is going.
@@ -194,7 +195,52 @@ func heal() -> int:
 	if unpaid > 0 and not _out_of_cures:
 		Events.say(Quips.good_out_of_cures(settlement.village_name))
 	_out_of_cures = unpaid > 0
+	if patients.is_empty():
+		heal_sister()
 	return cured
+
+
+## A god with nobody sick at home cures one of a sister village's sick
+## (roadmap 75), at ALLY_HEAL_SHARE of the usual price, its own hand coming
+## down there. Returns who was cured, or null.
+func heal_sister() -> Villager:
+	var chosen: Villager = null
+	for sister in Alliance.sisters(settlement):
+		for villager in sister.villagers:
+			if villager.health == Villager.Health.SICK and villager.is_alive():
+				if chosen == null or villager.health_time < chosen.health_time:
+					chosen = villager
+	if chosen == null or not settlement.spend_belief(Balance.GOOD_HEAL_COST * Balance.ALLY_HEAL_SHARE):
+		return null
+	chosen.health = Villager.Health.IMMUNE
+	chosen.on_recover()
+	Effects.blessing(chosen.settlement, chosen.global_position + Vector3.UP)
+	reach(chosen.global_position)
+	chosen.settlement.hearten(chosen, Balance.HOPE_BLESSING)
+	_tell_ally(Quips.ally_healed(settlement.village_name, chosen.settlement.village_name))
+	return chosen
+
+
+## Turns aside a blow at a sister village's [param villager] its own god
+## couldn't pay for (roadmap 75). Returns whether it did.
+func cover(villager: Villager) -> bool:
+	if settlement == null or settlement.is_converted or not Alliance.allied(settlement, villager.settlement):
+		return false
+	if not settlement.spend_belief(Balance.SHIELD_COST):
+		return false
+	Effects.blessing(villager.settlement, villager.global_position + Vector3.UP)
+	reach(villager.global_position)
+	villager.settlement.hearten(villager, Balance.HOPE_BLESSING * 0.6)
+	_tell_ally(Quips.ally_shielded(settlement.village_name, villager.villager_name))
+	return true
+
+
+## A line about helping a sister, now and then at most.
+func _tell_ally(text: String) -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - _last_ally_message > Balance.ALLY_NEWS_GAP:
+		_last_ally_message = now
+		Events.say(text)
 
 
 ## Blesses the least hopeful adult in the village, if any is below
@@ -226,6 +272,10 @@ func shield(villager: Villager) -> bool:
 	if settlement == null or settlement.is_converted or villager.settlement != settlement:
 		return false
 	if not settlement.spend_belief(Balance.SHIELD_COST):
+		# A sister god pays, if one can (roadmap 75).
+		for sister in Alliance.sisters(settlement):
+			if sister.guardian and is_instance_valid(sister.guardian) and sister.guardian.cover(villager):
+				return true
 		return false
 	Effects.blessing(settlement, villager.global_position + Vector3.UP)
 	reach(villager.global_position)

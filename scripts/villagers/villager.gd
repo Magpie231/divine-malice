@@ -25,7 +25,9 @@ enum Leisure { NONE, EXPLORE, PERFORM, WATCH, PLAY, SIT }
 ## A moment in the day's shape (roadmap 80): a wash at the well at dawn, a
 ## meal by the store at midday.
 ## (Roadmap 72) Standing at the temple's door asking the god for something.
-enum Routine { NONE, WELL, MEAL, PETITION }
+## (Roadmap 73) A castaway sitting dazed by their wreck, then walking up to
+## the village they will join.
+enum Routine { NONE, WELL, MEAL, PETITION, DAZED, ARRIVE }
 
 ## Plague: well, carrying it unknowing, sick, or recovered for good.
 enum Health { WELL, INCUBATING, SICK, IMMUNE }
@@ -139,6 +141,9 @@ var _path_dest := Vector3.INF
 var awe := 0.0
 var devotion := 0.0
 var zealot := false
+## A castaway (roadmap 73) who hasn't reached their new village yet:
+## nobody mourns them, and on the altar they are worth half as much again.
+var stranger := false
 ## Seconds left of the sting of the god's slap (roadmap 61): they work
 ## harder until it fades.
 var smarting := 0.0
@@ -244,6 +249,16 @@ var _shelter_check := 0.0
 ## Seconds the downpour has been over while they shelter.
 var _dry_for := 0.0
 var _stuck_time := 0.0
+## Walking that goes nowhere (steering round a wall, jostled in a crowd):
+## the closest they have come to where they are going, and for how long
+## they haven't come closer.
+var _progress_best := INF
+var _progress_time := 0.0
+var _progress_index := -1
+## A routine that can't be reached or finished is given up after this long.
+var _routine_deadline := 0.0
+## Times in a row they looked for their work and found none.
+var _work_misses := 0
 ## Asleep outside (no home to go to): curled up by the store.
 var _sleeping_rough := false
 ## Hours before or after nightfall (and daybreak) they go to bed (and get
@@ -329,6 +344,11 @@ var _fire_phase := FirePhase.BEATING
 var _water_at := Vector3.INF
 ## The village a raid was sent against, if the raid point was in one.
 var _raid_target: Settlement
+## A sister village they march to defend (roadmap 75), or null.
+var relieving: Settlement
+## A sister village's store they are carrying their load to (a porter,
+## roadmap 75), or null.
+var deliver_to: Node3D
 ## Seconds since the hand last let go of them.
 var _since_handled := INF
 var _work_noise := 0.0
@@ -438,6 +458,7 @@ func is_asleep() -> bool:
 ## Off to bed: home, or, with no home (or a burning one), to curl up by
 ## the store.
 func _go_to_bed() -> void:
+	_end_routine()
 	_release_site()
 	_wandering = false
 	if _sleeping_rough:
@@ -667,6 +688,7 @@ func set_job(new_job: Jobs.Job, center: Vector3, site: Node3D = null) -> void:
 		trade_time[job] = float(trade_time[job]) * Balance.MASTER_KEEP  # Out of practice.
 	job = new_job
 	work_center = center
+	_work_misses = 0
 	if new_job != Jobs.Job.SOLDIER or champion:
 		arms = Jobs.Arms.SPEAR  # A champion fights with what he won with.
 		recruit = false
@@ -728,7 +750,7 @@ func set_selected(on: bool) -> void:
 ## with ("Archer").
 func trade_name() -> String:
 	if champion:
-		return "Champion"
+		return "Dread champion" if is_dread() else "Champion"
 	var trade: String = Jobs.ARMS_NAMES[arms] if job == Jobs.Job.SOLDIER else Jobs.job_name(job)
 	return "Master " + trade.to_lower() if is_master() else trade
 
@@ -1061,6 +1083,8 @@ func describe() -> String:
 	var text := "%s, %s" % [Chronicle.full_name(self), role]
 	if spectral:
 		text = "%s (a shade, %d min left), %s" % [villager_name, ceili(undead_time / 60.0), role]
+	elif is_dread():
+		text = "%s (undead, bound by the arena), %s" % [Chronicle.full_name(self), role]
 	elif undead:
 		text = "%s (undead, %d min left), %s" % [villager_name, ceili(undead_time / 60.0), role]
 	if health == Health.SICK:
@@ -1080,7 +1104,7 @@ func describe() -> String:
 	elif state == State.SHELTERING:
 		text += ", in out of the rain" if indoors else ", running in out of the rain"
 	elif state == State.ROUTINE:
-		text += {Routine.WELL: ", at the well", Routine.MEAL: ", at the midday meal", Routine.PETITION: ", asking the god for something"}.get(routine, "")
+		text += {Routine.WELL: ", at the well", Routine.MEAL: ", at the midday meal", Routine.PETITION: ", asking the god for something", Routine.DAZED: ", washed up and dazed", Routine.ARRIVE: ", a stranger looking for somewhere to live"}.get(routine, "")
 	elif leisure == Leisure.SIT:
 		text += ", sitting by the door"
 	if missionary:
@@ -1215,7 +1239,7 @@ func haunt(delta: float) -> void:
 ## A blow at a shade: it holds together for its first few. Returns true if
 ## the blow is spent on it.
 func shrug_off_blow() -> bool:
-	if champion and champion_wounds < Balance.CHAMPION_TOUGHNESS - 1:
+	if champion and champion_wounds < (Balance.DREAD_TOUGHNESS if is_dread() else Balance.CHAMPION_TOUGHNESS) - 1:
 		champion_wounds += 1
 		_champion_heal = Balance.CHAMPION_HEAL
 		_model.flinch()
@@ -1602,7 +1626,11 @@ func rise() -> void:
 # --- The hand -----------------------------------------------------------
 
 func grab() -> void:
-	_release_site()
+	_end_routine()  # Whatever they were about at the well or the door is over.
+	# A gravedigger or mortician lifted with a body keeps their post, and
+	# the body: set down, they carry it on (behaviour pass).
+	if not (carrying == "body" and job in [Jobs.Job.GRAVEDIGGER, Jobs.Job.MORTICIAN]):
+		_release_site()
 	fire_target = null
 	grave_target = null
 	_pending_raid = Vector3.INF
@@ -1853,7 +1881,14 @@ func make_champion(crowned := true) -> void:
 	recruit = false
 	_rebuild_model()
 	if crowned:
-		Chronicle.grant(self, "champion")
+		Chronicle.grant(self, "dread" if is_dread() else "champion")
+
+
+## A dread champion (Magpie's call: the arena's "super undead soldier"): one
+## of the walking dead who won in the ring. A champion's strength, harder to
+## put down, frightening at every blow, and bound: it no longer rots.
+func is_dread() -> bool:
+	return champion and undead and not spectral
 
 
 ## Swaps the look for a fresh one (a champion's own model).
@@ -1862,6 +1897,7 @@ func _rebuild_model() -> void:
 		_model.queue_free()
 	_model = VillagerModel.new()
 	_model.champion = champion
+	_model.dread = is_dread()
 	add_child(_model)
 	_show_job()
 	refresh_look()
@@ -1869,6 +1905,7 @@ func _rebuild_model() -> void:
 		_model.set_sick(true)
 	if undead:
 		_model.set_undead()
+	_model.set_dread(is_dread())
 	if is_frenzied():
 		_model.set_frenzy(true)
 	_model.set_carry(_carry_look())
@@ -1975,6 +2012,33 @@ func defend(point: Vector3) -> bool:
 	_raid_target = null
 	_defending = true
 	return true
+
+
+## Sends a soldier to fight the armed intruders on a sister village's land
+## (roadmap 75), starting towards [param point]. They go home once none is
+## left. Returns whether they went.
+func relieve(village: Settlement, point: Vector3) -> bool:
+	if job != Jobs.Job.SOLDIER or not raid(point):
+		return false
+	_raid_target = null
+	_defending = true
+	relieving = village
+	return true
+
+
+## Sets out with [param amount] of [param kind] for [param store], a sister
+## village's (a porter, roadmap 75). Returns whether they went.
+func carry_to(store: Node3D, kind: String, amount: int) -> bool:
+	if not is_alive() or not _is_on_foot() or carrying != "" or store == null:
+		return false
+	_release_site()
+	carrying = kind
+	carry_amount = amount
+	deliver_to = store
+	if _model:
+		_model.set_carry(_carry_look())
+	_go_to_store()
+	return state == State.TO_STORE
 
 
 ## Walks an idle soldier back to their post (their work centre), job and
@@ -2789,6 +2853,7 @@ func shun(point: Vector3) -> bool:
 func flee_from(point: Vector3) -> void:
 	if not _is_on_foot() or state == State.RAIDING or broken:
 		return
+	_end_routine()
 	var away := Vector2(global_position.x - point.x, global_position.z - point.z)
 	away = away.normalized() if away.length() > 0.01 else Vector2.RIGHT.rotated(_rng.randf() * TAU)
 	for turn: float in [0.0, 0.7, -0.7, 1.4, -1.4]:
@@ -2870,6 +2935,7 @@ func _satisfied() -> bool:
 
 func _end_raid() -> void:
 	_defending = false
+	relieving = null
 	state = State.IDLE
 	# Back to the barracks or their post, or a hunter back to the lodge.
 	set_job(Jobs.Job.HUNTER if job == Jobs.Job.HUNTER else Jobs.Job.SOLDIER, work_center)
@@ -3075,6 +3141,9 @@ func _strike(foe: Villager) -> void:
 	var kill_chance := Balance.STRIKE_KILL_CHANCE * (Balance.BLOODLUST_KILL if is_frenzied() else 1.0)
 	if champion:
 		kill_chance = minf(Balance.CHAMPION_KILL * (Balance.BLOODLUST_KILL if is_frenzied() else 1.0), 0.95)
+	if is_dread():
+		# The thing from the arena: every blow it swings frightens all round.
+		Events.terrify(foe.global_position, Balance.DREAD_FEAR, Balance.DREAD_FEAR_RADIUS, true)
 	if arms == Jobs.Arms.BOW:
 		kill_chance *= Balance.ARCHER_MELEE
 	elif arms == Jobs.Arms.TORCH:
@@ -3112,9 +3181,10 @@ func _pick_foe() -> Villager:
 	var best: Villager = null
 	var best_d := INF
 	if _defending:
+		var home := relieving if relieving != null and is_instance_valid(relieving) and not relieving.is_converted else settlement
 		for node in get_tree().get_nodes_in_group("villagers"):
 			var v := node as Villager
-			if not _foe_valid(v) or not (v.is_armed_intruder_in(settlement) or settlement.sighted_from_watch(v)):
+			if not _foe_valid(v) or not (v.is_armed_intruder_in(home) or home.sighted_from_watch(v)):
 				continue
 			var d := _flat(v.global_position, global_position)
 			if d <= Balance.RAID_CHASE and d < best_d:
@@ -3156,6 +3226,8 @@ static func _spared(v: Villager) -> bool:
 func is_armed_intruder_in(village: Settlement) -> bool:
 	if village == null or settlement == village or not is_alive() or is_held:
 		return false
+	if Alliance.allied(settlement, village):
+		return false  # A sister's spears are welcome (roadmap 75).
 	if not is_armed_soldier() and state != State.RAIDING:
 		return false
 	return village.in_influence(global_position)
@@ -3163,7 +3235,7 @@ func is_armed_intruder_in(village: Settlement) -> bool:
 
 func _foe_valid(v: Villager) -> bool:
 	return v != null and is_instance_valid(v) and v.is_alive() and not v.is_held and not v.indoors \
-		and v.settlement != null and v.settlement != settlement
+		and v.settlement != null and v.settlement != settlement and not Alliance.allied(settlement, v.settlement)
 
 
 static func _flat(a: Vector3, b: Vector3) -> float:
@@ -3511,11 +3583,29 @@ func _next_task() -> void:
 	if job == Jobs.Job.NONE or not _find_work():
 		state = State.IDLE
 		_search_cooldown = Balance.WORK_RETRY_DELAY
+		if job != Jobs.Job.NONE:
+			_work_misses += 1
+			if _work_misses >= Balance.WORK_GIVE_UP_TRIES and _gives_up_job():
+				set_job(Jobs.Job.NONE, global_position)  # Nothing left to do it with: free for other work.
 		return
+	_work_misses = 0
 	if job == Jobs.Job.BUILDER:
 		_plan_building()
 		return
 	state = State.TO_WORK
+
+
+## Whether a worker whose work is gone lays the trade down: not soldiers,
+## nor those who live off the land (there's always more of it somewhere),
+## nor a farmer while any field of theirs stands, even fallow.
+func _gives_up_job() -> bool:
+	if job in [Jobs.Job.NONE, Jobs.Job.SOLDIER, Jobs.Job.HUNTER, Jobs.Job.FISHER, Jobs.Job.FORAGER] or champion or spectral or undead:
+		return false
+	if job == Jobs.Job.FARMER and settlement:
+		for child in settlement.get_children():
+			if child is Field and not child.is_queued_for_deletion():
+				return false
+	return true
 
 
 func _find_work() -> bool:
@@ -3696,6 +3786,7 @@ func needs_food() -> bool:
 
 
 func _go_for_food() -> void:
+	_end_routine()
 	_release_site()
 	_wandering = false
 	_go_to_store()  # Empty-handed: they collect their meals on arrival.
@@ -3720,7 +3811,9 @@ func take_rations() -> int:
 ## Off to drop their load (at the store, or a camp or quarry that takes it),
 ## or empty-handed to the store for food.
 func _go_to_store() -> void:
-	_drop_at = settlement.drop_for(global_position, carrying, job) if settlement else null
+	if deliver_to != null and (not is_instance_valid(deliver_to) or carrying == "" or not Alliance.allied(settlement, Settlement.owner_of(deliver_to))):
+		deliver_to = null  # Fallen, kidnapped, or nothing left to bring.
+	_drop_at = deliver_to if deliver_to else (settlement.drop_for(global_position, carrying, job) if settlement else null)
 	if _drop_at == null:
 		state = State.IDLE
 		return
@@ -3741,7 +3834,14 @@ func _drop_off() -> void:
 	var banked := carry_amount
 	if _drop_at is FishingHut and carrying == "food":
 		banked -= (_drop_at as FishingHut).dry(carry_amount)  # Half on the rack (79).
-	settlement.add_resource(carrying, banked)
+	var bank := settlement
+	if deliver_to != null and _drop_at == deliver_to:
+		var sister := Settlement.owner_of(deliver_to)
+		if sister and Alliance.allied(settlement, sister):
+			bank = sister
+			Alliance.delivered(self, sister, carrying, banked)
+	deliver_to = null
+	bank.add_resource(carrying, banked)
 	if _herbs > 0:
 		settlement.add_resource("herbs", _herbs)
 		_herbs = 0
@@ -3811,13 +3911,12 @@ func did_today(kind: Routine, day: int) -> bool:
 ## store) for [param seconds], on [param day]: on the way to work, at
 ## work, or standing about. Returns whether they stopped.
 func begin_routine(kind: Routine, at: Node3D, spot: Vector3, seconds: float, day: int) -> bool:
-	if not is_alive() or undead or broken or burning or is_held or indoors or carrying != "" or aboard:
-		return false
+	if not is_alive() or undead or broken or burning or is_held or indoors or carrying != "" or aboard or _bedridden():
+		return false  # The sick stay put: quarantine holds through the morning.
 	if state not in [State.IDLE, State.TO_WORK, State.WORKING] or is_preacher() or recruit:
 		return false
 	end_leisure()
-	_release_site()
-	_wandering = false
+	_wandering = false  # Their place at work is kept: they're coming back.
 	_routine_days[kind] = day
 	routine = kind
 	routine_at = at
@@ -3825,6 +3924,7 @@ func begin_routine(kind: Routine, at: Node3D, spot: Vector3, seconds: float, day
 	if terrain:
 		_routine_spot.y = terrain.height_at(spot.x, spot.z)
 	_routine_left = seconds
+	_routine_deadline = seconds + Balance.ROUTINE_GRACE
 	_dest = _routine_spot
 	_model.working = false
 	_model.leisure = &""
@@ -3835,6 +3935,11 @@ func begin_routine(kind: Routine, at: Node3D, spot: Vector3, seconds: float, day
 func _tick_routine(delta: float) -> void:
 	if routine == Routine.NONE or not is_instance_valid(routine_at) or routine_at.is_queued_for_deletion():
 		_end_routine()
+		_next_task()
+		return
+	_routine_deadline -= delta
+	if _routine_deadline <= 0.0:
+		_end_routine()  # Couldn't get there, or kept from it: on with the day.
 		_next_task()
 		return
 	var gap := _flat(global_position, _routine_spot)
@@ -3862,7 +3967,7 @@ func _tick_routine(delta: float) -> void:
 	_next_task()
 
 
-const ROUTINE_POSES := {Routine.WELL: &"wash", Routine.MEAL: &"eat", Routine.PETITION: &"plead"}
+const ROUTINE_POSES := {Routine.WELL: &"wash", Routine.MEAL: &"eat", Routine.PETITION: &"plead", Routine.DAZED: &"mope", Routine.ARRIVE: &"idle"}
 
 
 ## Breaks off the routine (a petition answered) and goes back to work.
@@ -4059,6 +4164,8 @@ func _walk(delta: float, speed: float) -> bool:
 		_path_index = 0
 		_path_dest = _dest
 		_path_version = nav.version
+		_progress_best = INF
+		_progress_time = 0.0
 	var target := _dest if _pickup == Vector3.INF else _pickup
 	var last_leg := true
 	while _path_index < _path.size():
@@ -4091,6 +4198,22 @@ func _walk(delta: float, speed: float) -> bool:
 			return true
 		return false
 	_stuck_time = 0.0
+	# Steering that circles or jitters without getting any closer (a spot
+	# hard by a wall, a crowd at a door) counts as getting there.
+	if _pickup == Vector3.INF:
+		if _progress_index != _path_index:
+			_progress_index = _path_index  # A new waypoint: measured afresh.
+			_progress_best = INF
+		if dist < _progress_best - Balance.WALK_PROGRESS:
+			_progress_best = dist
+			_progress_time = 0.0
+		else:
+			_progress_time += delta
+			if _progress_time > Balance.WALK_NO_PROGRESS:
+				_progress_time = 0.0
+				_progress_best = INF
+				_path_dest = Vector3.INF
+				return true
 	# Worn paths are quicker going.
 	var trodden := 1.0 + Balance.PATH_SPEED_BONUS * terrain.path_at(pos.x, pos.z)
 	var step := minf(speed * _work_rate() * trodden * delta, dist)

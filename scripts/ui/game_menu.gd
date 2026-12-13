@@ -19,6 +19,7 @@ var _title: Label
 var _was_paused := false
 var _autosave_at := Balance.AUTOSAVE_INTERVAL
 var _on_chronicle := false
+var _on_ledger := false
 ## The Controls screen's binding waiting for a key: [action, slot], or [].
 var capturing: Array = []
 var _capture_note: Label
@@ -119,6 +120,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			open()
 			_show_chronicle()
+	elif event.is_action_pressed("ledger"):
+		if is_open() and _on_ledger:
+			close()
+		else:
+			open()
+			_show_ledger()
 	elif is_open() and event.is_action_pressed("clear_selection"):
 		close()
 	else:
@@ -172,6 +179,7 @@ func _clear() -> void:
 	for child in _box.get_children():
 		child.queue_free()
 	_on_chronicle = false
+	_on_ledger = false
 	_panel.custom_minimum_size = Vector2(420, 0)
 
 
@@ -206,6 +214,7 @@ func _show_main() -> void:
 	_button("Load a game", _show_load)
 	_button("Options", _show_options)
 	_button("The chronicle", _show_chronicle)
+	_button("The ledger", _show_ledger)
 	_button("A new island", _show_new_island)
 	_button("Quit", func() -> void: get_tree().quit())
 	_note("F9 saves quickly, F12 loads that save. The game saves itself every %d minutes." % roundi(Balance.AUTOSAVE_INTERVAL / 60.0), 13)
@@ -219,7 +228,7 @@ func _show_new_island() -> void:
 	_clear()
 	_title.text = "A new island"
 	_panel.custom_minimum_size = Vector2(560, 0)
-	var choice := {"good_gods": IslandRules.good_gods, "raids": IslandRules.raids, "start": IslandRules.start}
+	var choice := {"good_gods": IslandRules.good_gods, "raids": IslandRules.raids, "start": IslandRules.start, "arrival": IslandRules.arrival}
 	var here := _current_seed()
 	_note("Each island grows from a number. Leave it empty for one nobody has seen; a word works as well as a number.%s" % ("" if here < 0 else " This one is %d." % here), 13)
 	var row := HBoxContainer.new()
@@ -240,9 +249,10 @@ func _show_new_island() -> void:
 		row.add_child(again)
 	_box.add_child(row)
 	_choices("Good gods", "good_gods", choice, [[1, "One"], [2, "Two"], [3, "Three"]])
+	_choices("How they come", "arrival", choice, [[IslandRules.Arrival.TOGETHER, "Together"], [IslandRules.Arrival.ONE_BY_ONE, "One by one"]])
 	_choices("Their raids", "raids", choice, [[IslandRules.Raids.GENTLE, "Gentle"], [IslandRules.Raids.USUAL, "As now"], [IslandRules.Raids.MERCILESS, "Merciless"]])
 	_choices("Your village", "start", choice, [[IslandRules.Start.LEAN, "Lean"], [IslandRules.Start.USUAL, "As now"], [IslandRules.Start.RICH, "Rich"]])
-	_note("Gentle raids come later and smaller; merciless ones come sooner and bigger, stay longer, and spare nobody but the last few. A lean village starts with half the goods, two houses and fewer hands; a rich one with twice the goods, four houses and four more people.", 13)
+	_note("Together, the next good god lands twenty minutes after the last even while it stands; one by one, only once it has fallen. Gentle raids come later and smaller; merciless ones come sooner and bigger, stay longer, and spare nobody but the last few. A lean village starts with half the goods, two houses and fewer hands; a rich one with twice the goods, four houses and four more people.", 13)
 	_button("Begin", func() -> void:
 		begin_new_island(seed_edit.text, choice)).grab_focus.call_deferred()
 	_button("Back", _show_main)
@@ -307,6 +317,7 @@ func begin_new_island(seed_text: String, choice: Dictionary) -> void:
 	IslandRules.good_gods = clampi(int(choice.good_gods), 1, Balance.GOOD_GODS)
 	IslandRules.raids = int(choice.raids) as IslandRules.Raids
 	IslandRules.start = int(choice.start) as IslandRules.Start
+	IslandRules.arrival = int(choice.arrival) as IslandRules.Arrival
 	Terrain.new_island()
 	var chosen := seed_from(seed_text)
 	if chosen >= 0:
@@ -548,8 +559,45 @@ func _show_chronicle() -> void:
 	scroll.add_theme_stylebox_override("normal", scroll_style())
 	fill_chronicle(scroll, Chronicle.current)
 	_box.add_child(scroll)
+	_button("The ledger", _show_ledger)
 	_button("Back", _show_main).grab_focus.call_deferred()
 	_note("K opens the chronicle at any time.", 13)
+
+
+## The god's ledger (roadmap 74): the game so far as six charts, with the
+## chronicle's heaviest moments marked on them and listed beneath.
+func _show_ledger() -> void:
+	_clear()
+	_on_ledger = true
+	_panel.custom_minimum_size = Vector2(880, 0)
+	_title.text = "The ledger"
+	Sound.play(&"scroll")
+	var sheet := PanelContainer.new()
+	sheet.add_theme_stylebox_override("panel", scroll_style())
+	var inner := VBoxContainer.new()
+	inner.add_theme_constant_override("separation", 10)
+	sheet.add_child(inner)
+	var chart := LedgerChart.new()
+	chart.name = "Chart"
+	chart.setup(Ledger.current, Chronicle.current)
+	inner.add_child(chart)
+	if not chart.marks.is_empty():
+		var key := RichTextLabel.new()
+		key.bbcode_enabled = true
+		key.fit_content = true
+		key.scroll_active = false
+		key.custom_minimum_size = Vector2(780, 0)
+		key.add_theme_font_size_override("normal_font_size", 13)
+		key.add_theme_color_override("default_color", INK)
+		var text := ""
+		for m: int in chart.marks.size():
+			text += "[color=#a01b30]%d.[/color] [color=#7d6b57]%s.[/color] %s\n" % [m + 1, str(chart.marks[m].when).replace("[", "[lb]"), str(chart.marks[m].text).replace("[", "[lb]")]
+		key.text = text.strip_edges()
+		inner.add_child(key)
+	_box.add_child(sheet)
+	_button("The chronicle", _show_chronicle)
+	_button("Back", _show_main).grab_focus.call_deferred()
+	_note("%s opens the ledger at any time. Hover over a chart to read it." % Controls.short_label("ledger"), 13)
 
 
 ## The chronicle written out for the scroll (BBCode).

@@ -102,6 +102,9 @@ var _body_material := StandardMaterial3D.new()
 ## A champion of the arena (set before it enters the tree): his own model
 ## (Assets.CHAMPION), or the villager made bigger and dressed for it.
 var champion := false
+## A dread champion (set before it enters the tree): its own model
+## (Assets.CHAMPION_DREAD) if there is one.
+var dread := false
 var _own_model := false
 var _zeal := 0.0
 var _zealot := false
@@ -121,6 +124,13 @@ var _phase := 0.0
 var _time := 0.0
 var _custom: Node3D
 var _anim: AnimationPlayer
+## Level of detail (the LOD pass): far from the camera the clips are
+## stepped every _anim_stride frames (the skeleton is what costs) and the
+## body casts no shadow. Checked now and then, not every frame.
+var _lod_check := 0.0
+var _anim_stride := 1
+var _anim_frame := 0
+var _anim_owed := 0.0
 var _job := Jobs.Job.NONE
 var _job_color := Color.WHITE
 var _flinch := 0.0
@@ -160,6 +170,7 @@ var _flare := 0.0
 ## Hope: a glimmer of the good god's gold about the hopeful (design, "Hope").
 var _hope := 0.0
 var _hope_glow: Node3D
+var _dread_aura: Node3D
 const HOPE_GLOW_ON := 0.65
 const HOPE_GLOW_OFF := 0.55
 
@@ -170,7 +181,11 @@ static var _carry_materials: Dictionary = {}
 
 func _ready() -> void:
 	_phase = randf() * TAU
-	var own := Assets.instance_or_null(Assets.CHAMPION) if champion else null
+	var own: Node3D = null
+	if champion:
+		own = Assets.instance_or_null(Assets.CHAMPION_DREAD) if dread else null
+		if own == null:
+			own = Assets.instance_or_null(Assets.CHAMPION)
 	_own_model = own != null
 	_custom = own if own else Assets.instance_or_null(Assets.VILLAGER)
 	if _custom:
@@ -399,6 +414,24 @@ func set_mood(new_fear: float, new_despair: float, is_broken: bool) -> void:
 
 ## Hope: a glimmer of gold about them while it is high; it goes out as
 ## their hope falls (or they die, or rise again as something worse).
+## A dread champion's look: the champion's, undead, wreathed in cold green
+## wisps (WI-87).
+func set_dread(on: bool) -> void:
+	if on and _dread_aura == null:
+		_dread_aura = Effects.dread_aura()
+		_dread_aura.position.y = 1.0
+		add_child(_dread_aura)
+	elif not on and _dread_aura != null:
+		if is_instance_valid(_dread_aura):
+			Effects.stop_looping(_dread_aura, 1.0)
+		_dread_aura = null
+
+
+## Whether the dread champion's wisps are on (for tests).
+func has_dread_aura() -> bool:
+	return _dread_aura != null and is_instance_valid(_dread_aura)
+
+
 func set_hope(value: float) -> void:
 	_hope = value
 	var lit := pose != Pose.DEAD and not _undead and not _spectral \
@@ -878,6 +911,7 @@ func set_dead() -> void:
 	_show_spear(false)
 	set_carry("")
 	set_selected(false)
+	set_dread(false)  # The binding is broken with it.
 
 
 ## Play the optional soldier clip at the point the simulation strikes;
@@ -925,8 +959,53 @@ func _tint_skin(color: Color) -> void:
 		_face_material.albedo_color = tint
 
 
+## How often the clips move, by how far the camera is (Balance.LOD_NEAR,
+## LOD_FAR): every frame close up, then every VILLAGER_ANIM_STRIDE frames,
+## then twice that. Far away the body casts no shadow.
+func _update_lod() -> void:
+	var camera := get_viewport().get_camera_3d() if is_inside_tree() else null
+	var stride := 1
+	if camera and Lod.enabled:
+		var d := camera.global_position.distance_to(global_position)
+		if d > Balance.LOD_FAR:
+			stride = Balance.VILLAGER_ANIM_STRIDE * 2
+		elif d > Balance.LOD_NEAR:
+			stride = Balance.VILLAGER_ANIM_STRIDE
+	if stride == _anim_stride:
+		return
+	var shadows := stride == 1
+	if (_anim_stride == 1) != shadows and _custom:
+		for node in _custom.find_children("*", "GeometryInstance3D", true, false):
+			(node as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_anim_stride = stride
+	if _anim:
+		if stride == 1:
+			if _anim_owed > 0.0:
+				_anim.advance(_anim_owed)
+			_anim_owed = 0.0
+			_anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
+		else:
+			_anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+			_anim_frame = randi() % stride  # Spread the stepped villagers over the frames.
+
+
+## Moves a stepped clip on by the time it is owed, on its frame.
+func _step_animation(delta: float) -> void:
+	if _anim_stride <= 1:
+		return
+	_anim_owed += delta
+	_anim_frame += 1
+	if _anim_frame % _anim_stride == 0:
+		_anim.advance(_anim_owed)
+		_anim_owed = 0.0
+
+
 func _process(delta: float) -> void:
 	_time += delta
+	_lod_check -= delta
+	if _lod_check <= 0.0:
+		_lod_check = Balance.VILLAGER_LOD_CHECK * randf_range(0.8, 1.2)
+		_update_lod()
 	_show_drum(leisure == &"drum" and pose == Pose.NORMAL)
 	if _hope_glow != null and pose == Pose.DEAD:
 		set_hope(0.0)
@@ -952,6 +1031,7 @@ func _process(delta: float) -> void:
 		if pose == Pose.NORMAL and not _undead:
 			_custom.rotation.x = (-0.2 if _elder and not working else 0.0) - _slump() - _cringe()
 		_play_custom()
+		_step_animation(delta)
 		return
 	if _rig == null:
 		return

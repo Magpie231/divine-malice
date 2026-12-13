@@ -1382,6 +1382,35 @@ static func grave_wisps() -> Node3D:
 	return motes
 
 
+## The cold green wisps that cling to a dread champion (an undead soldier
+## bound by the arena), looping: they rise off it and trail behind as it
+## walks. The art at the slot (WI-87) or a placeholder.
+static func dread_aura() -> Node3D:
+	var custom := Assets.instance_or_null(Assets.FX_DREAD_AURA)
+	if custom:
+		custom.set_meta(&"fx", true)
+		return custom
+	var wisps := CPUParticles3D.new()
+	wisps.set_meta(&"fx", true)
+	wisps.local_coords = false
+	wisps.amount = 14
+	wisps.lifetime = 1.6
+	wisps.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	wisps.emission_sphere_radius = 0.55
+	wisps.direction = Vector3.UP
+	wisps.spread = 25.0
+	wisps.gravity = Vector3(0.0, 0.6, 0.0)
+	wisps.initial_velocity_min = 0.2
+	wisps.initial_velocity_max = 0.6
+	wisps.scale_amount_min = 0.7
+	wisps.scale_amount_max = 1.3
+	wisps.scale_amount_curve = _shrink_curve()
+	wisps.color_ramp = _gradient([Color(RAISE_COLOR, 0.0), Color(RAISE_COLOR.lightened(0.2), 0.75), Color(RAISE_COLOR.darkened(0.3), 0.0)])
+	wisps.mesh = _quad(0.3, true)
+	wisps.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return wisps
+
+
 static func hope_glow() -> Node3D:
 	var custom := Assets.instance_or_null(Assets.FX_HOPE_GLOW)
 	if custom:
@@ -1823,6 +1852,7 @@ static func avatar_body() -> Dictionary:
 	if _avatar_shader == null:
 		_avatar_shader = load("res://shaders/avatar.gdshader")
 	var plain: ShaderMaterial = null
+	var veins: Texture2D = Assets.texture_or_null(Assets.AVATAR_VEINS) if own_skin else null
 	for node in body.find_children("*", "MeshInstance3D", true, false):
 		var mesh := node as MeshInstance3D
 		if not mesh.visible or mesh.mesh == null:
@@ -1842,6 +1872,20 @@ static func avatar_body() -> Dictionary:
 				material.shader = _avatar_shader
 				material.set_shader_parameter("has_skin", true)
 				material.set_shader_parameter("skin_tex", texture)
+				# The rest of the art's set (WI-86): normal, roughness,
+				# occlusion and the painted veins.
+				if source.normal_enabled and source.normal_texture:
+					material.set_shader_parameter("has_normal", true)
+					material.set_shader_parameter("normal_tex", source.normal_texture)
+				if source.roughness_texture:
+					material.set_shader_parameter("has_roughness", true)
+					material.set_shader_parameter("roughness_tex", source.roughness_texture)
+				if source.ao_enabled and source.ao_texture:
+					material.set_shader_parameter("has_ao", true)
+					material.set_shader_parameter("ao_tex", source.ao_texture)
+				if veins:
+					material.set_shader_parameter("has_veins", true)
+					material.set_shader_parameter("veins_tex", veins)
 				materials.append(material)
 			mesh.set_surface_override_material(k, material)
 	return {"body": body, "materials": materials}

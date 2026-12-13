@@ -160,6 +160,8 @@ func simulate_life(delta: float) -> void:
 		if villager.undead:
 			# No meals, no feelings: just the slow business of falling apart.
 			var rot := Corruption.current.at(villager.global_position) if Corruption.current else 0.0
+			if villager.is_dread():
+				continue  # Bound by the arena: it doesn't rot.
 			villager.undead_time -= delta * (1.0 - rot * Balance.CORRUPT_UNDEAD_SLOWER)
 			if villager.undead_time <= 0.0:
 				villager.die("decayed")
@@ -2164,8 +2166,8 @@ func _volunteers(dt: float) -> void:
 
 ## The dead's housemates and friends nearby go and kneel by the body.
 func _mourn(body: Villager, cause: String) -> void:
-	if body.undead or cause in ["decayed", "ritual", "sacrificed"]:
-		return
+	if body.undead or body.stranger or cause in ["decayed", "ritual", "sacrificed"]:
+		return  # Nobody mourns a castaway (roadmap 73).
 	var home: Node3D = body.home if body.home != null and is_instance_valid(body.home) else null
 	var said := false
 	for villager in villagers:
@@ -2200,7 +2202,25 @@ func visit_graves() -> void:
 				found = true
 				break
 		if not found:
-			villager.bereaved.clear()  # The grave has sunk away; so, slowly, has the grief.
+			_forget_the_gone(villager)
+
+
+## Lets go of those [param villager] mourns who lie nowhere now, neither
+## unburied nor in a grave: the grave has sunk away, and so, slowly, has the
+## grief. One far off, or not yet buried, is still mourned.
+func _forget_the_gone(villager: Villager) -> void:
+	var lying := {}
+	for node in get_tree().get_nodes_in_group("graves"):
+		var grave := node as Grave
+		if grave and not grave.is_queued_for_deletion():
+			lying[grave.buried_name] = true
+	for node in get_tree().get_nodes_in_group("corpses"):
+		var body := node as Villager
+		if body and not body.is_queued_for_deletion():
+			lying[body.villager_name] = true
+	for k in range(villager.bereaved.size() - 1, -1, -1):
+		if not lying.has(villager.bereaved[k]):
+			villager.bereaved.remove_at(k)
 
 
 ## The altar of any village whose slab is under [param point], or null.

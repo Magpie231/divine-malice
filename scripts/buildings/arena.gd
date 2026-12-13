@@ -52,13 +52,14 @@ func footprint_radius() -> float:
 
 
 ## Whether [param v] could be put in the ring now: a grown man, alive and
-## his own (no shade, no walking dead, no prophet), and not already a
-## champion.
+## his own (no shade, no prophet), not already a champion, and if he is one
+## of the walking dead, a soldier: the arena binds an undead soldier who
+## wins into a dread champion.
 func can_take(v: Villager) -> bool:
 	_prune()
 	if fighters.size() >= 2 or v == null or fighters.has(v):
 		return false
-	return v.is_alive() and not v.is_child and not v.female and not v.undead and not v.spectral and not v.prophet and not v.champion
+	return v.is_alive() and not v.is_child and not v.female and (not v.undead or v.job == Jobs.Job.SOLDIER) and not v.spectral and not v.prophet and not v.champion
 
 
 ## Where a man set down in the ring stands at first.
@@ -189,7 +190,10 @@ func _finish(winner: Villager, loser: Villager) -> void:
 			village.adopt(winner)
 		winner.let_out_at(release_point(winner))
 		winner.make_champion()
-		Settlement.tell(village, Quips.champion_crowned(winner.villager_name, loser.villager_name, captive))
+		if winner.is_dread():
+			Settlement.tell(village, Quips.dread_crowned(winner.villager_name, loser.villager_name))
+		else:
+			Settlement.tell(village, Quips.champion_crowned(winner.villager_name, loser.villager_name, captive))
 	else:
 		winner.let_out_at(release_point(winner))
 

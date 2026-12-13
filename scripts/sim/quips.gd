@@ -1029,6 +1029,15 @@ static func good_god_coming(fallen: String) -> String:
 	return "Word of %s's fall has crossed the sea. Somewhere, another kind god is packing." % fallen
 
 
+## The good gods come together (roadmap 75): [param village] still stands,
+## and has called for help.
+static func good_god_called(village: String) -> String:
+	return [
+		"%s has been praying about you, loudly. Sails on the horizon." % village,
+		"%s's prayers about you have crossed the sea. Another kind god is coming to help." % village,
+	].pick_random()
+
+
 ## A new good god's faithful have landed and founded [param village].
 static func good_god_landed(village: String, last: bool) -> String:
 	if last:
@@ -1378,6 +1387,15 @@ static func champion_crowned(winner: String, loser: String, captive: bool) -> St
 	].pick_random()
 
 
+## An undead soldier has won in the arena and is a dread champion now.
+static func dread_crowned(winner: String, loser: String) -> String:
+	return [
+		"%s was dead before the bout and is still dead after it, but %s is deader. The arena has bound him: he will not rot now." % [winner, loser],
+		"%s, who is already dead, has killed %s in the arena. The crowd cheered, then went quiet, then went home." % [winner, loser],
+		"The arena's newest champion is %s, who has no pulse. %s had one, until just now." % [winner, loser],
+	].pick_random()
+
+
 ## A watchman sees soldiers or raiders coming, before they arrive.
 static func watch_alarm() -> String:
 	return [
@@ -1620,6 +1638,7 @@ const THOUGHTS := {
 	"title_last": ["Three mats in the house. Only one slept in.", "I cook for one now. It's quicker.", "Everyone I lived with is under the ground. I keep the door swept."],
 	"title_pit": ["I came out of the pit. Part of me is still in it.", "I don't go near holes now.", "They cheered while I screamed. I remember every face."],
 	"champion": ["I am the god's own spear.", "Who's next?", "I don't carry wood any more.", "They step aside for me now."],
+	"dread": ["Not dead enough to stop.", "I won. I think I won.", "The sand remembers me.", "Who's next? Anyone?"],
 	"zealot": ["It sees everything. Good.", "The others don't pray hard enough.", "I would do anything for it. Anything.", "Someone should be punished. Who's nearest?"],
 	"devout": ["It is terrible. It is wonderful.", "I saw what it did. I'll pray harder.", "Fear is a kind of love, isn't it?"],
 	"deed_cuff": ["That child needs fear in it.", "Spare the hand, spoil the child."],
@@ -1666,6 +1685,8 @@ const THOUGHTS := {
 	"apprentice": ["Like this? Like this?", "When do I get my own?", "I'm helping!", "Why do we do it this way?"],
 	"well": ["Cold water. Cold, cold water.", "Is it me, or does the well taste of something?", "First the well, then the work. Then the well."],
 	"meal": ["Millet again. Lovely.", "Ten breaths of rest. Nine.", "Pass the salt. There's no salt? Pass the millet."],
+	"dazed": ["Where's the boat? Where's the rest of the boat?", "Sand. Sand everywhere. In everything.", "Is this the island they warned us about?"],
+	"arrive": ["Someone here must have a spare mat.", "Smile. Look useful. Don't look at the altar.", "They say the god here is... particular."],
 	"doorstep": ["Another day. Still here.", "Look at the sky. Don't look at the sky.", "Quiet tonight. Too quiet.", "My feet. My poor feet."],
 	"enemy": ["There's %s. Look at them. Just look.", "%s knows what they did.", "I'll not forget, %s.", "Smiling, %s? Keep smiling."],
 	"friend": ["Me and %s, same as ever.", "%s says the god is in a mood today.", "Wait for me, %s.", "Don't tell %s I said this, but..."],
@@ -1753,7 +1774,7 @@ static func pointed_nobody() -> String:
 # --- A new island, your way (roadmap 71) ------------------------------------
 
 ## The first line of a new island played with other than the usual choices.
-static func island_rules(good_gods: int, raids: int, start: int) -> String:
+static func island_rules(good_gods: int, raids: int, start: int, arrival := IslandRules.Arrival.TOGETHER) -> String:
 	var parts: Array[String] = []
 	if good_gods == 1:
 		parts.append("Only one good god has heard of this island")
@@ -1764,6 +1785,8 @@ static func island_rules(good_gods: int, raids: int, start: int) -> String:
 		parts.append("%s raid like people who'd rather not" % faithful)
 	elif raids == IslandRules.Raids.MERCILESS:
 		parts.append("%s have stopped sparing anyone, women and children included" % faithful)
+	if arrival == IslandRules.Arrival.ONE_BY_ONE and good_gods > 1:
+		parts.append("the kind gods have agreed to come one at a time, and to wait their turn politely")
 	if start == IslandRules.Start.LEAN:
 		parts.append("your village starts with very little, which is more than it deserves")
 	elif start == IslandRules.Start.RICH:
@@ -1772,6 +1795,60 @@ static func island_rules(good_gods: int, raids: int, start: int) -> String:
 		return ""
 	var line := "; ".join(parts) + "."
 	return line[0].to_upper() + line.substr(1)
+
+
+# --- The good gods stand together (roadmap 75) -------------------------------
+
+## [param from] sends [param n] defenders to help its sister [param to].
+static func ally_relief(n: int, from: String, to: String) -> String:
+	return [
+		"%s sends %s to help %s. Nothing brings the kind together like you." % [from, _spears(n), to],
+		"%s's horn answers %s's: %s on the march. The kind gods have been talking." % [from, to, _spears(n)],
+		"%s marches %s to %s's aid, singing something improving." % [from, _spears(n), to],
+	].pick_random()
+
+
+static func _spears(n: int) -> String:
+	return "one spear" if n == 1 else "%s spears" % _number(n)
+
+
+static func _number(n: int) -> String:
+	var words := ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
+	return words[n] if n >= 0 and n < words.size() else str(n)
+
+
+## [param porter] of [param from] sets off with food for hungry [param to].
+static func ally_food_sent(porter: String, from: String, to: String) -> String:
+	return [
+		"%s sets off from %s with a basket of food for %s. On foot. Across open ground." % [porter, from, to],
+		"%s is sending %s's food to %s. %s carries it, and hums." % [from, from, to, porter],
+	].pick_random()
+
+
+## The porter got there.
+static func ally_food_arrived(porter: String, from: String, to: String, amount: int) -> String:
+	return "%s of %s puts %d food into %s's store and is thanked at length." % [porter, from, amount, to]
+
+
+## [param from]'s god cured one of its sister [param to]'s sick.
+static func ally_healed(from: String, to: String) -> String:
+	return [
+		"%s's god reaches over and cures one of %s's sick. Two hands, one village." % [from, to],
+		"With nothing to cure at home, %s's god cures someone in %s instead. They are both very pleased with themselves." % [from, to],
+	].pick_random()
+
+
+## [param from]'s god turned aside a blow its sister's god couldn't pay for.
+static func ally_shielded(from: String, villager: String) -> String:
+	return "%s's own god is out of belief, so %s's god turns the blow aside instead. They share everything." % [villager, from]
+
+
+## [param fallen] has gone over (or is empty), and [param village] heard.
+static func ally_lost(fallen: String, village: String) -> String:
+	return [
+		"%s has fallen. In %s they pray louder and sleep worse." % [fallen, village],
+		"Word of %s reaches %s. They hold a vigil, and keep looking over their shoulders." % [fallen, village],
+	].pick_random()
 
 
 # --- Tenements (roadmap 70) ------------------------------------------------
@@ -2012,6 +2089,70 @@ static func petition_punished(asker: String, _key: String) -> String:
 	].pick_random()
 
 
+# --- Island events (roadmap 73) --------------------------------------------
+
+static func castaways_ashore(count: int, village: String) -> String:
+	return "A canoe has been smashed on the rocks below %s. %d strangers crawl out of it, which is %d more than the sea wanted." % [village, count, count]
+
+
+static func castaways_joined(names: Array, village: String) -> String:
+	return "%s %s found their way up to %s and %s staying. They have seen what lives here. They are staying anyway." % [list_names(names), "has" if names.size() == 1 else "have", village, "is" if names.size() == 1 else "are"]
+
+
+static func castaway_spent(who: String) -> String:
+	return "%s survived the sea for this. Nobody here knew them, so nobody minds." % who
+
+
+static func comet_rises() -> String:
+	return "A star with a tail hangs over the island. Your people think you are angry. You let them."
+
+
+static func comet_sets() -> String:
+	return "The comet has gone. Your people breathe out. The good villages keep looking up, just in case."
+
+
+static func comet_chronicle() -> String:
+	return "A comet hung over the island for a day, and everyone knew whose it was."
+
+
+static func locusts_unbidden(village: String) -> String:
+	return "Locusts have come down on the fields of %s. You didn't send them. Nobody believes that." % village
+
+
+static func trader_arrives(take: int, take_kind: String, give: int, give_kind: String) -> String:
+	return "A trader's canoe has put in below the store. They'll take %d %s for %d %s, and they're in no hurry. Two minutes, in fact." % [take, take_kind, give, give_kind]
+
+
+static func trader_traded(take: int, take_kind: String, give: int, give_kind: String) -> String:
+	return "The trader took %d %s and left %d %s. Everyone was very polite. Nobody was eaten." % [take, take_kind, give, give_kind]
+
+
+static func trader_short(take_kind: String) -> String:
+	return "The trader wanted %s and the store hadn't got it. They paddled off, shaking their heads." % take_kind
+
+
+static func trader_sunk(amount: int) -> String:
+	return "The trader's canoe has gone down with all hands. Its cargo washes up: %d of everything, and no bill. Word will get round. No trader will come again." % amount
+
+
+static func plague_ship_sighted(village: String) -> String:
+	return "A canoe with a yellow rag at the masthead is drifting in towards %s. Nobody is paddling it. Nobody is waving." % village
+
+
+static func plague_ship_sunk() -> String:
+	return "The plague ship is at the bottom of the sea, where it can't cough on anyone."
+
+
+static func plague_ship_landed(village: String) -> String:
+	return "The plague ship has come ashore below %s. Two of the people in it can still walk, and they are walking towards the village." % village
+
+
+# --- The god's ledger (roadmap 74) ------------------------------------------
+
+static func ledger_empty() -> String:
+	return "Nothing to count yet. Give it a minute; give them a reason."
+
+
 # --- The chronicle and titles (roadmap 65) ---------------------------------
 
 ## "Ama", "Ama and Kofi", "Ama, Kofi and Esi", "Ama, Kofi and 4 others".
@@ -2106,6 +2247,8 @@ static func title_earned(key: String, plain_name: String, full_name: String) -> 
 			return "%s came out of the torture pit alive. %s doesn't talk about it. Everyone else does." % [plain_name, full_name]
 		"champion":
 			return "%s is %s now. People get out of the way." % [plain_name, full_name]
+		"dread":
+			return "%s died once and won anyway. %s doesn't rot now, and the children have stopped going near the arena." % [plain_name, full_name]
 		"prophet":
 			return "%s will be remembered as %s, whatever happens." % [plain_name, full_name]
 	return "%s is %s now." % [plain_name, full_name]
@@ -2127,6 +2270,8 @@ static func chronicle_titles(key: String, names: Array, village: String) -> Stri
 			return "%s%s came out of the torture pit alive: %s." % [who, place, title]
 		"champion":
 			return "%s%s walked out of the arena %s." % [who, place, title]
+		"dread":
+			return "%s%s, already dead, walked out of the arena anyway: %s." % [who, place, title]
 		"prophet":
 			return "%s%s was raised up as %s." % [who, place, title]
 	return "%s%s: %s." % [who, place, title]
