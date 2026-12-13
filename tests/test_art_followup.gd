@@ -46,3 +46,43 @@ func test_wi26_additions_load_from_slots() -> void:
 		if stream:
 			check(stream.loop == cue.ends_with("_loop"), "Loop mode for " + cue)
 
+
+
+func test_blessed_boats_have_baked_pennants() -> void:
+	for slot: String in [Assets.BOAT, Assets.BOAT_GOOD]:
+		var boat := add((load(slot) as PackedScene).instantiate())
+		var flag := boat.find_child("pennant", true, false) as MeshInstance3D
+		if not flag:
+			check(false, slot + " missing pennant")
+			continue
+		var cloth := 0
+		for i in flag.mesh.get_surface_count():
+			var m := flag.get_active_material(i) as StandardMaterial3D
+			check(m != null and m.normal_enabled and m.ao_enabled and m.normal_texture != null
+					and m.ao_texture != null, slot + " baked pennant surface " + str(i))
+			if m and m.normal_texture and m.normal_texture.resource_path.ends_with("pennant_normal.png"):
+				cloth += 1
+				check(m.ao_texture != null and m.ao_texture.resource_path.ends_with("pennant_orm.png"),
+						slot + " cloth occlusion")
+		check(cloth == 3, slot + " dye, stitching and seam")
+
+
+func test_plead_loops_on_the_villager() -> void:
+	var model := add((load(Assets.VILLAGER) as PackedScene).instantiate())
+	var player := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if not player or not player.has_animation("plead"):
+		check(false, "Missing petition clip")
+		return
+	var clip := player.get_animation("plead")
+	check(clip.loop_mode == Animation.LOOP_LINEAR, "Pleading repeats")
+	check_near(clip.length, 2.0, 0.001, "Pleading duration")
+	var moving := 0
+	for i in clip.get_track_count():
+		if clip.track_get_type(i) != Animation.TYPE_ROTATION_3D:
+			continue
+		var start := clip.rotation_track_interpolate(i, 0.0)
+		var end := clip.rotation_track_interpolate(i, clip.length - 0.001)
+		check(start.angle_to(end) < 0.02, str(clip.track_get_path(i)) + " loop seam")
+		if start.angle_to(clip.rotation_track_interpolate(i, 1.0)) > 0.08:
+			moving += 1
+	check(moving >= 6, "Head, spine and both arms move through the plea")

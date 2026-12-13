@@ -2,6 +2,12 @@
 
 Godot 4.5.1, 13 December 2026. The model views use fixed lighting. The miracle views use the game camera in the village.
 
+## WI-06 · Petitions
+
+The standing villager opens both arms and reaches for the god. The head follows the lift, then dips as the hands fall. The two-second clip uses the existing hand bones for the tremor. The rig has no separate finger joints. Godot imports the loop as `plead`, the first choice in the petition playback list.
+
+![Pleading loop rendered in Godot](plead.gif)
+
 ## WI-81 · Wildlife
 
 Left is the previous asset. Right is the replacement. From top to bottom, compare the grey wolf, red fox, spotted seal and rabbit. Look for the pale throat, dark stockings, irregular spots and white tail at a distance.
@@ -20,6 +26,10 @@ The first row shows both blessed crossing boats. Toggle the blessing off to chec
 
 ![Crossing boats, hunting lodge and crab](details.jpg)
 
+Both crossing boats share a 1024² weave with a stitched border. The dye, gold thread and oxblood hem use the same baked normal and packed occlusion and roughness maps. The pole retains the wood set.
+
+![Blessing pennant at the masthead](pennant.jpg)
+
 ## WI-84 · View from the village
 
 Top row shows the swarm at 60 and 30 metres. The scene supplies its own Core so the fallback stays off. The three emitters use 89 clustered cards, 126 individual insects and 31 haze particles. Move the swarm with the wind to check the trail.
@@ -34,11 +44,11 @@ All 32 new files decode as 48 kHz mono Vorbis. Decoded sample peaks range from �
 
 ## Verification
 
-The eight targeted suites passed 59 tests in total. After importing the project, rerun them from the repository root with Godot 4.5.1.
+The follow-up suite checks both boats’ imported materials and the duration, motion and loop seam of the petition clip. Run the targeted suites from the repository root with Godot 4.5.1.
 
 ```sh
 godot --headless --import
-for suite in art_followup art_delivery new_miracles hunting shipyard_work critters sound boats
+for suite in art_followup art_delivery new_miracles hunting shipyard_work critters sound boats petitions villagers villager_fixes
 do
     TEST_ONLY="test_$suite" godot --headless -s tests/run_tests.gd || exit 1
 done
