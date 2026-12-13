@@ -2448,3 +2448,12 @@ const EVENT_PLAGUE_DRIFT := 60.0
 const EVENT_PLAGUE_SICK := 2
 ## How far out the boats start.
 const EVENT_OFFSHORE := 70.0
+
+# --- The god's ledger (roadmap 74) -----------------------------------------
+## A reading every LEDGER_STEP seconds; past LEDGER_MAX readings every other
+## one is dropped and the step doubles. The chronicle's LEDGER_MARKS
+## heaviest entries (of at least LEDGER_MARK_WEIGHT) are marked on it.
+const LEDGER_STEP := 30.0
+const LEDGER_MAX := 240
+const LEDGER_MARKS := 8
+const LEDGER_MARK_WEIGHT := 2.0

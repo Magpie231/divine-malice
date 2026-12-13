@@ -2070,6 +2070,12 @@ static func plague_ship_landed(village: String) -> String:
 	return "The plague ship has come ashore below %s. Two of the people in it can still walk, and they are walking towards the village." % village
 
 
+# --- The god's ledger (roadmap 74) ------------------------------------------
+
+static func ledger_empty() -> String:
+	return "Nothing to count yet. Give it a minute; give them a reason."
+
+
 # --- The chronicle and titles (roadmap 65) ---------------------------------
 
 ## "Ama", "Ama and Kofi", "Ama, Kofi and Esi", "Ama, Kofi and 4 others".
