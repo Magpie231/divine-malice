@@ -81,6 +81,8 @@ const PRISON := "res://assets/models/buildings/prison.glb"
 const MONUMENT := "res://assets/models/buildings/monument.glb"
 ## The champion: his own model, with the villager's rig and clips (WI-68).
 const CHAMPION := "res://assets/models/villagers/champion.glb"
+## A dread champion's own look (WI-87); without it, the champion tinted.
+const CHAMPION_DREAD := "res://assets/models/villagers/champion_dread.glb"
 const LANDING_CAMP := "res://assets/models/buildings/landing_camp.glb"
 const BOAT := "res://assets/models/boats/boat.glb"
 const BOAT_GOOD := "res://assets/models/boats/boat_good.glb"
@@ -144,6 +146,8 @@ const SCORCH_TEXTURE := "res://assets/textures/fx/scorch.png"
 const FX_RITUAL_EMBERS := "res://assets/effects/ritual_embers.tscn"
 const FX_RITUAL_FLARE := "res://assets/effects/ritual_flare.tscn"
 const FX_HOPE_GLOW := "res://assets/effects/hope_glow.tscn"
+## The cold wisps about a dread champion (WI-87).
+const FX_DREAD_AURA := "res://assets/effects/dread_aura.tscn"
 const FX_GRAVE_WISPS := "res://assets/effects/grave_wisps.tscn"
 const FX_FISH_SHOAL := "res://assets/effects/fish_shoal.tscn"
 const FX_NET_CAST := "res://assets/effects/net_cast.tscn"

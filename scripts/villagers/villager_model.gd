@@ -102,6 +102,9 @@ var _body_material := StandardMaterial3D.new()
 ## A champion of the arena (set before it enters the tree): his own model
 ## (Assets.CHAMPION), or the villager made bigger and dressed for it.
 var champion := false
+## A dread champion (set before it enters the tree): its own model
+## (Assets.CHAMPION_DREAD) if there is one.
+var dread := false
 var _own_model := false
 var _zeal := 0.0
 var _zealot := false
@@ -160,6 +163,7 @@ var _flare := 0.0
 ## Hope: a glimmer of the good god's gold about the hopeful (design, "Hope").
 var _hope := 0.0
 var _hope_glow: Node3D
+var _dread_aura: Node3D
 const HOPE_GLOW_ON := 0.65
 const HOPE_GLOW_OFF := 0.55
 
@@ -170,7 +174,11 @@ static var _carry_materials: Dictionary = {}
 
 func _ready() -> void:
 	_phase = randf() * TAU
-	var own := Assets.instance_or_null(Assets.CHAMPION) if champion else null
+	var own: Node3D = null
+	if champion:
+		own = Assets.instance_or_null(Assets.CHAMPION_DREAD) if dread else null
+		if own == null:
+			own = Assets.instance_or_null(Assets.CHAMPION)
 	_own_model = own != null
 	_custom = own if own else Assets.instance_or_null(Assets.VILLAGER)
 	if _custom:
@@ -399,6 +407,24 @@ func set_mood(new_fear: float, new_despair: float, is_broken: bool) -> void:
 
 ## Hope: a glimmer of gold about them while it is high; it goes out as
 ## their hope falls (or they die, or rise again as something worse).
+## A dread champion's look: the champion's, undead, wreathed in cold green
+## wisps (WI-87).
+func set_dread(on: bool) -> void:
+	if on and _dread_aura == null:
+		_dread_aura = Effects.dread_aura()
+		_dread_aura.position.y = 1.0
+		add_child(_dread_aura)
+	elif not on and _dread_aura != null:
+		if is_instance_valid(_dread_aura):
+			Effects.stop_looping(_dread_aura, 1.0)
+		_dread_aura = null
+
+
+## Whether the dread champion's wisps are on (for tests).
+func has_dread_aura() -> bool:
+	return _dread_aura != null and is_instance_valid(_dread_aura)
+
+
 func set_hope(value: float) -> void:
 	_hope = value
 	var lit := pose != Pose.DEAD and not _undead and not _spectral \
@@ -878,6 +904,7 @@ func set_dead() -> void:
 	_show_spear(false)
 	set_carry("")
 	set_selected(false)
+	set_dread(false)  # The binding is broken with it.
 
 
 ## Play the optional soldier clip at the point the simulation strikes;

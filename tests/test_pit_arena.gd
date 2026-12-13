@@ -287,3 +287,57 @@ func test_a_champion_stays_a_soldier_whatever_he_is_told() -> void:
 	champ.frenzy(30.0)
 	champ._rebuild_model()
 	check(champ._model.is_champion_look(), "his look rebuilt")
+
+
+func _undead_soldier(player: Settlement, at: Vector3, who: String) -> Villager:
+	var v := _person(player, at, who)
+	v._become_undead(Balance.UNDEAD_LIFETIME)
+	v._model.set_undead()
+	v.set_job(Jobs.Job.SOLDIER, at)
+	return v
+
+
+func test_an_undead_soldier_who_wins_in_the_arena_is_a_dread_champion() -> void:
+	var w := _world()
+	var arena: Arena = w.arena
+	var player: Settlement = w.player
+	await tree.process_frame
+	var shambler := _person(player, arena.global_position + Vector3(8, 0, 6), "Shambler")
+	shambler._become_undead(Balance.UNDEAD_LIFETIME)
+	check(not arena.can_take(shambler), "the walking dead fight only if they are soldiers")
+	var dead := _undead_soldier(player, arena.global_position + Vector3(8, 0, -2), "Oduya")
+	check(dead.undead and dead.job == Jobs.Job.SOLDIER and arena.can_take(dead), "an undead soldier can be set in the ring")
+	var living := _person(player, arena.global_position + Vector3(8, 0, 4), "Kwame")
+	_set_down(dead, arena.global_position)
+	_set_down(living, arena.global_position)
+	check(arena.bout, "the dead fight the living")
+	arena._finish(dead, living)  # The dead one lands the last blow.
+	check(not living.is_alive() and not arena.bout, "the living one is killed")
+	check(dead.champion and dead.is_dread(), "the undead winner is a dread champion")
+	check(dead.trade_name() == "Dread champion", "and called one")
+	check(dead.title_key == "dread" and Chronicle.full_name(dead).ends_with("the Dread"), "titled the Dread")
+	check(dead._model.has_dread_aura() and dead._model.is_champion_look(), "a champion's look, wreathed in cold wisps")
+	var left := dead.undead_time
+	player._physics_process(5.0)
+	check(is_equal_approx(dead.undead_time, left) and dead.is_alive(), "bound by the arena, it doesn't rot")
+	for k: int in Balance.DREAD_TOUGHNESS - 1:
+		check(dead.shrug_off_blow(), "shrugs off blow %d" % (k + 1))
+	check(not dead.shrug_off_blow(), "but not one more than %d" % Balance.DREAD_TOUGHNESS)
+
+
+func test_two_undead_soldiers_can_fight_it_out() -> void:
+	var w := _world()
+	var arena: Arena = w.arena
+	var player: Settlement = w.player
+	await tree.process_frame
+	var a := _undead_soldier(player, arena.global_position + Vector3(8, 0, -2), "Oduya")
+	var b := _undead_soldier(player, arena.global_position + Vector3(8, 0, 4), "Ekene")
+	_set_down(a, arena.global_position)
+	_set_down(b, arena.global_position)
+	var t := 0.0
+	while arena.bout and t < 300.0:
+		arena.step(0.1)
+		t += 0.1
+	var winner := a if a.is_alive() else b
+	check(not (a.is_alive() and b.is_alive()), "one of them stays down this time")
+	check(winner.is_alive() and winner.is_dread(), "the other walks out a dread champion")

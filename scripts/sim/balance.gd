@@ -2495,3 +2495,10 @@ const ROUTINE_GRACE := 40.0
 ## A worker who finds nothing to do at their trade this many times in a row
 ## (one look every WORK_RETRY_DELAY seconds) lays it down (behaviour pass).
 const WORK_GIVE_UP_TRIES := 20
+## A dread champion (an undead soldier who won in the arena) takes
+## DREAD_TOUGHNESS killing blows to bring down (a champion
+## CHAMPION_TOUGHNESS), and every blow it swings frightens everyone within
+## DREAD_FEAR_RADIUS metres by DREAD_FEAR. It doesn't rot.
+const DREAD_TOUGHNESS := 5
+const DREAD_FEAR := 0.12
+const DREAD_FEAR_RADIUS := 12.0

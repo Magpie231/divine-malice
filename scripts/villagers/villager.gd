@@ -750,7 +750,7 @@ func set_selected(on: bool) -> void:
 ## with ("Archer").
 func trade_name() -> String:
 	if champion:
-		return "Champion"
+		return "Dread champion" if is_dread() else "Champion"
 	var trade: String = Jobs.ARMS_NAMES[arms] if job == Jobs.Job.SOLDIER else Jobs.job_name(job)
 	return "Master " + trade.to_lower() if is_master() else trade
 
@@ -1083,6 +1083,8 @@ func describe() -> String:
 	var text := "%s, %s" % [Chronicle.full_name(self), role]
 	if spectral:
 		text = "%s (a shade, %d min left), %s" % [villager_name, ceili(undead_time / 60.0), role]
+	elif is_dread():
+		text = "%s (undead, bound by the arena), %s" % [Chronicle.full_name(self), role]
 	elif undead:
 		text = "%s (undead, %d min left), %s" % [villager_name, ceili(undead_time / 60.0), role]
 	if health == Health.SICK:
@@ -1237,7 +1239,7 @@ func haunt(delta: float) -> void:
 ## A blow at a shade: it holds together for its first few. Returns true if
 ## the blow is spent on it.
 func shrug_off_blow() -> bool:
-	if champion and champion_wounds < Balance.CHAMPION_TOUGHNESS - 1:
+	if champion and champion_wounds < (Balance.DREAD_TOUGHNESS if is_dread() else Balance.CHAMPION_TOUGHNESS) - 1:
 		champion_wounds += 1
 		_champion_heal = Balance.CHAMPION_HEAL
 		_model.flinch()
@@ -1879,7 +1881,14 @@ func make_champion(crowned := true) -> void:
 	recruit = false
 	_rebuild_model()
 	if crowned:
-		Chronicle.grant(self, "champion")
+		Chronicle.grant(self, "dread" if is_dread() else "champion")
+
+
+## A dread champion (Magpie's call: the arena's "super undead soldier"): one
+## of the walking dead who won in the ring. A champion's strength, harder to
+## put down, frightening at every blow, and bound: it no longer rots.
+func is_dread() -> bool:
+	return champion and undead and not spectral
 
 
 ## Swaps the look for a fresh one (a champion's own model).
@@ -1888,6 +1897,7 @@ func _rebuild_model() -> void:
 		_model.queue_free()
 	_model = VillagerModel.new()
 	_model.champion = champion
+	_model.dread = is_dread()
 	add_child(_model)
 	_show_job()
 	refresh_look()
@@ -1895,6 +1905,7 @@ func _rebuild_model() -> void:
 		_model.set_sick(true)
 	if undead:
 		_model.set_undead()
+	_model.set_dread(is_dread())
 	if is_frenzied():
 		_model.set_frenzy(true)
 	_model.set_carry(_carry_look())
@@ -3130,6 +3141,9 @@ func _strike(foe: Villager) -> void:
 	var kill_chance := Balance.STRIKE_KILL_CHANCE * (Balance.BLOODLUST_KILL if is_frenzied() else 1.0)
 	if champion:
 		kill_chance = minf(Balance.CHAMPION_KILL * (Balance.BLOODLUST_KILL if is_frenzied() else 1.0), 0.95)
+	if is_dread():
+		# The thing from the arena: every blow it swings frightens all round.
+		Events.terrify(foe.global_position, Balance.DREAD_FEAR, Balance.DREAD_FEAR_RADIUS, true)
 	if arms == Jobs.Arms.BOW:
 		kill_chance *= Balance.ARCHER_MELEE
 	elif arms == Jobs.Arms.TORCH:

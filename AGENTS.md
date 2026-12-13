@@ -1355,5 +1355,15 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Sounds** are WI-26's `avatar_rise`, `avatar_stomp`, `avatar_roar` and `avatar_dissolve` rows, unchanged.
 - **The check before delivering** (the general specs' five steps, with these renders under `docs/art/WI-86/`): the closest zoom (about 14 m, at the chest and at the hands), the game's camera at 60 m and 130 m, by day and by night, each clip mid-motion, and each effect at its peak. Put each beside the matching "before" render in `docs/art/WI-86/`. The new one must be plainly better in every view.
 
+### WI-87 · The dread champion: its wisps, and its own look
+- **Status:** open
+- **Asked for by Magpie (2026-12-13):** undead soldiers fight in the arena, and an undead winner becomes a "super undead soldier", the **dread champion** (design, "Spending people", The arena; bible log). The game shows it as the champion's model (the `champion.glb` slot) tinted with the undead's grey-green, with a placeholder of cold green wisps rising off it (`Effects.dread_aura`). Bible colour: raising `#73D98C`.
+- **Slots:**
+  - `assets/effects/dread_aura.tscn`: the wisps.
+  - `assets/models/villagers/champion_dread.glb` (proposal, below).
+- **The wisps (`dread_aura.tscn`):** looping, built at 1 m scale with the origin at the champion's middle (the game parents it 1 m up on the model). It's a cold, sickly green haze clinging to the body: thin wisps curling up off the shoulders and the crown and trailing from the spear arm, with a faint mist round the feet, and here and there a pale face or a reaching hand. It should read from the god's camera at 60 m as "that one is wrong" without looking like a miracle. Use `CPUParticles3D` with `local_coords` off, so it trails as the champion walks; the game stops it by setting `emitting` off on every particle node and frees it a second later. Paint the flipbook (4 × 4 frames, 512²) soft and translucent, and add no lights. There are at most a handful on the island, so keep it under 40 particles. It must work on the Compatibility renderer.
+- **Its own look (proposal):** a `champion_dread.glb`, the champion (the `champion.glb` rig and every clip, the same names and bones) as something dead that won anyway. Grey-green skin drawn tight, the horned crown cracked and one horn snapped, the pelt rotten and hanging in strips, the ribs showing, stitches or binding cord where the arena's blows were taken, and the spear's head blackened. The eyes are two points of the raising green. The game would use it for dread champions in place of the tinted champion. Say so here when it's in the slot and it will be wired in.
+- **Fidelity:** the 2003–2004 bar in the general specs, at the closest zoom and from the game's camera, by day and by night.
+
 ### Coming later (not ready yet)
 Further miracle effects. Each gets a work item with a slot and specs once its system exists in code.

@@ -23,9 +23,10 @@ const TITLES := {
 	"last": "the Last of the House",
 	"pit": "the Pit-Spared",
 	"champion": "the Champion",
+	"dread": "the Dread",
 	"prophet": "the Prophet",
 }
-const TITLE_RANK: Array[String] = ["", "thrown", "plague", "last", "pit", "champion", "prophet"]
+const TITLE_RANK: Array[String] = ["", "thrown", "plague", "last", "pit", "champion", "dread", "prophet"]
 
 ## Causes of death the chronicle names one by one, and what each weighs.
 const NAMED := {"sacrificed": 3.0, "ritual": 3.0, "hanged": 3.0, "immured": 4.0, "tormented": 3.0, "arena": 2.0, "caught": 2.0}
@@ -236,7 +237,7 @@ static func full_name(v: Villager) -> String:
 ## have. Returns whether it did. The feed hears of it (one line every
 ## little while for each kind of title) and the chronicle notes it.
 static func grant(v: Villager, key: String) -> bool:
-	if v == null or not is_instance_valid(v) or not v.is_alive() or v.undead or not TITLES.has(key):
+	if v == null or not is_instance_valid(v) or not v.is_alive() or (v.undead and key != "dread") or not TITLES.has(key):
 		return false
 	if TITLE_RANK.find(key) <= TITLE_RANK.find(v.title_key):
 		return false

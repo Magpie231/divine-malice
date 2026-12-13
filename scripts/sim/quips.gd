@@ -1387,6 +1387,15 @@ static func champion_crowned(winner: String, loser: String, captive: bool) -> St
 	].pick_random()
 
 
+## An undead soldier has won in the arena and is a dread champion now.
+static func dread_crowned(winner: String, loser: String) -> String:
+	return [
+		"%s was dead before the bout and is still dead after it, but %s is deader. The arena has bound him: he will not rot now." % [winner, loser],
+		"%s, who is already dead, has killed %s in the arena. The crowd cheered, then went quiet, then went home." % [winner, loser],
+		"The arena's newest champion is %s, who has no pulse. %s had one, until just now." % [winner, loser],
+	].pick_random()
+
+
 ## A watchman sees soldiers or raiders coming, before they arrive.
 static func watch_alarm() -> String:
 	return [
@@ -1629,6 +1638,7 @@ const THOUGHTS := {
 	"title_last": ["Three mats in the house. Only one slept in.", "I cook for one now. It's quicker.", "Everyone I lived with is under the ground. I keep the door swept."],
 	"title_pit": ["I came out of the pit. Part of me is still in it.", "I don't go near holes now.", "They cheered while I screamed. I remember every face."],
 	"champion": ["I am the god's own spear.", "Who's next?", "I don't carry wood any more.", "They step aside for me now."],
+	"dread": ["Not dead enough to stop.", "I won. I think I won.", "The sand remembers me.", "Who's next? Anyone?"],
 	"zealot": ["It sees everything. Good.", "The others don't pray hard enough.", "I would do anything for it. Anything.", "Someone should be punished. Who's nearest?"],
 	"devout": ["It is terrible. It is wonderful.", "I saw what it did. I'll pray harder.", "Fear is a kind of love, isn't it?"],
 	"deed_cuff": ["That child needs fear in it.", "Spare the hand, spoil the child."],
@@ -2237,6 +2247,8 @@ static func title_earned(key: String, plain_name: String, full_name: String) -> 
 			return "%s came out of the torture pit alive. %s doesn't talk about it. Everyone else does." % [plain_name, full_name]
 		"champion":
 			return "%s is %s now. People get out of the way." % [plain_name, full_name]
+		"dread":
+			return "%s died once and won anyway. %s doesn't rot now, and the children have stopped going near the arena." % [plain_name, full_name]
 		"prophet":
 			return "%s will be remembered as %s, whatever happens." % [plain_name, full_name]
 	return "%s is %s now." % [plain_name, full_name]
@@ -2258,6 +2270,8 @@ static func chronicle_titles(key: String, names: Array, village: String) -> Stri
 			return "%s%s came out of the torture pit alive: %s." % [who, place, title]
 		"champion":
 			return "%s%s walked out of the arena %s." % [who, place, title]
+		"dread":
+			return "%s%s, already dead, walked out of the arena anyway: %s." % [who, place, title]
 		"prophet":
 			return "%s%s was raised up as %s." % [who, place, title]
 	return "%s%s: %s." % [who, place, title]

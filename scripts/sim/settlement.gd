@@ -160,6 +160,8 @@ func simulate_life(delta: float) -> void:
 		if villager.undead:
 			# No meals, no feelings: just the slow business of falling apart.
 			var rot := Corruption.current.at(villager.global_position) if Corruption.current else 0.0
+			if villager.is_dread():
+				continue  # Bound by the arena: it doesn't rot.
 			villager.undead_time -= delta * (1.0 - rot * Balance.CORRUPT_UNDEAD_SLOWER)
 			if villager.undead_time <= 0.0:
 				villager.die("decayed")
