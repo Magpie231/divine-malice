@@ -166,14 +166,19 @@ func _to_the_well(village: Settlement, day: int) -> void:
 			continue
 		var best: Node3D = null
 		var near := Balance.WELL_REACH
+		var land := village.terrain.landmass_at(v.global_position.x, v.global_position.z) if village.terrain else -1
 		for well in wells:
 			var d := well.global_position.distance_to(v.global_position)
-			if d < near and int(crowd.get(well, 0)) < Balance.WELL_CROWD:
-				near = d
-				best = well
+			if d >= near or int(crowd.get(well, 0)) >= Balance.WELL_CROWD:
+				continue
+			if land >= 0 and village.terrain.landmass_at(well.global_position.x, well.global_position.z) != land:
+				continue  # Over the water: not this morning.
+			near = d
+			best = well
 		if best == null:
 			continue
-		var a := _rng.randf() * TAU
+		# On their own side of the well, give or take: no walking round it.
+		var a := atan2(v.global_position.z - best.global_position.z, v.global_position.x - best.global_position.x) + _rng.randf_range(-1.0, 1.0)
 		var structure := Structure.of(best)
 		var ring := (structure.reach() if structure else 1.5) + Balance.WELL_RING
 		var spot := best.global_position + Vector3(cos(a), 0.0, sin(a)) * ring
@@ -358,6 +363,15 @@ static func pick_work(village: Settlement) -> Dictionary:
 		if v.is_alive():
 			count[v.job] = count.get(v.job, 0) + 1
 	var home := village.storehouse.global_position if village.storehouse else Vector3.ZERO
+	# The dead come first: every graveyard keeps a digger, and a second
+	# while bodies are waiting.
+	for node in village.get_tree().get_nodes_in_group("graveyards"):
+		var yard := node as Graveyard
+		if yard == null or yard.is_queued_for_deletion() or Settlement.owner_of(yard) != village:
+			continue
+		var diggers := yard.diggers()
+		if diggers == 0 or (diggers < Balance.GRAVEYARD_DIGGERS and yard.nearest_body(yard.global_position) != null):
+			return {"job": Jobs.Job.GRAVEDIGGER, "center": yard.global_position, "site": yard}
 	var short := {"wood": 0, "stone": 0}
 	for site in village.sites:
 		if not is_instance_valid(site):

@@ -2200,7 +2200,25 @@ func visit_graves() -> void:
 				found = true
 				break
 		if not found:
-			villager.bereaved.clear()  # The grave has sunk away; so, slowly, has the grief.
+			_forget_the_gone(villager)
+
+
+## Lets go of those [param villager] mourns who lie nowhere now, neither
+## unburied nor in a grave: the grave has sunk away, and so, slowly, has the
+## grief. One far off, or not yet buried, is still mourned.
+func _forget_the_gone(villager: Villager) -> void:
+	var lying := {}
+	for node in get_tree().get_nodes_in_group("graves"):
+		var grave := node as Grave
+		if grave and not grave.is_queued_for_deletion():
+			lying[grave.buried_name] = true
+	for node in get_tree().get_nodes_in_group("corpses"):
+		var body := node as Villager
+		if body and not body.is_queued_for_deletion():
+			lying[body.villager_name] = true
+	for k in range(villager.bereaved.size() - 1, -1, -1):
+		if not lying.has(villager.bereaved[k]):
+			villager.bereaved.remove_at(k)
 
 
 ## The altar of any village whose slab is under [param point], or null.

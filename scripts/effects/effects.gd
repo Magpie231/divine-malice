@@ -1823,6 +1823,7 @@ static func avatar_body() -> Dictionary:
 	if _avatar_shader == null:
 		_avatar_shader = load("res://shaders/avatar.gdshader")
 	var plain: ShaderMaterial = null
+	var veins: Texture2D = Assets.texture_or_null(Assets.AVATAR_VEINS) if own_skin else null
 	for node in body.find_children("*", "MeshInstance3D", true, false):
 		var mesh := node as MeshInstance3D
 		if not mesh.visible or mesh.mesh == null:
@@ -1842,6 +1843,20 @@ static func avatar_body() -> Dictionary:
 				material.shader = _avatar_shader
 				material.set_shader_parameter("has_skin", true)
 				material.set_shader_parameter("skin_tex", texture)
+				# The rest of the art's set (WI-86): normal, roughness,
+				# occlusion and the painted veins.
+				if source.normal_enabled and source.normal_texture:
+					material.set_shader_parameter("has_normal", true)
+					material.set_shader_parameter("normal_tex", source.normal_texture)
+				if source.roughness_texture:
+					material.set_shader_parameter("has_roughness", true)
+					material.set_shader_parameter("roughness_tex", source.roughness_texture)
+				if source.ao_enabled and source.ao_texture:
+					material.set_shader_parameter("has_ao", true)
+					material.set_shader_parameter("ao_tex", source.ao_texture)
+				if veins:
+					material.set_shader_parameter("has_veins", true)
+					material.set_shader_parameter("veins_tex", veins)
 				materials.append(material)
 			mesh.set_surface_override_material(k, material)
 	return {"body": body, "materials": materials}

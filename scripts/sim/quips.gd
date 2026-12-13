@@ -1675,6 +1675,8 @@ const THOUGHTS := {
 	"apprentice": ["Like this? Like this?", "When do I get my own?", "I'm helping!", "Why do we do it this way?"],
 	"well": ["Cold water. Cold, cold water.", "Is it me, or does the well taste of something?", "First the well, then the work. Then the well."],
 	"meal": ["Millet again. Lovely.", "Ten breaths of rest. Nine.", "Pass the salt. There's no salt? Pass the millet."],
+	"dazed": ["Where's the boat? Where's the rest of the boat?", "Sand. Sand everywhere. In everything.", "Is this the island they warned us about?"],
+	"arrive": ["Someone here must have a spare mat.", "Smile. Look useful. Don't look at the altar.", "They say the god here is... particular."],
 	"doorstep": ["Another day. Still here.", "Look at the sky. Don't look at the sky.", "Quiet tonight. Too quiet.", "My feet. My poor feet."],
 	"enemy": ["There's %s. Look at them. Just look.", "%s knows what they did.", "I'll not forget, %s.", "Smiling, %s? Keep smiling."],
 	"friend": ["Me and %s, same as ever.", "%s says the god is in a mood today.", "Wait for me, %s.", "Don't tell %s I said this, but..."],

@@ -13,7 +13,11 @@ uniform vec4 mid_color : source_color = vec4(0.07, 0.27, 0.34, 1.0);
 uniform vec4 deep_color : source_color = vec4(0.04, 0.11, 0.19, 1.0);
 uniform vec4 foam_color : source_color = vec4(0.93, 0.96, 0.95, 1.0);
 uniform float wave_height = 0.22;
-uniform float wave_speed = 0.7;
+// How fast the swell travels (times each wave's own speed). Slow and heavy
+// from the god's height: Magpie found the sea rushing at 0.7.
+uniform float wave_speed = 0.3;
+// How fast the ripples, the surf and the whitecaps' pattern move.
+uniform float ripple_speed = 0.4;
 // The wind (m/s, x and z): the swell runs with it and grows with it.
 uniform vec2 wind = vec2(3.0, 1.0);
 // Weather on the sea, 0 (calm) to 1 (a storm): rougher, darker, more foam.
@@ -82,7 +86,7 @@ void fragment() {
 	col *= mix(1.0, 0.7, rough_sea);
 	// Two layers of ripples scrolling across each other with the wind.
 	vec2 p = world_pos.xz;
-	vec2 drift = dir * TIME * (0.25 + breeze * 0.35);
+	vec2 drift = dir * TIME * (0.25 + breeze * 0.35) * ripple_speed;
 	vec3 n1 = texture(ripples, p / ripple_tile + drift / ripple_tile).rgb;
 	vec3 n2 = texture(ripples, mat2(vec2(0.8, -0.6), vec2(0.6, 0.8)) * p / (ripple_tile * 1.9) - drift * 0.6 / ripple_tile).rgb;
 	// Foam: surf lapping at the shore in bands that run in and fade, and
@@ -90,10 +94,10 @@ void fragment() {
 	float pattern = texture(foam_pattern, p / foam_tile + drift * 0.15 / foam_tile).r;
 	float pattern2 = texture(foam_pattern, p / (foam_tile * 2.3) - drift * 0.1 / foam_tile).r;
 	float breakup = pattern * 0.65 + pattern2 * 0.35;
-	float edge = 1.0 - smoothstep(0.0, 0.55 + sin(TIME * 0.9 + p.x * 0.05 + p.y * 0.04) * 0.25, depth);
+	float edge = 1.0 - smoothstep(0.0, 0.55 + sin(TIME * 0.9 * ripple_speed + p.x * 0.05 + p.y * 0.04) * 0.25, depth);
 	float lap = 0.0;
 	for (int k = 0; k < 2; k++) {
-		float band = fract(TIME * 0.11 + float(k) * 0.5 + breakup * 0.12);
+		float band = fract(TIME * 0.11 * mix(1.0, ripple_speed, 0.5) + float(k) * 0.5 + breakup * 0.12);
 		float at = (1.0 - band) * (1.8 + rough_sea * 2.0);
 		lap = max(lap, (1.0 - smoothstep(0.0, 0.35, abs(depth - at))) * (1.0 - band) * band * 3.5);
 	}

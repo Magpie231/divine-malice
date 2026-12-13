@@ -2484,3 +2484,14 @@ const ALLY_HEAL_SHARE := 1.5
 const ALLY_LOSS_HOPE := 0.1
 const ALLY_LOSS_FEAR := 0.1
 const ALLY_NEWS_GAP := 30.0
+
+## Walking (behaviour pass): a walker who hasn't come WALK_PROGRESS metres
+## closer to where they are going in WALK_NO_PROGRESS seconds stops there,
+## as if arrived. A routine (the well, the meal) not done within its time
+## and ROUTINE_GRACE seconds more is given up.
+const WALK_PROGRESS := 0.5
+const WALK_NO_PROGRESS := 6.0
+const ROUTINE_GRACE := 40.0
+## A worker who finds nothing to do at their trade this many times in a row
+## (one look every WORK_RETRY_DELAY seconds) lays it down (behaviour pass).
+const WORK_GIVE_UP_TRIES := 20

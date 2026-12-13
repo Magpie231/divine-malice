@@ -20,6 +20,18 @@ uniform float scale = 1.6;
 // The art's own albedo (WI-43), darkened under the veins, if it has one.
 uniform bool has_skin = false;
 uniform sampler2D skin_tex : source_color, filter_linear_mipmap_anisotropic;
+// The art's own normal, roughness and ambient-occlusion maps (WI-86), if
+// it has them.
+uniform bool has_normal = false;
+uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic;
+uniform bool has_roughness = false;
+uniform sampler2D roughness_tex : hint_roughness_r, filter_linear_mipmap_anisotropic;
+uniform bool has_ao = false;
+uniform sampler2D ao_tex : hint_default_white, filter_linear_mipmap;
+// A painted vein mask in the art's UVs (white in the cracks, WI-86): the
+// veins follow the sculpt's own cracks instead of the shader's pattern.
+uniform bool has_veins = false;
+uniform sampler2D veins_tex : hint_default_black, filter_linear_mipmap;
 
 varying vec3 world_pos;
 
@@ -85,6 +97,9 @@ void fragment() {
 	// Veins: the cracks between plates of black stone, wavering a little.
 	vec3 q = world_pos / scale + vec3(noise(world_pos * 0.7 + TIME * 0.1) * 0.4);
 	float veins = 1.0 - smoothstep(0.03, 0.12, crack(q));
+	if (has_veins) {
+		veins = texture(veins_tex, UV).r;
+	}
 	float pulse = 0.7 + 0.3 * sin(TIME * 2.2 - world_pos.y * 0.4);
 
 	float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
@@ -94,7 +109,14 @@ void fragment() {
 	if (has_skin) {
 		ALBEDO = texture(skin_tex, UV).rgb;
 	}
-	ROUGHNESS = 0.55;
+	ROUGHNESS = has_roughness ? texture(roughness_tex, UV).r : 0.55;
+	if (has_normal) {
+		NORMAL_MAP = texture(normal_tex, UV).rgb;
+	}
+	if (has_ao) {
+		AO = texture(ao_tex, UV).r;
+		AO_LIGHT_AFFECT = 0.6;
+	}
 	METALLIC = 0.0;
 	SPECULAR = 0.6;
 	EMISSION = vein.rgb * veins * pulse * heat * 2.4

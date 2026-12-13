@@ -249,6 +249,16 @@ var _shelter_check := 0.0
 ## Seconds the downpour has been over while they shelter.
 var _dry_for := 0.0
 var _stuck_time := 0.0
+## Walking that goes nowhere (steering round a wall, jostled in a crowd):
+## the closest they have come to where they are going, and for how long
+## they haven't come closer.
+var _progress_best := INF
+var _progress_time := 0.0
+var _progress_index := -1
+## A routine that can't be reached or finished is given up after this long.
+var _routine_deadline := 0.0
+## Times in a row they looked for their work and found none.
+var _work_misses := 0
 ## Asleep outside (no home to go to): curled up by the store.
 var _sleeping_rough := false
 ## Hours before or after nightfall (and daybreak) they go to bed (and get
@@ -448,6 +458,7 @@ func is_asleep() -> bool:
 ## Off to bed: home, or, with no home (or a burning one), to curl up by
 ## the store.
 func _go_to_bed() -> void:
+	_end_routine()
 	_release_site()
 	_wandering = false
 	if _sleeping_rough:
@@ -677,6 +688,7 @@ func set_job(new_job: Jobs.Job, center: Vector3, site: Node3D = null) -> void:
 		trade_time[job] = float(trade_time[job]) * Balance.MASTER_KEEP  # Out of practice.
 	job = new_job
 	work_center = center
+	_work_misses = 0
 	if new_job != Jobs.Job.SOLDIER or champion:
 		arms = Jobs.Arms.SPEAR  # A champion fights with what he won with.
 		recruit = false
@@ -1612,7 +1624,11 @@ func rise() -> void:
 # --- The hand -----------------------------------------------------------
 
 func grab() -> void:
-	_release_site()
+	_end_routine()  # Whatever they were about at the well or the door is over.
+	# A gravedigger or mortician lifted with a body keeps their post, and
+	# the body: set down, they carry it on (behaviour pass).
+	if not (carrying == "body" and job in [Jobs.Job.GRAVEDIGGER, Jobs.Job.MORTICIAN]):
+		_release_site()
 	fire_target = null
 	grave_target = null
 	_pending_raid = Vector3.INF
@@ -2826,6 +2842,7 @@ func shun(point: Vector3) -> bool:
 func flee_from(point: Vector3) -> void:
 	if not _is_on_foot() or state == State.RAIDING or broken:
 		return
+	_end_routine()
 	var away := Vector2(global_position.x - point.x, global_position.z - point.z)
 	away = away.normalized() if away.length() > 0.01 else Vector2.RIGHT.rotated(_rng.randf() * TAU)
 	for turn: float in [0.0, 0.7, -0.7, 1.4, -1.4]:
@@ -3552,11 +3569,29 @@ func _next_task() -> void:
 	if job == Jobs.Job.NONE or not _find_work():
 		state = State.IDLE
 		_search_cooldown = Balance.WORK_RETRY_DELAY
+		if job != Jobs.Job.NONE:
+			_work_misses += 1
+			if _work_misses >= Balance.WORK_GIVE_UP_TRIES and _gives_up_job():
+				set_job(Jobs.Job.NONE, global_position)  # Nothing left to do it with: free for other work.
 		return
+	_work_misses = 0
 	if job == Jobs.Job.BUILDER:
 		_plan_building()
 		return
 	state = State.TO_WORK
+
+
+## Whether a worker whose work is gone lays the trade down: not soldiers,
+## nor those who live off the land (there's always more of it somewhere),
+## nor a farmer while any field of theirs stands, even fallow.
+func _gives_up_job() -> bool:
+	if job in [Jobs.Job.NONE, Jobs.Job.SOLDIER, Jobs.Job.HUNTER, Jobs.Job.FISHER, Jobs.Job.FORAGER] or champion or spectral or undead:
+		return false
+	if job == Jobs.Job.FARMER and settlement:
+		for child in settlement.get_children():
+			if child is Field and not child.is_queued_for_deletion():
+				return false
+	return true
 
 
 func _find_work() -> bool:
@@ -3737,6 +3772,7 @@ func needs_food() -> bool:
 
 
 func _go_for_food() -> void:
+	_end_routine()
 	_release_site()
 	_wandering = false
 	_go_to_store()  # Empty-handed: they collect their meals on arrival.
@@ -3861,13 +3897,12 @@ func did_today(kind: Routine, day: int) -> bool:
 ## store) for [param seconds], on [param day]: on the way to work, at
 ## work, or standing about. Returns whether they stopped.
 func begin_routine(kind: Routine, at: Node3D, spot: Vector3, seconds: float, day: int) -> bool:
-	if not is_alive() or undead or broken or burning or is_held or indoors or carrying != "" or aboard:
-		return false
+	if not is_alive() or undead or broken or burning or is_held or indoors or carrying != "" or aboard or _bedridden():
+		return false  # The sick stay put: quarantine holds through the morning.
 	if state not in [State.IDLE, State.TO_WORK, State.WORKING] or is_preacher() or recruit:
 		return false
 	end_leisure()
-	_release_site()
-	_wandering = false
+	_wandering = false  # Their place at work is kept: they're coming back.
 	_routine_days[kind] = day
 	routine = kind
 	routine_at = at
@@ -3875,6 +3910,7 @@ func begin_routine(kind: Routine, at: Node3D, spot: Vector3, seconds: float, day
 	if terrain:
 		_routine_spot.y = terrain.height_at(spot.x, spot.z)
 	_routine_left = seconds
+	_routine_deadline = seconds + Balance.ROUTINE_GRACE
 	_dest = _routine_spot
 	_model.working = false
 	_model.leisure = &""
@@ -3885,6 +3921,11 @@ func begin_routine(kind: Routine, at: Node3D, spot: Vector3, seconds: float, day
 func _tick_routine(delta: float) -> void:
 	if routine == Routine.NONE or not is_instance_valid(routine_at) or routine_at.is_queued_for_deletion():
 		_end_routine()
+		_next_task()
+		return
+	_routine_deadline -= delta
+	if _routine_deadline <= 0.0:
+		_end_routine()  # Couldn't get there, or kept from it: on with the day.
 		_next_task()
 		return
 	var gap := _flat(global_position, _routine_spot)
@@ -4109,6 +4150,8 @@ func _walk(delta: float, speed: float) -> bool:
 		_path_index = 0
 		_path_dest = _dest
 		_path_version = nav.version
+		_progress_best = INF
+		_progress_time = 0.0
 	var target := _dest if _pickup == Vector3.INF else _pickup
 	var last_leg := true
 	while _path_index < _path.size():
@@ -4141,6 +4184,22 @@ func _walk(delta: float, speed: float) -> bool:
 			return true
 		return false
 	_stuck_time = 0.0
+	# Steering that circles or jitters without getting any closer (a spot
+	# hard by a wall, a crowd at a door) counts as getting there.
+	if _pickup == Vector3.INF:
+		if _progress_index != _path_index:
+			_progress_index = _path_index  # A new waypoint: measured afresh.
+			_progress_best = INF
+		if dist < _progress_best - Balance.WALK_PROGRESS:
+			_progress_best = dist
+			_progress_time = 0.0
+		else:
+			_progress_time += delta
+			if _progress_time > Balance.WALK_NO_PROGRESS:
+				_progress_time = 0.0
+				_progress_best = INF
+				_path_dest = Vector3.INF
+				return true
 	# Worn paths are quicker going.
 	var trodden := 1.0 + Balance.PATH_SPEED_BONUS * terrain.path_at(pos.x, pos.z)
 	var step := minf(speed * _work_rate() * trodden * delta, dist)
