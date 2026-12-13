@@ -583,6 +583,9 @@ const SUCCESSION_LULL := 120.0
 const SUCCESSION_CLEARANCE := 60.0
 const SUCCESSION_RETRY := 30.0
 const SUCCESSION_TRIES := 4
+## When the good gods come together (roadmap 75), the next lands this many
+## seconds after the last even if its village still stands (the lull included).
+const SUCCESSION_OVERLAP := 1200.0
 ## Each later arrival (the k-th after Olumbeni) is stronger: k ×
 ## SUCCESSOR_PEOPLE more founders, k × SUCCESSOR_DEFENDERS of them already
 ## armed, k more houses, k × SUCCESSOR_BELIEF more belief, k ×
@@ -2457,3 +2460,27 @@ const LEDGER_STEP := 30.0
 const LEDGER_MAX := 240
 const LEDGER_MARKS := 8
 const LEDGER_MARK_WEIGHT := 2.0
+
+## The good gods stand together (roadmap 75; design, "Rival good gods"). Every
+## ALLY_CHECK seconds each good village helps one sister in trouble:
+## a relief party (half its defenders at home, ALLY_RELIEF_MIN to
+## ALLY_RELIEF_MAX, from a village with ALLY_RELIEF_HOME at home, for
+## ALLY_RELIEF_COST belief) to a sister with armed intruders on its land, or
+## a porter with ALLY_FOOD food to one with less than ALLY_HUNGRY_MEALS meals
+## a head, from a village left with ALLY_SPARE_MEALS. A god with nobody sick
+## heals a sister's sick at ALLY_HEAL_SHARE of the price, and pays for a
+## sister's shields it can't. A sister lost costs the rest ALLY_LOSS_HOPE
+## hope and ALLY_LOSS_FEAR fear each. Lines about it at most every
+## ALLY_NEWS_GAP seconds per god.
+const ALLY_CHECK := 15.0
+const ALLY_RELIEF_COST := 15.0
+const ALLY_RELIEF_HOME := 3
+const ALLY_RELIEF_MIN := 2
+const ALLY_RELIEF_MAX := 6
+const ALLY_FOOD := 30
+const ALLY_HUNGRY_MEALS := 2.0
+const ALLY_SPARE_MEALS := 6.0
+const ALLY_HEAL_SHARE := 1.5
+const ALLY_LOSS_HOPE := 0.1
+const ALLY_LOSS_FEAR := 0.1
+const ALLY_NEWS_GAP := 30.0

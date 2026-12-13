@@ -1029,6 +1029,15 @@ static func good_god_coming(fallen: String) -> String:
 	return "Word of %s's fall has crossed the sea. Somewhere, another kind god is packing." % fallen
 
 
+## The good gods come together (roadmap 75): [param village] still stands,
+## and has called for help.
+static func good_god_called(village: String) -> String:
+	return [
+		"%s has been praying about you, loudly. Sails on the horizon." % village,
+		"%s's prayers about you have crossed the sea. Another kind god is coming to help." % village,
+	].pick_random()
+
+
 ## A new good god's faithful have landed and founded [param village].
 static func good_god_landed(village: String, last: bool) -> String:
 	if last:
@@ -1753,7 +1762,7 @@ static func pointed_nobody() -> String:
 # --- A new island, your way (roadmap 71) ------------------------------------
 
 ## The first line of a new island played with other than the usual choices.
-static func island_rules(good_gods: int, raids: int, start: int) -> String:
+static func island_rules(good_gods: int, raids: int, start: int, arrival := IslandRules.Arrival.TOGETHER) -> String:
 	var parts: Array[String] = []
 	if good_gods == 1:
 		parts.append("Only one good god has heard of this island")
@@ -1764,6 +1773,8 @@ static func island_rules(good_gods: int, raids: int, start: int) -> String:
 		parts.append("%s raid like people who'd rather not" % faithful)
 	elif raids == IslandRules.Raids.MERCILESS:
 		parts.append("%s have stopped sparing anyone, women and children included" % faithful)
+	if arrival == IslandRules.Arrival.ONE_BY_ONE and good_gods > 1:
+		parts.append("the kind gods have agreed to come one at a time, and to wait their turn politely")
 	if start == IslandRules.Start.LEAN:
 		parts.append("your village starts with very little, which is more than it deserves")
 	elif start == IslandRules.Start.RICH:
@@ -1772,6 +1783,60 @@ static func island_rules(good_gods: int, raids: int, start: int) -> String:
 		return ""
 	var line := "; ".join(parts) + "."
 	return line[0].to_upper() + line.substr(1)
+
+
+# --- The good gods stand together (roadmap 75) -------------------------------
+
+## [param from] sends [param n] defenders to help its sister [param to].
+static func ally_relief(n: int, from: String, to: String) -> String:
+	return [
+		"%s sends %s to help %s. Nothing brings the kind together like you." % [from, _spears(n), to],
+		"%s's horn answers %s's: %s on the march. The kind gods have been talking." % [from, to, _spears(n)],
+		"%s marches %s to %s's aid, singing something improving." % [from, _spears(n), to],
+	].pick_random()
+
+
+static func _spears(n: int) -> String:
+	return "one spear" if n == 1 else "%s spears" % _number(n)
+
+
+static func _number(n: int) -> String:
+	var words := ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
+	return words[n] if n >= 0 and n < words.size() else str(n)
+
+
+## [param porter] of [param from] sets off with food for hungry [param to].
+static func ally_food_sent(porter: String, from: String, to: String) -> String:
+	return [
+		"%s sets off from %s with a basket of food for %s. On foot. Across open ground." % [porter, from, to],
+		"%s is sending %s's food to %s. %s carries it, and hums." % [from, from, to, porter],
+	].pick_random()
+
+
+## The porter got there.
+static func ally_food_arrived(porter: String, from: String, to: String, amount: int) -> String:
+	return "%s of %s puts %d food into %s's store and is thanked at length." % [porter, from, amount, to]
+
+
+## [param from]'s god cured one of its sister [param to]'s sick.
+static func ally_healed(from: String, to: String) -> String:
+	return [
+		"%s's god reaches over and cures one of %s's sick. Two hands, one village." % [from, to],
+		"With nothing to cure at home, %s's god cures someone in %s instead. They are both very pleased with themselves." % [from, to],
+	].pick_random()
+
+
+## [param from]'s god turned aside a blow its sister's god couldn't pay for.
+static func ally_shielded(from: String, villager: String) -> String:
+	return "%s's own god is out of belief, so %s's god turns the blow aside instead. They share everything." % [villager, from]
+
+
+## [param fallen] has gone over (or is empty), and [param village] heard.
+static func ally_lost(fallen: String, village: String) -> String:
+	return [
+		"%s has fallen. In %s they pray louder and sleep worse." % [fallen, village],
+		"Word of %s reaches %s. They hold a vigil, and keep looking over their shoulders." % [fallen, village],
+	].pick_random()
 
 
 # --- Tenements (roadmap 70) ------------------------------------------------

@@ -228,7 +228,7 @@ func _show_new_island() -> void:
 	_clear()
 	_title.text = "A new island"
 	_panel.custom_minimum_size = Vector2(560, 0)
-	var choice := {"good_gods": IslandRules.good_gods, "raids": IslandRules.raids, "start": IslandRules.start}
+	var choice := {"good_gods": IslandRules.good_gods, "raids": IslandRules.raids, "start": IslandRules.start, "arrival": IslandRules.arrival}
 	var here := _current_seed()
 	_note("Each island grows from a number. Leave it empty for one nobody has seen; a word works as well as a number.%s" % ("" if here < 0 else " This one is %d." % here), 13)
 	var row := HBoxContainer.new()
@@ -249,9 +249,10 @@ func _show_new_island() -> void:
 		row.add_child(again)
 	_box.add_child(row)
 	_choices("Good gods", "good_gods", choice, [[1, "One"], [2, "Two"], [3, "Three"]])
+	_choices("How they come", "arrival", choice, [[IslandRules.Arrival.TOGETHER, "Together"], [IslandRules.Arrival.ONE_BY_ONE, "One by one"]])
 	_choices("Their raids", "raids", choice, [[IslandRules.Raids.GENTLE, "Gentle"], [IslandRules.Raids.USUAL, "As now"], [IslandRules.Raids.MERCILESS, "Merciless"]])
 	_choices("Your village", "start", choice, [[IslandRules.Start.LEAN, "Lean"], [IslandRules.Start.USUAL, "As now"], [IslandRules.Start.RICH, "Rich"]])
-	_note("Gentle raids come later and smaller; merciless ones come sooner and bigger, stay longer, and spare nobody but the last few. A lean village starts with half the goods, two houses and fewer hands; a rich one with twice the goods, four houses and four more people.", 13)
+	_note("Together, the next good god lands twenty minutes after the last even while it stands; one by one, only once it has fallen. Gentle raids come later and smaller; merciless ones come sooner and bigger, stay longer, and spare nobody but the last few. A lean village starts with half the goods, two houses and fewer hands; a rich one with twice the goods, four houses and four more people.", 13)
 	_button("Begin", func() -> void:
 		begin_new_island(seed_edit.text, choice)).grab_focus.call_deferred()
 	_button("Back", _show_main)
@@ -316,6 +317,7 @@ func begin_new_island(seed_text: String, choice: Dictionary) -> void:
 	IslandRules.good_gods = clampi(int(choice.good_gods), 1, Balance.GOOD_GODS)
 	IslandRules.raids = int(choice.raids) as IslandRules.Raids
 	IslandRules.start = int(choice.start) as IslandRules.Start
+	IslandRules.arrival = int(choice.arrival) as IslandRules.Arrival
 	Terrain.new_island()
 	var chosen := seed_from(seed_text)
 	if chosen >= 0:

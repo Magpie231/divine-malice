@@ -80,6 +80,8 @@ static func describe(slot: String) -> String:
 		parts.append(IslandRules.raids_text(int(rules.raids)))
 	if int(rules.get("start", IslandRules.Start.USUAL)) != IslandRules.Start.USUAL:
 		parts.append(IslandRules.start_text(int(rules.start)))
+	if int(rules.get("arrival", IslandRules.Arrival.ONE_BY_ONE)) != IslandRules.Arrival.TOGETHER and int(rules.get("good_gods", Balance.GOOD_GODS)) > 1:
+		parts.append(IslandRules.arrival_text(int(rules.get("arrival", IslandRules.Arrival.ONE_BY_ONE))))
 	if not parts.is_empty():
 		line += " · " + ", ".join(parts)
 	return line

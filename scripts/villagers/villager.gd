@@ -334,6 +334,11 @@ var _fire_phase := FirePhase.BEATING
 var _water_at := Vector3.INF
 ## The village a raid was sent against, if the raid point was in one.
 var _raid_target: Settlement
+## A sister village they march to defend (roadmap 75), or null.
+var relieving: Settlement
+## A sister village's store they are carrying their load to (a porter,
+## roadmap 75), or null.
+var deliver_to: Node3D
 ## Seconds since the hand last let go of them.
 var _since_handled := INF
 var _work_noise := 0.0
@@ -1982,6 +1987,33 @@ func defend(point: Vector3) -> bool:
 	return true
 
 
+## Sends a soldier to fight the armed intruders on a sister village's land
+## (roadmap 75), starting towards [param point]. They go home once none is
+## left. Returns whether they went.
+func relieve(village: Settlement, point: Vector3) -> bool:
+	if job != Jobs.Job.SOLDIER or not raid(point):
+		return false
+	_raid_target = null
+	_defending = true
+	relieving = village
+	return true
+
+
+## Sets out with [param amount] of [param kind] for [param store], a sister
+## village's (a porter, roadmap 75). Returns whether they went.
+func carry_to(store: Node3D, kind: String, amount: int) -> bool:
+	if not is_alive() or not _is_on_foot() or carrying != "" or store == null:
+		return false
+	_release_site()
+	carrying = kind
+	carry_amount = amount
+	deliver_to = store
+	if _model:
+		_model.set_carry(_carry_look())
+	_go_to_store()
+	return state == State.TO_STORE
+
+
 ## Walks an idle soldier back to their post (their work centre), job and
 ## all. Returns whether they set off.
 func return_to_post() -> bool:
@@ -2875,6 +2907,7 @@ func _satisfied() -> bool:
 
 func _end_raid() -> void:
 	_defending = false
+	relieving = null
 	state = State.IDLE
 	# Back to the barracks or their post, or a hunter back to the lodge.
 	set_job(Jobs.Job.HUNTER if job == Jobs.Job.HUNTER else Jobs.Job.SOLDIER, work_center)
@@ -3117,9 +3150,10 @@ func _pick_foe() -> Villager:
 	var best: Villager = null
 	var best_d := INF
 	if _defending:
+		var home := relieving if relieving != null and is_instance_valid(relieving) and not relieving.is_converted else settlement
 		for node in get_tree().get_nodes_in_group("villagers"):
 			var v := node as Villager
-			if not _foe_valid(v) or not (v.is_armed_intruder_in(settlement) or settlement.sighted_from_watch(v)):
+			if not _foe_valid(v) or not (v.is_armed_intruder_in(home) or home.sighted_from_watch(v)):
 				continue
 			var d := _flat(v.global_position, global_position)
 			if d <= Balance.RAID_CHASE and d < best_d:
@@ -3161,6 +3195,8 @@ static func _spared(v: Villager) -> bool:
 func is_armed_intruder_in(village: Settlement) -> bool:
 	if village == null or settlement == village or not is_alive() or is_held:
 		return false
+	if Alliance.allied(settlement, village):
+		return false  # A sister's spears are welcome (roadmap 75).
 	if not is_armed_soldier() and state != State.RAIDING:
 		return false
 	return village.in_influence(global_position)
@@ -3168,7 +3204,7 @@ func is_armed_intruder_in(village: Settlement) -> bool:
 
 func _foe_valid(v: Villager) -> bool:
 	return v != null and is_instance_valid(v) and v.is_alive() and not v.is_held and not v.indoors \
-		and v.settlement != null and v.settlement != settlement
+		and v.settlement != null and v.settlement != settlement and not Alliance.allied(settlement, v.settlement)
 
 
 static func _flat(a: Vector3, b: Vector3) -> float:
@@ -3725,7 +3761,9 @@ func take_rations() -> int:
 ## Off to drop their load (at the store, or a camp or quarry that takes it),
 ## or empty-handed to the store for food.
 func _go_to_store() -> void:
-	_drop_at = settlement.drop_for(global_position, carrying, job) if settlement else null
+	if deliver_to != null and (not is_instance_valid(deliver_to) or carrying == "" or not Alliance.allied(settlement, Settlement.owner_of(deliver_to))):
+		deliver_to = null  # Fallen, kidnapped, or nothing left to bring.
+	_drop_at = deliver_to if deliver_to else (settlement.drop_for(global_position, carrying, job) if settlement else null)
 	if _drop_at == null:
 		state = State.IDLE
 		return
@@ -3746,7 +3784,14 @@ func _drop_off() -> void:
 	var banked := carry_amount
 	if _drop_at is FishingHut and carrying == "food":
 		banked -= (_drop_at as FishingHut).dry(carry_amount)  # Half on the rack (79).
-	settlement.add_resource(carrying, banked)
+	var bank := settlement
+	if deliver_to != null and _drop_at == deliver_to:
+		var sister := Settlement.owner_of(deliver_to)
+		if sister and Alliance.allied(settlement, sister):
+			bank = sister
+			Alliance.delivered(self, sister, carrying, banked)
+	deliver_to = null
+	bank.add_resource(carrying, banked)
 	if _herbs > 0:
 		settlement.add_resource("herbs", _herbs)
 		_herbs = 0

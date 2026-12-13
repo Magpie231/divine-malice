@@ -4,6 +4,9 @@ extends Node
 ## Olumbeni is there from the start. Once every good village on the island
 ## is the player's, word crosses the sea, and after a lull the next good god
 ## lands its faithful far from anyone's influence, stronger than the last.
+## When the good gods come together (roadmap 75, [method IslandRules.together]),
+## word also crosses once the last landing is SUCCESSION_OVERLAP old, while
+## its village still stands.
 ## The island is only won when the last of IslandRules.good_gods has fallen
 ## (see [GameState]). The village itself is laid out by [member founder].
 
@@ -14,6 +17,8 @@ var arrivals := 0
 var lull := -1.0
 ## Failed landings in a row (no room on the island).
 var tries := 0
+## Seconds since the last good god landed.
+var since := 0.0
 ## Lays out good village number k (0 is Olumbeni) and its god; returns the
 ## new [Settlement], or null if the island has no room for it.
 var founder: Callable
@@ -51,8 +56,16 @@ func step(dt: float) -> void:
 	var game := GameState.current
 	if game and game.outcome != GameState.Outcome.PLAYING:
 		return
+	since += dt
 	if lull < 0.0:
-		if _standing_rival():
+		var standing := _standing_rival()
+		if standing:
+			# Together, the next comes anyway once the last has stood long enough.
+			if not IslandRules.together() or since < Balance.SUCCESSION_OVERLAP - Balance.SUCCESSION_LULL:
+				return
+			lull = Balance.SUCCESSION_LULL
+			tries = 0
+			Events.say(Quips.good_god_called(standing.village_name))
 			return
 		lull = Balance.SUCCESSION_LULL
 		tries = 0
@@ -81,27 +94,30 @@ func land() -> Settlement:
 	arrivals += 1
 	lull = -1.0
 	tries = 0
+	since = 0.0
 	Events.say(Quips.good_god_landed(village.village_name, remaining() == 0))
 	Sound.play(&"good_horn")
 	return village
 
 
 func capture() -> Dictionary:
-	return {"arrivals": arrivals, "lull": lull, "tries": tries}
+	return {"arrivals": arrivals, "lull": lull, "tries": tries, "since": since}
 
 
 func restore(data: Dictionary) -> void:
 	arrivals = int(data.get("arrivals", arrivals))
 	lull = float(data.get("lull", -1.0))
 	tries = int(data.get("tries", 0))
+	since = float(data.get("since", 0.0))
 
 
-func _standing_rival() -> bool:
+## The good village that has stood longest, or null if none stands.
+func _standing_rival() -> Settlement:
 	for node in get_tree().get_nodes_in_group("rivals"):
 		var rival := node as Settlement
 		if rival and not rival.is_converted and not rival.is_queued_for_deletion():
-			return true
-	return false
+			return rival
+	return null
 
 
 ## The good village that landed last.

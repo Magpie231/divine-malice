@@ -88,6 +88,7 @@ func test_castaways_wash_up_and_join_frightened() -> void:
 	_run(events, Balance.EVENT_ARRIVE_TIME + 1.0, 1.0)
 	check(events.strangers.is_empty(), "everyone has joined in the end")
 	check(events.active == -1, "and the event is over")
+	events.wait = INF  # No next event (and its wreck) while the old one rots.
 	_run(events, Balance.EVENT_WRECK_TIME + 1.0, 5.0)
 	await tree.process_frame
 	check(events.wrecks.is_empty(), "the wreck goes in time")

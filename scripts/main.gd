@@ -80,8 +80,9 @@ func _ready() -> void:
 	(get_node("Herds") as Herds).populate(_clearings)
 	(get_node("Wildlife") as Wildlife).populate(_clearings)
 	Succession.current.arrivals = good_gods.size()
-	if not IslandRules.usual():
-		Events.say(Quips.island_rules(IslandRules.good_gods, IslandRules.raids, IslandRules.start))
+	var rules := Quips.island_rules(IslandRules.good_gods, IslandRules.raids, IslandRules.start, IslandRules.arrival)
+	if not IslandRules.usual() and rules != "":
+		Events.say(rules)
 
 
 ## Shadows only as far as the camera needs them, so the shadow map's detail
@@ -126,6 +127,9 @@ func _start_systems(home: Vector3) -> void:
 	var island_events := IslandEvents.new()
 	island_events.name = "IslandEvents"
 	add_child(island_events)
+	var alliance := Alliance.new()
+	alliance.name = "Alliance"
+	add_child(alliance)
 	var ledger := Ledger.new()
 	ledger.name = "Ledger"
 	add_child(ledger)
