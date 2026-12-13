@@ -14,6 +14,7 @@ extends Node3D
 
 @onready var terrain: Terrain = $Terrain
 @onready var props: Node3D = $Props
+var _yard_pieces: Array[Node3D] = []
 @onready var god_camera: GodCamera = $GodCamera
 @onready var sun: DirectionalLight3D = $Sun
 @onready var settlement: Settlement = $Settlement
@@ -57,6 +58,9 @@ func _ready() -> void:
 		var data := SaveGame.pending
 		SaveGame.pending = {}
 		SaveGame.restore(self, data)
+		for village: Settlement in get_tree().get_nodes_in_group("settlements"):
+			if village.terrain == terrain:
+				_lay_first_paths(village, false)
 		_start_systems(data.camera.home)
 		SaveGame.restore_late(data)
 		(get_node("GameMenu") as GameMenu).reset_autosave()
@@ -463,11 +467,12 @@ func _lay_out(village: Settlement, start: Vector3, jobs: Array, house_count: int
 ## The village's first routes, already worn: from the store's door to each
 ## home's, to the well and to the field (the WI-56 review: a village should
 ## read from above as places joined by paths, not huts on a patch of dirt).
-func _lay_first_paths(village: Settlement) -> void:
+func _lay_first_paths(village: Settlement, lay_paths := true) -> void:
 	var store := village.storehouse
 	if store == null:
 		return
 	var hub := store.to_global(Vector3(0.0, 0.0, 4.2))
+	var routes: Array[Vector3] = []
 	for building in village.buildings:
 		if building == store or not is_instance_valid(building):
 			continue
@@ -484,7 +489,58 @@ func _lay_first_paths(village: Settlement) -> void:
 			var toward := (hub - building.global_position)
 			toward.y = 0.0
 			end = building.global_position + toward.normalized() * minf(2.2, toward.length())
-		terrain.lay_path(hub, end)
+		if lay_paths:
+			terrain.lay_path(hub, end)
+		routes.append(end)
+	_dress_yard(village, hub, routes)
+
+
+## No collisions or simulation RNG. Keep doorways, footprints and paths clear.
+func _dress_yard(village: Settlement, hub: Vector3, routes: Array[Vector3]) -> void:
+	var occupied := village.all_footprints()
+	var placed: Array[Vector3] = []
+	for end in routes:
+		var along := end - hub
+		along.y = 0.0
+		if along.length() < 5.0:
+			continue
+		var side := along.normalized().cross(Vector3.UP)
+		for k in 4:
+			var stone := k < 2
+			var p := hub + along * (0.56 if stone else 0.72)
+			p += side * (2.5 if stone else 3.9) * (1.0 if k % 2 == 0 else -1.0)
+			var at := Vector2(p.x, p.z)
+			if terrain.path_at(p.x, p.z) > 0.45:
+				continue
+			if occupied.any(func(r: Rect2) -> bool: return r.grow(1.0).has_point(at)):
+				continue
+			p.y = terrain.height_at(p.x, p.z)
+			if placed.any(func(q: Vector3) -> bool: return q.distance_to(p) < 1.9):
+				continue
+			var piece := Assets.instance_or_null(Assets.PATH_EDGE if stone else Assets.YARD_CLUMP)
+			if not piece:
+				continue
+			props.add_child(piece)
+			piece.global_position = p
+			piece.rotation.y = -atan2(along.z, along.x)
+			for mesh: MeshInstance3D in piece.find_children("*", "MeshInstance3D", true, false):
+				mesh.visibility_range_end = Balance.LOD_NEAR
+				mesh.visibility_range_end_margin = Balance.LOD_MARGIN
+			placed.append(p)
+			_yard_pieces.append(piece)
+	if not terrain.reshaped.is_connected(_clear_yard):
+		terrain.reshaped.connect(_clear_yard)
+
+
+## Retire decorations when construction or reshaping takes their ground.
+func _clear_yard(region: Rect2) -> void:
+	for i in range(_yard_pieces.size() - 1, -1, -1):
+		var piece := _yard_pieces[i]
+		if not is_instance_valid(piece):
+			_yard_pieces.remove_at(i)
+		elif region.grow(0.8).has_point(Vector2(piece.global_position.x, piece.global_position.z)):
+			_yard_pieces.remove_at(i)
+			piece.queue_free()
 
 
 ## A well near the store, so the village can fight its first fires.

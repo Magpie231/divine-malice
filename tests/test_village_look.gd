@@ -24,6 +24,12 @@ func test_a_new_village_starts_with_paths_from_the_store() -> void:
 		if terrain.call("path_at", door.x, door.z) > 0.8:
 			reached += 1
 	check(homes > 0 and reached == homes, "a path reaches every door (%d of %d)" % [reached, homes])
+	var pieces: Array = main.get("_yard_pieces")
+	check(not pieces.is_empty(), "the paths have yard details")
+	for piece: Node3D in pieces:
+		check(piece.find_children("*", "CollisionObject3D", true, false).is_empty(), "no obstacles")
+	terrain.emit_signal("reshaped", Rect2(-10000, -10000, 20000, 20000))
+	check(pieces.is_empty(), "reshaping the yard removes the decoration")
 
 
 func test_painted_cloth_keeps_its_painted_colours() -> void:

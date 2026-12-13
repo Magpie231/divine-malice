@@ -291,7 +291,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Budget:** see the bible (small building row).
 
 ### WI-26 · Sound effects
-- **Status:** done (84 mastered 48 kHz mono cues, including the 37 miracle, creature and village-life additions); new rows open (`arena_cheer`, `prison_gate`, `smack`, `flick`, `point`, `monument_stage`, `immure`, `spy_caught`, `poison`, `season_turn`, `scroll`, `title`, `island_rise`, `island_sink`; still synthesised placeholders)
+- **Status:** delivered (116 mono cues at 48 kHz including [32 additions](docs/art/followup/README.md) on 2026-12-13). Check the final mix in play.
 - **Slots:** `assets/audio/sfx/<name>.ogg` (or `.wav`), one file per name below. Every slot already has a synthesised placeholder, so they can be replaced one at a time, in any order.
 - **Direction:** follow the bible's "Sound" section: small, dry, handmade sounds for the mortals; enormous and slightly ridiculous for the god; real screams when villagers burn or fall; saccharine for the good god; wooden tines for the interface.
 - **Format:** Ogg Vorbis (quality 5 or better) or 16-bit WAV, mono, 44.1 or 48 kHz. Peaks at −1 dBFS at most. Trim silence at the start so sounds land on cue. Loops (`_loop`) must loop seamlessly with no click at the seam. One-shots don't loop.
@@ -356,38 +356,38 @@ Each item below has a slot path: when the file appears at that path, the game us
 | `whale_blow` | about 1.6 s | A whale breathing out at the surface: a long, wet whoosh of spray with a low, hollow breath under it. Heard from far off, quietly. |
 | `wings` | about 1.5 s | A flock of birds taking off in fright: a burst of many wings flapping that thins as they rise, with two or three harsh calls. |
 | `laugh` | about 1.2 s | A small crowd laughing at a story: three or four voices, men and women, "ha-ha-ha" out of step with each other. Warm, a little silly, quiet; it plays at a show every ten seconds or so, so it must not tire. |
-| `arena_cheer` | about 1.8 s | The crowd round the arena roaring at a blow landed: a dozen voices, men and women, a ragged "hey!" or "ha!" out of step over a rush of shouting, swelling and falling away. Played at every hit and louder at the kill, so it must not tire; bloodthirsty fairground, not a stadium. **Open.** |
-| `smack` | about 0.5 s | The god slapping a follower: a big, flat, fleshy crack and a small thud of them going over. Smaller and drier than `slap` (the swat of the good hand); comic, never painful-sounding. Played often, so it must not tire. **Open.** |
-| `flick` | about 0.45 s | A vast fingernail flicked: a sharp snap and a short whoosh as someone goes tumbling. Quick and contemptuous. **Open.** |
-| `point` | about 1.2 s | The god singling something out: the sky leaning in, a low hum rising, and a soft, ominous knock at the end. Heard where it points; quiet, unsettling. **Open.** |
-| `monument_stage` | about 3 s | A stage of the monument finished: great blocks grinding into place, a deep stony boom, and a crowd's ragged cheer that dies uneasily as they look up at it. Heard over the village. **Open.** |
-| `immure` | about 1.8 s | A follower walled into the monument: a stone block scraped into place and set with a dull thud, a muffled cry cut off behind it, a trickle of grit. Grim and quiet, never gory. **Open.** |
-| `spy_caught` | about 1.6 s | A spy found out: one sharp voice crying "there!" (a woman's, an invented word) and an angry crowd's shout rising over it. Played once, where it happens; not a scream. **Open.** |
-| `poison` | about 1.4 s | Poison into a well: a slow drip or two, a hollow plop deep in a stone shaft, and a faint, sickly fizz. Quiet and furtive. **Open.** |
-| `season_turn` | about 2.6 s | The season turning: a soft swell of wind through dry grass and a slow fall of four tuned-wood notes. Gentle and a little ominous; played once at each turn, heard everywhere, under the feed's own tine. **Open.** |
-| `scroll` | about 1.1 s | The chronicle unrolled: a dry rustle of barkcloth sliding off its roller and two soft wooden knocks. Interface, so quiet and wooden like `click`; played each time the chronicle opens. **Open.** |
-| `title` | about 1.2 s | A villager earning a title: a quick flourish on a skin drum (four light strokes and a deep one) and one bright tine left ringing. Island drums (bible, "Sound"); proud and a little mocking. Played where they stand. **Open.** |
-| `prison_gate` | about 1.1 s | The prison's stockade gate: a heavy wooden creak as it swings, a slam, and a bar dropped across it. Played as someone is locked up, let out or broken out; quiet, grim and a little final. **Open.** |
-| `island_rise` | about 6 s | An island coming up out of the sea (Raise an Island): a grinding, swelling roar of rock under water, the sea boiling and pouring off new stone, a hiss of steam. Heard over the whole island. **Open.** |
-| `island_sink` | about 6 s | An island going under (the Drowning): a vast, slow groan of rock, splitting cracks, then the sea rushing in and closing over it with a long roar. The biggest sad sound in the game; heard over the whole island. **Open.** |
-| `ossuary` | about 1.4 s | A grave dug over: bones tipped from a basket into the ossuary, a dry clatter and a settling rattle. Quiet and matter-of-fact. **Open.** |
-| `wolf_howl` | about 4 s | A wolf pack howling: one long rising howl, then two or three more joining off pitch. Heard far off at dusk and midnight; it frightens the village. **Open.** |
-| `wolf_snarl` | about 1 s | A wolf snarling and snapping close up: lips back, a bark-snap at the end. Played when it is held or lunges. **Open.** |
-| `fox_bark` | about 0.8 s | A fox's harsh, almost human scream-bark, once or twice. At night, near villages. **Open.** |
-| `seal_bark` | about 1.2 s | A seal colony barking and grunting, two or three voices. Played now and then at a colony, and as they flop into the sea. **Open.** |
-| `rabbit_squeal` | about 0.4 s | A rabbit's thin squeal when grabbed or caught. Short. **Open.** |
-| `crab_scuttle` | about 0.8 s | Many small claws clicking over sand and pebbles. Quiet; played where crabs run. **Open.** |
-| `net_cast` | about 1.2 s | A net flung out: a whirl of cord and a broad slap of water. **Open.** |
-| `capsize` | about 1.8 s | A canoe rolling over: a wooden knock, a heavy splash and voices cut off by the water. **Open.** |
-| `launch` | about 2 s | A boat run down the slipway: logs rumbling under it, a big splash, and a ragged cheer. **Open.** |
-| `paddle_loop` | about 2.4 s, seamless loop | Paddles dipping and pulling, two paddlers out of step. **Open.** |
-| `spear_throw` | about 0.5 s | A light spear thrown: a grunt, a whip of air, a thud. **Open.** |
-| `call_home` | about 1.4 s | A parent calling children in at dusk: one voice, two invented syllables, long and carrying. Same voice and pitch rule as `scream` (women's voices most often). **Open.** |
-| `tidal_wave` | about 6 s | A wall of water coming ashore: a rising roar, the crash of the crest, a long rushing hiss of water running up over the land and dragging back. Heard over the whole island. **Open.** |
-| `locusts_loop` | about 3 s, seamless loop | A locust swarm: a dense, dry whirring and clicking that swells and thins. **Open.** |
-| `rats_loop` | about 2.5 s, seamless loop | Rats pouring over the ground: squeaking, scrabbling claws, gnawing. **Open.** |
-| `night_terror` | about 3 s | A village waking screaming: a low swell, then many voices crying out at once in the dark, and doors banging. **Open.** |
-| `god_howl` | about 4 s | The god howling (Call of the Wild): vast, hoarse, not quite a wolf, rolling over the island, answered by a far-off howl or two. **Open.** |
+| `arena_cheer` | about 1.8 s | The crowd round the arena roaring at a blow landed: a dozen voices, men and women, a ragged "hey!" or "ha!" out of step over a rush of shouting, swelling and falling away. Played at every hit and louder at the kill, so it must not tire; bloodthirsty fairground, not a stadium. **Delivered.** |
+| `smack` | about 0.5 s | The god slapping a follower: a big, flat, fleshy crack and a small thud of them going over. Smaller and drier than `slap` (the swat of the good hand); comic, never painful-sounding. Played often, so it must not tire. **Delivered.** |
+| `flick` | about 0.45 s | A vast fingernail flicked: a sharp snap and a short whoosh as someone goes tumbling. Quick and contemptuous. **Delivered.** |
+| `point` | about 1.2 s | The god singling something out: the sky leaning in, a low hum rising, and a soft, ominous knock at the end. Heard where it points; quiet, unsettling. **Delivered.** |
+| `monument_stage` | about 3 s | A stage of the monument finished: great blocks grinding into place, a deep stony boom, and a crowd's ragged cheer that dies uneasily as they look up at it. Heard over the village. **Delivered.** |
+| `immure` | about 1.8 s | A follower walled into the monument: a stone block scraped into place and set with a dull thud, a muffled cry cut off behind it, a trickle of grit. Grim and quiet, never gory. **Delivered.** |
+| `spy_caught` | about 1.6 s | A spy found out: one sharp voice crying "there!" (a woman's, an invented word) and an angry crowd's shout rising over it. Played once, where it happens; not a scream. **Delivered.** |
+| `poison` | about 1.4 s | Poison into a well: a slow drip or two, a hollow plop deep in a stone shaft, and a faint, sickly fizz. Quiet and furtive. **Delivered.** |
+| `season_turn` | about 2.6 s | The season turning: a soft swell of wind through dry grass and a slow fall of four tuned-wood notes. Gentle and a little ominous; played once at each turn, heard everywhere, under the feed's own tine. **Delivered.** |
+| `scroll` | about 1.1 s | The chronicle unrolled: a dry rustle of barkcloth sliding off its roller and two soft wooden knocks. Interface, so quiet and wooden like `click`; played each time the chronicle opens. **Delivered.** |
+| `title` | about 1.2 s | A villager earning a title: a quick flourish on a skin drum (four light strokes and a deep one) and one bright tine left ringing. Island drums (bible, "Sound"); proud and a little mocking. Played where they stand. **Delivered.** |
+| `prison_gate` | about 1.1 s | The prison's stockade gate: a heavy wooden creak as it swings, a slam, and a bar dropped across it. Played as someone is locked up, let out or broken out; quiet, grim and a little final. **Delivered.** |
+| `island_rise` | about 6 s | An island coming up out of the sea (Raise an Island): a grinding, swelling roar of rock under water, the sea boiling and pouring off new stone, a hiss of steam. Heard over the whole island. **Delivered.** |
+| `island_sink` | about 6 s | An island going under (the Drowning): a vast, slow groan of rock, splitting cracks, then the sea rushing in and closing over it with a long roar. The biggest sad sound in the game; heard over the whole island. **Delivered.** |
+| `ossuary` | about 1.4 s | A grave dug over: bones tipped from a basket into the ossuary, a dry clatter and a settling rattle. Quiet and matter-of-fact. **Delivered.** |
+| `wolf_howl` | about 4 s | A wolf pack howling: one long rising howl, then two or three more joining off pitch. Heard far off at dusk and midnight; it frightens the village. **Delivered.** |
+| `wolf_snarl` | about 1 s | A wolf snarling and snapping close up: lips back, a bark-snap at the end. Played when it is held or lunges. **Delivered.** |
+| `fox_bark` | about 0.8 s | A fox's harsh, almost human scream-bark, once or twice. At night, near villages. **Delivered.** |
+| `seal_bark` | about 1.2 s | A seal colony barking and grunting, two or three voices. Played now and then at a colony, and as they flop into the sea. **Delivered.** |
+| `rabbit_squeal` | about 0.4 s | A rabbit's thin squeal when grabbed or caught. Short. **Delivered.** |
+| `crab_scuttle` | about 0.8 s | Many small claws clicking over sand and pebbles. Quiet; played where crabs run. **Delivered.** |
+| `net_cast` | about 1.2 s | A net flung out: a whirl of cord and a broad slap of water. **Delivered.** |
+| `capsize` | about 1.8 s | A canoe rolling over: a wooden knock, a heavy splash and voices cut off by the water. **Delivered.** |
+| `launch` | about 2 s | A boat run down the slipway: logs rumbling under it, a big splash, and a ragged cheer. **Delivered.** |
+| `paddle_loop` | about 2.4 s, seamless loop | Paddles dipping and pulling, two paddlers out of step. **Delivered.** |
+| `spear_throw` | about 0.5 s | A light spear thrown: a grunt, a whip of air, a thud. **Delivered.** |
+| `call_home` | about 1.4 s | A parent calling children in at dusk: one voice, two invented syllables, long and carrying. Same voice and pitch rule as `scream` (women's voices most often). **Delivered.** |
+| `tidal_wave` | about 6 s | A wall of water coming ashore: a rising roar, the crash of the crest, a long rushing hiss of water running up over the land and dragging back. Heard over the whole island. **Delivered.** |
+| `locusts_loop` | about 3 s, seamless loop | A locust swarm: a dense, dry whirring and clicking that swells and thins. **Delivered.** |
+| `rats_loop` | about 2.5 s, seamless loop | Rats pouring over the ground: squeaking, scrabbling claws, gnawing. **Delivered.** |
+| `night_terror` | about 3 s | A village waking screaming: a low swell, then many voices crying out at once in the dark, and doors banging. **Delivered.** |
+| `god_howl` | about 4 s | The god howling (Call of the Wild): vast, hoarse, not quite a wolf, rolling over the island, answered by a far-off howl or two. **Delivered.** |
 | `birth` | 0.6 s | A child arriving: a small pop and a bright tine. |
 | `fireball` | 0.7 s | A fireball igniting in the hand: a rising, roaring whoosh. |
 | `explosion` | 2.0 s | A fireball bursting: a heavy boom with a long tail. |
@@ -422,7 +422,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 
 **WI-06 women:** every villager is a woman or a man, and the game tells them apart from above by a tall indigo head wrap on women. The model includes the woven `head_wrap` mesh rigged to `Head`. The game hides it by default and shows it on women, with the bible colour, a bleached tint for the rival and a darkened tint for the undead. If the mesh is missing, the game builds a placeholder and attaches it to the same bone. Other differences (a wrap skirt, a slighter build) are welcome if they share the rig and clips.
 
-**WI-06 petitions (roadmap 72, proposal):** a villager asking the god for something stands at the temple door pleading. A `plead` clip (on the knees or standing, arms raised to the sky, hands open and shaking a little, the head bobbing; about 2 s, looping) would replace the coded pose (fallback `pray`); say so here if you add it to `villager.glb` and it will be used.
+**WI-06 petitions (roadmap 72, delivered 2026-12-13)** — `villager.glb` includes the standing two-second `plead` loop. The existing petition state selects it ahead of `pray`. [Godot preview](docs/art/followup/plead.gif).
 
 **WI-06 elders:** villagers grow old. The game shows an elder by stooping the model forward (about 11°), slowing its clips to 75%, fading the cloth towards grey and carrying a 1.6 m forked palm staff. The `staff` mesh is rigged to the right hand and hidden until the villager grows old. Mourners kneel by the dead using the `mope` clip.
 
@@ -691,7 +691,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-43 · The Avatar
-- **Status:** done (rigged basalt Avatar with six clips and three flipbook effects); being rebuilt to the fidelity bar under WI-86
+- **Status:** done (rigged basalt Avatar with six clips and three flipbook effects); replaced by the WI-86 rebuild for review
 - **Asked for by Magpie (2026-12-11):** an Avatar great miracle, the design left to Claude (design, "Miracles", Avatar; bible log and palette). The god's own body, built of banked souls, climbs out of the ground, hunts the good god's people for 70 seconds, stamping them flat, then burns away from the head down. Needs a full model and rig, rise, stamp and dissolve effects, and four sounds (WI-26 rows `avatar_rise`, `avatar_stomp`, `avatar_roar`, `avatar_dissolve`). Bible colours: the Avatar row (black stone `#121012`, veins of the god's red `#F2334D`, a rim of souls `#DBCCFF`).
 - **What the game already does** (no art needed for these): the body's look (`shaders/avatar.gdshader`: veins, rim and the ragged burning edge of the dissolve, all drawn over the model), climbing out (the game raises the whole body out of the ground over five seconds), the walking and hunting, the camera shake, the dust where each foot falls, the rot on the ground, the wrecked buildings and thrown villagers. Without the model the game uses the villager (WI-06) eight times its size.
 - **Slots** (all optional; each has a placeholder):
@@ -869,7 +869,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 
 ### WI-56 · Fidelity upgrade of the finished art
 - **Status:** art pass delivered for visual review. [Village comparisons, roofs and material sheets](docs/art/WI-78/README.md). The existing gameplay slots, clips and roof hooks are retained. Magpie has final visual sign-off.
-- **Gameplay review actions (2026-12-13, Claude):** the game now does the parts of the [WI-56 gameplay review](docs/art/WI-78/README.md#wi-56-gameplay-review-and-handoff) that are code: a new village starts with paler, ragged-edged paths worn from the store to every door, the well and the field; an occupied hut's lamp throws a wider, brighter pool (range 9 m) over its door and the people by it; a cool rim light from behind and above picks out the hand at night, touching nothing else; the pointer ring dims by up to two thirds after dark; and painted cloth is no longer multiplied down by the bible's cloth colour, so villagers read pale against red earth. Still open for Sol/Astra, from the review:
+- **Gameplay review actions (2026-12-13, Claude):** the game now does the parts of the [WI-56 gameplay review](docs/art/WI-78/README.md#wi-56-gameplay-review-and-handoff) that are code: a new village starts with paler, ragged-edged paths worn from the store to every door, the well and the field; an occupied hut's lamp throws a wider, brighter pool (range 9 m) over its door and the people by it; a cool rim light from behind and above picks out the hand at night, touching nothing else; the pointer ring dims by up to two thirds after dark; and painted cloth is no longer multiplied down by the bible's cloth colour, so villagers read pale against red earth. Delivered for review by Sol/Astra in the [village and motion pass](docs/art/WI-90/README.md). Path edges and clumps are wired into the starting village, and the three character rigs play startled on fright. The original requests follow.
   1. Low basalt edging and grouped vegetation (a clump of shrubs and tall grass, a few flat stones) to define the yard without blocking routes. Propose slots `assets/models/props/path_edge.glb` (a run of low stones about 2 m long, origin at its middle, along X) and `assets/models/props/yard_clump.glb` (about 1.5 m across, origin at the base): the game will scatter them along the edges of worn paths and between buildings.
   2. A `startled` clip in `villager.glb` and `champion.glb` (WI-06): a jump back, arms up, about 0.8 s, played when something lands or burns near them. Working clips that differ by job from above (hoe swung high, a load carried two-handed) would help more than face detail.
   3. A matched day and night capture pair at 60 m of the starting village, as the review's first check asks, once the items above land.
@@ -1229,7 +1229,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 
 ### WI-81 · Rabbits, foxes, wolves, seals and crabs
 - **Status:** merged 2026-12-12 and wired in with roadmap 78 (checked in the game at 9 to 12 m by day and at dusk). Delivered: five animals, 26 animated clips and three homes. [Renders and checks](docs/art/roadmap/README.md). Audio tracked separately in WI-26.
-- **Review in the game (2026-12-12, Claude):** every animal and home loads, plays its clips and reads as what it is; the warren, den and lair read well. Two changes in code: the rabbit (0.35 m long) vanished into the 0.5 m grass, so the game draws it at 2× (`Critter.RABBIT_READ_SCALE`), and the beach draws crabs at 1.6× (`CrabBeach.READ_SCALE`). If you re-author them, model the rabbit about 0.7 m long and the crab about 0.4 m across, and say so here so the scales come out. Still open for the 2003–2004 bar: the animals are faceted, with flat shared coats; they need smooth silhouettes, their own sculpt-baked coat sets (a grey wolf, a red fox, a spotted grey seal) and close-up joint review.
+- **Camera follow-up (2026-12-13):** delivered for close-up review. The wolf, fox, seal and rabbit now have smoother shapes and separate baked coats. The rabbit is authored at 0.7 m and the crab at 0.4 m across. Both display multipliers have come out. [Compare the models and moving poses](docs/art/followup/README.md).
 - **Asked for by Magpie (2026-12-12):** more wildlife with its own behaviour and places (design, roadmap 78; bible palette rows to come with the art). Each animal has a procedural placeholder in code. They follow the goat's and bear's conventions (WI-47, WI-60): origin at the feet, facing −Z, Y up, 1 unit = 1 m, standard PBR materials, clips in an `AnimationPlayer` played by the names below (clips not listed fall back to `idle`).
 - **Slots:** `assets/models/animals/rabbit.glb`, `fox.glb`, `wolf.glb`, `seal.glb`, `crab.glb`; `assets/models/props/warren.glb`, `fox_den.glb`, `wolf_lair.glb`.
 - **Order of work:** the wolf (it is seen most and is the scariest), then the seal, fox, rabbit and crab, then the three homes.
@@ -1246,7 +1246,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Fidelity:** the 2003–2004 bar: fur and hide sculpted and baked to normal and AO maps, and clips at 30 fps with anticipation and follow-through.
 
 ### WI-82 · The sea and the shore: shoals, canoes, war canoes and drying racks
-- **Status:** merged 2026-12-12. Wired in: the shoal, the fish net (with `writhe`), the drying rack, the fishing canoe, the net cast and the `paddle`, `cast_net` and `haul_net` clips (checked in the game close up and from the game's camera). The war canoes (theirs and the bleached one), the hull stages and `adze` are wired in too (roadmap 79, checked close up). The crossing boat (WI-64) has no `pennant` node, so a blessed one flies a placeholder streamer at its masthead; a `pennant` mesh in `boat.glb` and `boat_good.glb` would replace it. Delivered: both war canoes, fishing canoe, slipway, rack, net, effects and four clips. [Renders and checks](docs/art/roadmap/README.md). Audio tracked separately in WI-26.
+- **Status:** merged 2026-12-12. Wired in: the shoal, the fish net (with `writhe`), the drying rack, the fishing canoe, the net cast and the `paddle`, `cast_net` and `haul_net` clips (checked in the game close up and from the game's camera). The war canoes (theirs and the bleached one), the hull stages and `adze` are wired in too (roadmap 79, checked close up). Both crossing boats now carry the blessed `pennant` mesh with baked weave normals, occlusion and roughness on the dye, stitching and seam (2026-12-13). Delivered: both war canoes, fishing canoe, slipway, rack, net, effects and four clips. [Renders and checks](docs/art/roadmap/README.md). Audio tracked separately in WI-26.
 - **Asked for by Magpie (2026-12-12):** fishing and boats fleshed out (design, roadmap 79). Everything has a procedural placeholder in code. The existing boat (WI-64) stays the crossing boat.
 - **Slots:** `assets/models/boats/fishing_canoe.glb`, `assets/models/boats/war_canoe.glb`, `assets/models/boats/war_canoe_good.glb` (optional), `assets/models/boats/hull_stages.glb`, `assets/models/props/drying_rack.glb`, `assets/models/props/fish_net.glb`, `assets/effects/fish_shoal.tscn`, `assets/effects/net_cast.tscn`; villager clips `paddle`, `cast_net`, `haul_net` and `adze` in `villager.glb` (WI-06).
 - **Fishing canoe (`fishing_canoe.glb`):** a small dugout about 4.5 m long and 0.7 m across, no sail, two paddles, a coiled net and a basket of fish in the bottom. It follows the boat's conventions (WI-64): origin at the waterline in the middle of the hull, bow towards −Z. Two seats at z = −0.9 and +0.9 m, 0.15 m up. Under 1,500 triangles.
@@ -1271,7 +1271,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Sounds:** WI-26 rows `net_cast`, `capsize`, `launch`, `paddle_loop`.
 
 ### WI-83 · Trades: the hunting lodge and the new jobs' clips
-- **Status:** merged 2026-12-12. Wired in so far (roadmap 80, first part): the hunting lodge and its portrait, the carcass (scaled 0.5 to 1.2 by quarry), the `throwing_spear` on hunters, `sneak` while stalking and `throw_spear` for the throw. The lodge's meat rack is part of its mesh, so the game hangs the kills it counts on a small frame of its own at (3.6, 0, 0.6); separate `meat_0`…`meat_5` strips in the model would replace it. Second part: the forage basket on foragers, `forage` while they pick and `tend` for healers at the pest house's mats. Last part: `wash` at the well at dawn, `eat` at the midday meal, `sit` on the doorstep at dusk and `call` for the parent calling the children in. All of WI-83 is now wired in. Delivered: lodge, portrait, props and seven new clips. Reuse sneak at two-thirds speed. [Renders and checks](docs/art/roadmap/README.md). Audio tracked separately in WI-26.
+- **Status:** merged 2026-12-12. Wired in so far (roadmap 80, first part): the hunting lodge and its portrait, the carcass (scaled 0.5 to 1.2 by quarry), the `throwing_spear` on hunters, `sneak` while stalking and `throw_spear` for the throw. The lodge now has separate `meat_0` through `meat_5` meshes on its own rack (2026-12-13). Second part: the forage basket on foragers, `forage` while they pick and `tend` for healers at the pest house's mats. Last part: `wash` at the well at dawn, `eat` at the midday meal, `sit` on the doorstep at dusk and `call` for the parent calling the children in. All of WI-83 is now wired in. Delivered: lodge, portrait, props and seven new clips. Reuse sneak at two-thirds speed. [Renders and checks](docs/art/roadmap/README.md). Audio tracked separately in WI-26.
 - **Asked for by Magpie (2026-12-12):** more villager roles and more of their day (design, roadmap 80). The game has procedural placeholders and falls back to older clips.
 - **Slots:** `assets/models/buildings/hunting_lodge.glb`, `assets/ui/buildings/hunting_lodge.png`, `assets/models/props/carcass.glb`, `assets/models/props/forage_basket.glb`; villager clips in `villager.glb`; a `throwing_spear` mesh rigged to the right hand.
 - **Hunting lodge (`hunting_lodge.glb`):** a low bark shelter with a steep reed roof open on the +Z side. Hides are stretched on frames beside it, a rack of spears and throwing sticks stands by the entrance, and a drying frame of meat strips and a goat skull sit on a post. Footprint 6 × 5 m (long side along X), origin at ground level in the centre, facing −Z, about 3.4 m tall. The collision is a 6 × 3 × 4 m box at the back; hunters drop their kill 0.8 m in front of the +Z edge. Keep the roof under `roof` (WI-45). It burns: standard PBR materials. A small-building budget.
@@ -1292,9 +1292,10 @@ Each item below has a slot path: when the file appears at that path, the game us
 
 ### WI-84 · Five new miracles
 - **Status:** done, and wired in with roadmap 81 (2026-12-12): the icons are on the bar, the wave is scaled to the drag and moved up the shore, the swarm drifts with the wind, the rats scuttle round the store in code, and the terrors and the Call play where cast. Delivered: five icon pairs, five effects and the rat. [Renders and checks](docs/art/roadmap/README.md). Audio tracked separately in WI-26.
-- **Gameplay camera review (2026-12-12, Claude):** the wave, the terrors and the Call read well. Two don't read from the game's camera:
+- **Earlier gameplay camera review (2026-12-12, Claude):** the wave, the terrors and the Call read well. Two don't read from the game's camera:
   - **Locusts:** at 60 m the swarm vanishes. The cards are too fine and the haze too faint against the grass, and even at 30 m it reads as a few scattered insects rather than a cloud. The game now lays a dense core of dark specks (`MiracleEffects.locust_core`) under the artist's swarm and darkens the ground beneath it. Asked for: a thick, dark-brown core that reads as one churning mass from 60 m, with the readable individuals kept round its edge. If the scene has its own particle node named `Core`, the game leaves it alone.
   - **Rats:** a 0.35 m grey rat is about five pixels at the closest zoom and lost against red earth from 55 m. The game now draws `rat.glb` at 2.5 times its size, 40 at once, packed close round the store. A darker, warmer coat would stand out better on the soil.
+- **Camera follow-up (2026-12-13):** delivered the dark drifting `Core` and warmer near-black rats. Kept the game's rat size and count. [Camera captures](docs/art/followup/README.md).
 - **Asked for by Magpie (2026-12-12):** more miracles (design, roadmap 81). Each has a procedural placeholder in code (`MiracleEffects` and `MiracleIcons`).
 - **Slots:**
   - Icons: `assets/ui/miracles/tidal_wave.png`, `locust_swarm.png`, `plague_of_rats.png`, `night_terrors.png`, `call_of_the_wild.png`, each with an optional `<name>_anim.png` flipbook (the WI-70 spec).
@@ -1315,7 +1316,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-85 · Island events: the wreck, the trader's canoe, the plague ship and the comet
-- **Status:** open
+- **Status:** delivered for gameplay review. Both boats, the wreck and the [comet](assets/textures/sky/comet.png) are in their slots. [Island event views](docs/art/WI-85/events.jpg).
 - **Asked for by Magpie (2026-12-13):** island events, things that happen to the island unbidden (design, "Island events"; roadmap 73; bible log and palette row "Comet"). Each has a procedural placeholder in code (`IslandEvents.make_wreck_visual`, `EventBoat.make_visual`, the comet in `shaders/sky.gdshader`). The sounds reuse `capsize` and `blood_moon` (WI-26).
 - **Slots:**
   - `assets/models/props/wreck.glb`: the castaways' wreck.
@@ -1329,7 +1330,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-86 · The Avatar, rebuilt to the bar: model, rig, clips and effects
-- **Status:** open
+- **Status:** rebuild delivered for visual review. Seven clips including `grab`, a 33,372-triangle articulated body, a 4096² map set and three effects. [Camera comparisons and limitations](docs/art/island-review.md).
 - **Asked for by Magpie (2026-12-13):** the Avatar needs a high-quality art, model and VFX pass. It is the biggest thing the player ever makes, and it has to look it. This replaces WI-43's delivery at the same slots; everything in WI-43 (shape, scale, clips, timings, origins) still holds unless this item says otherwise. Bible: the Avatar row of the palette and the 2026-12-11 log line; the fidelity bar and "What fails the bar" in the general specs above.
 - **Where it stands:** [close-ups of the current model in Godot](docs/art/WI-86/README.md). It is about 29,000 triangles of smooth, near-spherical blobs: a ball for a head, a ball for a chest, round fists and round feet. Its proportions are a heavy, upright mannequin, not the gaunt, stooped, long-armed giant WI-43 asks for. Because the albedo is plain, the game's procedural veins are what you see, and they stretch into broad pink smears at the closest zoom. Nothing about it says basalt, souls or the god's hand. It also falls short of the 2003–2004 bar: no sculpted plates, no normal or AO bake, and no anticipation in the clips.
 - **Slots** (the same as WI-43, plus three new texture slots the game now reads):
@@ -1360,7 +1361,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **The check before delivering** (the general specs' five steps, with these renders under `docs/art/WI-86/`): the closest zoom (about 14 m, at the chest and at the hands), the game's camera at 60 m and 130 m, by day and by night, each clip mid-motion, and each effect at its peak. Put each beside the matching "before" render in `docs/art/WI-86/`. The new one must be plainly better in every view.
 
 ### WI-87 · The dread champion: its wisps, and its own look
-- **Status:** open
+- **Status:** delivered. `champion_dread.glb` and `dread_aura.tscn` are in the slots the game reads. [Day and night views](docs/art/WI-87/champion.jpg).
 - **Asked for by Magpie (2026-12-13):** undead soldiers fight in the arena, and an undead winner becomes a "super undead soldier", the **dread champion** (design, "Spending people", The arena; bible log). The game shows it as the champion's model (the `champion.glb` slot) tinted with the undead's grey-green, with a placeholder of cold green wisps rising off it (`Effects.dread_aura`). Bible colour: raising `#73D98C`.
 - **Slots:**
   - `assets/effects/dread_aura.tscn`: the wisps.
@@ -1370,7 +1371,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Fidelity:** the 2003–2004 bar in the general specs, at the closest zoom and from the game's camera, by day and by night.
 
 ### WI-88 · Far stages (levels of detail) for buildings and trees
-- **Status:** open (the game makes its own stages today; hand-made ones are optional and replace them one at a time)
+- **Status:** delivered for review. [All 70 distance stages and comparisons](docs/art/island-review.md#wi-88--distance-stages) cover 32 buildings and three trees. Field rows follow the crop and terrain. Dry crowns, rising storeys and monument stages follow their full models. Hut windows use the original glow cards through LOD1.
 - **Asked for by Magpie (2026-12-13):** big settlements were getting slow, so every building and tree now swaps to simpler versions of itself as the camera pulls away (design, "Levels of detail"; bible log). The game shows the full model out to **110 m** from the camera, **LOD1** from there to **240 m**, and **LOD2** beyond (Balance `LOD_NEAR`, `LOD_FAR`). It builds both stages itself from the full model: every part merged into one mesh in its materials' colours and snapped to a 0.3 m (LOD1) or 0.6 m (LOD2) grid, shaded flat, with no textures, and LOD2 casts no shadow. That works, but an artist does it better, above all on the models that stand by the hundred.
 - **Slots:** beside each model's own file, the same name with `_lod1` and `_lod2`: `assets/models/buildings/house_lod1.glb` and `house_lod2.glb`, `well_lod1.glb`, `props/tree_pine_lod1.glb`, and so on. Each file replaces the game's own stage for that model, and either may come without the other.
 - **Order of work** (most common first): the hut (`house`), the two trees, the field (`field`, which has no stages yet: say how its crops should thin from afar), the well, the granary, the storehouse, the tenement, then the rest.
@@ -1385,7 +1386,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Fidelity:** a stage must not look worse than the game's own from its distances. Check each from the game's camera (about 50° down) at 120, 180, 260 and 400 m, by day and by night, beside the full model and the game's stage (`tools/bench_settlement.gd` builds a big village for this; move the file aside to see the game's stage), and attach the renders under `docs/art/WI-88/`.
 
 ### WI-89 · Resource icons for the top bar
-- **Status:** open (every icon has a hand-scratched placeholder drawn in code, `scripts/ui/resource_icons.gd`; each painted file replaces its own placeholder)
+- **Status:** delivered for review. All 17 resource PNGs are in place. [Top bar comparisons](docs/art/island-review.md).
 - **Asked for by Magpie (2026-12-13):** a UI polish pass replacing the top bar's line of text with one bespoke icon per resource (design, "The interface"; bible log and palette, "Interface"). The bar is now two centred rows of chips, each an icon and its number: the village's stock above (wood, stone, food, herbs, followers, beds and the troubles when there are any), its mood below (fear, despair, devotion, hope, the prophet, a Blood Night, a feast). Hovering a chip shows what it means. The stock chips flash gold when the number rises and red when it falls.
 - **Slots:** `assets/ui/resources/<name>.png`, one per name below. Each replaces its placeholder on its own, in any order.
 - **Spec:**
@@ -1418,7 +1419,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Fidelity:** check them in the game at 1600 × 900 and at 1280 × 720 (the screenshot tool, "Running the project"), on the panel by day and by night and mid-flash, beside the placeholders (move the file out of its slot). Each must be plainly better than its placeholder and read as what it is at 28 px without its tooltip.
 
 ### WI-90 · Combat clips: guard, a second blow, a hit and a dodge
-- **Status:** open (the game lays procedural moves over the existing clips today; each clip below replaces or sharpens its move on its own)
+- **Status:** delivered for review. The three character rigs now have guard, strike_2, hit and dodge. [Godot comparisons](docs/art/WI-90/README.md).
 - **Asked for by Magpie (2026-12-13):** better combat animations (design, "War", How a fight looks; bible log). Fighters now hold a guard between blows, every blow winds up and lunges, a blow that doesn't kill is dodged or knocks the one struck back with a spray of grit, and the slain topple over away from the blow. The game makes each of these by moving and turning the whole model over whatever clip plays, which reads from the high camera but can't bend a knee or swing an arm. Real clips are what lift it to the bar.
 - **Slots:** four new clips in the `AnimationPlayer` of `assets/models/villagers/villager.glb` (WI-06), and the same four in `champion.glb` (the champion's own model). Each is used as soon as it is there, by these names:
   - **`guard`** (about 2 s, looping): on the balls of the feet, knees bent, weight shifting from foot to foot, the spear held level in both hands at the foe (the bow or torch held ready where those show), the head steady and the eyes on the foe while the body sways. Played between blows while standing; the game still weaves the body a little side to side, so keep it in place. Fallback: `idle`.
@@ -1429,7 +1430,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Proposals welcome:** a `stagger` for a champion taking a wound (heavier and slower than `hit`), a `fall` the game could play as the body topples (it tips the whole model backwards over half a second from upright to lying, so the clip would need to end on `dead`'s pose), or a `taunt` for the arena between blows. Say so here and they will be wired in.
 
 ### WI-91 · Carried loads: wood, stone and food
-- **Status:** open (the game draws a plain log, a grey box and a yellow ball today; each file below replaces its placeholder on its own)
+- **Status:** delivered for review. All three overhead loads use the shared yard atlas. [Godot comparisons](docs/art/WI-90/README.md).
 - **Asked for by Magpie (2026-12-13):** the food, wood and stone villagers carry need a full graphics pass: new models, materials and UV maps. Carrying is the commonest sight in the village: every woodcutter, quarrier, farmer, fisher and builder walks back and forth with a load held overhead, dozens at once, so these three are seen more than most buildings.
 - **Slots:**
   - `assets/models/props/carry_wood.glb`: a woodcutter's or builder's load of wood.
@@ -1445,7 +1446,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Fidelity:** the 2003–2004 bar in the general specs; check each at the closest zoom on a walking villager and from the game's camera at 60 m, beside the placeholder (move the file out of its slot to see it), by day and by night.
 
 ### WI-92 · Building materials stacked at sites
-- **Status:** open (the game stacks flat-coloured blocks today; each file below replaces its placeholder on its own)
+- **Status:** delivered for review. Both site piles have four cumulative layers. [Godot comparisons](docs/art/WI-90/README.md).
 - **Asked for by Magpie (2026-12-13):** the piles of wood and stone that sit by a building waiting to be built need to be textured properly and look good. Every site the player or a good god starts has them, so a growing village always shows a few.
 - **Slots:** `assets/models/props/site_pile_wood.glb` and `assets/models/props/site_pile_stone.glb`.
 - **How the game uses them:** a site that needs wood or stone puts a pile of each beside its **−X side**, 1 m outside the footprint, the piles 1.6 m apart along Z (WI-10's scaffold marks the footprint). A pile grows as carriers bring the material and shrinks as the builders use it up, empty at the start and gone when the building is done. The game shows that through **stages**: child nodes named `stage_1`, `stage_2`, … (four or five recommended), shown one after another, each kept once shown, so `stage_1` alone is the first load dropped and all of them is the full pile. Model each stage as the layer it adds (the next course of logs, more blocks on the heap), not as a whole pile. Without stages the game scales the whole model from 40% to 100%, which squashes the texture, so please use them.

@@ -41,7 +41,7 @@ static var _material: StandardMaterial3D
 ## nodes whose meshes make the roof (or a tree's crown). [param key] names
 ## the model for sharing (empty: worked out from the model's file and the
 ## parts showing). Calling it again rebuilds the stages (a new look).
-static func apply(target: Node3D, roofs: Array = [], key := "") -> void:
+static func apply(target: Node3D, roofs: Array = [], key := "", art_override := "") -> void:
 	if target == null or not is_instance_valid(target) or not enabled:
 		return
 	clear(target)
@@ -57,10 +57,22 @@ static func apply(target: Node3D, roofs: Array = [], key := "") -> void:
 				roof_meshes[child] = true
 	if key == "":
 		key = _key_for(target, meshes)
+	var art := art_override if art_override != "" else _art_base(target)
+	var authored := art != "" and ResourceLoader.exists(art + "_lod1.glb") and ResourceLoader.exists(art + "_lod2.glb")
 	var stages: Dictionary = _cache.get(key, {})
-	if stages.is_empty():
+	if authored:
+		stages = {"lod1": [null, null], "lod2": [null, null]}
+	elif stages.is_empty():
 		stages = _make_stages(target, meshes, roof_meshes)
 		_cache[key] = stages
+	# Hidden storeys can rise without rebuilding the stages.
+	if target is Tenement:
+		for storey in target.find_children("storey_*", "Node3D", true, false):
+			if storey is MeshInstance3D and not meshes.has(storey):
+				meshes.append(storey)
+			for piece in storey.find_children("*", "MeshInstance3D", true, false):
+				if not meshes.has(piece):
+					meshes.append(piece)
 	for mi in meshes:
 		mi.visibility_range_end = Balance.LOD_NEAR
 		mi.visibility_range_end_margin = Balance.LOD_MARGIN
@@ -75,7 +87,6 @@ static func apply(target: Node3D, roofs: Array = [], key := "") -> void:
 		mi.visibility_range_end = Balance.LOD_SMALL
 		mi.visibility_range_end_margin = Balance.LOD_MARGIN
 		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
-	var art := _art_base(target)
 	_add_stage(target, STAGE1, stages.lod1, art + "_lod1.glb" if art != "" else "", Balance.LOD_NEAR, Balance.LOD_FAR, true)
 	_add_stage(target, STAGE2, stages.lod2, art + "_lod2.glb" if art != "" else "", Balance.LOD_FAR, 0.0, false)
 
@@ -113,7 +124,7 @@ static func show_damage(target: Node3D, charred: float, roofless: bool) -> void:
 			var mi := node as GeometryInstance3D
 			if mi.name.begins_with("roof"):
 				mi.visible = not roofless
-			if mi is MeshInstance3D and mi.has_meta(&"lod_generated"):
+			if mi is MeshInstance3D:
 				if charred <= 0.01:
 					mi.material_override = null
 				else:
@@ -181,6 +192,11 @@ static func _add_stage(target: Node3D, name: String, parts: Array, art_path: Str
 	if art_path != "" and ResourceLoader.exists(art_path):
 		root = Assets.instance_or_null(art_path)
 		_match_variant(target, root)
+		if root and target is Tenement:
+			Tenement.place_storeys(root, target.storeys, target.raise_progress if target.raising else 0.0)
+		if root and target is Monument:
+			for part in root.find_children("stage_*", "Node3D", true, false):
+				part.visible = part.name == "stage_%d" % target.stage
 	if root == null:
 		root = Node3D.new()
 		for k: int in 2:
@@ -220,7 +236,21 @@ static func _match_variant(target: Node3D, stage_root: Node3D) -> void:
 	if showing.is_empty():
 		return
 	for node in stage_root.find_children("variant_*", "Node3D", true, false):
-		(node as Node3D).visible = showing.get(String(node.name), false)
+		# Each stage instance belongs to one selected look. Discard the other
+		# branches before they enter the tree, keeping the shared mesh resources.
+		if not showing.get(String(node.name), false):
+			node.free()
+			continue
+		(node as Node3D).visible = true
+		# Godot suffixes repeated mesh names across variants. Restore the
+		# same two direct paths used by generated stages and damage handling.
+		for part in node.get_children():
+			if part is MeshInstance3D and (part.name.begins_with("roof") or part.name.begins_with("walls")):
+				var pose := _relative(stage_root, part)
+				part.owner = null
+				part.reparent(stage_root, false)
+				part.transform = pose
+				part.name = "roof" if part.name.begins_with("roof") else "walls"
 
 
 ## The path of [param target]'s model file without its extension ("" for a

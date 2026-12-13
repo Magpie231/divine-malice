@@ -272,7 +272,12 @@ func _refresh() -> void:
 func _place_storeys() -> void:
 	if _visual == null:
 		return
-	place_storeys(_visual, storeys, raise_progress if raising else 0.0)
+	var rising := raise_progress if raising else 0.0
+	place_storeys(_visual, storeys, rising)
+	for level in [Lod.STAGE1, Lod.STAGE2]:
+		var far := Lod.stage(self, level)
+		if far:
+			place_storeys(far, storeys, rising)
 
 
 ## Shows [param standing] storeys of [param visual] and [param rising] of the

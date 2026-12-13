@@ -21,8 +21,6 @@ enum Kind { RABBIT, FOX, WOLF, SEAL }
 enum State { REST, ROAM, HIDDEN, FLEE, HUNT, FEED, RAID, HOME, ROUSED, SWIM, HELD, AIRBORNE, PLACING, DEAD }
 
 const PLACE_TIME := 0.4
-## How much larger than life the rabbit model is drawn.
-const RABBIT_READ_SCALE := 2.0
 ## How often each animal looks about for danger (seconds).
 const SCAN_EVERY := 0.4
 ## Bible: rabbit, fox, wolf and seal coats, and their pale parts.
@@ -1142,10 +1140,6 @@ func _build_visual() -> void:
 	var custom := Assets.instance_or_null(slot)
 	if custom:
 		_visual = custom
-		# True to life a rabbit vanishes into the grass; drawn larger so it
-		# reads from the god's height, like the birds.
-		if kind == Kind.RABBIT:
-			custom.scale = Vector3.ONE * RABBIT_READ_SCALE
 		add_child(custom)
 		_anim = custom.find_child("AnimationPlayer", true, false) as AnimationPlayer
 		return

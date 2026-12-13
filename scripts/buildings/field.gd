@@ -188,6 +188,39 @@ func _ground(local_x: float, local_z: float) -> float:
 	return terrain.height_at(p.x, p.z) - global_position.y
 
 
+## Attach before draping so the cheaper rows inherit the crop's growth and
+## visibility, and share the same terrain, fire and seasonal colour updates.
+func _add_far_rows(custom: Node3D) -> void:
+	if not Lod.enabled:
+		return
+	for level in [1, 2]:
+		var path := Assets.FIELD.get_basename() + "_lod%d.glb" % level
+		if not ResourceLoader.exists(path):
+			continue
+		var model := Assets.instance_or_null(path)
+		if not model:
+			continue
+		for label in ["Soil", "Crops", "Crops_ripe", "Crops_stubble"]:
+			var source := custom.find_child(label, true, false) as MeshInstance3D
+			var part := model.find_child(label, true, false) as MeshInstance3D
+			if not source or not part:
+				continue
+			var previous := source.get_node_or_null("Lod1") as MeshInstance3D
+			if not previous:
+				previous = source
+			part.owner = null
+			part.name = "Lod%d" % level
+			part.reparent(source, false)
+			part.set_meta(Lod.META, true)
+			part.visibility_range_begin = Balance.LOD_NEAR if level == 1 else Balance.LOD_FAR
+			part.visibility_range_begin_margin = Balance.LOD_MARGIN
+			previous.visibility_range_end = part.visibility_range_begin
+			previous.visibility_range_end_margin = Balance.LOD_MARGIN
+			if level == 2:
+				part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		model.free()
+
+
 func _build_placeholder() -> void:
 	var custom := Assets.instance_or_null(Assets.FIELD)
 	if custom:
@@ -201,6 +234,7 @@ func _build_placeholder() -> void:
 		_stubble = custom.find_child("Crops_stubble", true, false) as Node3D
 		if _crops:
 			_crops_scale = _crops.scale
+		_add_far_rows(custom)
 		for instance: MeshInstance3D in custom.find_children("*", "MeshInstance3D", true, false):
 			if terrain:
 				_drape_mesh(instance)
