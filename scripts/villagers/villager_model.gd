@@ -1574,7 +1574,8 @@ func _build_carry_items() -> void:
 			"basket": _flat(Color(0.62, 0.48, 0.28)),
 		}
 	for kind: String in _carry_meshes:
-		var slot: String = {"water": Assets.BUCKET, "carcass": Assets.CARCASS, "basket": Assets.FORAGE_BASKET}.get(kind, "")
+		var slot: String = {"water": Assets.BUCKET, "carcass": Assets.CARCASS, "basket": Assets.FORAGE_BASKET,
+			"wood": Assets.CARRY_WOOD, "stone": Assets.CARRY_STONE, "food": Assets.CARRY_FOOD}.get(kind, "")
 		var custom := Assets.instance_or_null(slot) if slot != "" else null
 		if custom:
 			custom.position.y = 1.95

@@ -30,7 +30,7 @@ var _intake: Area3D
 var _intake_timer := 0.0
 var _rising: Node3D
 var _whitewashed := false
-var _piles := {}  # resource -> MeshInstance3D
+var _piles := {}  # resource -> Node3D: the artist's pile (WI-92) or a placeholder block
 
 
 func _ready() -> void:
@@ -266,13 +266,19 @@ func _build_visual(footprint: Vector2) -> void:
 		if kind == BuildingDefs.Kind.HOUSE:
 			(func() -> void: House.pick_variant(_rising, global_position)).call_deferred()
 	var pile_colors := {"wood": Color(0.52, 0.34, 0.18), "stone": Color(0.55, 0.53, 0.50)}
+	var pile_slots := {"wood": Assets.PILE_WOOD, "stone": Assets.PILE_STONE}
 	var k := 0
 	for resource: String in cost:
-		var pile := MeshInstance3D.new()
-		var mesh := BoxMesh.new()
-		mesh.size = Vector3(1.4, 1.0, 1.0)
-		pile.mesh = mesh
-		pile.material_override = _material(pile_colors.get(resource, Color.GRAY))
+		# The artist's stack (WI-92), built up in stages, or a placeholder
+		# block that grows and shrinks.
+		var pile: Node3D = Assets.instance_or_null(pile_slots[resource]) if pile_slots.has(resource) else null
+		if pile == null:
+			var block := MeshInstance3D.new()
+			var mesh := BoxMesh.new()
+			mesh.size = Vector3(1.4, 1.0, 1.0)
+			block.mesh = mesh
+			block.material_override = _material(pile_colors.get(resource, Color.GRAY))
+			pile = block
 		pile.position = Vector3(-footprint.x * 0.5 - 1.0, 0.0, -footprint.y * 0.25 + k * 1.6)
 		add_child(pile)
 		_piles[resource] = pile
@@ -322,14 +328,34 @@ func _update_visual() -> void:
 		var have := float(delivered[resource]) / maxf(cost[resource], 1.0)
 		var used := clampf(work_done / work_needed, 0.0, 1.0)
 		var amount := have * (1.0 - used)
-		var pile: MeshInstance3D = _piles[resource]
+		var pile: Node3D = _piles[resource]
 		pile.visible = amount > 0.02
-		pile.scale = Vector3(1.0, maxf(amount, 0.05), 1.0)
-		pile.position.y = 0.5 * pile.scale.y
+		if pile is MeshInstance3D:
+			pile.scale = Vector3(1.0, maxf(amount, 0.05), 1.0)
+			pile.position.y = 0.5 * pile.scale.y
+		else:
+			show_pile_stages(pile, amount)
 	if _rising:
 		var t := clampf(work_done / work_needed, 0.0, 1.0)
 		_rising.visible = t > 0.0
 		_rising.scale = Vector3(1.0, maxf(t, 0.02), 1.0)
+
+
+## Shows as much of an artist's pile (WI-92) as [param amount] (0 to 1) of
+## its load is there: its `stage_1`, `stage_2`… children one after another,
+## each kept once shown; a model without stages is scaled down instead.
+static func show_pile_stages(pile: Node3D, amount: float) -> void:
+	var stages: Array[Node3D] = []
+	for child in pile.get_children():
+		if child is Node3D and String(child.name).begins_with("stage_"):
+			stages.append(child)
+	if stages.is_empty():
+		pile.scale = Vector3.ONE * lerpf(0.4, 1.0, clampf(amount, 0.0, 1.0))
+		return
+	stages.sort_custom(func(a: Node3D, b: Node3D) -> bool: return String(a.name).naturalnocasecmp_to(String(b.name)) < 0)
+	var shown := clampi(ceili(amount * stages.size()), 1, stages.size())
+	for k: int in stages.size():
+		stages[k].visible = k < shown
 
 
 func _material(color: Color) -> StandardMaterial3D:
