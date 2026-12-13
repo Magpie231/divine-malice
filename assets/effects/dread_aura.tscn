@@ -1,0 +1,224 @@
+[gd_scene format=3]
+[ext_resource type="Texture2D" path="res://assets/textures/fx/basalt_dust.png" id="t5"]
+[ext_resource type="Texture2D" path="res://assets/textures/fx/grave_curl.png" id="t4"]
+[ext_resource type="Texture2D" path="res://assets/textures/fx/returning_soul.png" id="t3"]
+[ext_resource type="Texture2D" path="res://assets/textures/fx/grave_curl.png" id="t2"]
+[ext_resource type="Texture2D" path="res://assets/textures/fx/grave_curl.png" id="t1"]
+
+
+[sub_resource type="Gradient" id="fade1"]
+offsets = PackedFloat32Array(0,0.11,0.64,1)
+colors = PackedColorArray(0.45, 0.85, 0.55,0,0.45, 0.85, 0.55,0.61,0.45, 0.85, 0.55,0.4636,0.45, 0.85, 0.55,0)
+
+[sub_resource type="StandardMaterial3D" id="mat1"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+albedo_texture = ExtResource("t1")
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+
+[sub_resource type="QuadMesh" id="quad1"]
+material = SubResource("mat1")
+size = Vector2(0.56, 0.89)
+
+[sub_resource type="Gradient" id="fade2"]
+offsets = PackedFloat32Array(0,0.11,0.64,1)
+colors = PackedColorArray(0.45, 0.85, 0.55,0,0.45, 0.85, 0.55,0.55,0.45, 0.85, 0.55,0.41800000000000004,0.45, 0.85, 0.55,0)
+
+[sub_resource type="StandardMaterial3D" id="mat2"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+albedo_texture = ExtResource("t2")
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+
+[sub_resource type="QuadMesh" id="quad2"]
+material = SubResource("mat2")
+size = Vector2(0.39, 0.69)
+
+[sub_resource type="Gradient" id="fade3"]
+offsets = PackedFloat32Array(0,0.11,0.64,1)
+colors = PackedColorArray(0.45, 0.85, 0.55,0,0.45, 0.85, 0.55,0.58,0.45, 0.85, 0.55,0.44079999999999997,0.45, 0.85, 0.55,0)
+
+[sub_resource type="StandardMaterial3D" id="mat3"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+albedo_texture = ExtResource("t3")
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+
+[sub_resource type="QuadMesh" id="quad3"]
+material = SubResource("mat3")
+size = Vector2(0.39, 0.57)
+
+[sub_resource type="Gradient" id="fade4"]
+offsets = PackedFloat32Array(0,0.11,0.64,1)
+colors = PackedColorArray(0.45, 0.85, 0.55,0,0.45, 0.85, 0.55,0.61,0.45, 0.85, 0.55,0.4636,0.45, 0.85, 0.55,0)
+
+[sub_resource type="StandardMaterial3D" id="mat4"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+albedo_texture = ExtResource("t4")
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+
+[sub_resource type="QuadMesh" id="quad4"]
+material = SubResource("mat4")
+size = Vector2(0.33, 0.63)
+
+[sub_resource type="Gradient" id="fade5"]
+offsets = PackedFloat32Array(0,0.11,0.64,1)
+colors = PackedColorArray(0.45, 0.85, 0.55,0,0.45, 0.85, 0.55,0.41,0.45, 0.85, 0.55,0.3116,0.45, 0.85, 0.55,0)
+
+[sub_resource type="StandardMaterial3D" id="mat5"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+albedo_texture = ExtResource("t5")
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+
+[sub_resource type="QuadMesh" id="quad5"]
+material = SubResource("mat5")
+size = Vector2(0.76, 0.31)
+
+[node name="dread_aura" type="Node3D"]
+
+[node name="Shoulders" type="CPUParticles3D" parent="."]
+position = Vector3(0, 0.59, 0)
+amount = 11
+lifetime = 0.98
+one_shot = false
+explosiveness = 0
+preprocess = 0.98
+local_coords = false
+cast_shadow = 0
+mesh = SubResource("quad1")
+emission_shape = 1
+emission_sphere_radius = 0.23
+emission_box_extents = Vector3(1, 1, 1)
+spread = 27
+gravity = Vector3(0, 0.06, 0)
+initial_velocity_min = 0.3135
+initial_velocity_max = 0.57
+angle_min = -16.0
+angle_max = 16.0
+anim_speed_min = 0.8
+anim_speed_max = 1.0
+scale_amount_min = 0.62
+scale_amount_max = 1.28
+color_ramp = SubResource("fade1")
+
+
+[node name="Crown" type="CPUParticles3D" parent="."]
+position = Vector3(0, 1.02, 0)
+amount = 6
+lifetime = 0.98
+one_shot = false
+explosiveness = 0
+preprocess = 0.98
+local_coords = false
+cast_shadow = 0
+mesh = SubResource("quad2")
+emission_shape = 1
+emission_sphere_radius = 0.23
+emission_box_extents = Vector3(1, 1, 1)
+spread = 27
+gravity = Vector3(0, 0.06, 0)
+initial_velocity_min = 0.3135
+initial_velocity_max = 0.57
+angle_min = -16.0
+angle_max = 16.0
+anim_speed_min = 0.8
+anim_speed_max = 1.0
+scale_amount_min = 0.62
+scale_amount_max = 1.28
+color_ramp = SubResource("fade2")
+
+
+[node name="PaleFaces" type="CPUParticles3D" parent="."]
+position = Vector3(0, 0.63, -0.11)
+amount = 3
+lifetime = 0.98
+one_shot = false
+explosiveness = 0
+preprocess = 0.98
+local_coords = false
+cast_shadow = 0
+mesh = SubResource("quad3")
+emission_shape = 1
+emission_sphere_radius = 0.23
+emission_box_extents = Vector3(1, 1, 1)
+spread = 27
+gravity = Vector3(0, 0.06, 0)
+initial_velocity_min = 0.3135
+initial_velocity_max = 0.57
+angle_min = -16.0
+angle_max = 16.0
+anim_speed_min = 0.8
+anim_speed_max = 1.0
+scale_amount_min = 0.62
+scale_amount_max = 1.28
+color_ramp = SubResource("fade3")
+
+
+[node name="Arm" type="CPUParticles3D" parent="."]
+position = Vector3(0.39, 0.36, -0.18)
+amount = 6
+lifetime = 0.98
+one_shot = false
+explosiveness = 0
+preprocess = 0.98
+local_coords = false
+cast_shadow = 0
+mesh = SubResource("quad4")
+emission_shape = 1
+emission_sphere_radius = 0.23
+emission_box_extents = Vector3(1, 1, 1)
+spread = 27
+gravity = Vector3(0, 0.06, 0)
+initial_velocity_min = 0.3135
+initial_velocity_max = 0.57
+angle_min = -16.0
+angle_max = 16.0
+anim_speed_min = 0.8
+anim_speed_max = 1.0
+scale_amount_min = 0.62
+scale_amount_max = 1.28
+color_ramp = SubResource("fade4")
+
+
+[node name="Mist" type="CPUParticles3D" parent="."]
+position = Vector3(0, -0.91, 0)
+amount = 10
+lifetime = 0.98
+one_shot = false
+explosiveness = 0
+preprocess = 0.98
+local_coords = false
+cast_shadow = 0
+mesh = SubResource("quad5")
+emission_shape = 1
+emission_sphere_radius = 0.23
+emission_box_extents = Vector3(1, 1, 1)
+spread = 27
+gravity = Vector3(0, 0.06, 0)
+initial_velocity_min = 0.09350000000000001
+initial_velocity_max = 0.17
+angle_min = -16.0
+angle_max = 16.0
+anim_speed_min = 0.8
+anim_speed_max = 1.0
+scale_amount_min = 0.62
+scale_amount_max = 1.28
+color_ramp = SubResource("fade5")
+
