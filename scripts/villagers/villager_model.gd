@@ -124,6 +124,13 @@ var _phase := 0.0
 var _time := 0.0
 var _custom: Node3D
 var _anim: AnimationPlayer
+## Level of detail (the LOD pass): far from the camera the clips are
+## stepped every _anim_stride frames (the skeleton is what costs) and the
+## body casts no shadow. Checked now and then, not every frame.
+var _lod_check := 0.0
+var _anim_stride := 1
+var _anim_frame := 0
+var _anim_owed := 0.0
 var _job := Jobs.Job.NONE
 var _job_color := Color.WHITE
 var _flinch := 0.0
@@ -952,8 +959,53 @@ func _tint_skin(color: Color) -> void:
 		_face_material.albedo_color = tint
 
 
+## How often the clips move, by how far the camera is (Balance.LOD_NEAR,
+## LOD_FAR): every frame close up, then every VILLAGER_ANIM_STRIDE frames,
+## then twice that. Far away the body casts no shadow.
+func _update_lod() -> void:
+	var camera := get_viewport().get_camera_3d() if is_inside_tree() else null
+	var stride := 1
+	if camera and Lod.enabled:
+		var d := camera.global_position.distance_to(global_position)
+		if d > Balance.LOD_FAR:
+			stride = Balance.VILLAGER_ANIM_STRIDE * 2
+		elif d > Balance.LOD_NEAR:
+			stride = Balance.VILLAGER_ANIM_STRIDE
+	if stride == _anim_stride:
+		return
+	var shadows := stride == 1
+	if (_anim_stride == 1) != shadows and _custom:
+		for node in _custom.find_children("*", "GeometryInstance3D", true, false):
+			(node as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_anim_stride = stride
+	if _anim:
+		if stride == 1:
+			if _anim_owed > 0.0:
+				_anim.advance(_anim_owed)
+			_anim_owed = 0.0
+			_anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
+		else:
+			_anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+			_anim_frame = randi() % stride  # Spread the stepped villagers over the frames.
+
+
+## Moves a stepped clip on by the time it is owed, on its frame.
+func _step_animation(delta: float) -> void:
+	if _anim_stride <= 1:
+		return
+	_anim_owed += delta
+	_anim_frame += 1
+	if _anim_frame % _anim_stride == 0:
+		_anim.advance(_anim_owed)
+		_anim_owed = 0.0
+
+
 func _process(delta: float) -> void:
 	_time += delta
+	_lod_check -= delta
+	if _lod_check <= 0.0:
+		_lod_check = Balance.VILLAGER_LOD_CHECK * randf_range(0.8, 1.2)
+		_update_lod()
 	_show_drum(leisure == &"drum" and pose == Pose.NORMAL)
 	if _hope_glow != null and pose == Pose.DEAD:
 		set_hope(0.0)
@@ -979,6 +1031,7 @@ func _process(delta: float) -> void:
 		if pose == Pose.NORMAL and not _undead:
 			_custom.rotation.x = (-0.2 if _elder and not working else 0.0) - _slump() - _cringe()
 		_play_custom()
+		_step_animation(delta)
 		return
 	if _rig == null:
 		return

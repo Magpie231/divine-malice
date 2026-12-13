@@ -64,6 +64,20 @@ func _ready() -> void:
 	_apply_scale()
 	if Seasons.bare_trees():
 		set_dry(true)
+	_apply_lod()
+
+
+## Gives it its far stages (Lod): its crown is its "roof", so a burnt
+## tree's far crown goes too.
+func _apply_lod() -> void:
+	var crowns: Array = []
+	for node in _visual.find_children("*", "MeshInstance3D", true, false):
+		var mesh_instance := node as MeshInstance3D
+		if String(mesh_instance.name).to_lower().begins_with("leaves") or mesh_instance.material_override in [_pine_material, _broadleaf_material]:
+			crowns.append(mesh_instance)
+	Lod.apply(_visual, crowns)
+	if charred:
+		Lod.show_damage(_visual, 1.0, true)
 
 
 ## Grows (or shrinks) it to [param value] of a full tree. At full size it
@@ -180,6 +194,8 @@ func set_dry(on: bool) -> void:
 			leaves.mesh = crowns[leaves.name]
 		elif not on and leaves.has_meta("green"):
 			leaves.mesh = leaves.get_meta("green")
+	if is_node_ready():
+		_apply_lod()  # The far crowns turn with the season too.
 
 
 static func _dry_crown_meshes() -> Dictionary:
@@ -214,6 +230,9 @@ func burn_out() -> void:
 	snag_age = 0.0
 	remove_from_group("flammable")
 	wood = maxi(1, wood / 3) if is_grown() else 0
+	# The far stages lose their crown first; the trunks are charred with the rest.
+	if _visual:
+		Lod.show_damage(_visual, 1.0, true)
 	for node in find_children("*", "MeshInstance3D", true, false):
 		var mesh_instance := node as MeshInstance3D
 		# Leaves burn away; the trunk is left black. In artists' models the

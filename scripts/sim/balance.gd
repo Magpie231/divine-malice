@@ -2502,3 +2502,25 @@ const WORK_GIVE_UP_TRIES := 20
 const DREAD_TOUGHNESS := 5
 const DREAD_FEAR := 0.12
 const DREAD_FEAR_RADIUS := 12.0
+
+## Levels of detail (Lod, the LOD pass): a building or tree shows its full
+## model out to LOD_NEAR metres from the camera, its simplified LOD1 out to
+## LOD_FAR, and its far LOD2 beyond. LOD_MARGIN is the overlap either side
+## of each boundary that stops a model flickering between two stages. The
+## wares by a door are hidden from LOD_SMALL out.
+const LOD_NEAR := 110.0
+const LOD_FAR := 240.0
+const LOD_MARGIN := 6.0
+const LOD_SMALL := 70.0
+## The grid (metres) each stage snaps a model's corners to (Lod's vertex
+## clustering): pieces closer than this fuse, smaller ones drop out.
+const LOD1_CELL := 0.3
+const LOD2_CELL := 0.6
+## Villagers beyond LOD_NEAR step their clips every VILLAGER_ANIM_STRIDE
+## frames (twice that beyond LOD_FAR) and cast no shadow; each looks at the
+## camera every VILLAGER_LOD_CHECK seconds or so.
+const VILLAGER_ANIM_STRIDE := 2
+const VILLAGER_LOD_CHECK := 0.5
+## The far stages' colours are taken from the model's materials and shaded
+## by this to match the full model's creases and occlusion.
+const LOD_SHADE := 0.85
