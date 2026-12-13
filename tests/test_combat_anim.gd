@@ -60,7 +60,13 @@ func test_a_hit_knocks_them_back_away_from_the_blow() -> void:
 	check(absf(_body(m).position.z) < 0.01, "nothing until the blow lands")
 	_advance(m, VillagerModel.BLOW_LANDS * 0.5 + 0.08)
 	check(_body(m).position.z > 0.15, "then knocked back (%.2f m)" % _body(m).position.z)
-	check(_body(m).rotation.x > 0.15, "rocked back on their heels")
+	if m._anim and m._anim.has_animation("hit"):
+		check(m._anim.current_animation == "hit", "the hit clip takes the recoil")
+		m._anim.seek(0.08, true)
+		var rig := m._custom.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+		check(rig.get_bone_pose_rotation(rig.find_bone("Spine")).get_euler().x > 0.15, "the chest rocks back")
+	else:
+		check(_body(m).rotation.x > 0.15, "rocked back on their heels")
 	_advance(m, 0.6)
 	check(_body(m).position.length() < 0.01, "and steady again")
 	m.hit(Vector3(3, 0, 0), 1.0, 0.0)  # From their right.
@@ -74,7 +80,14 @@ func test_a_miss_is_dodged() -> void:
 	m.dodge(Vector3(0, 0, -2))
 	_advance(m, VillagerModel.BLOW_LANDS + VillagerModel.DODGE_TIME * 0.5)
 	check(absf(_body(m).position.x) > 0.3, "a step to the side (%.2f m)" % _body(m).position.x)
-	check(_body(m).position.y < -0.08, "ducking under it")
+	if m._anim and m._anim.has_animation("dodge"):
+		check(m._anim.current_animation == "dodge", "the dodge clip takes the duck")
+		m._anim.seek(VillagerModel.DODGE_TIME * 0.5, true)
+		var rig := m._custom.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+		var hips := rig.find_bone("Pelvis")
+		check(rig.get_bone_pose_position(hips).y < rig.get_bone_rest(hips).origin.y - 0.08, "the hips duck")
+	else:
+		check(_body(m).position.y < -0.08, "ducking under it")
 	_advance(m, 0.4)
 	check(_body(m).position.length() < 0.01, "and back")
 

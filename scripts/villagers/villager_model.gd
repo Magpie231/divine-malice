@@ -488,7 +488,7 @@ func set_sleeping(on: bool) -> void:
 
 
 func flinch() -> void:
-	_flinch = 0.5
+	_flinch = 0.8 if _anim and _anim.has_animation("startled") else 0.5
 
 
 ## How long a blow takes, wind-up to recovery; how far into it the blow
@@ -1326,6 +1326,8 @@ func _play_custom() -> void:
 					anim_name = "walk"  # Circling.
 				else:
 					anim_name = "guard" if _anim.has_animation("guard") else "idle"
+			elif _flinch > 0.0 and _anim.has_animation("startled") and not _any_carry_visible():
+				anim_name = "startled"
 			elif _flinch > 0.0 and _anim.has_animation("cower"):
 				anim_name = "cower"
 			elif _cough_pose > 0.0:

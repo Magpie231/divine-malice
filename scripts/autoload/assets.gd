@@ -109,6 +109,8 @@ const CARRY_WOOD := "res://assets/models/props/carry_wood.glb"
 const CARRY_STONE := "res://assets/models/props/carry_stone.glb"
 const CARRY_FOOD := "res://assets/models/props/carry_food.glb"
 ## WI-92: the wood and stone stacked beside a building site.
+const PATH_EDGE := "res://assets/models/props/path_edge.glb"
+const YARD_CLUMP := "res://assets/models/props/yard_clump.glb"
 const PILE_WOOD := "res://assets/models/props/site_pile_wood.glb"
 const PILE_STONE := "res://assets/models/props/site_pile_stone.glb"
 ## Effect scenes (.tscn): see AGENTS.md for how each is scaled.
