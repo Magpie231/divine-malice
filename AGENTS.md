@@ -1310,5 +1310,19 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Sounds:** WI-26 rows `tidal_wave`, `locusts_loop`, `rats_loop`, `night_terror`, `god_howl`.
 - **Everything must work on the Compatibility renderer.**
 
+### WI-85 · Island events: the wreck, the trader's canoe, the plague ship and the comet
+- **Status:** open
+- **Asked for by Magpie (2026-12-13):** island events, things that happen to the island unbidden (design, "Island events"; roadmap 73; bible log and palette row "Comet"). Each has a procedural placeholder in code (`IslandEvents.make_wreck_visual`, `EventBoat.make_visual`, the comet in `shaders/sky.gdshader`). The sounds reuse `capsize` and `blood_moon` (WI-26).
+- **Slots:**
+  - `assets/models/props/wreck.glb`: the castaways' wreck.
+  - `assets/models/boats/trader_canoe.glb`: the trader's canoe.
+  - `assets/models/boats/plague_ship.glb`: the plague ship.
+  - `assets/textures/sky/comet.png`: the comet.
+- **The wreck (`wreck.glb`):** a dugout canoe smashed on the beach. The hull is broken in two and half buried in the sand, with a snapped mast and a torn reed sail trailing. Planks, a paddle and a split water jar are strewn round it, with tangled rope and a little seaweed. Origin on the sand in the centre, about 7 × 5 m, facing −Z (the sea side). The castaways sit dazed round it for 25 seconds, so keep a ring about 3 m out clear. It lies on the beach for five minutes, at any slope. Standard PBR materials; small-building budget.
+- **The trader's canoe (`trader_canoe.glb`):** a long outrigger canoe from somewhere else, plainly not the island's: a carved, painted prow, a striped sail in ochre and red, and a deck stacked with bundles, baskets, jars and a rolled mat. Two traders at the paddles, painted on or modelled as simple seated figures. About 7 m long along Z, origin at the waterline in the middle, facing −Z (the way it paddles). The game bobs, turns and moves it, tips it over and sinks it when struck, so one rigid piece is fine. Standard PBR materials. Under about 5,000 triangles, a 1024² set.
+- **The plague ship (`plague_ship.glb`):** the same size and rules as the trader's canoe, but wrong. A dark, waterlogged hull and a rag of sickness yellow (`#8C9938`) on the mast. Nobody paddles. Two or three figures are slumped in the bottom under wraps, and something hangs over the side. It must read from the god's camera as a boat to be afraid of: the yellow rag is the tell. Never gory.
+- **The comet (`comet.png`):** 1024 × 256 RGBA, the head at the left edge (about 5% in, centred), and the tail streaming right to the far edge. The head is a hot, pale point, and the tail pale blue-white (bible: comet `#CCE6FF`), split into two or three thin streamers that fade to nothing. Transparent elsewhere. The sky shader lays it along the tail's direction, about 22° long and 9° across, and brightens it at night, so paint it at mid to high values with no sky in it.
+- **Everything must work on the Compatibility renderer.**
+
 ### Coming later (not ready yet)
 Further miracle effects. Each gets a work item with a slot and specs once its system exists in code.

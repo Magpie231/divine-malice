@@ -87,6 +87,11 @@ const BOAT_GOOD := "res://assets/models/boats/boat_good.glb"
 const FISHING_CANOE := "res://assets/models/boats/fishing_canoe.glb"
 const WAR_CANOE := "res://assets/models/boats/war_canoe.glb"
 const WAR_CANOE_GOOD := "res://assets/models/boats/war_canoe_good.glb"
+## Island events (roadmap 73): the trader's canoe, the plague ship, the
+## castaways' wreck and the comet.
+const TRADER_CANOE := "res://assets/models/boats/trader_canoe.glb"
+const PLAGUE_SHIP := "res://assets/models/boats/plague_ship.glb"
+const WRECK := "res://assets/models/props/wreck.glb"
 const HULL_STAGES := "res://assets/models/boats/hull_stages.glb"
 const DRYING_RACK := "res://assets/models/props/drying_rack.glb"
 const FISH_NET := "res://assets/models/props/fish_net.glb"
@@ -183,6 +188,7 @@ const TERRAIN_MAPS: Array[String] = ["albedo", "normal", "roughness", "ao"]
 ## The moon's face (WI-34), drawn by the sky shader.
 const MOON_TEXTURE := "res://assets/textures/sky/moon.png"
 ## The environment pass (roadmap 60, WI-71).
+const COMET_TEXTURE := "res://assets/textures/sky/comet.png"
 const SKY_CLOUDS_TEXTURE := "res://assets/textures/sky/high_clouds.png"
 const RAIN_STREAKS_TEXTURE := "res://assets/textures/fx/rain_streaks.png"
 const HEAT_HAZE_TEXTURE := "res://assets/textures/fx/heat_haze.png"

@@ -422,6 +422,7 @@ static func blast(scene_tree: SceneTree, point: Vector3, radius: float) -> void:
 		var d := Vector2(boat.global_position.x - point.x, boat.global_position.z - point.z).length()
 		if d <= radius + LENGTH * 0.4:
 			boat.strike()
+	EventBoat.blast(scene_tree, point, radius)  # A trader's canoe or a plague ship (roadmap 73).
 
 
 # --- Look ---------------------------------------------------------------

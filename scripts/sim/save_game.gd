@@ -206,6 +206,8 @@ static func capture(main: Node) -> Dictionary:
 		data["seasons"] = Seasons.current.capture()
 	if Chronicle.current:
 		data["chronicle"] = Chronicle.current.capture()
+	if IslandEvents.current:
+		data["island_events"] = IslandEvents.current.capture()
 	if Herds.current:
 		data["animals"] = Herds.current.capture()
 	if Wildlife.current:
@@ -598,6 +600,8 @@ static func restore_late(data: Dictionary) -> void:
 		DayNight.current.restore(data.day_night)
 	if Seasons.current and data.has("seasons"):
 		Seasons.current.restore(data.seasons)
+	if IslandEvents.current and data.has("island_events"):
+		IslandEvents.current.restore(data.island_events)
 	if Chronicle.current and data.has("chronicle"):
 		Chronicle.current.restore(data.chronicle)
 	if LandShaper.current:

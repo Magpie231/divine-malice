@@ -25,7 +25,9 @@ enum Leisure { NONE, EXPLORE, PERFORM, WATCH, PLAY, SIT }
 ## A moment in the day's shape (roadmap 80): a wash at the well at dawn, a
 ## meal by the store at midday.
 ## (Roadmap 72) Standing at the temple's door asking the god for something.
-enum Routine { NONE, WELL, MEAL, PETITION }
+## (Roadmap 73) A castaway sitting dazed by their wreck, then walking up to
+## the village they will join.
+enum Routine { NONE, WELL, MEAL, PETITION, DAZED, ARRIVE }
 
 ## Plague: well, carrying it unknowing, sick, or recovered for good.
 enum Health { WELL, INCUBATING, SICK, IMMUNE }
@@ -139,6 +141,9 @@ var _path_dest := Vector3.INF
 var awe := 0.0
 var devotion := 0.0
 var zealot := false
+## A castaway (roadmap 73) who hasn't reached their new village yet:
+## nobody mourns them, and on the altar they are worth half as much again.
+var stranger := false
 ## Seconds left of the sting of the god's slap (roadmap 61): they work
 ## harder until it fades.
 var smarting := 0.0
@@ -1080,7 +1085,7 @@ func describe() -> String:
 	elif state == State.SHELTERING:
 		text += ", in out of the rain" if indoors else ", running in out of the rain"
 	elif state == State.ROUTINE:
-		text += {Routine.WELL: ", at the well", Routine.MEAL: ", at the midday meal", Routine.PETITION: ", asking the god for something"}.get(routine, "")
+		text += {Routine.WELL: ", at the well", Routine.MEAL: ", at the midday meal", Routine.PETITION: ", asking the god for something", Routine.DAZED: ", washed up and dazed", Routine.ARRIVE: ", a stranger looking for somewhere to live"}.get(routine, "")
 	elif leisure == Leisure.SIT:
 		text += ", sitting by the door"
 	if missionary:
@@ -3862,7 +3867,7 @@ func _tick_routine(delta: float) -> void:
 	_next_task()
 
 
-const ROUTINE_POSES := {Routine.WELL: &"wash", Routine.MEAL: &"eat", Routine.PETITION: &"plead"}
+const ROUTINE_POSES := {Routine.WELL: &"wash", Routine.MEAL: &"eat", Routine.PETITION: &"plead", Routine.DAZED: &"mope", Routine.ARRIVE: &"idle"}
 
 
 ## Breaks off the routine (a petition answered) and goes back to work.

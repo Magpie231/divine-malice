@@ -2408,3 +2408,43 @@ const PETITION_DESPAIR := 0.06
 const PETITION_PUNISH_FEAR := 0.12
 const PETITION_COWED_TIME := 90.0
 const PETITION_COWED_WORK := 1.2
+
+# --- Island events (roadmap 73) -------------------------------------------
+## The first comes EVENT_FIRST seconds in, then one every EVENT_GAP_MIN to
+## EVENT_GAP_MAX seconds after the last has ended.
+const EVENT_FIRST := 360.0
+const EVENT_GAP_MIN := 300.0
+const EVENT_GAP_MAX := 540.0
+## How far from a village its beach may be, for a wreck or a boat.
+const EVENT_SHORE_REACH := 200.0
+## Castaways: how many, how long they sit dazed, how frightened they are
+## when they reach their village, how long the wreck lies there, how much
+## more a stranger is worth on the altar, and how much more often they wash
+## up by the god's villages than by any other.
+const EVENT_CASTAWAYS_MIN := 2
+const EVENT_CASTAWAYS_MAX := 4
+const EVENT_DAZED_TIME := 25.0
+const EVENT_CASTAWAY_FEAR := 0.3
+const EVENT_WRECK_TIME := 300.0
+const EVENT_STRANGER_OFFERING := 1.5
+const EVENT_OWN_WEIGHT := 2.0
+## A castaway who hasn't joined by then joins wherever they are.
+const EVENT_ARRIVE_TIME := 150.0
+## The comet: up for one day; fear per second among the god's people, awe
+## per second among the good.
+const EVENT_COMET_FEAR := 0.001
+const EVENT_COMET_AWE := 0.0004
+## The trader: waits two minutes, takes EVENT_TRADE_TAKE of the most
+## plentiful good and gives EVENT_TRADE_GIVE of the scarcest; sunk, it
+## washes EVENT_TRADE_WRECK of each ashore.
+const EVENT_TRADER_WAIT := 120.0
+const EVENT_TRADER_SAIL := 20.0
+const EVENT_TRADE_TAKE := 30
+const EVENT_TRADE_GIVE := 25
+const EVENT_TRADE_WRECK := 50
+## The plague ship drifts in over EVENT_PLAGUE_DRIFT seconds and puts
+## EVENT_PLAGUE_SICK sick strangers ashore.
+const EVENT_PLAGUE_DRIFT := 60.0
+const EVENT_PLAGUE_SICK := 2
+## How far out the boats start.
+const EVENT_OFFSHORE := 70.0

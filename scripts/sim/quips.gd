@@ -2012,6 +2012,64 @@ static func petition_punished(asker: String, _key: String) -> String:
 	].pick_random()
 
 
+# --- Island events (roadmap 73) --------------------------------------------
+
+static func castaways_ashore(count: int, village: String) -> String:
+	return "A canoe has been smashed on the rocks below %s. %d strangers crawl out of it, which is %d more than the sea wanted." % [village, count, count]
+
+
+static func castaways_joined(names: Array, village: String) -> String:
+	return "%s %s found their way up to %s and %s staying. They have seen what lives here. They are staying anyway." % [list_names(names), "has" if names.size() == 1 else "have", village, "is" if names.size() == 1 else "are"]
+
+
+static func castaway_spent(who: String) -> String:
+	return "%s survived the sea for this. Nobody here knew them, so nobody minds." % who
+
+
+static func comet_rises() -> String:
+	return "A star with a tail hangs over the island. Your people think you are angry. You let them."
+
+
+static func comet_sets() -> String:
+	return "The comet has gone. Your people breathe out. The good villages keep looking up, just in case."
+
+
+static func comet_chronicle() -> String:
+	return "A comet hung over the island for a day, and everyone knew whose it was."
+
+
+static func locusts_unbidden(village: String) -> String:
+	return "Locusts have come down on the fields of %s. You didn't send them. Nobody believes that." % village
+
+
+static func trader_arrives(take: int, take_kind: String, give: int, give_kind: String) -> String:
+	return "A trader's canoe has put in below the store. They'll take %d %s for %d %s, and they're in no hurry. Two minutes, in fact." % [take, take_kind, give, give_kind]
+
+
+static func trader_traded(take: int, take_kind: String, give: int, give_kind: String) -> String:
+	return "The trader took %d %s and left %d %s. Everyone was very polite. Nobody was eaten." % [take, take_kind, give, give_kind]
+
+
+static func trader_short(take_kind: String) -> String:
+	return "The trader wanted %s and the store hadn't got it. They paddled off, shaking their heads." % take_kind
+
+
+static func trader_sunk(amount: int) -> String:
+	return "The trader's canoe has gone down with all hands. Its cargo washes up: %d of everything, and no bill. Word will get round. No trader will come again." % amount
+
+
+static func plague_ship_sighted(village: String) -> String:
+	return "A canoe with a yellow rag at the masthead is drifting in towards %s. Nobody is paddling it. Nobody is waving." % village
+
+
+static func plague_ship_sunk() -> String:
+	return "The plague ship is at the bottom of the sea, where it can't cough on anyone."
+
+
+static func plague_ship_landed(village: String) -> String:
+	return "The plague ship has come ashore below %s. Two of the people in it can still walk, and they are walking towards the village." % village
+
+
 # --- The chronicle and titles (roadmap 65) ---------------------------------
 
 ## "Ama", "Ama and Kofi", "Ama, Kofi and Esi", "Ama, Kofi and 4 others".

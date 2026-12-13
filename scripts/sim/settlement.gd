@@ -2164,8 +2164,8 @@ func _volunteers(dt: float) -> void:
 
 ## The dead's housemates and friends nearby go and kneel by the body.
 func _mourn(body: Villager, cause: String) -> void:
-	if body.undead or cause in ["decayed", "ritual", "sacrificed"]:
-		return
+	if body.undead or body.stranger or cause in ["decayed", "ritual", "sacrificed"]:
+		return  # Nobody mourns a castaway (roadmap 73).
 	var home: Node3D = body.home if body.home != null and is_instance_valid(body.home) else null
 	var said := false
 	for villager in villagers:

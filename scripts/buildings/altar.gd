@@ -153,6 +153,8 @@ func offering_value(villager: Villager, crude := false) -> float:
 	value *= 1.0 + terror * Balance.SACRIFICE_FEAR_BONUS
 	if crude:
 		value *= Balance.SACRIFICE_CRUDE
+	if villager.stranger:
+		value *= Balance.EVENT_STRANGER_OFFERING  # Nobody misses a castaway.
 	return value * (1.0 - glut)
 
 

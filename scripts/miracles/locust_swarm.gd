@@ -17,6 +17,9 @@ var time := 0.0
 ## Fields stripped bare.
 var eaten := 0
 var dead := false
+## Whether the good villages blame the god for it (always: an island event
+## sends one unbidden and they blame you anyway, roadmap 73).
+var signed := false
 ## How it ended: "" (it flew off), "rain", "cold" or "fire".
 var ended := ""
 ## Field -> the swarm's age when it strips it.
@@ -47,7 +50,7 @@ func _ready() -> void:
 		core.scale = Vector3.ONE / _fx.scale
 		_fx.add_child(core)
 	Sound.attach_loop(self, &"locusts_loop")
-	Events.terrify(global_position, Balance.FEAR_OF_MIRACLE * 0.4, Balance.LOCUST_RADIUS * 1.5)
+	Events.terrify(global_position, Balance.FEAR_OF_MIRACLE * 0.4, Balance.LOCUST_RADIUS * 1.5, signed)
 
 
 func _physics_process(delta: float) -> void:
