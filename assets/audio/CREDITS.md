@@ -33,3 +33,20 @@ All ten WI-27 pieces are original compositions and performances made with modell
 ## Miracles, wildlife and village life
 
 The 37 additional cues use original percussion, resonators and sound design layered with edits of the CC0 recordings credited above. The ground and Avatar cues use slate, dug soil, thunder, wood and crowd takes. The breath and vocal cues use the grunt, fall, grief, crowd and scream recordings. The water and impact cues use the bucket, water hit, knock and timber recordings. The village voices are edited nonverbal performances with original pitched syllables. The two drum loops have separate performances and rhythms.
+
+## WI-26 additions on 2026-12-13
+
+The 32 additions use original synthesis, including the animal calls, percussion and pitched syllables, and edits of these CC0 sounds already credited above. The call home and the leading cry in `spy_caught` use synthesised voices.
+
+| Existing game takes | New uses |
+|---|---|
+| crowd_scream | arena_cheer, spy_caught, monument_stage, launch, capsize, night_terror |
+| fall_scream, shriek | immure (fall), night_terror (both) |
+| death | spear_throw |
+| crumble, quarry, thud | monument_stage, immure, island_rise, island_sink, ossuary, smack, spear_throw |
+| hammer | prison_gate, night_terror |
+| creak_loop | prison_gate, launch |
+| sea_loop | island_rise, island_sink, tidal_wave |
+| splash | island_rise, island_sink, tidal_wave, poison, net_cast, launch, capsize, paddle_loop |
+| wind_loop | season_turn |
+| thunder | monument_stage, island_rise, island_sink |
