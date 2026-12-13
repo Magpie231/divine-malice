@@ -32,19 +32,29 @@ The variant keeps the champion rig and animation list. A short horn, green eyes,
 
 [120 m](WI-88/120.jpg) · [180 m](WI-88/180.jpg) · [260 m](WI-88/260.jpg) · [400 m](WI-88/400.jpg)
 
-Each group reads left to right as full model, game-generated stage and proposed stage. Day is above night. The four groups in each row follow this order.
+Read each group from left to right as the full model, Godot's generated stage and the artist stage. The day sequence repeats below at night. Each plate uses a fixed 50° downward view, with orthographic framing scaled to distance to keep the three silhouettes comparable. The sheets isolate the models from the terrain and use the hut's glow cards through LOD1. They don't measure the frame rate or reproduce the village's dynamic lighting.
 
-| First | Second | Third | Fourth |
-|---|---|---|---|
-| Altar | Archery range | Fishing hut | Gibbet |
-| Granary | House 0 | House 1 | House 2 |
-| Hunting lodge | Idol | Quarry | Shipyard |
-| Shrine | Storehouse | Temple | Watchtower |
-| Well | Broadleaf | Pine | |
+| Left group | Middle group | Right group |
+|---|---|---|
+| Altar | Archery range | Arena |
+| Barracks | Brazier | Ripe field |
+| Fishing hut | Gibbet | Goat pen |
+| Granary | Good graveyard | Graveyard |
+| Hut 0 | Hut 1 | Hut 2 |
+| Hunting lodge | Idol | Landing camp |
+| Lumber camp | Monument stage 4 | Morgue |
+| Nursery | Pest house | Prison |
+| Quarry | Scaffold | Shipyard |
+| Shrine | Storehouse | Temple |
+| Three-storey tenement | Torture pit | Watchtower |
+| Well | Dry broadleaf | Broadleaf |
+| Pine | | |
 
-Both stages are supplied for the three hut looks, well, granary, storehouse, broadleaf and pine. The other eleven assets have a first stage only and repeat the generated view in the last column at 260 and 400 m. Each custom stage shares one material between its fixed and removable parts. Hut variants are reduced to the selected pair of meshes on instantiation. Fire hides the roof or crown and chars the remaining surfaces.
+All 32 building models and three tree models have both stages. At 110 m the field thins to seven rows of crossed tufts. At 240 m it keeps seven broken strips, with 126 triangles including soil while a crop is visible. The rows inherit visibility from the active crop and are draped alongside the full field. Fire leaves the ground bare. The dry broadleaf keeps its trunk while changing the far crown.
 
-The remaining models still use the game's own behaviour. Keep growing tenements and monuments tied to their current storey or building stage. For fields, retain the soil and thin the active crop to alternating rows beyond 110 m, then use a single patch matching the active ripeness beyond 240 m. The dry-season crown swap and lamp visibility still need a settlement check. These sheets show isolated models with fixed lighting and do not measure frame rate.
+The tenement roof follows the rising storey. Only the current monument stage shows. Moving, removable and seasonal parts share a material within each file but can take separate draws. The game keeps its generated fallback for ordinary buildings and trees. A missing field stage extends the preceding range.
+
+For integration, pan across both thresholds in a populated village. Check the contrast of the ripe rows, hut windows at dusk and the dry canopy against the terrain. Compare frame times on the target renderer before drawing performance conclusions.
 
 ## WI-89 · Resource icons
 
@@ -58,7 +68,7 @@ Import the project first. Run the targeted suites from the project root with God
 
 ```sh
 godot --headless --import
-for suite in island_art island_events avatar pit_arena lod art_delivery ui
+for suite in island_art island_events avatar pit_arena lod far_art tenement monument seasons land_shaper construction art_delivery ui
 do
     TEST_ONLY="test_$suite" godot --headless -s tests/run_tests.gd || exit 1
 done

@@ -41,7 +41,7 @@ static var _material: StandardMaterial3D
 ## nodes whose meshes make the roof (or a tree's crown). [param key] names
 ## the model for sharing (empty: worked out from the model's file and the
 ## parts showing). Calling it again rebuilds the stages (a new look).
-static func apply(target: Node3D, roofs: Array = [], key := "") -> void:
+static func apply(target: Node3D, roofs: Array = [], key := "", art_override := "") -> void:
 	if target == null or not is_instance_valid(target) or not enabled:
 		return
 	clear(target)
@@ -57,7 +57,7 @@ static func apply(target: Node3D, roofs: Array = [], key := "") -> void:
 				roof_meshes[child] = true
 	if key == "":
 		key = _key_for(target, meshes)
-	var art := _art_base(target)
+	var art := art_override if art_override != "" else _art_base(target)
 	var authored := art != "" and ResourceLoader.exists(art + "_lod1.glb") and ResourceLoader.exists(art + "_lod2.glb")
 	var stages: Dictionary = _cache.get(key, {})
 	if authored:
@@ -65,6 +65,14 @@ static func apply(target: Node3D, roofs: Array = [], key := "") -> void:
 	elif stages.is_empty():
 		stages = _make_stages(target, meshes, roof_meshes)
 		_cache[key] = stages
+	# Hidden storeys can rise without rebuilding the stages.
+	if target is Tenement:
+		for storey in target.find_children("storey_*", "Node3D", true, false):
+			if storey is MeshInstance3D and not meshes.has(storey):
+				meshes.append(storey)
+			for piece in storey.find_children("*", "MeshInstance3D", true, false):
+				if not meshes.has(piece):
+					meshes.append(piece)
 	for mi in meshes:
 		mi.visibility_range_end = Balance.LOD_NEAR
 		mi.visibility_range_end_margin = Balance.LOD_MARGIN
@@ -184,6 +192,11 @@ static func _add_stage(target: Node3D, name: String, parts: Array, art_path: Str
 	if art_path != "" and ResourceLoader.exists(art_path):
 		root = Assets.instance_or_null(art_path)
 		_match_variant(target, root)
+		if root and target is Tenement:
+			Tenement.place_storeys(root, target.storeys, target.raise_progress if target.raising else 0.0)
+		if root and target is Monument:
+			for part in root.find_children("stage_*", "Node3D", true, false):
+				part.visible = part.name == "stage_%d" % target.stage
 	if root == null:
 		root = Node3D.new()
 		for k: int in 2:

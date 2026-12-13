@@ -75,7 +75,7 @@ func _apply_lod() -> void:
 		var mesh_instance := node as MeshInstance3D
 		if String(mesh_instance.name).to_lower().begins_with("leaves") or mesh_instance.material_override in [_pine_material, _broadleaf_material]:
 			crowns.append(mesh_instance)
-	Lod.apply(_visual, crowns)
+	Lod.apply(_visual, crowns, "", Assets.TREE_BROADLEAF_DRY.get_basename() if dry else "")
 	if charred:
 		Lod.show_damage(_visual, 1.0, true)
 

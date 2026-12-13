@@ -258,6 +258,7 @@ func _build_visual(footprint: Vector2) -> void:
 		# The scaffold is modelled for a 1 x 1 m footprint and stretched.
 		custom.scale = Vector3(footprint.x, 1.0, footprint.y)
 		add_child(custom)
+		Lod.apply(custom)
 	else:
 		add_child(_placeholder_frame(footprint))
 	_rising = BuildingDefs.make_visual(kind, _whitewashed)
