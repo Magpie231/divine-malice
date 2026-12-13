@@ -63,8 +63,20 @@ var _help_hint_label: Label
 var _help_panel: PanelContainer
 ## The small note standing in for the help while it is hidden.
 var _help_hint: PanelContainer
+## The rivals and the next landing, in small type under the figures.
 var _resources: Label
 var _resources_panel: PanelContainer
+## The top bar's figures: name -> {box, label, value}, each an icon
+## (ResourceIcons) and its number, the stocks in one row and the mood in
+## the other.
+var _chips := {}
+## The figures in the mood row; the rest are the stocks.
+const MOOD_CHIPS: Array[StringName] = [&"fear", &"despair", &"devotion", &"hope", &"prophet", &"blood_night", &"feast"]
+## Figures whose number flashes as it changes (warm up, cold down).
+const FLASH_CHIPS: Array[StringName] = [&"wood", &"stone", &"food", &"herbs", &"followers"]
+## Figures that are a warning: their number is in the figure's colour.
+const WARNING_CHIPS: Array[StringName] = [&"hungry", &"sick", &"broken", &"blood_night"]
+const CHIP_ICON := 28.0
 var _sky: Label
 var _sky_panel: PanelContainer
 var _season_mark: TextureRect
@@ -102,9 +114,17 @@ func _ready() -> void:
 	columns.add_child(_help_more)
 
 	_resources_panel = _panel("ResourcesPanel")
-	_resources = _label("", 19)
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 2)
+	rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_resources_panel.add_child(rows)
+	var stock_row := _chip_row(rows)
+	var mood_row := _chip_row(rows)
+	for chip_name: StringName in ResourceIcons.NAMES:
+		_add_chip(chip_name, mood_row if chip_name in MOOD_CHIPS else stock_row)
+	_resources = _label("", 14)
 	_resources.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_resources_panel.add_child(_resources)
+	rows.add_child(_resources)
 
 	_sky_panel = _panel("SkyPanel")
 	var sky_row := HBoxContainer.new()
@@ -234,49 +254,14 @@ func _fill_help() -> void:
 func _process(delta: float) -> void:
 	if settlement:
 		# Belief and souls are on the gauge at the left of the miracle bar.
-		var text := "Wood %d     Stone %d     Food %d     Followers %d" % [
-			settlement.stock.wood, settlement.stock.stone, settlement.stock.food, settlement.living_count()]
-		if settlement.stock.get("herbs", 0) > 0:
-			text += "     Herbs %d" % settlement.stock.herbs
-		var children := settlement.child_count()
-		var undead := settlement.undead_count()
-		var kinds: Array[String] = ["%d women" % settlement.women_count()]
-		if children > 0:
-			kinds.append("%d young" % children)
-		if undead > 0:
-			kinds.append("%d undead" % undead)
-		var shades := settlement.shade_count()
-		if shades > 0:
-			kinds.append("%d shades" % shades)
-		text += " (%s)" % ", ".join(kinds)
-		text += "     Beds %d/%d" % [settlement.housed_count(), settlement.housing_capacity()]
-		if settlement.cot_count() > 0:
-			text += "     Cots %d/%d" % [settlement.cots_used(), settlement.cot_count()]
-		var hungry := settlement.hungry_count()
-		if hungry > 0:
-			text += "     Hungry %d" % hungry
-		text += "\nFear %d%%     Despair %d%%     Devotion %d%%" % [roundi(settlement.average_fear() * 100.0), roundi(settlement.average_despair() * 100.0), roundi(settlement.average_devotion() * 100.0)]
-		var hope := settlement.average_hope()
-		if hope >= 0.05:
-			text += "     Hope %d%%" % roundi(hope * 100.0)
-		var my_prophet := Prophet.of_village(settlement)
-		if my_prophet:
-			text += "     Prophet: %s" % my_prophet.villager.villager_name
-		if settlement.blood_night:
-			text += "     Blood Night"
-		elif settlement.feast_time > 0.0:
-			text += "     Feasted (%d min)" % ceili(settlement.feast_time / 60.0)
-		var broken := settlement.broken_count()
-		if broken > 0:
-			text += "     Broken %d" % broken
-		var sick := settlement.sick_count()
-		if sick > 0:
-			text += "     Sick %d" % sick
+		_update_chips()
+		var text := ""
 		_update_sky()
 		for node in get_tree().get_nodes_in_group("rivals"):
 			var rival := node as Settlement
 			if not rival.is_converted:
-				text += "\n%s: %d people, devotion %d%%, awe of you %d%%, hope %d%%%s" % [
+				text += "\n" if text != "" else ""
+				text += "%s: %d people, devotion %d%%, awe of you %d%%, hope %d%%%s" % [
 					rival.village_name, rival.living_count(), roundi(rival.devotion * 100.0), roundi(rival.awe * 100.0),
 					roundi(rival.average_hope() * 100.0), " (broken)" if rival.hope_broken() else ""]
 				var their_prophet := Prophet.of_village(rival)
@@ -288,8 +273,10 @@ func _process(delta: float) -> void:
 		var succession := Succession.current
 		if succession and succession.waiting():
 			var left := ceili(succession.lull)
-			text += "\nSails on the horizon: another good god lands in %d:%02d" % [left / 60, left % 60]
+			text += "\n" if text != "" else ""
+			text += "Sails on the horizon: another good god lands in %d:%02d" % [left / 60, left % 60]
 		_resources.text = text
+		_resources.visible = text != ""
 	_resources_panel.visible = settlement != null
 	_selection.text = _selection_text()
 	_update_title_badge()
@@ -378,6 +365,98 @@ func _update_idle() -> void:
 
 ## A small rounded badge button at the top left, near-black with the god's
 ## red edge, in the miracle bar's family (the theme's BadgeButton).
+## The top bar's figures, from the village as it is now.
+func _update_chips() -> void:
+	var stock: Dictionary = settlement.stock
+	_set_chip(&"wood", stock.wood)
+	_set_chip(&"stone", stock.stone)
+	_set_chip(&"food", stock.food)
+	_set_chip(&"herbs", stock.get("herbs", 0), stock.get("herbs", 0) > 0)
+	var kinds: Array[String] = ["%d women" % settlement.women_count()]
+	var children := settlement.child_count()
+	if children > 0:
+		kinds.append("%d young" % children)
+	var undead := settlement.undead_count()
+	if undead > 0:
+		kinds.append("%d undead" % undead)
+	var shades := settlement.shade_count()
+	if shades > 0:
+		kinds.append("%d shades" % shades)
+	_set_chip(&"followers", settlement.living_count(), true, "%d (%s)" % [settlement.living_count(), ", ".join(kinds)])
+	_set_chip(&"beds", settlement.housed_count(), true, "%d/%d" % [settlement.housed_count(), settlement.housing_capacity()])
+	_set_chip(&"cots", settlement.cots_used(), settlement.cot_count() > 0, "%d/%d" % [settlement.cots_used(), settlement.cot_count()])
+	var hungry := settlement.hungry_count()
+	_set_chip(&"hungry", hungry, hungry > 0)
+	var sick := settlement.sick_count()
+	_set_chip(&"sick", sick, sick > 0)
+	var broken := settlement.broken_count()
+	_set_chip(&"broken", broken, broken > 0)
+	_set_chip(&"fear", roundi(settlement.average_fear() * 100.0), true, "%d%%" % roundi(settlement.average_fear() * 100.0))
+	_set_chip(&"despair", roundi(settlement.average_despair() * 100.0), true, "%d%%" % roundi(settlement.average_despair() * 100.0))
+	_set_chip(&"devotion", roundi(settlement.average_devotion() * 100.0), true, "%d%%" % roundi(settlement.average_devotion() * 100.0))
+	var hope := settlement.average_hope()
+	_set_chip(&"hope", roundi(hope * 100.0), hope >= 0.05, "%d%%" % roundi(hope * 100.0))
+	var prophet := Prophet.of_village(settlement)
+	_set_chip(&"prophet", 0, prophet != null, prophet.villager.villager_name if prophet else "")
+	_set_chip(&"blood_night", 0, settlement.blood_night, "Blood Night")
+	_set_chip(&"feast", 0, not settlement.blood_night and settlement.feast_time > 0.0, "Feasted (%d min)" % ceili(settlement.feast_time / 60.0))
+
+
+## Shows figure [param chip_name] as [param text] (or [param value]) if
+## [param shown]. A stock's number flashes as it changes.
+func _set_chip(chip_name: StringName, value: int, shown := true, text := "") -> void:
+	var chip: Dictionary = _chips[chip_name]
+	var box: Control = chip.box
+	box.visible = shown
+	if not shown:
+		chip.value = null
+		return
+	var label: Label = chip.label
+	label.text = text if text != "" else str(value)
+	var was: Variant = chip.value
+	chip.value = value
+	if was == null or was == value or chip_name not in FLASH_CHIPS:
+		return
+	if chip.has("tween") and (chip.tween as Tween).is_valid():
+		(chip.tween as Tween).kill()
+	label.modulate = Color(1.0, 0.82, 0.42) if value > was else Color(1.0, 0.5, 0.45)
+	var tween := label.create_tween()
+	tween.tween_property(label, "modulate", Color.WHITE, 0.9).set_ease(Tween.EASE_OUT)
+	chip.tween = tween
+
+
+func _chip_row(parent: Control) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 18)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(row)
+	return row
+
+
+## One figure: its icon and its number, with a line on what it is on hover.
+func _add_chip(chip_name: StringName, row: HBoxContainer) -> void:
+	var box := HBoxContainer.new()
+	box.name = "Chip_" + String(chip_name)
+	box.add_theme_constant_override("separation", 5)
+	box.mouse_filter = Control.MOUSE_FILTER_PASS
+	box.tooltip_text = Quips.RESOURCE_TIPS.get(chip_name, "")
+	var icon := TextureRect.new()
+	icon.custom_minimum_size = Vector2(CHIP_ICON, CHIP_ICON)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.texture = ResourceIcons.icon(chip_name)
+	box.add_child(icon)
+	var label := _label("", 18)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	if chip_name in WARNING_CHIPS:
+		label.add_theme_color_override("font_color", ResourceIcons.color(chip_name).lerp(TEXT_COLOR, 0.25))
+	box.add_child(label)
+	row.add_child(box)
+	_chips[chip_name] = {"box": box, "label": label, "value": null}
+
+
 func _badge_button(button_name: String, at: Vector2, tip: String) -> Button:
 	var button := Button.new()
 	button.name = button_name
