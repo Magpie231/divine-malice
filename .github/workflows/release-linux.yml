@@ -23,6 +23,12 @@ jobs:
       TAG: ${{ github.event.inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Build the tag itself if it already exists
+        run: |
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then git checkout -q "$TAG"; fi
+          git log -1 --oneline
       - name: Install Godot, its Linux export templates and squashfs-tools
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq squashfs-tools
@@ -42,7 +48,16 @@ jobs:
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
+          NOTES: "Linux x86_64 AppImage. chmod +x it and run it. If it complains about FUSE, install libfuse2 or run it with --appimage-extract-and-run."
         run: |
-          gh release create "$TAG" build/*.AppImage --target "$GITHUB_SHA" --prerelease \
-            --title "Divine Malice ${TAG#v} (Linux playtest)" \
-            --notes "Linux x86_64 AppImage. chmod +x it and run it. If it complains about FUSE, install libfuse2 or run it with --appimage-extract-and-run."
+          TITLE="Divine Malice ${TAG#v} (Linux playtest)"
+          # A release made by hand on GitHub gets the AppImage attached instead.
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" build/*.AppImage --clobber
+            if [ -z "$(gh release view "$TAG" --json body --jq .body)" ]; then
+              gh release edit "$TAG" --prerelease --title "$TITLE" --notes "$NOTES"
+            fi
+          else
+            gh release create "$TAG" build/*.AppImage --target "$(git rev-parse HEAD)" --prerelease \
+              --title "$TITLE" --notes "$NOTES"
+          fi

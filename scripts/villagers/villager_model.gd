@@ -76,6 +76,8 @@ const LEISURE_CLIPS := {
 	&"sit": [&"sit", &"listen", &"idle"],
 	&"wash": [&"wash", &"idle"],
 	&"eat": [&"eat", &"listen", &"idle"],
+	# Asking the god for something (roadmap 72, WI-06).
+	&"plead": [&"plead", &"pray", &"idle"],
 	# Crewing a fishing canoe (roadmap 79, WI-82).
 	&"paddle": [&"paddle", &"listen", &"idle"],
 	&"cast_net": [&"cast_net", &"strike", &"work"],
@@ -1126,6 +1128,13 @@ func _leisure_rig() -> void:
 			_arms[0].rotation.x = -1.9 * maxf(sin(_time * 2.0 + _phase), 0.0)
 			_rig.rotation.x = 0.1
 			_rig.position.y = -0.4  # Sitting.
+		&"plead":
+			# Arms up to the sky, beseeching, bobbing a little.
+			var beg := sin(_time * 3.0 + _phase)
+			for k: int in 2:
+				_arms[k].rotation.x = -2.5 + beg * 0.2
+				_arms[k].rotation.z = 0.35 * (1.0 if k == 0 else -1.0)
+			_rig.rotation.x = 0.12 + beg * 0.04
 		&"sit":
 			_rig.rotation.z = sin(_time * 0.9 + _phase) * 0.04
 			_rig.position.y = -0.4

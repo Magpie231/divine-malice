@@ -1671,6 +1671,7 @@ const THOUGHTS := {
 	"friend": ["Me and %s, same as ever.", "%s says the god is in a mood today.", "Wait for me, %s.", "Don't tell %s I said this, but..."],
 	"child": ["I'm bored.", "Why is the sky that colour?", "When I'm big I'll be a soldier."],
 	"elder": ["In my day the god was worse. Much worse.", "My knees know a storm's coming.", "I've outlived three huts."],
+	"petition": ["I asked. It heard. It must have heard.", "Please. Please. Please.", "Why did they send me?"],
 	"idle": ["Nothing to do. Nice.", "Should I be doing something?", "If I stand still nobody will notice."],
 }
 
@@ -1962,6 +1963,53 @@ static func good_harvest(village_name: String) -> String:
 static func famine(season_name: String) -> String:
 	return "Famine. The store is empty in %s, and your people are going hungry. Hunger breeds despair." % season_name
 
+
+
+# --- Petitions (roadmap 72) ------------------------------------------------
+
+const PETITION_ASKS := {
+	"rain": ["Rain, great one! On the fire! Any time now!", "Water! From the sky! You do the sky!", "It's burning. You could, perhaps, rain?"],
+	"vengeance": ["They came in the night and killed ours. Kill theirs?", "Make them sorry. Very, very sorry.", "Three of theirs for one of ours. Fair?"],
+	"food": ["We're hungry, great one. Hungrier than usual.", "Food. Any food. We're not fussy.", "The store's empty. Just mentioning it."],
+	"room": ["Room, great one. Anywhere. A ditch.", "We sleep in the rain. Could we not?", "More huts? Small ones? Please?"],
+	"sacrifice": ["The altar's dry, great one. People talk.", "Someone on the slab. Anyone. Not me.", "It's been too long. Shall we pick?"],
+}
+const PETITION_WANTS := {
+	"rain": "rain on the fire", "vengeance": "vengeance on the good villages", "food": "food",
+	"room": "room for the homeless", "sacrifice": "a sacrifice",
+}
+
+
+## What a petitioner says to the god for [param key].
+static func petition_thought(key: String, rng: RandomNumberGenerator = null) -> String:
+	var lines: Array = PETITION_ASKS.get(key, ["Great one?"])
+	return lines[rng.randi() % lines.size()] if rng else lines.pick_random()
+
+
+static func petition_asked(asker: String, key: String) -> String:
+	return "%s stands at the temple and begs you for %s. The village will wait two minutes. It has nothing better to do." % [asker, PETITION_WANTS.get(key, "something")]
+
+
+static func petition_granted(asker: String, key: String) -> String:
+	var lines := {
+		"rain": "The rain came, as %s asked. The village is grateful, and a little frightened that it worked.",
+		"vengeance": "Vengeance, as %s asked. The village sleeps soundly, which says something about the village.",
+		"food": "There is food, as %s asked. They give thanks between mouthfuls.",
+		"room": "Everyone has a roof, as %s asked. They are touched. They are also packed in like fish.",
+		"sacrifice": "The altar is wet again, as %s asked. The zealots are calm. Everyone else is quieter than usual.",
+	}
+	return lines.get(key, "You gave %s what they asked for. Don't make a habit of it.") % asker
+
+
+static func petition_ignored(asker: String, key: String) -> String:
+	return "%s asked you for %s and you did nothing. The village had hoped for more, which was its mistake." % [asker, PETITION_WANTS.get(key, "something")]
+
+
+static func petition_punished(asker: String, _key: String) -> String:
+	return [
+		"%s asked you for something. You answered. Nobody else has any questions, and they are all working very hard." % asker,
+		"That will teach %s to ask. It has taught everyone else too: they've gone back to work at a run." % asker,
+	].pick_random()
 
 
 # --- The chronicle and titles (roadmap 65) ---------------------------------

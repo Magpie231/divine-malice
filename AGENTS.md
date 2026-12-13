@@ -47,7 +47,7 @@ mkdir -p ~/.local/share/godot/export_templates/4.5.1.stable && unzip -j template
 tools/build_appimage.sh
 ```
 
-The version comes from `config/version` in `project.godot`. To publish a release on GitHub, run the "Release Linux build" workflow from the Actions tab with a tag such as `v0.1.0`, or push that tag: it runs the tests, builds the AppImage and attaches it to a new prerelease. The export preset (`export_presets.cfg`) leaves out `tests/`, `tools/`, `docs/` and `screenshots/`.
+The version comes from `config/version` in `project.godot`. To publish a release on GitHub, run the "Release Linux build" workflow from the Actions tab with a tag such as `v0.1.0`, or push that tag: it runs the tests, builds the AppImage and attaches it to a new prerelease. If the tag already exists, a run from the Actions tab builds that tagged commit, and if the release was already made by hand on GitHub, the AppImage is attached to it. The export preset (`export_presets.cfg`) leaves out `tests/`, `tools/`, `docs/` and `screenshots/`.
 
 Screenshots need a display. Run them under a virtual X server with the Compatibility renderer:
 
@@ -421,6 +421,8 @@ Each item below has a slot path: when the file appears at that path, the game us
 **WI-06 work tools:** the `beat` loop equips a sack and the `dig` loop equips a spade. The tools are visible only during their matching clip. Saplings (WI-02) use the same trees scaled down to 15% before growing to full size.
 
 **WI-06 women:** every villager is a woman or a man, and the game tells them apart from above by a tall indigo head wrap on women. The model includes the woven `head_wrap` mesh rigged to `Head`. The game hides it by default and shows it on women, with the bible colour, a bleached tint for the rival and a darkened tint for the undead. If the mesh is missing, the game builds a placeholder and attaches it to the same bone. Other differences (a wrap skirt, a slighter build) are welcome if they share the rig and clips.
+
+**WI-06 petitions (roadmap 72, proposal):** a villager asking the god for something stands at the temple door pleading. A `plead` clip (on the knees or standing, arms raised to the sky, hands open and shaking a little, the head bobbing; about 2 s, looping) would replace the coded pose (fallback `pray`); say so here if you add it to `villager.glb` and it will be used.
 
 **WI-06 elders:** villagers grow old. The game shows an elder by stooping the model forward (about 11°), slowing its clips to 75%, fading the cloth towards grey and carrying a 1.6 m forked palm staff. The `staff` mesh is rigged to the right hand and hidden until the villager grows old. Mourners kneel by the dead using the `mope` clip.
 
