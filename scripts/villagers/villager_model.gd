@@ -140,6 +140,23 @@ var _cough := 0.0
 var _cough_pose := 0.0
 var _striking := 0.0
 var _strike_clip: StringName = &"strike"
+## Fighting (the combat pass), laid over whatever clip plays: a blow's
+## wind-up and lunge, a hit knocking them back, a dodge to one side, the
+## guard they hold between blows, and the dead toppling over.
+var _swing := 0.0
+var _swing_power := 1.0
+var _swing_side := 1.0
+var _recoil := 0.0
+var _recoil_wait := 0.0
+var _recoil_dir := Vector3.BACK
+var _recoil_power := 1.0
+var _dodge := 0.0
+var _dodge_wait := 0.0
+var _dodge_side := 1.0
+var _guard := 0.0
+var _guard_blend := 0.0
+var _fall := 0.0
+var _combat_moved := false
 var _bleached := false
 var _woman := false
 ## The head wrap: the model's own `head_wrap` mesh if it has one, or one
@@ -469,6 +486,166 @@ func set_sleeping(on: bool) -> void:
 
 func flinch() -> void:
 	_flinch = 0.5
+
+
+## How long a blow takes, wind-up to recovery; how far into it the blow
+## lands (where the one struck reacts); how long a hit, a dodge and a
+## death's fall take; and how long the guard lasts unless renewed.
+const SWING_TIME := 0.55
+const BLOW_LANDS := 0.25
+const RECOIL_TIME := 0.45
+const DODGE_TIME := 0.42
+const FALL_TIME := 0.5
+const GUARD_HOLD := 0.4
+
+
+## A blow swung in earnest at a foe ahead: the clip (a model's alternate
+## `strike_2` every other blow, where it has one), and over it a wind-up,
+## a lunge and a recovery, from forehand and backhand by turns.
+## [param power] is 1 for a soldier, more for a champion.
+func swing(clip: StringName = &"strike", power := 1.0) -> void:
+	_swing_side = -_swing_side
+	if clip == &"strike" and _swing_side < 0.0 and _anim and _anim.has_animation(&"strike_2"):
+		clip = &"strike_2"
+	strike(clip)
+	_swing = SWING_TIME
+	_swing_power = power
+
+
+## Held in a fight: on guard between blows, leaning in and weaving.
+## Renewed every tick they fight; it lapses on its own.
+func engage() -> void:
+	_guard = GUARD_HOLD
+
+
+func is_engaged() -> bool:
+	return _guard > 0.0
+
+
+## Struck by a blow from [param from] (a point in the world) that didn't
+## kill: knocked back away from it, a shudder, a spray of grit. It plays
+## when the blow lands, [param wait] seconds on (a lunge's peak).
+func hit(from: Vector3, power := 1.0, wait := BLOW_LANDS) -> void:
+	if pose != Pose.NORMAL:
+		return
+	_recoil_dir = _away_from(from)
+	_recoil_power = power
+	_recoil_wait = wait
+	_recoil = RECOIL_TIME + wait
+	_dodge = 0.0
+
+
+## A blow from [param from] that missed: a ducking sidestep, to whichever
+## side, as it lands.
+func dodge(_from: Vector3, wait := BLOW_LANDS) -> void:
+	if pose != Pose.NORMAL:
+		return
+	_dodge_side = 1.0 if randf() < 0.5 else -1.0
+	_dodge_wait = wait
+	_dodge = DODGE_TIME + wait
+	_recoil = 0.0
+
+
+## A blow that didn't kill: taken or dodged, about even.
+func parry(from: Vector3, power := 1.0) -> void:
+	if randf() < 0.5:
+		dodge(from)
+	else:
+		hit(from, power)
+
+
+## The body toppling over as it dies, instead of lying down at once: the
+## villager's own body is laid flat by then, so this tips the look back
+## upright and lets it fall, faster and faster, onto its back.
+func fall() -> void:
+	_fall = FALL_TIME
+	rotation.x = -PI * 0.5
+
+
+## Which way, in this model's own frame, is away from [param from].
+func _away_from(from: Vector3) -> Vector3:
+	if not is_inside_tree():
+		return Vector3.BACK
+	var local := to_local(from)
+	local.y = 0.0
+	if local.length() < 0.01:
+		return Vector3.BACK
+	return -local.normalized()
+
+
+## The fighting moves this frame, as an offset and a turn for the body
+## (the custom model's root or the placeholder's rig).
+func _combat_offset(delta: float) -> Array:
+	var at := Vector3.ZERO
+	var turn := Vector3.ZERO
+	_guard = maxf(_guard - delta, 0.0)
+	_guard_blend = move_toward(_guard_blend, 1.0 if _guard > 0.0 else 0.0, delta * 5.0)
+	if _guard_blend > 0.0:
+		var g := _guard_blend
+		turn.x -= 0.12 * g  # Leaning in.
+		at.x += sin(_time * 2.6 + _phase) * 0.07 * g  # Weaving.
+		turn.y += sin(_time * 1.7 + _phase) * 0.1 * g
+		at.y += absf(sin(_time * 5.2 + _phase)) * 0.03 * g  # Up on the toes.
+	if _swing > 0.0:
+		_swing = maxf(_swing - delta, 0.0)
+		var t := 1.0 - _swing / SWING_TIME
+		var lean: float
+		var reach: float
+		var twist: float
+		if t < 0.3:  # The wind-up: back and round.
+			var w := smoothstep(0.0, 0.3, t)
+			lean = 0.2 * w
+			reach = 0.12 * w
+			twist = 0.35 * w
+		elif t < 0.5:  # The lunge.
+			var l := smoothstep(0.3, 0.5, t)
+			lean = lerpf(0.2, -0.3, l)
+			reach = lerpf(0.12, -0.4, l)
+			twist = lerpf(0.35, -0.25, l)
+		else:  # Back to guard.
+			var r := smoothstep(0.5, 1.0, t)
+			lean = lerpf(-0.3, 0.0, r)
+			reach = lerpf(-0.4, 0.0, r)
+			twist = lerpf(-0.25, 0.0, r)
+		turn.x += lean * _swing_power
+		at.z += reach * _swing_power
+		turn.y += twist * _swing_side * _swing_power
+	if _recoil > 0.0:
+		_recoil = maxf(_recoil - delta, 0.0)
+		if _recoil_wait > 0.0:
+			_recoil_wait = maxf(_recoil_wait - delta, 0.0)
+			if _recoil_wait == 0.0:
+				_spray()
+		elif _recoil > 0.0:
+			var t := 1.0 - _recoil / RECOIL_TIME
+			var e := t / 0.15 if t < 0.15 else 1.0 - smoothstep(0.15, 1.0, t)
+			e *= _recoil_power
+			at += _recoil_dir * 0.3 * e
+			if not (_anim and _anim.has_animation("hit")):  # A clip rocks them itself.
+				turn.x += _recoil_dir.z * 0.35 * e  # Rocked back away from it.
+				turn.z -= _recoil_dir.x * 0.35 * e
+				turn.y += sin(t * 40.0) * 0.08 * e  # A shudder.
+	if _dodge > 0.0:
+		_dodge = maxf(_dodge - delta, 0.0)
+		if _dodge_wait > 0.0:
+			_dodge_wait = maxf(_dodge_wait - delta, 0.0)
+		elif _dodge > 0.0:
+			var e := sin(PI * (1.0 - _dodge / DODGE_TIME))
+			at.x += _dodge_side * 0.5 * e
+			at.z += 0.15 * e
+			if not (_anim and _anim.has_animation("dodge")):  # A clip ducks itself.
+				at.y -= 0.15 * e  # Ducking under it.
+				turn.z -= _dodge_side * 0.25 * e
+	return [at, turn]
+
+
+## A spray of grit and dust where a blow lands.
+func _spray() -> void:
+	if _anim_stride > 2 or not is_inside_tree():
+		return  # Too far off to see.
+	var world := get_parent().get_parent() if get_parent() else null
+	if world:
+		Effects.blow(world, global_position + Vector3.UP * 1.2 * scale.y, (global_basis * _recoil_dir).normalized())
 
 
 func _apply_tunic() -> void:
@@ -1018,6 +1195,14 @@ func _process(delta: float) -> void:
 			_spectre_material.set_shader_parameter("flare", _flare)
 	_cough_pose = maxf(_cough_pose - delta, 0.0)
 	_striking = maxf(_striking - delta, 0.0)
+	if _fall > 0.0:
+		_fall = maxf(_fall - delta, 0.0)
+		var down := 1.0 - _fall / FALL_TIME
+		rotation.x = -PI * 0.5 * (1.0 - down * down)  # Gathering speed.
+		if _fall == 0.0 and _anim_stride <= 2 and get_parent() and get_parent().get_parent():
+			Effects.dust(get_parent().get_parent(), global_position, 1.2)
+	var fight := _combat_offset(delta) if pose == Pose.NORMAL else [Vector3.ZERO, Vector3.ZERO]
+	var fighting: bool = fight[0] != Vector3.ZERO or fight[1] != Vector3.ZERO
 	if _sick and pose == Pose.NORMAL:
 		_cough -= delta
 		if _cough <= 0.0:
@@ -1030,6 +1215,20 @@ func _process(delta: float) -> void:
 		_custom.position.x = 0.0
 		if pose == Pose.NORMAL and not _undead:
 			_custom.rotation.x = (-0.2 if _elder and not working else 0.0) - _slump() - _cringe()
+		if pose == Pose.NORMAL and (fighting or _combat_moved):
+			# Laid over the pose: zero again once the fight is over.
+			_custom.position = fight[0]
+			_custom.rotation = Vector3((_custom.rotation.x if not _undead else 0.0) + fight[1].x, fight[1].y, fight[1].z)
+			_combat_moved = fighting
+		elif _combat_moved:
+			# Out of the fight some other way (dead, lifted): drop what it
+			# left, but not what the new pose has set.
+			_combat_moved = false
+			_custom.position.y = 0.0
+			_custom.rotation.y = 0.0
+			_custom.rotation.z = 0.0
+			if pose != Pose.DEAD:
+				_custom.position.z = 0.0
 		_play_custom()
 		_step_animation(delta)
 		return
@@ -1075,7 +1274,10 @@ func _process(delta: float) -> void:
 			elif _arms_posed:
 				_arms_posed = false
 				set_carry(_carrying_kind)  # Arms back as they were.
-		# Legs stride while walking and stand still otherwise.
+	if fighting:
+		_rig.position += fight[0]
+		_rig.rotation += fight[1]
+	# Legs stride while walking and stand still otherwise.
 	var stride := sin(_phase) * 0.6 if walking and pose == Pose.NORMAL else 0.0
 	for k: int in _legs.size():
 		_legs[k].rotation.x = stride * (1.0 if k == 0 else -1.0)
@@ -1095,6 +1297,15 @@ func _play_custom() -> void:
 				anim_name = "cower" if _anim.has_animation("cower") else "mope"
 			elif _striking > 0.0:
 				anim_name = String(_strike_clip)
+			elif _recoil > 0.0 and _recoil_wait == 0.0 and _anim.has_animation("hit"):
+				anim_name = "hit"
+			elif _dodge > 0.0 and _dodge_wait == 0.0 and _anim.has_animation("dodge"):
+				anim_name = "dodge"
+			elif _guard > 0.0:
+				if walking:
+					anim_name = "walk"  # Circling.
+				else:
+					anim_name = "guard" if _anim.has_animation("guard") else "idle"
 			elif _flinch > 0.0 and _anim.has_animation("cower"):
 				anim_name = "cower"
 			elif _cough_pose > 0.0:

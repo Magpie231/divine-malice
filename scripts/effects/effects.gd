@@ -326,6 +326,32 @@ static func dust(parent: Node, point: Vector3, size: float) -> Node3D:
 	return puff
 
 
+## A blow landing on someone at [param point]: a short spray of red-earth
+## grit and dust thrown off along [param along] (the way the blow drove
+## them). Dry, not gory (bible). Frees itself.
+static func blow(parent: Node, point: Vector3, along: Vector3) -> Node3D:
+	var grit := CPUParticles3D.new()
+	grit.one_shot = true
+	grit.explosiveness = 0.95
+	grit.amount = 10
+	grit.lifetime = 0.55
+	grit.local_coords = false
+	grit.direction = (along + Vector3.UP * 0.6).normalized()
+	grit.spread = 35.0
+	grit.gravity = Vector3(0.0, -9.0, 0.0)
+	grit.initial_velocity_min = 2.0
+	grit.initial_velocity_max = 4.5
+	grit.scale_amount_min = 0.5
+	grit.scale_amount_max = 1.2
+	grit.color_ramp = _gradient([Color(0.62, 0.42, 0.28, 0.9), Color(0.55, 0.45, 0.36, 0.0)])
+	grit.mesh = _quad(0.22, false)
+	grit.position = point
+	grit.emitting = true
+	parent.add_child(grit)
+	grit.get_tree().create_timer(0.9).timeout.connect(grit.queue_free)
+	return grit
+
+
 ## A bucket of water thrown on a fire: a splash of drops and a puff of
 ## steam. Frees itself.
 static func splash(parent: Node, point: Vector3) -> Node3D:
