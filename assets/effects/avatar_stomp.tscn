@@ -1,113 +1,155 @@
 [gd_scene format=3]
+[ext_resource type="Texture2D" path="res://assets/textures/fx/ember_glints.png" id="t3"]
+[ext_resource type="Texture2D" path="res://assets/textures/fx/basalt_dust.png" id="t2"]
+[ext_resource type="Texture2D" path="res://assets/textures/fx/impact_cleft.png" id="t1"]
 
-[ext_resource type="Texture2D" path="res://assets/textures/fx/ember_glints.png" id="ember_glints"]
-[ext_resource type="Texture2D" path="res://assets/textures/fx/volcanic_ash.png" id="volcanic_ash"]
 
-[sub_resource type="StandardMaterial3D" id="MatDustRing"]
-shading_mode = 0
+[sub_resource type="Gradient" id="fade1"]
+offsets = PackedFloat32Array(0,0.11,0.64,1)
+colors = PackedColorArray(1, 0.16, 0.22,0,1, 0.16, 0.22,0.93,1, 0.16, 0.22,0.7068000000000001,1, 0.16, 0.22,0)
+
+[sub_resource type="Shader" id="Ring"]
+code = "shader_type spatial;
+render_mode unshaded, cull_disabled, blend_add, depth_draw_never;
+uniform sampler2D sheet : source_color;
+void vertex() {
+ float f = floor(clamp(INSTANCE_CUSTOM.z,0.0,0.999)*16.0);
+ UV = (UV+vec2(mod(f,4.0),floor(f/4.0)))*0.25;
+}
+void fragment(){
+ ALBEDO = COLOR.rgb;
+ ALPHA = texture(sheet,UV).a*COLOR.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="mat1"]
+shader = SubResource("Ring")
+shader_parameter/sheet = ExtResource("t1")
+
+[sub_resource type="QuadMesh" id="quad1"]
+material = SubResource("mat1")
+size = Vector2(7.2, 7.2)
+
+[sub_resource type="Gradient" id="fade2"]
+offsets = PackedFloat32Array(0,0.11,0.64,1)
+colors = PackedColorArray(0.71, 0.55, 0.43,0,0.71, 0.55, 0.43,0.93,0.71, 0.55, 0.43,0.7068000000000001,0.71, 0.55, 0.43,0)
+
+[sub_resource type="StandardMaterial3D" id="mat2"]
 transparency = 1
-blend_mode = 0
+shading_mode = 0
 vertex_color_use_as_albedo = true
-albedo_texture = ExtResource("volcanic_ash")
 billboard_mode = 3
+albedo_texture = ExtResource("t2")
 particles_anim_h_frames = 4
 particles_anim_v_frames = 4
-proximity_fade_enabled = true
-proximity_fade_distance = 0.35
 
-[sub_resource type="QuadMesh" id="MeshDustRing"]
-material = SubResource("MatDustRing")
-size = Vector2(1.5, 0.82)
+[sub_resource type="QuadMesh" id="quad2"]
+material = SubResource("mat2")
+size = Vector2(2.1, 1.33)
 
-[sub_resource type="Gradient" id="FadeDustRing"]
-offsets = PackedFloat32Array(0, 0.09, 0.58, 1)
-colors = PackedColorArray(0.6824, 0.5725, 0.502, 0, 0.6824, 0.5725, 0.502, 0.96, 0.6824, 0.5725, 0.502, 0.83, 0.6824, 0.5725, 0.502, 0)
+[sub_resource type="Gradient" id="fade3"]
+offsets = PackedFloat32Array(0,0.11,0.64,1)
+colors = PackedColorArray(1, 0.48, 0.25,0,1, 0.48, 0.25,0.94,1, 0.48, 0.25,0.7143999999999999,1, 0.48, 0.25,0)
 
-[sub_resource type="Curve" id="GrowDustRing"]
-max_value = 3.0
-_data = [Vector2(0, 0.55), 0.0, 0.0, 0, 0, Vector2(0.5, 1.15), 0.0, 0.0, 0, 0, Vector2(1, 1.8), 0.0, 0.0, 0, 0]
-point_count = 3
-
-[sub_resource type="StandardMaterial3D" id="MatHotGrit"]
-shading_mode = 0
+[sub_resource type="StandardMaterial3D" id="mat3"]
 transparency = 1
-blend_mode = 1
+shading_mode = 0
 vertex_color_use_as_albedo = true
-albedo_texture = ExtResource("ember_glints")
 billboard_mode = 3
+albedo_texture = ExtResource("t3")
 particles_anim_h_frames = 4
 particles_anim_v_frames = 4
-proximity_fade_enabled = true
-proximity_fade_distance = 0.35
 
-[sub_resource type="QuadMesh" id="MeshHotGrit"]
-material = SubResource("MatHotGrit")
-size = Vector2(0.12, 0.31)
+[sub_resource type="QuadMesh" id="quad3"]
+material = SubResource("mat3")
+size = Vector2(0.35, 0.57)
 
-[sub_resource type="Gradient" id="FadeHotGrit"]
-offsets = PackedFloat32Array(0, 0.09, 0.58, 1)
-colors = PackedColorArray(0.9216, 0.3255, 0.2235, 0, 0.9216, 0.3255, 0.2235, 0.96, 0.9216, 0.3255, 0.2235, 0.83, 0.9216, 0.3255, 0.2235, 0)
+[node name="avatar_stomp" type="Node3D"]
 
-[sub_resource type="Curve" id="GrowHotGrit"]
-max_value = 3.0
-_data = [Vector2(0, 0.55), 0.0, 0.0, 0, 0, Vector2(0.5, 1.15), 0.0, 0.0, 0, 0, Vector2(1, 1.8), 0.0, 0.0, 0, 0]
-point_count = 3
-
-[node name="AvatarStomp" type="Node3D"]
-
-[node name="DustRing" type="CPUParticles3D" parent="."]
-amount = 39
-lifetime = 1.5
-cast_shadow = 0
-local_coords = false
-draw_order = 2
+[node name="SplitGround" type="CPUParticles3D" parent="."]
+rotation_degrees = Vector3(-90,0,0)
+position = Vector3(0, 0.14, 0)
+amount = 1
+lifetime = 1.0
 one_shot = true
-explosiveness = 0.89
-mesh = SubResource("MeshDustRing")
-emission_shape = 5
-emission_ring_axis = Vector3(0,1,0)
-emission_ring_radius = 1.4
-emission_ring_inner_radius = 1
-emission_ring_height = 0.3
-radial_accel_min = 4.2
-radial_accel_max = 5.3
-emission_sphere_radius = 1
-direction = Vector3(0,1,0)
-spread = 20
-gravity = Vector3(0,-0.2,0)
-initial_velocity_min = 0.22
-initial_velocity_max = 0.57
-angle_min = -24.0
-angle_max = 24.0
-anim_speed_min = 0.85
-anim_speed_max = 1.0
-scale_amount_min = 0.85
-scale_amount_max = 1.2
-scale_amount_curve = SubResource("GrowDustRing")
-color_ramp = SubResource("FadeDustRing")
-
-[node name="HotGrit" type="CPUParticles3D" parent="."]
-amount = 15
-lifetime = 0.74
+explosiveness = 0.81
+preprocess = 0
+local_coords = true
 cast_shadow = 0
-local_coords = false
-draw_order = 2
-one_shot = true
-explosiveness = 0.89
-mesh = SubResource("MeshHotGrit")
+mesh = SubResource("quad1")
 emission_shape = 1
-emission_sphere_radius = 0.7
-direction = Vector3(0,1,0)
-spread = 68
-gravity = Vector3(0,-5,0)
-initial_velocity_min = 1.8
-initial_velocity_max = 4
-angle_min = -24.0
-angle_max = 24.0
-anim_speed_min = 0.85
+emission_sphere_radius = 0
+emission_box_extents = Vector3(1, 1, 1)
+spread = 36
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.0
+initial_velocity_max = 0
+angle_min = -16.0
+angle_max = 16.0
+anim_speed_min = 0.8
 anim_speed_max = 1.0
-scale_amount_min = 0.85
-scale_amount_max = 1.2
-scale_amount_curve = SubResource("GrowHotGrit")
-color_ramp = SubResource("FadeHotGrit")
+scale_amount_min = 1.0
+scale_amount_max = 1.0
+color_ramp = SubResource("fade1")
 
+
+[node name="RollingAsh" type="CPUParticles3D" parent="."]
+position = Vector3(0, 0.35, 0)
+amount = 40
+lifetime = 1.5
+one_shot = true
+explosiveness = 0.97
+preprocess = 0
+local_coords = false
+cast_shadow = 0
+mesh = SubResource("quad2")
+emission_shape = 6
+emission_ring_axis = Vector3(0,1,0)
+emission_ring_radius = 1.25
+emission_ring_inner_radius = 1.1500000000000001
+emission_ring_height = 0.24
+emission_sphere_radius = 1.25
+emission_box_extents = Vector3(1, 1, 1)
+spread = 17
+gravity = Vector3(0, -0.2, 0)
+initial_velocity_min = 0.36850000000000005
+initial_velocity_max = 0.67
+angle_min = -16.0
+angle_max = 16.0
+anim_speed_min = 0.8
+anim_speed_max = 1.0
+scale_amount_min = 0.62
+scale_amount_max = 1.28
+color_ramp = SubResource("fade2")
+radial_accel_min = 5.1
+radial_accel_max = 5.1
+
+[node name="HotClods" type="CPUParticles3D" parent="."]
+position = Vector3(0, 0.35, 0)
+amount = 17
+lifetime = 1.2
+one_shot = true
+explosiveness = 0.97
+preprocess = 0
+local_coords = false
+cast_shadow = 0
+mesh = SubResource("quad3")
+emission_shape = 6
+emission_ring_axis = Vector3(0,1,0)
+emission_ring_radius = 1.1
+emission_ring_inner_radius = 1.0120000000000002
+emission_ring_height = 0.24
+emission_sphere_radius = 1.1
+emission_box_extents = Vector3(1, 1, 1)
+spread = 17
+gravity = Vector3(0, -3.62, 0)
+initial_velocity_min = 1.4575
+initial_velocity_max = 2.65
+angle_min = -16.0
+angle_max = 16.0
+anim_speed_min = 0.8
+anim_speed_max = 1.0
+scale_amount_min = 0.62
+scale_amount_max = 1.28
+color_ramp = SubResource("fade3")
+radial_accel_min = 1.2
+radial_accel_max = 1.2
