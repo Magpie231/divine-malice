@@ -166,6 +166,9 @@ var title_key := ""
 ## Hard landings they have walked away from (three make a title).
 var throws_survived := 0
 var champion_wounds := 0
+## Where the blow that kills them comes from, if one does: they topple
+## away from it. Set just before the blow; not saved.
+var struck_down_from := Vector3.INF
 var _champion_heal := 0.0
 ## Blows taken in the arena's current bout, and whether it is running.
 var bout_wounds := 0
@@ -257,6 +260,11 @@ var _progress_time := 0.0
 var _progress_index := -1
 ## A routine that can't be reached or finished is given up after this long.
 var _routine_deadline := 0.0
+## The closest they've come to the routine's spot lately, and for how long
+## they've come no closer: a path that stalls short of a well's rim (round
+## its far side, or blocked) gives way to the last steps straight in.
+var _routine_best := INF
+var _routine_stall := 0.0
 ## Times in a row they looked for their work and found none.
 var _work_misses := 0
 ## Asleep outside (no home to go to): curled up by the store.
@@ -1188,11 +1196,15 @@ func die(cause: String) -> void:
 	if not is_held:
 		# Topple over and let physics settle the body.
 		if freeze:
+			if struck_down_from != Vector3.INF:
+				_face(struck_down_from)  # So they go over backwards, away from it.
 			rotation.x = PI * 0.5
 			global_position += Vector3.UP * 0.4
+			_model.fall()
 		freeze = false
 		sleeping = false
 		collision_mask = RESTING_MASK
+	struck_down_from = Vector3.INF
 	if health == Health.SICK and not cause in ["burned", "lightning"] and Pestilence.current:
 		Pestilence.current.add_corpse(self)  # However they died, the plague is in them.
 	_corpse_id += 1
@@ -1238,11 +1250,14 @@ func haunt(delta: float) -> void:
 
 ## A blow at a shade: it holds together for its first few. Returns true if
 ## the blow is spent on it.
-func shrug_off_blow() -> bool:
+func shrug_off_blow(from := Vector3.INF) -> bool:
 	if champion and champion_wounds < (Balance.DREAD_TOUGHNESS if is_dread() else Balance.CHAMPION_TOUGHNESS) - 1:
 		champion_wounds += 1
 		_champion_heal = Balance.CHAMPION_HEAL
-		_model.flinch()
+		if from == Vector3.INF:
+			_model.flinch()
+		else:
+			_model.hit(from, 1.3)  # Rocked by it, and still standing.
 		return true  # It takes more than one to bring a champion down.
 	if not spectral or spectre_hits <= 1:
 		return false
@@ -1833,6 +1848,8 @@ func _tick_confined(_delta: float) -> void:
 	if state == State.FIGHTING:
 		_model.walking = in_bout
 		_model.working = false
+		if in_bout:
+			_model.engage()  # Circling on guard.
 	elif state == State.IMPRISONED:
 		_model.working = labouring
 
@@ -1853,11 +1870,14 @@ func look_at_point(point: Vector3) -> void:
 func arena_swing(foe: Villager, lands: bool) -> void:
 	_face(foe.global_position)
 	if _model:
-		_model.strike()
+		_model.swing(&"strike", _blow_power())
 	Sound.play(&"strike", global_position, -3.0)
 	if lands:
 		foe.bout_wounds += 1
-		foe._model.flinch()
+		foe._model.hit(global_position, _blow_power())
+		foe.struck_down_from = global_position  # If it was the last.
+	else:
+		foe._model.dodge(global_position)
 
 
 ## Walks out of the arena a champion: a soldier three times over, in his
@@ -2642,7 +2662,7 @@ func _settle_grudge(delta: float) -> void:
 		_walk(delta, Balance.WALK_SPEED * 1.3)
 		return
 	_face(foe.global_position)
-	_model.strike()
+	_model.swing(&"strike", 0.8)
 	var along := foe.global_position - global_position
 	along.y = 0.0
 	along = along.normalized() if along.length() > 0.01 else -global_basis.z
@@ -2917,7 +2937,8 @@ func _tick_raid(delta: float) -> void:
 			_walk(delta, speed)
 		return
 	_face(_foe.global_position)
-	_model.working = true
+	_model.working = false
+	_model.engage()  # On guard between blows, not at work.
 	_strike_timer -= delta
 	if _strike_timer > 0.0:
 		return
@@ -3125,7 +3146,7 @@ func land_arrow(foe: Villager) -> void:
 		return  # Too late: it falls in the dirt.
 	Sound.play(&"strike", foe.global_position, -6.0)
 	foe.add_fear(0.25)
-	_wound(foe, Balance.ARCHER_KILL_CHANCE * (Balance.BLOODLUST_KILL if is_frenzied() else 1.0))
+	_wound(foe, Balance.ARCHER_KILL_CHANCE * (Balance.BLOODLUST_KILL if is_frenzied() else 1.0), false)
 
 
 ## One blow at [param foe]: a fright, and often a death, unless their god
@@ -3135,7 +3156,7 @@ func _strike(foe: Villager) -> void:
 		_foe = null
 		return
 	if _model:
-		_model.strike()
+		_model.swing(&"strike", _blow_power())
 	Sound.play(&"strike", global_position)
 	foe.add_fear(0.3)
 	var kill_chance := Balance.STRIKE_KILL_CHANCE * (Balance.BLOODLUST_KILL if is_frenzied() else 1.0)
@@ -3151,17 +3172,33 @@ func _strike(foe: Villager) -> void:
 	_wound(foe, kill_chance)
 
 
+## How hard their blows look: a soldier's 1, a champion's more, the dread
+## champion's most.
+func _blow_power() -> float:
+	if is_dread():
+		return 1.45
+	return 1.3 if champion else 1.0
+
+
 ## A blow or an arrow that may kill [param foe], with [param kill_chance].
-func _wound(foe: Villager, kill_chance: float) -> void:
+## One that doesn't is dodged or taken (a blow) or felt (an arrow).
+func _wound(foe: Villager, kill_chance: float, melee := true) -> void:
 	if _rng.randf() >= kill_chance:
+		if foe._model and melee:
+			foe._model.parry(global_position, _blow_power())
+		elif foe._model:
+			foe._model.hit(global_position, 0.6, 0.0)
 		return
-	if foe.shrug_off_blow():
+	if foe.shrug_off_blow(global_position):
 		return  # It takes more than one to undo a shade.
 	var guardian = foe.settlement.guardian if foe.settlement else null
 	if guardian and is_instance_valid(guardian) and not is_frenzied() and guardian.shield(foe):
+		if foe._model:
+			foe._model.hit(global_position, 0.5)  # Turned aside, but felt.
 		return
 	var their_village := foe.settlement
 	var by_the_good := settlement != null and settlement.good
+	foe.struck_down_from = global_position  # They fall away from the blow.
 	foe.die("saved" if by_the_good else "slain")
 	if by_the_good and is_raiding() and their_village and not their_village.good:
 		Petitions.note_raid_death(their_village)  # Roadmap 72: they'll want vengeance.
@@ -3925,6 +3962,8 @@ func begin_routine(kind: Routine, at: Node3D, spot: Vector3, seconds: float, day
 		_routine_spot.y = terrain.height_at(spot.x, spot.z)
 	_routine_left = seconds
 	_routine_deadline = seconds + Balance.ROUTINE_GRACE
+	_routine_best = INF
+	_routine_stall = 0.0
 	_dest = _routine_spot
 	_model.working = false
 	_model.leisure = &""
@@ -3943,7 +3982,13 @@ func _tick_routine(delta: float) -> void:
 		_next_task()
 		return
 	var gap := _flat(global_position, _routine_spot)
-	if gap > 2.5 and not _walk(delta, Balance.WALK_SPEED):
+	if gap < _routine_best - 0.1:
+		_routine_best = gap
+		_routine_stall = 0.0
+	else:
+		_routine_stall += delta
+	var stalled := _routine_stall > 1.0 and gap < 8.0
+	if gap > 2.5 and not stalled and not _walk(delta, Balance.WALK_SPEED):
 		return
 	if gap > 0.4:
 		# The last few steps straight in: the map's cells stop short of a
