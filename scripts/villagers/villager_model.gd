@@ -34,6 +34,9 @@ const JOB_COLORS := {
 const SKIN := Color(0.22, 0.13, 0.09)
 ## Undyed barkcloth and plant fibre.
 const CLOTH := Color(0.58, 0.48, 0.32)
+## Painted cloth's own tint: a little under white, so the weave's undyed
+## colour shows (CLOTH, multiplied over the painting, halved it).
+const PAINTED_CLOTH := Color(0.94, 0.9, 0.82)
 ## The devout's tunic darkens towards dried blood; a zealot's smoulders.
 const ZEALOT_TUNIC := Color(0.30, 0.06, 0.08)
 ## A champion of the arena: a dark, blood-black wrap, a bigger frame.
@@ -699,7 +702,7 @@ func set_elder(on: bool) -> void:
 	if _anim:
 		_anim.speed_scale = 0.75 if on else 1.0
 	if pose != Pose.DEAD and not _undead:
-		_cloth_material.albedo_color = CLOTH.lerp(Color(0.74, 0.71, 0.66), 0.45) if on else CLOTH
+		_set_cloth(CLOTH.lerp(Color(0.74, 0.71, 0.66), 0.45) if on else CLOTH)
 
 
 ## Devotion (roadmap 56): the devout's tunic darkens towards dried blood,
@@ -806,7 +809,7 @@ func _make_wrap() -> Node3D:
 ## quills on his head and a dark pelt over his shoulders.
 func _dress_champion() -> void:
 	_rig.scale = Vector3.ONE * CHAMPION_SCALE
-	_cloth_material.albedo_color = CLOTH.darkened(0.55)
+	_set_cloth(CLOTH.darkened(0.55))
 	var horn := StandardMaterial3D.new()
 	horn.albedo_color = Color(0.86, 0.80, 0.66)
 	horn.roughness = 0.6
@@ -905,7 +908,7 @@ func set_bleached(on: bool) -> void:
 		return
 	_bleached = on
 	if not _undead:
-		_cloth_material.albedo_color = BLEACHED if on else CLOTH
+		_set_cloth(BLEACHED if on else CLOTH)
 	_apply_tunic()
 	_apply_wrap()
 
@@ -977,7 +980,7 @@ func set_undead() -> void:
 	if _anim:
 		_anim.speed_scale = 0.75 if _elder else 1.0
 	_tint_skin(UNDEAD_SKIN)
-	_cloth_material.albedo_color = CLOTH.darkened(0.45)
+	_set_cloth(CLOTH.darkened(0.45))
 	_apply_tunic()
 	_apply_wrap()
 	set_carry("")
@@ -1015,7 +1018,7 @@ func set_selected(on: bool) -> void:
 func set_charred() -> void:
 	var soot := Color(0.07, 0.06, 0.06)
 	_body_material.albedo_color = soot
-	_cloth_material.albedo_color = soot
+	_set_cloth(soot)
 	_tint_skin(soot)
 	_wrap_material.albedo_color = soot
 
@@ -1078,7 +1081,7 @@ func set_hanging() -> void:
 func set_dead() -> void:
 	pose = Pose.DEAD
 	_body_material.albedo_color = _body_material.albedo_color.lerp(DEAD_TINT, 0.7)
-	_cloth_material.albedo_color = CLOTH.lerp(DEAD_TINT, 0.5)
+	_set_cloth(CLOTH.lerp(DEAD_TINT, 0.5))
 	_tint_skin(SKIN.lerp(DEAD_TINT, 0.35))
 	_wrap_material.albedo_color = _wrap_material.albedo_color.lerp(DEAD_TINT, 0.5)
 	if _anim and _anim.has_animation("dead"):
@@ -1122,7 +1125,24 @@ func _bind_custom_materials() -> void:
 	# A pale factor over a texture means the tone is painted in.
 	_painted_skin = _skin_material.albedo_texture != null and _skin_material.albedo_color.get_luminance() > 0.5
 	_tint_skin(SKIN)
-	_cloth_material.albedo_color = CLOTH
+	_set_cloth(CLOTH)
+
+
+## Sets the cloth's colour: as given on plain cloth; over painted cloth, as
+## a shift from CLOTH on a lighter base (PAINTED_CLOTH), so the undyed
+## weave keeps its own pale colour and reads against the red earth from
+## the god's height (the WI-56 review), while the bleached, the sick, the
+## dead and the undead still show.
+func _set_cloth(color: Color) -> void:
+	if _cloth_material == null:
+		return
+	if _cloth_material.albedo_texture == null:
+		_cloth_material.albedo_color = color
+		return
+	_cloth_material.albedo_color = Color(
+		minf(color.r / CLOTH.r * PAINTED_CLOTH.r, 1.0),
+		minf(color.g / CLOTH.g * PAINTED_CLOTH.g, 1.0),
+		minf(color.b / CLOTH.b * PAINTED_CLOTH.b, 1.0))
 
 
 ## Sets the skin's colour: as given on a plain skin, or as a shift from
@@ -1451,7 +1471,7 @@ func _any_carry_visible() -> bool:
 
 func _build_placeholder() -> void:
 	_body_material.roughness = 0.9
-	_cloth_material.albedo_color = CLOTH
+	_set_cloth(CLOTH)
 	_cloth_material.roughness = 1.0
 	_skin_material.albedo_color = SKIN
 	_skin_material.roughness = 0.7

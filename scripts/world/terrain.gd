@@ -782,7 +782,9 @@ func _rebuild_chunk(cx: int, cz: int) -> void:
 	var normals := PackedVector3Array()
 	var colors := PackedColorArray()
 	var uvs := PackedVector2Array()  # x: corruption, y: basalt, for the shader
+	var uv2s := PackedVector2Array()  # x: how trodden into a path
 	positions.resize(w * d)
+	uv2s.resize(w * d)
 	normals.resize(w * d)
 	colors.resize(w * d)
 	uvs.resize(w * d)
@@ -808,6 +810,7 @@ func _rebuild_chunk(cx: int, cz: int) -> void:
 				c = Color(c.r, c.g, c.b).lerp(BASALT, smoothstep(0.1, 0.6, rock) * 0.9)
 				c.a = worn
 			uvs[k] = Vector2(rot, rock)
+			uv2s[k] = Vector2(paths[k_all], 0.0)
 			colors[k] = c
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
@@ -815,6 +818,7 @@ func _rebuild_chunk(cx: int, cz: int) -> void:
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_COLOR] = colors
 	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_TEX_UV2] = uv2s
 	arrays[Mesh.ARRAY_INDEX] = _grid_indices(w, d)
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
@@ -867,6 +871,46 @@ func tread(at: Vector3, amount := Balance.PATH_TREAD) -> void:
 	# Only redraw when the path would look different.
 	if floori(before * 8.0) != floori(paths[k] * 8.0) and not _chunks.is_empty():
 		_dirty_chunks[mini(j / CHUNK_CELLS, _chunks_per_side - 1) * _chunks_per_side + mini(i / CHUNK_CELLS, _chunks_per_side - 1)] = true
+
+
+## A path already worn from [param from] to [param to] (a village's first
+## routes, before anyone has walked them): trodden to [param amount] along
+## a gentle bend, fading at its sides. Feet keep it; grass takes it back
+## if nobody does.
+func lay_path(from: Vector3, to: Vector3, amount := 0.9) -> void:
+	if paths.is_empty():
+		return
+	var flat := Vector2(to.x - from.x, to.z - from.z)
+	var length := flat.length()
+	if length < 1.0:
+		return
+	# A bend to one side or the other, the same for the same two ends.
+	var side := Vector2(-flat.y, flat.x) / length
+	var lean := (fposmod(from.x * 12.9898 + from.z * 78.233 + to.x * 37.719 + to.z * 4.581, 2.0) - 1.0) * 0.14
+	var mid := Vector2(from.x + to.x, from.z + to.z) * 0.5 + side * length * lean
+	var steps := ceili(length / (cell_size * 0.5))
+	var touched := Rect2i(Vector2i(cells, cells), Vector2i.ZERO)
+	for n: int in steps + 1:
+		var t := float(n) / steps
+		var a := Vector2(from.x, from.z).lerp(mid, t)
+		var b := mid.lerp(Vector2(to.x, to.z), t)
+		var at := a.lerp(b, t)
+		var i := clampi(roundi((at.x + half_extent) / cell_size), 0, cells)
+		var j := clampi(roundi((at.y + half_extent) / cell_size), 0, cells)
+		for o: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var ii := i + o.x
+			var jj := j + o.y
+			if ii < 0 or jj < 0 or ii > cells or jj > cells:
+				continue
+			var kk := jj * verts_per_side + ii
+			paths[kk] = maxf(paths[kk], amount * (1.0 if o == Vector2i.ZERO else 0.45))
+		touched = touched.merge(Rect2i(i - 1, j - 1, 3, 3)) if touched.size != Vector2i.ZERO else Rect2i(i - 1, j - 1, 3, 3)
+	if _chunks.is_empty():
+		return
+	for cz: int in range(maxi(touched.position.y, 0) / CHUNK_CELLS, mini(touched.end.y, cells) / CHUNK_CELLS + 1):
+		for cx: int in range(maxi(touched.position.x, 0) / CHUNK_CELLS, mini(touched.end.x, cells) / CHUNK_CELLS + 1):
+			if cx < _chunks_per_side and cz < _chunks_per_side:
+				_dirty_chunks[cz * _chunks_per_side + cx] = true
 
 
 ## How corrupted the ground is at [param x], [param z] (0 to 1).
@@ -1028,7 +1072,6 @@ func _mark_vertex_dirty(i: int, j: int) -> void:
 				_dirty_chunks[cz * _chunks_per_side + cx] = true
 
 
-## How trodden the ground is at [param x], [param z] (0 to 1).
 ## How worn the ground is at [param x], [param z] (0 to 1): the bare red
 ## earth round buildings.
 func wear_at(x: float, z: float) -> float:
@@ -1045,6 +1088,7 @@ func wear_at(x: float, z: float) -> float:
 	return lerpf(a, b, tz)
 
 
+## How trodden the ground is at [param x], [param z] (0 to 1).
 func path_at(x: float, z: float) -> float:
 	if paths.is_empty():
 		return 0.0

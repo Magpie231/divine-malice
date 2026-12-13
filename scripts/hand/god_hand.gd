@@ -66,6 +66,17 @@ var _shadow: MeshInstance3D
 ## The sparkling mark on the ground where the hand points (Effects.hand_pointer).
 var _pointer_fx: Node3D
 var _pointer_active := 0.0
+## A cool light behind the hand at night, lighting only the hand (its own
+## render layer), so its edge stands out against dark roofs (the WI-56
+## review; the approved night frame).
+var _edge_light: OmniLight3D
+var _edge_tagged := false
+const EDGE_LAYER := 1 << 10
+const EDGE_COLOR := Color(0.62, 0.74, 1.0)
+const EDGE_ENERGY := 5.0
+## How much the pointer's ring dims at full night, so it isn't the
+## brightest thing on the island.
+const POINTER_NIGHT_DIM := 0.65
 ## The gesture under way (or -1), how long it has run, where it is aimed,
 ## at whom, along which way, and whether its blow has landed yet.
 var gesture := -1
@@ -94,6 +105,13 @@ func _ready() -> void:
 	_pointer_fx = Effects.hand_pointer()
 	_pointer_fx.top_level = true
 	add_child(_pointer_fx)
+	_edge_light = OmniLight3D.new()
+	_edge_light.light_color = EDGE_COLOR
+	_edge_light.light_cull_mask = EDGE_LAYER
+	_edge_light.shadow_enabled = false
+	_edge_light.top_level = true
+	_edge_light.visible = false
+	add_child(_edge_light)
 
 
 ## Estimates velocity from timestamped samples (xyz = position, w = time).
@@ -476,6 +494,27 @@ func _update_shadow() -> void:
 	_shadow.global_transform = Transform3D(Basis(basis_x * s, n * s, basis_z * s), pointer + n * 0.25)
 
 
+## The hand's cool edge at night: a light behind it as the camera sees it,
+## and a little above, that touches nothing but the hand.
+func _update_edge_light(dark: float) -> void:
+	if _edge_light == null or _model == null:
+		return
+	_edge_light.visible = dark > 0.05 and _model.visible
+	if not _edge_light.visible:
+		return
+	if not _edge_tagged:
+		# The hand's own meshes, once: not whatever it later holds.
+		for mesh: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
+			mesh.layers |= EDGE_LAYER
+			_edge_tagged = true
+	var camera := get_viewport().get_camera_3d()
+	var at := _model.global_position
+	var away := (at - camera.global_position).normalized() if camera else Vector3.FORWARD
+	_edge_light.global_position = at + (away * 3.0 + Vector3.UP * 1.5) * hand_scale
+	_edge_light.omni_range = 9.0 * hand_scale
+	_edge_light.light_energy = EDGE_ENERGY * dark
+
+
 ## Keeps the sparkling mark on the ground under the cursor, flat on the
 ## slope, sized with the zoom, and bright when the hand is over something it
 ## can grab or is holding something (it shows where that would land).
@@ -492,8 +531,11 @@ func _update_pointer(delta: float) -> void:
 	var ring_scale := maxf(hand_scale * 0.85, gather_radius / 1.1)
 	_pointer_fx.global_transform = Transform3D(_shadow.global_transform.basis.orthonormalized().scaled(Vector3.ONE * ring_scale), pointer + pointer_normal * 0.12)
 	var ring := _pointer_fx.get_node_or_null("Ring") as MeshInstance3D
+	var dark := DayNight.current.darkness() if DayNight.current else 0.0
 	if ring and ring.material_override is ShaderMaterial:
 		(ring.material_override as ShaderMaterial).set_shader_parameter(&"active", _pointer_active)
+		(ring.material_override as ShaderMaterial).set_shader_parameter(&"strength", 1.8 * (1.0 - POINTER_NIGHT_DIM * dark))
+	_update_edge_light(dark)
 	var sparks := _pointer_fx.get_node_or_null("Sparks") as CPUParticles3D
 	if sparks:
 		sparks.speed_scale = 1.0 + _pointer_active
