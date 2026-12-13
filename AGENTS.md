@@ -691,7 +691,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-43 · The Avatar
-- **Status:** done (rigged basalt Avatar with six clips and three flipbook effects); being rebuilt to the fidelity bar under WI-86
+- **Status:** done (rigged basalt Avatar with six clips and three flipbook effects); replaced by the WI-86 rebuild for review
 - **Asked for by Magpie (2026-12-11):** an Avatar great miracle, the design left to Claude (design, "Miracles", Avatar; bible log and palette). The god's own body, built of banked souls, climbs out of the ground, hunts the good god's people for 70 seconds, stamping them flat, then burns away from the head down. Needs a full model and rig, rise, stamp and dissolve effects, and four sounds (WI-26 rows `avatar_rise`, `avatar_stomp`, `avatar_roar`, `avatar_dissolve`). Bible colours: the Avatar row (black stone `#121012`, veins of the god's red `#F2334D`, a rim of souls `#DBCCFF`).
 - **What the game already does** (no art needed for these): the body's look (`shaders/avatar.gdshader`: veins, rim and the ragged burning edge of the dissolve, all drawn over the model), climbing out (the game raises the whole body out of the ground over five seconds), the walking and hunting, the camera shake, the dust where each foot falls, the rot on the ground, the wrecked buildings and thrown villagers. Without the model the game uses the villager (WI-06) eight times its size.
 - **Slots** (all optional; each has a placeholder):
@@ -1312,7 +1312,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-85 · Island events: the wreck, the trader's canoe, the plague ship and the comet
-- **Status:** open
+- **Status:** delivered for gameplay review. Both boats, the wreck and the [comet](assets/textures/sky/comet.png) are in their slots. [Island event views](docs/art/WI-85/events.jpg).
 - **Asked for by Magpie (2026-12-13):** island events, things that happen to the island unbidden (design, "Island events"; roadmap 73; bible log and palette row "Comet"). Each has a procedural placeholder in code (`IslandEvents.make_wreck_visual`, `EventBoat.make_visual`, the comet in `shaders/sky.gdshader`). The sounds reuse `capsize` and `blood_moon` (WI-26).
 - **Slots:**
   - `assets/models/props/wreck.glb`: the castaways' wreck.
@@ -1326,7 +1326,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Everything must work on the Compatibility renderer.**
 
 ### WI-86 · The Avatar, rebuilt to the bar: model, rig, clips and effects
-- **Status:** open
+- **Status:** rebuild delivered for visual review. Seven clips including `grab`, a 33,372-triangle articulated body, a 4096² map set and three effects. [Camera comparisons and limitations](docs/art/island-review.md).
 - **Asked for by Magpie (2026-12-13):** the Avatar needs a high-quality art, model and VFX pass. It is the biggest thing the player ever makes, and it has to look it. This replaces WI-43's delivery at the same slots; everything in WI-43 (shape, scale, clips, timings, origins) still holds unless this item says otherwise. Bible: the Avatar row of the palette and the 2026-12-11 log line; the fidelity bar and "What fails the bar" in the general specs above.
 - **Where it stands:** [close-ups of the current model in Godot](docs/art/WI-86/README.md). It is about 29,000 triangles of smooth, near-spherical blobs: a ball for a head, a ball for a chest, round fists and round feet. Its proportions are a heavy, upright mannequin, not the gaunt, stooped, long-armed giant WI-43 asks for. Because the albedo is plain, the game's procedural veins are what you see, and they stretch into broad pink smears at the closest zoom. Nothing about it says basalt, souls or the god's hand. It also falls short of the 2003–2004 bar: no sculpted plates, no normal or AO bake, and no anticipation in the clips.
 - **Slots** (the same as WI-43, plus three new texture slots the game now reads):
@@ -1357,7 +1357,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **The check before delivering** (the general specs' five steps, with these renders under `docs/art/WI-86/`): the closest zoom (about 14 m, at the chest and at the hands), the game's camera at 60 m and 130 m, by day and by night, each clip mid-motion, and each effect at its peak. Put each beside the matching "before" render in `docs/art/WI-86/`. The new one must be plainly better in every view.
 
 ### WI-87 · The dread champion: its wisps, and its own look
-- **Status:** open
+- **Status:** delivered. `champion_dread.glb` and `dread_aura.tscn` are in the slots the game reads. [Day and night views](docs/art/WI-87/champion.jpg).
 - **Asked for by Magpie (2026-12-13):** undead soldiers fight in the arena, and an undead winner becomes a "super undead soldier", the **dread champion** (design, "Spending people", The arena; bible log). The game shows it as the champion's model (the `champion.glb` slot) tinted with the undead's grey-green, with a placeholder of cold green wisps rising off it (`Effects.dread_aura`). Bible colour: raising `#73D98C`.
 - **Slots:**
   - `assets/effects/dread_aura.tscn`: the wisps.
@@ -1367,7 +1367,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Fidelity:** the 2003–2004 bar in the general specs, at the closest zoom and from the game's camera, by day and by night.
 
 ### WI-88 · Far stages (levels of detail) for buildings and trees
-- **Status:** open (the game makes its own stages today; hand-made ones are optional and replace them one at a time)
+- **Status:** partial. [23 stages for 17 models](docs/art/island-review.md) are in place. Other distances still use the existing game stages. Keep this open for the remaining models and seasonal transitions.
 - **Asked for by Magpie (2026-12-13):** big settlements were getting slow, so every building and tree now swaps to simpler versions of itself as the camera pulls away (design, "Levels of detail"; bible log). The game shows the full model out to **110 m** from the camera, **LOD1** from there to **240 m**, and **LOD2** beyond (Balance `LOD_NEAR`, `LOD_FAR`). It builds both stages itself from the full model: every part merged into one mesh in its materials' colours and snapped to a 0.3 m (LOD1) or 0.6 m (LOD2) grid, shaded flat, with no textures, and LOD2 casts no shadow. That works, but an artist does it better, above all on the models that stand by the hundred.
 - **Slots:** beside each model's own file, the same name with `_lod1` and `_lod2`: `assets/models/buildings/house_lod1.glb` and `house_lod2.glb`, `well_lod1.glb`, `props/tree_pine_lod1.glb`, and so on. Each file replaces the game's own stage for that model, and either may come without the other.
 - **Order of work** (most common first): the hut (`house`), the two trees, the field (`field`, which has no stages yet: say how its crops should thin from afar), the well, the granary, the storehouse, the tenement, then the rest.
@@ -1382,7 +1382,7 @@ Each item below has a slot path: when the file appears at that path, the game us
 - **Fidelity:** a stage must not look worse than the game's own from its distances. Check each from the game's camera (about 50° down) at 120, 180, 260 and 400 m, by day and by night, beside the full model and the game's stage (`tools/bench_settlement.gd` builds a big village for this; move the file aside to see the game's stage), and attach the renders under `docs/art/WI-88/`.
 
 ### WI-89 · Resource icons for the top bar
-- **Status:** open (every icon has a hand-scratched placeholder drawn in code, `scripts/ui/resource_icons.gd`; each painted file replaces its own placeholder)
+- **Status:** delivered for review. All 17 resource PNGs are in place. [Top bar comparisons](docs/art/island-review.md).
 - **Asked for by Magpie (2026-12-13):** a UI polish pass replacing the top bar's line of text with one bespoke icon per resource (design, "The interface"; bible log and palette, "Interface"). The bar is now two centred rows of chips, each an icon and its number: the village's stock above (wood, stone, food, herbs, followers, beds and the troubles when there are any), its mood below (fear, despair, devotion, hope, the prophet, a Blood Night, a feast). Hovering a chip shows what it means. The stock chips flash gold when the number rises and red when it falls.
 - **Slots:** `assets/ui/resources/<name>.png`, one per name below. Each replaces its placeholder on its own, in any order.
 - **Spec:**
