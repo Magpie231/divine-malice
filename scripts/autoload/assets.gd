@@ -104,6 +104,13 @@ const BUCKET := "res://assets/models/props/bucket.glb"
 const HUNTING_LODGE := "res://assets/models/buildings/hunting_lodge.glb"
 const CARCASS := "res://assets/models/props/carcass.glb"
 const FORAGE_BASKET := "res://assets/models/props/forage_basket.glb"
+## WI-91: the loads carried overhead to the store and to building sites.
+const CARRY_WOOD := "res://assets/models/props/carry_wood.glb"
+const CARRY_STONE := "res://assets/models/props/carry_stone.glb"
+const CARRY_FOOD := "res://assets/models/props/carry_food.glb"
+## WI-92: the wood and stone stacked beside a building site.
+const PILE_WOOD := "res://assets/models/props/site_pile_wood.glb"
+const PILE_STONE := "res://assets/models/props/site_pile_stone.glb"
 ## Effect scenes (.tscn): see AGENTS.md for how each is scaled.
 const FX_FIRE := "res://assets/effects/fire.tscn"
 const FX_EXPLOSION := "res://assets/effects/explosion.tscn"

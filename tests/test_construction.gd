@@ -202,3 +202,22 @@ func test_levelling_leaves_neighbours_alone() -> void:
 	settlement.place_site(BuildingDefs.Kind.HOUSE, Vector3(7.5, 5, 0))
 	check_near(terrain.height_at(2.5, 0.0), under, 0.01, "the ground under the old house did not move")
 	check(is_instance_valid(old), "the old house still stands")
+
+
+func test_an_artists_pile_shows_its_stages_as_the_load_arrives() -> void:
+	var pile := Node3D.new()
+	for k: int in [3, 1, 4, 2]:  # Out of order: the stages go by name.
+		var stage := Node3D.new()
+		stage.name = "stage_%d" % k
+		pile.add_child(stage)
+	add(pile)
+	ConstructionSite.show_pile_stages(pile, 0.3)
+	var shown := []
+	for k: int in range(1, 5):
+		if (pile.get_node("stage_%d" % k) as Node3D).visible:
+			shown.append(k)
+	check(shown == [1, 2], "a third of a load shows the first two stages (%s)" % [shown])
+	ConstructionSite.show_pile_stages(pile, 1.0)
+	check((pile.get_node("stage_4") as Node3D).visible, "a full load shows them all")
+	ConstructionSite.show_pile_stages(pile, 0.01)
+	check(not (pile.get_node("stage_2") as Node3D).visible and (pile.get_node("stage_1") as Node3D).visible, "the last of it, only the first")
