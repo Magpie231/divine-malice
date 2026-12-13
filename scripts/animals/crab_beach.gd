@@ -12,8 +12,6 @@ extends Node3D
 const SHELL := Color(0.78, 0.55, 0.36)
 ## How often the crabs look about and move on (seconds).
 const STEP := 0.2
-## Crabs are drawn larger than life so a beach's crowd reads from above.
-const READ_SCALE := 1.6
 
 var terrain: Terrain
 ## Crabs: position (x, z), facing, and how far out of the sand (0 hidden,
@@ -157,7 +155,7 @@ func _draw() -> void:
 		var p := _at[k]
 		var h := terrain.height_at(p.x, p.y) if terrain else global_position.y
 		var dig := 1.0 - _out[k]
-		var basis := Basis(Vector3.UP, _facing[k]).scaled(Vector3.ONE * (READ_SCALE if _out[k] > 0.05 else 0.001))
+		var basis := Basis(Vector3.UP, _facing[k]).scaled(Vector3.ONE * (1.0 if _out[k] > 0.05 else 0.001))
 		var wobble := sin(_clock * 40.0 + k) * 0.02 if _out[k] > 0.9 else 0.0
 		_multimesh.set_instance_transform(k, Transform3D(basis, to_local(Vector3(p.x, h - dig * 0.12 + 0.01, p.y)) + Vector3(wobble, 0.0, 0.0)))
 
