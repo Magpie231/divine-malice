@@ -24,6 +24,8 @@ The columns show fallback models, the previous build and this branch. The rows u
 2. **A village layout that reads from above.** At 60 m the yard has no clear route between its buildings. The approved frame uses a continuous route from the courtyard up the stone steps, with walls and crops defining its edges. Start with one visible path linking the homes, well and field. Use low basalt edges and grouped vegetation to define the yard without obstructing routes. This will matter more at gameplay distance than another roof texture pass.
 3. **Villager silhouettes and poses.** The repainted faces help close up but are not visible at the usual camera distance. Use distinct working and startled poses and restrained light cloth accents where needed so villagers read against red earth. Prioritize that over more face texture detail.
 
+**Done in the game (2026-12-13, Claude):** starting paths from the store to every door, the well and the field, drawn paler and dustier than the yard; brighter, wider lamplight at occupied doors; a cool rim light on the hand at night and a dimmer pointer ring after dark; paler painted cloth on villagers. The basalt edging, grouped vegetation and startled poses are with Sol/Astra under WI-56 in AGENTS.md.
+
 **First review check:** Capture a matched day/night pair at 60 m from the same camera and starting village. Can you pick out the path, an occupied doorway, a villager and the hand at a glance? Record the lighting state for each capture. This is a focused first check, not a replacement for the existing WI-56 acceptance checks.
 
 ## Residents

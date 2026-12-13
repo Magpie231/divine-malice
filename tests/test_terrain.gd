@@ -76,3 +76,25 @@ func test_collider_matches_heightmap() -> void:
 		check(not result.is_empty(), "collider should be hit at %s" % xz)
 		if not result.is_empty():
 			check_near(result.position.y, t.height_at(xz.x, xz.y), 0.75, "collider height at %s" % xz)
+
+
+func test_a_laid_path_wears_a_bent_line_between_its_ends() -> void:
+	var t := _make_terrain()
+	t.paths.resize(t.heights.size())
+	var from := Vector3(-20.0, 0.0, 0.0)
+	var to := Vector3(20.0, 0.0, 0.0)
+	t.lay_path(from, to)
+	check(t.path_at(-20.0, 0.0) > 0.8, "trodden where it starts (%.2f)" % t.path_at(-20.0, 0.0))
+	check(t.path_at(20.0, 0.0) > 0.8, "and where it ends (%.2f)" % t.path_at(20.0, 0.0))
+	# The middle bends off the straight line, but stays near it.
+	var best := 0.0
+	for dz: float in range(-7, 8):
+		best = maxf(best, t.path_at(0.0, dz))
+	check(best > 0.8, "trodden across the middle (%.2f)" % best)
+	check(t.path_at(0.0, 30.0) == 0.0, "and nowhere else")
+	var again := _make_terrain()
+	again.paths.resize(again.heights.size())
+	again.lay_path(from, to)
+	check(again.paths == t.paths, "the same two ends always give the same path")
+	t.free()
+	again.free()

@@ -62,6 +62,7 @@ varying vec3 world_normal;
 varying float wear;
 varying float corrupt;
 varying float basalt;
+varying float trod;
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -69,6 +70,7 @@ void vertex() {
 	wear = COLOR.a;
 	corrupt = UV.x;
 	basalt = UV.y;
+	trod = UV2.x;
 	TANGENT = normalize(vec3(1.0, 0.0, 0.0) - NORMAL * NORMAL.x);
 	BINORMAL = normalize(cross(TANGENT, NORMAL));
 }
@@ -141,6 +143,13 @@ void fragment() {
 	float grassy = patchy * season.a * (has_dry ? 0.45 : 1.0);
 	float lum = dot(albedo, vec3(0.3, 0.55, 0.15));
 	albedo = mix(albedo, lum * season.rgb * 1.15, grassy);
+	// Paths: packed, dusty earth, paler and smoother than the yard round
+	// them, so a route reads across it from the god's height. Ragged at
+	// the edges with the variation.
+	float path_edge = texture(variation, world_pos.xz * 0.37).r;
+	float on_path = smoothstep(0.35, 0.7, trod + (path_edge - 0.5) * 0.3);
+	albedo = mix(albedo, albedo * vec3(1.42, 1.3, 1.12) + vec3(0.035, 0.028, 0.015), on_path * 0.8);
+	rough = mix(rough, 0.95, on_path * 0.5);
 	// Frost settles on the flat and the open first, patchy with the variation.
 	// Fine grain from the near texture keeps it rime, not a blanket of snow.
 	float grain = texture(variation, world_pos.xz * 0.11).r;

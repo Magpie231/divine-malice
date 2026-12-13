@@ -30,8 +30,8 @@ var _lamp_ready := false
 
 ## Lamplight: a warm, low hearth glow. Bible: "Day and night".
 const LAMP_COLOR := Color(1.0, 0.62, 0.3)
-const LAMP_ENERGY := 1.6
-const LAMP_RANGE := 7.5
+const LAMP_ENERGY := 2.3
+const LAMP_RANGE := 9.0
 ## How brightly the windows glow at full lamp.
 const WINDOW_GLOW := 1.1
 ## The unlit inside seen through the vents and eave gaps by day, and the doorway.

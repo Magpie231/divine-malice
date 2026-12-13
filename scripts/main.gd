@@ -388,6 +388,7 @@ func _lay_out(village: Settlement, start: Vector3, jobs: Array, house_count: int
 	# children arrive without the player having to build first.
 	_build_starting_houses(village, start, house_count)
 	_build_starting_well(village, start)
+	_lay_first_paths(village)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = terrain.map_seed + seed_offset
 	var founders: Array[Villager] = []
@@ -396,6 +397,33 @@ func _lay_out(village: Settlement, start: Vector3, jobs: Array, house_count: int
 		var p := start + Vector3(cos(a), 0.0, sin(a)) * rng.randf_range(6.5, 9.0)
 		founders.append(village.spawn_villager(p, jobs[k], Names.pick(rng)))
 	Settlement.mix_generations(founders, rng)
+
+
+## The village's first routes, already worn: from the store's door to each
+## home's, to the well and to the field (the WI-56 review: a village should
+## read from above as places joined by paths, not huts on a patch of dirt).
+func _lay_first_paths(village: Settlement) -> void:
+	var store := village.storehouse
+	if store == null:
+		return
+	var hub := store.to_global(Vector3(0.0, 0.0, 4.2))
+	for building in village.buildings:
+		if building == store or not is_instance_valid(building):
+			continue
+		var end: Vector3
+		if building.has_method("door_point"):
+			end = building.door_point()
+		elif building is Field:
+			# To the near edge of the crops, not into them.
+			var toward := (hub - building.global_position)
+			toward.y = 0.0
+			end = building.global_position + toward.normalized() * minf(6.5, toward.length())
+		else:
+			# The well and the rest: to their rim, on the store's side.
+			var toward := (hub - building.global_position)
+			toward.y = 0.0
+			end = building.global_position + toward.normalized() * minf(2.2, toward.length())
+		terrain.lay_path(hub, end)
 
 
 ## A well near the store, so the village can fight its first fires.
