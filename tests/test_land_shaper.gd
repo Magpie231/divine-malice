@@ -152,3 +152,73 @@ func test_shapings_under_way_are_saved() -> void:
 	check(shaper.is_shaping(), "restored")
 	var s: Dictionary = shaper.shapings[0]
 	check(s.center == Vector3(4, 0, 8) and s.radius == 10.0 and s.rise < 5.0 and s.time < 3.0, "as it was")
+
+
+func test_many_shapings_move_together_and_catch_up_once() -> void:
+	var w := _world()
+	var terrain: Terrain = w.terrain
+	var shaper: LandShaper = w.shaper
+	var caught := [0]
+	terrain.reshaped.connect(func(_r: Rect2) -> void: caught[0] += 1)
+	# Far apart, on different tiles of the collider.
+	shaper.shape(Vector3(-30, 0, -30), 8.0, 4.0, 1.0)
+	shaper.shape(Vector3(30, 0, 30), 8.0, 4.0, 1.0)
+	shaper.shape(Vector3(30, 0, -30), 8.0, -2.0, 1.0)
+	shaper.step(Balance.LAND_STEP)
+	check(caught[0] == 1, "three shapings, one catching up (%d)" % caught[0])
+	for _k in 12:
+		shaper.step(Balance.LAND_STEP)
+	await tree.physics_frame
+	check_near(terrain.height_at(-30, -30), 9.0, 0.05, "the first rose")
+	check_near(_ground_under(Vector3(-30, 0, -30)), 9.0, 0.1, "and its collider tile with it")
+	check_near(_ground_under(Vector3(30, 0, 30)), 9.0, 0.1, "the second's tile too")
+	check_near(_ground_under(Vector3(30, 0, -30)), 3.0, 0.1, "the third sank")
+	check_near(_ground_under(Vector3(-30, 0, 30)), 5.0, 0.05, "untouched ground stays")
+	check_near(_ground_under(Vector3(0.5, 0, 0.5)), 5.0, 0.05, "and the seam between tiles holds")
+
+
+func test_the_coast_is_worked_out_again_only_when_it_moves() -> void:
+	var w := _world()
+	var terrain: Terrain = w.terrain
+	check(terrain.landmass_count() == 1, "one landmass")
+	terrain.reshape(Vector3(0, 0, 0), 10.0, 1.0)
+	check(not terrain._landmass_dirty, "a hill inland leaves the coast alone")
+	terrain.reshape(Vector3(0, 0, 0), 10.0, -5.5)
+	check(terrain._landmass_dirty, "ground sunk to the sea's edge moves it")
+	check(terrain.landmass_count() == 1, "and it is worked out again when asked")
+	terrain.reshape(Vector3(58, 0, 0), 6.0, -6.0)
+	var made := terrain._landmass_made
+	check(terrain.landmass_count(true) == 1 and terrain._landmass_made == made, "a caller that allows it makes do with a moment-old answer")
+	terrain.landmass_count()
+	check(not terrain._landmass_dirty, "others get a fresh one")
+
+
+func test_hidden_crops_are_laid_when_they_show() -> void:
+	var w := _world()
+	var player: Settlement = w.player
+	var shaper: LandShaper = w.shaper
+	var field := player.build_field(Vector3(-20, 5, 20))
+	await tree.process_frame
+	await tree.process_frame
+	if field._ripe == null or field._draped.is_empty():
+		check(true, "no artist's field: nothing laid from a kept flat mesh")
+		return
+	field.show_season(Seasons.Season.RAINS)
+	shaper.shape(Vector3(-14, 0, 14), 14.0, 3.0)
+	var ripe: Array[MeshInstance3D] = []
+	for instance in field._draped:
+		if instance == field._ripe or field._ripe.is_ancestor_of(instance):
+			ripe.append(instance)
+	check(not ripe.is_empty() and ripe[0].has_meta(Field.STALE), "the ripe crops wait while hidden")
+	field.show_season(Seasons.Season.HARVEST)
+	check(not ripe[0].has_meta(Field.STALE), "and are laid when they show")
+	var shown: PackedVector3Array = ripe[0].mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	field._grid.clear()
+	field._drape_mesh(ripe[0])
+	field._grid.clear()
+	var fresh: PackedVector3Array = ripe[0].mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var same := shown.size() == fresh.size()
+	for k in range(0, shown.size(), 97):
+		if same and shown[k].distance_to(fresh[k]) > 0.001:
+			same = false
+	check(same, "over the ground as it is now")

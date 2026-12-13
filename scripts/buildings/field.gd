@@ -37,6 +37,22 @@ var _crop_materials: Dictionary[StandardMaterial3D, Color] = {}
 var _crops_scale := Vector3.ONE
 var _soil_materials: Dictionary[StandardMaterial3D, Color] = {}
 var _visuals: Array[Node] = []  # What _build_placeholder made, to lay again.
+## The artist's meshes laid over the ground, each holding its flat surfaces
+## (meta FLAT), so the land moving lays them again without loading the
+## model afresh.
+var _draped: Array[MeshInstance3D] = []
+const FLAT := &"flat_surfaces"
+## Where each crop vertex takes its ground from in the drape grid (meta).
+const CELLS := &"drape_cells"
+## Laid while hidden: to be laid again when it shows (meta).
+const STALE := &"drape_stale"
+## Crops are laid over ground samples this far apart (metres), with a
+## margin of DRAPE_MARGIN round the plot: tens of thousands of stem
+## vertices each read one sample rather than the ground itself.
+const DRAPE_STEP := 0.25
+const DRAPE_MARGIN := 1.0
+var _grid := PackedFloat32Array()
+var _grid_size := Vector2i.ZERO
 
 
 func _ready() -> void:
@@ -175,6 +191,7 @@ func _ground(local_x: float, local_z: float) -> float:
 func _build_placeholder() -> void:
 	var custom := Assets.instance_or_null(Assets.FIELD)
 	if custom:
+		_grid.clear()
 		custom.scale = Vector3(size.x / 14.0, 1.0, size.y / 10.0)
 		add_child(custom)
 		_visuals.append(custom)
@@ -262,10 +279,18 @@ func _build_placeholder() -> void:
 func redrape() -> void:
 	if _visuals.is_empty():
 		return  # Not laid yet: it will be, over the ground as it is then.
+	if not _draped.is_empty():
+		_grid.clear()
+		for instance in _draped:
+			if is_instance_valid(instance):
+				_drape_mesh(instance)
+		_grid.clear()
+		return
 	for node in _visuals:
 		if is_instance_valid(node):
 			node.free()
 	_visuals.clear()
+	_draped.clear()
 	_soil_materials.clear()
 	_crop_materials.clear()
 	_crops = null
@@ -276,22 +301,96 @@ func redrape() -> void:
 
 
 ## Each plot has its own surface because the ground underneath can slope.
+## The first time, the mesh's flat surfaces are kept on the instance; laying
+## it again (the land moved) starts from them. Hidden crops (another
+## season's) wait until they show.
 func _drape_mesh(instance: MeshInstance3D) -> void:
-	var source := instance.mesh as ArrayMesh
-	if source == null:
+	if not instance.has_meta(FLAT):
+		var source := instance.mesh as ArrayMesh
+		if source == null:
+			return
+		var flat := []
+		for surface: int in source.get_surface_count():
+			flat.append([source.surface_get_primitive_type(surface), source.surface_get_arrays(surface), source.surface_get_material(surface)])
+		instance.set_meta(FLAT, flat)
+		_draped.append(instance)
+	elif not instance.is_visible_in_tree():
+		instance.set_meta(STALE, true)
 		return
+	instance.remove_meta(STALE)
+	var to_field := global_transform.affine_inverse() * instance.global_transform
+	# Lifting a vertex by h in the field's space lifts it by up * h in its own.
+	var up := to_field.affine_inverse().basis.y
+	var crop := _is_crop(instance)
+	var to_world := global_transform
+	var base := global_position.y
+	if crop and _grid.is_empty():
+		_lay_grid()
+	var cells: Array = instance.get_meta(CELLS, [])
+	var flat: Array = instance.get_meta(FLAT)
 	var draped := ArrayMesh.new()
-	for surface: int in source.get_surface_count():
-		var arrays := source.surface_get_arrays(surface)
-		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		for i: int in vertices.size():
-			var local := to_local(instance.to_global(vertices[i]))
-			local.y += _ground(local.x, local.z)
-			vertices[i] = instance.to_local(to_global(local))
+	for s: int in flat.size():
+		var entry: Array = flat[s]
+		var arrays: Array = (entry[1] as Array).duplicate()
+		var source: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var vertices := source.duplicate()
+		if crop:
+			if cells.size() <= s:
+				cells.append(_grid_cells(source, to_field))
+			var at: PackedInt32Array = cells[s]
+			for i: int in vertices.size():
+				vertices[i] += up * _grid[at[i]]
+		else:
+			for i: int in vertices.size():
+				var local := to_field * source[i]
+				var p := to_world * Vector3(local.x, 0.0, local.z)
+				vertices[i] += up * ((terrain.height_at(p.x, p.z) - base) if terrain else 0.0)
 		arrays[Mesh.ARRAY_VERTEX] = vertices
-		draped.add_surface_from_arrays(source.surface_get_primitive_type(surface), arrays)
-		draped.surface_set_material(surface, source.surface_get_material(surface))
+		draped.add_surface_from_arrays(entry[0], arrays)
+		draped.surface_set_material(draped.get_surface_count() - 1, entry[2])
+	if crop:
+		instance.set_meta(CELLS, cells)
 	instance.mesh = draped
+
+
+## Samples the ground under the plot for the crops (see DRAPE_STEP).
+func _lay_grid() -> void:
+	var span := size + Vector2.ONE * DRAPE_MARGIN * 2.0
+	_grid_size = Vector2i(ceili(span.x / DRAPE_STEP) + 1, ceili(span.y / DRAPE_STEP) + 1)
+	_grid.resize(_grid_size.x * _grid_size.y)
+	var corner := -span * 0.5
+	for j: int in _grid_size.y:
+		for i: int in _grid_size.x:
+			_grid[j * _grid_size.x + i] = _ground(corner.x + i * DRAPE_STEP, corner.y + j * DRAPE_STEP)
+
+
+## The drape grid's sample nearest each of [param vertices] (the mesh's own
+## space, taken into the field's by [param to_field]).
+func _grid_cells(vertices: PackedVector3Array, to_field: Transform3D) -> PackedInt32Array:
+	if _grid.is_empty():
+		_lay_grid()
+	var corner := -(size + Vector2.ONE * DRAPE_MARGIN * 2.0) * 0.5
+	var out := PackedInt32Array()
+	out.resize(vertices.size())
+	for k: int in vertices.size():
+		var local := to_field * vertices[k]
+		var i := clampi(roundi((local.x - corner.x) / DRAPE_STEP), 0, _grid_size.x - 1)
+		var j := clampi(roundi((local.z - corner.y) / DRAPE_STEP), 0, _grid_size.y - 1)
+		out[k] = j * _grid_size.x + i
+	return out
+
+
+## Lays any crops that were hidden when the land last moved and show now.
+func _drape_stale() -> void:
+	var any := false
+	for instance in _draped:
+		if is_instance_valid(instance) and instance.has_meta(STALE) and instance.is_visible_in_tree():
+			if not any:
+				_grid.clear()
+				any = true
+			_drape_mesh(instance)
+	if any:
+		_grid.clear()
 
 
 func _material(color: Color) -> StandardMaterial3D:
@@ -330,6 +429,7 @@ func _show_crops() -> void:
 		material.albedo_color = _crop_materials[material] * tint
 	var height: float = CROP_HEIGHTS[_season] if _stubble == null else 1.0
 	_crops.scale = Vector3(_crops_scale.x, _crops_scale.y * height, _crops_scale.z)
+	_drape_stale()
 
 
 func _is_crop(node: Node) -> bool:

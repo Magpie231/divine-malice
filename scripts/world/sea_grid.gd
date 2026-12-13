@@ -26,9 +26,23 @@ func _init(source: Terrain) -> void:
 	astar.offset = Vector2(-terrain.half_extent + cell * 0.5, -terrain.half_extent + cell * 0.5)
 	astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	astar.update()
+	# As _deep, for every cell at once, reading the heights directly.
+	var h := terrain.heights
+	var across := terrain.verts_per_side
+	var last := across - 1
 	for j: int in size:
 		for i: int in size:
-			astar.set_point_solid(Vector2i(i, j), not _deep(i, j))
+			var deep := true
+			for dj: int in STEP + 1:
+				var row := mini(j * STEP + dj, last) * across
+				for di: int in STEP + 1:
+					if h[row + mini(i * STEP + di, last)] > -DRAUGHT:
+						deep = false
+						break
+				if not deep:
+					break
+			if not deep:
+				astar.set_point_solid(Vector2i(i, j), true)
 
 
 func _deep(ci: int, cj: int) -> bool:

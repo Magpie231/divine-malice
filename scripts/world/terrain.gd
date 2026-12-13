@@ -52,13 +52,19 @@ var islets: Array[Vector3] = []
 var _landmass := PackedInt32Array()
 var _landmass_dirty := true
 var _landmass_total := 0
+## Labelling the landmasses takes a pass over the whole map; callers that
+## allow it make do with labels this old (milliseconds) while the coast
+## moves (see landmass_at).
+const COAST_LAG_MS := 1000
+var _landmass_made := 0
 ## Land smaller than this many cells (a rock, a sandbar) isn't a landmass.
 const MIN_LANDMASS_CELLS := 40
 var _sea_grid: SeaGrid
 
 var _chunks: Array[MeshInstance3D] = []
 var _chunks_per_side: int = 0
-var _shape := HeightMapShape3D.new()
+## The ground's collider, one tile per drawn chunk (see _build_collider).
+var _collider_tiles: Array[HeightMapShape3D] = []
 ## Must match MAX_CLOUD_SHADOWS in shaders/terrain.gdshader.
 const MAX_CLOUD_SHADOWS := 16
 var _material: Material = StandardMaterial3D.new()
@@ -86,11 +92,22 @@ var _tint_noise := FastNoiseLite.new()
 const SPREAD_NEIGHBOURS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]
 var _shore_points := PackedVector3Array()
 var _nav: NavGrid
-var _collider_data := PackedFloat32Array()
+## While the land is held (see hold), what catching up its changes need
+## waits: the vertices changed so far, as (i0, j0) to (i1, j1) inclusive.
+var _hold := 0
+var _held := Rect2i()
+var _held_any := false
+## Changes of the land above this height (metres), before and after, leave
+## the coast as it was: the landmasses, the boats' chart and the shore.
+const COAST_HEIGHT := 2.0
 var _height_image: Image
 var _height_texture: ImageTexture
 ## Chunks to redraw soon because the land under them moved.
 var _reshaped_chunks := {}
+## How long a frame may spend redrawing land that moved (milliseconds),
+## after the first chunk.
+const RESHAPE_REDRAW_MS := 4.0
+var _grid_index_cache := {}  # Vector2i(w, d) -> PackedInt32Array
 
 
 func _ready() -> void:
@@ -237,17 +254,21 @@ func islet_layout() -> Array[Vector3]:
 ## Which piece of land [param x], [param z] stands on: 0 for the home
 ## island (or whatever land holds the middle), other numbers for the rest,
 ## -1 for the sea. Worked out again when the land changes shape.
-func landmass_at(x: float, z: float) -> int:
-	if _landmass_dirty or _landmass.size() != cells * cells:
+## [param lag_ok]: labels up to COAST_LAG_MS old will do while the coast
+## moves (for callers asking every step, such as a villager deciding whether
+## to wait for a boat), rather than labelling the whole map again.
+func landmass_at(x: float, z: float, lag_ok := false) -> int:
+	if _landmass_stale(lag_ok):
 		_label_landmasses()
 	var i := clampi(floori((x + half_extent) / cell_size), 0, cells - 1)
 	var j := clampi(floori((z + half_extent) / cell_size), 0, cells - 1)
 	return _landmass[j * cells + i]
 
 
-## How many separate pieces of land there are.
-func landmass_count() -> int:
-	if _landmass_dirty or _landmass.size() != cells * cells:
+## How many separate pieces of land there are ([param lag_ok]: see
+## [method landmass_at]).
+func landmass_count(lag_ok := false) -> int:
+	if _landmass_stale(lag_ok):
 		_label_landmasses()
 	return _landmass_total
 
@@ -298,16 +319,20 @@ func set_vertex_heights(indices: PackedInt32Array, values: PackedFloat32Array) -
 	var j0 := verts_per_side
 	var i1 := -1
 	var j1 := -1
+	var coast := false
 	for n: int in indices.size():
 		var k := indices[n]
+		var was := heights[k]
 		heights[k] = maxf(values[n], sea_floor)
+		if minf(was, heights[k]) < COAST_HEIGHT:
+			coast = true
 		var i := k % verts_per_side
 		var j := k / verts_per_side
 		i0 = mini(i0, i)
 		i1 = maxi(i1, i)
 		j0 = mini(j0, j)
 		j1 = maxi(j1, j)
-	_heights_changed(i0, i1, j0, j1, false)
+	_heights_changed(i0, i1, j0, j1, false, coast)
 
 
 ## Keeps the cooled lava at each of the vertices [param indices] at or
@@ -338,54 +363,72 @@ func set_basalt(indices: PackedInt32Array, amounts: PackedFloat32Array) -> void:
 			_mark_vertex_dirty(k % verts_per_side, k / verts_per_side)
 
 
+func _landmass_stale(lag_ok: bool) -> bool:
+	if _landmass.size() != cells * cells:
+		return true
+	if not _landmass_dirty:
+		return false
+	return not lag_ok or Time.get_ticks_msec() - _landmass_made >= COAST_LAG_MS
+
+
 func _label_landmasses() -> void:
 	_landmass_dirty = false
-	_landmass.resize(cells * cells)
+	_landmass_made = Time.get_ticks_msec()
+	var total := cells * cells
+	_landmass.resize(total)
 	_landmass.fill(-2)
 	var land := PackedByteArray()
-	land.resize(cells * cells)
+	land.resize(total)
+	var floor_sum := NavGrid.MIN_LAND * 4.0  # The four corners' mean, times four.
 	for j: int in cells:
+		var k := j * verts_per_side
+		var c := j * cells
 		for i: int in cells:
-			var k := j * verts_per_side + i
-			var avg := (heights[k] + heights[k + 1] + heights[k + verts_per_side] + heights[k + verts_per_side + 1]) * 0.25
-			land[j * cells + i] = 1 if avg >= NavGrid.MIN_LAND else 0
-	# The land under the middle of the map is always 0.
+			land[c + i] = 1 if heights[k + i] + heights[k + i + 1] + heights[k + i + verts_per_side] + heights[k + i + verts_per_side + 1] >= floor_sum else 0
+	# The land under the middle of the map is always 0: it is seeded first.
 	var next := 0
 	var centre := (cells / 2) * cells + cells / 2
-	var order: Array[int] = []
-	if land[centre] == 1:
-		order.append(centre)
-	for c: int in cells * cells:
-		order.append(c)
 	var stack := PackedInt32Array()
-	for seed_cell: int in order:
+	stack.resize(total)
+	var members := PackedInt32Array()
+	members.resize(total)
+	for n: int in total + 1:
+		var seed_cell := centre if n == 0 else n - 1
 		if land[seed_cell] == 0 or _landmass[seed_cell] != -2:
 			continue
 		_landmass[seed_cell] = next
-		stack.append(seed_cell)
-		var members := PackedInt32Array()
-		while not stack.is_empty():
-			var c := stack[stack.size() - 1]
-			stack.resize(stack.size() - 1)
-			members.append(c)
+		stack[0] = seed_cell
+		var top := 1
+		var count := 0
+		while top > 0:
+			top -= 1
+			var c := stack[top]
+			members[count] = c
+			count += 1
 			var ci := c % cells
-			var cj := c / cells
-			for o: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-				var ni := ci + o.x
-				var nj := cj + o.y
-				if ni < 0 or nj < 0 or ni >= cells or nj >= cells:
-					continue
-				var n := nj * cells + ni
-				if land[n] == 1 and _landmass[n] == -2:
-					_landmass[n] = next
-					stack.append(n)
-		if members.size() < MIN_LANDMASS_CELLS and next > 0:
-			for c in members:
-				_landmass[c] = -3  # A rock or a sandbar: nobody sails for it.
+			if ci > 0 and land[c - 1] == 1 and _landmass[c - 1] == -2:
+				_landmass[c - 1] = next
+				stack[top] = c - 1
+				top += 1
+			if ci < cells - 1 and land[c + 1] == 1 and _landmass[c + 1] == -2:
+				_landmass[c + 1] = next
+				stack[top] = c + 1
+				top += 1
+			if c >= cells and land[c - cells] == 1 and _landmass[c - cells] == -2:
+				_landmass[c - cells] = next
+				stack[top] = c - cells
+				top += 1
+			if c < total - cells and land[c + cells] == 1 and _landmass[c + cells] == -2:
+				_landmass[c + cells] = next
+				stack[top] = c + cells
+				top += 1
+		if count < MIN_LANDMASS_CELLS and next > 0:
+			for m: int in count:
+				_landmass[members[m]] = -3  # A rock or a sandbar: nobody sails for it.
 			continue
 		next += 1
 	_landmass_total = next
-	for c: int in cells * cells:
+	for c: int in total:
 		if _landmass[c] < -1:
 			_landmass[c] = -1
 
@@ -603,6 +646,7 @@ func flatten(center: Vector3, radius: float, height: float, margin := 6.0, keep:
 	var i1 := clampi(ceili((center.x + reach + half_extent) / cell_size), 0, cells)
 	var j0 := clampi(floori((center.z - reach + half_extent) / cell_size), 0, cells)
 	var j1 := clampi(ceili((center.z + reach + half_extent) / cell_size), 0, cells)
+	var coast := false
 	for j: int in range(j0, j1 + 1):
 		for i: int in range(i0, i1 + 1):
 			var p := vertex_position(i, j)
@@ -613,8 +657,11 @@ func flatten(center: Vector3, radius: float, height: float, margin := 6.0, keep:
 					w = 0.0
 					break
 			if w > 0.0:
-				heights[j * verts_per_side + i] = lerpf(p.y, height, w)
-	_heights_changed(i0, i1, j0, j1, true)
+				var k := j * verts_per_side + i
+				heights[k] = lerpf(p.y, height, w)
+				if minf(p.y, heights[k]) < COAST_HEIGHT:
+					coast = true
+	_heights_changed(i0, i1, j0, j1, true, coast)
 
 
 ## Raises the ground within [param radius] of [param center] by up to
@@ -628,6 +675,7 @@ func reshape(center: Vector3, radius: float, rise: float) -> Rect2i:
 	var i1 := clampi(ceili((center.x + radius + half_extent) / cell_size), 0, cells)
 	var j0 := clampi(floori((center.z - radius + half_extent) / cell_size), 0, cells)
 	var j1 := clampi(ceili((center.z + radius + half_extent) / cell_size), 0, cells)
+	var coast := false
 	for j: int in range(j0, j1 + 1):
 		for i: int in range(i0, i1 + 1):
 			var p := vertex_position(i, j)
@@ -635,8 +683,10 @@ func reshape(center: Vector3, radius: float, rise: float) -> Rect2i:
 			if d >= radius:
 				continue
 			var k := j * verts_per_side + i
-			heights[k] = maxf(heights[k] + rise * 0.5 * (1.0 + cos(PI * d / radius)), sea_floor)
-	_heights_changed(i0, i1, j0, j1, false)
+			heights[k] = maxf(p.y + rise * 0.5 * (1.0 + cos(PI * d / radius)), sea_floor)
+			if minf(p.y, heights[k]) < COAST_HEIGHT:
+				coast = true
+	_heights_changed(i0, i1, j0, j1, false, coast)
 	return Rect2i(i0, j0, i1 - i0 + 1, j1 - j0 + 1)
 
 
@@ -644,24 +694,57 @@ func reshape(center: Vector3, radius: float, rise: float) -> Rect2i:
 ## ([param i0], [param j0]) and ([param i1], [param j1]) catches up: the
 ## paths, the shore, the collider, the water's view of the sea bed and the
 ## drawn ground ([param now]: redrawn at once, otherwise over the next few
-## frames).
-func _heights_changed(i0: int, i1: int, j0: int, j1: int, now: bool) -> void:
-	_shore_points.clear()
-	_landmass_dirty = true
-	_sea_grid = null
+## frames). [param coast]: the change may have moved the coast (see
+## [constant COAST_HEIGHT]). While the land is held, all but the drawn
+## ground waits for [method release].
+func _heights_changed(i0: int, i1: int, j0: int, j1: int, now: bool, coast := true) -> void:
+	if coast:
+		_shore_points.clear()
+		_landmass_dirty = true
+		_sea_grid = null
+	if not _chunks.is_empty():
+		# Normals depend on neighbouring heights, so take one vertex extra each way.
+		var c0 := Vector2i(maxi(i0 - 1, 0) / CHUNK_CELLS, maxi(j0 - 1, 0) / CHUNK_CELLS)
+		var c1 := Vector2i(mini((i1 + 1) / CHUNK_CELLS, _chunks_per_side - 1), mini((j1 + 1) / CHUNK_CELLS, _chunks_per_side - 1))
+		for cz: int in range(c0.y, c1.y + 1):
+			for cx: int in range(c0.x, c1.x + 1):
+				if now:
+					_rebuild_chunk(cx, cz)
+				else:
+					_reshaped_chunks[cz * _chunks_per_side + cx] = true
+	var changed := Rect2i(i0, j0, i1 - i0, j1 - j0)
+	if _hold > 0:
+		_held = _held.merge(changed) if _held_any else changed
+		_held_any = true
+		return
+	_catch_up(changed)
+
+
+## Holds back the catching up after changes of the land (the paths, the
+## collider, the water's view of the sea bed, the grass) until
+## [method release], so that many changes in one step (an earthquake's
+## dozens of shapings) cost one. Holds nest.
+func hold() -> void:
+	_hold += 1
+
+
+func release() -> void:
+	_hold = maxi(_hold - 1, 0)
+	if _hold == 0 and _held_any:
+		_held_any = false
+		_catch_up(_held)
+
+
+## [param changed]: the vertices changed, (i0, j0) to (i1, j1) inclusive.
+func _catch_up(changed: Rect2i) -> void:
+	var i0 := changed.position.x
+	var j0 := changed.position.y
+	var i1 := changed.end.x
+	var j1 := changed.end.y
 	if _nav:
 		_nav.refresh(Rect2i(i0 - 1, j0 - 1, i1 - i0 + 2, j1 - j0 + 2))
 	if _chunks.is_empty():
 		return
-	# Normals depend on neighbouring heights, so take one vertex extra each way.
-	var c0 := Vector2i(maxi(i0 - 1, 0) / CHUNK_CELLS, maxi(j0 - 1, 0) / CHUNK_CELLS)
-	var c1 := Vector2i(mini((i1 + 1) / CHUNK_CELLS, _chunks_per_side - 1), mini((j1 + 1) / CHUNK_CELLS, _chunks_per_side - 1))
-	for cz: int in range(c0.y, c1.y + 1):
-		for cx: int in range(c0.x, c1.x + 1):
-			if now:
-				_rebuild_chunk(cx, cz)
-			else:
-				_reshaped_chunks[cz * _chunks_per_side + cx] = true
 	_update_collider(i0, i1, j0, j1)
 	if _height_texture:
 		_height_image.set_data(verts_per_side, verts_per_side, false, Image.FORMAT_RF, heights.to_byte_array())
@@ -726,6 +809,24 @@ func _rebuild_chunk(cx: int, cz: int) -> void:
 				c.a = worn
 			uvs[k] = Vector2(rot, rock)
 			colors[k] = c
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = positions
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_COLOR] = colors
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_INDEX] = _grid_indices(w, d)
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	_chunks[cz * _chunks_per_side + cx].mesh = mesh
+
+
+## The triangles of a chunk [param w] by [param d] vertices, the same for
+## every chunk of that size, so made once.
+func _grid_indices(w: int, d: int) -> PackedInt32Array:
+	var key := Vector2i(w, d)
+	if _grid_index_cache.has(key):
+		return _grid_index_cache[key]
 	var indices := PackedInt32Array()
 	indices.resize((w - 1) * (d - 1) * 6)
 	var n_idx := 0
@@ -743,16 +844,8 @@ func _rebuild_chunk(cx: int, cz: int) -> void:
 			indices[n_idx + 4] = e
 			indices[n_idx + 5] = c
 			n_idx += 6
-	var arrays := []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = positions
-	arrays[Mesh.ARRAY_NORMAL] = normals
-	arrays[Mesh.ARRAY_COLOR] = colors
-	arrays[Mesh.ARRAY_TEX_UV] = uvs
-	arrays[Mesh.ARRAY_INDEX] = indices
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	_chunks[cz * _chunks_per_side + cx].mesh = mesh
+	_grid_index_cache[key] = indices
+	return indices
 
 
 ## A footstep (every metre and a half or so) at [param at]: the ground
@@ -965,14 +1058,16 @@ func _process(delta: float) -> void:
 		return
 	# Redraw a couple of trodden chunks at a time, not all at once.
 	_redraw_timer -= delta
-	# Land that moved is redrawn quickly, a few chunks a frame.
-	for _k: int in 3:
-		if _reshaped_chunks.is_empty():
-			break
+	# Land that moved is redrawn quickly: at least a chunk a frame, more
+	# while there is time (RESHAPE_REDRAW_MS).
+	var start := Time.get_ticks_usec()
+	while not _reshaped_chunks.is_empty():
 		var moved: int = _reshaped_chunks.keys()[0]
 		_reshaped_chunks.erase(moved)
 		_dirty_chunks.erase(moved)
 		_rebuild_chunk(moved % _chunks_per_side, moved / _chunks_per_side)
+		if Time.get_ticks_usec() - start > RESHAPE_REDRAW_MS * 1000.0:
+			break
 	if _redraw_timer <= 0.0 and not _dirty_chunks.is_empty():
 		_redraw_timer = 0.5
 		for _k: int in 2:
@@ -1185,34 +1280,60 @@ func _build_collider() -> void:
 	var old := get_node_or_null("Collider")
 	if old:
 		old.free()
-	var body := StaticBody3D.new()
-	body.name = "Collider"
-	body.collision_layer = COLLISION_LAYER
-	body.collision_mask = 0
-	_collider_data.resize(heights.size())
-	# The shape spaces samples 1 unit apart, so it is scaled up uniformly by
-	# cell_size and the heights are divided to compensate.
-	for k: int in heights.size():
-		_collider_data[k] = heights[k] / cell_size
-	_shape.map_width = verts_per_side
-	_shape.map_depth = verts_per_side
-	_shape.map_data = _collider_data
-	var collision := CollisionShape3D.new()
-	collision.shape = _shape
-	collision.scale = Vector3.ONE * cell_size
-	body.add_child(collision)
-	add_child(body)
+	# One tile per drawn chunk, so the land moving rebuilds only the tiles it
+	# touches. Each shape spaces its samples 1 unit apart round its centre,
+	# so it is scaled up uniformly by cell_size and the heights are divided
+	# to compensate. Neighbouring tiles share their edge samples.
+	var holder := Node3D.new()
+	holder.name = "Collider"
+	_collider_tiles.clear()
+	for tz: int in _chunks_per_side:
+		for tx: int in _chunks_per_side:
+			var i0 := tx * CHUNK_CELLS
+			var j0 := tz * CHUNK_CELLS
+			var w := mini(i0 + CHUNK_CELLS, cells) - i0 + 1
+			var d := mini(j0 + CHUNK_CELLS, cells) - j0 + 1
+			var shape := HeightMapShape3D.new()
+			shape.map_width = w
+			shape.map_depth = d
+			shape.map_data = _tile_heights(tx, tz)
+			var body := StaticBody3D.new()
+			body.collision_layer = COLLISION_LAYER
+			body.collision_mask = 0
+			body.position = Vector3((i0 + (w - 1) * 0.5) * cell_size - half_extent, 0.0, (j0 + (d - 1) * 0.5) * cell_size - half_extent)
+			var collision := CollisionShape3D.new()
+			collision.shape = shape
+			collision.scale = Vector3.ONE * cell_size
+			body.add_child(collision)
+			holder.add_child(body)
+			_collider_tiles.append(shape)
+	add_child(holder)
+
+
+## The collider's heights for tile ([param tx], [param tz]).
+func _tile_heights(tx: int, tz: int) -> PackedFloat32Array:
+	var i0 := tx * CHUNK_CELLS
+	var j0 := tz * CHUNK_CELLS
+	var w := mini(i0 + CHUNK_CELLS, cells) - i0 + 1
+	var d := mini(j0 + CHUNK_CELLS, cells) - j0 + 1
+	var out := PackedFloat32Array()
+	out.resize(w * d)
+	var down := 1.0 / cell_size
+	for j: int in d:
+		var row := (j0 + j) * verts_per_side + i0
+		for i: int in w:
+			out[j * w + i] = heights[row + i] * down
+	return out
 
 
 ## Moves the collider's ground between vertices ([param i0], [param j0])
-## and ([param i1], [param j1]) to the new heights, in place: whatever
-## rests on it stays put.
+## and ([param i1], [param j1]) to the new heights, rebuilding only the
+## tiles that hold them, in place: whatever rests on it stays put.
 func _update_collider(i0: int, i1: int, j0: int, j1: int) -> void:
-	if _collider_data.size() != heights.size() or get_node_or_null("Collider") == null:
+	if _collider_tiles.size() != _chunks_per_side * _chunks_per_side or get_node_or_null("Collider") == null:
 		_build_collider()
 		return
-	for j: int in range(j0, j1 + 1):
-		for i: int in range(i0, i1 + 1):
-			var k := j * verts_per_side + i
-			_collider_data[k] = heights[k] / cell_size
-	_shape.map_data = _collider_data
+	# A vertex on a tile's edge belongs to the tile before it too.
+	for tz: int in range(maxi((j0 - 1) / CHUNK_CELLS, 0), mini(j1 / CHUNK_CELLS, _chunks_per_side - 1) + 1):
+		for tx: int in range(maxi((i0 - 1) / CHUNK_CELLS, 0), mini(i1 / CHUNK_CELLS, _chunks_per_side - 1) + 1):
+			_collider_tiles[tz * _chunks_per_side + tx].map_data = _tile_heights(tx, tz)
