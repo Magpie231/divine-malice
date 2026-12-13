@@ -117,10 +117,11 @@ func boats_of_village(village: Settlement) -> Array[Boat]:
 ## does and their village has no boats: then they can't).
 func crossing(v: Villager, from: Vector3, to: Vector3) -> Vector3:
 	var terrain := v.terrain
-	if terrain == null or v.settlement == null or terrain.landmass_count() < 2:
+	# Asked on every walk: labels a moment old will do while the coast moves.
+	if terrain == null or v.settlement == null or terrain.landmass_count(true) < 2:
 		return Vector3.INF
-	var a := terrain.landmass_at(from.x, from.z)
-	var b := terrain.landmass_at(to.x, to.z)
+	var a := terrain.landmass_at(from.x, from.z, true)
+	var b := terrain.landmass_at(to.x, to.z, true)
 	if a < 0 or b < 0 or a == b:
 		cancel(v)
 		return Vector3.INF

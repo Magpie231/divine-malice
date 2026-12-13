@@ -55,14 +55,19 @@ func step(dt: float) -> void:
 		if _timer <= 0.0:
 			var span := Balance.LAND_STEP - _timer
 			_timer = Balance.LAND_STEP
+			# Every shaping under way moves its part at once: one pass over
+			# what stands on the land and one catching up of the terrain,
+			# however many there are (an earthquake lays dozens).
+			var due: Array[Dictionary] = []
 			for shaping: Dictionary in shapings.duplicate():
 				var part: float = minf(span / shaping.time, 1.0)
 				var rise: float = shaping.rise * part
 				shaping.rise -= rise
 				shaping.time -= span
-				_apply(shaping.center, shaping.radius, rise)
+				due.append({"center": shaping.center, "radius": shaping.radius, "rise": rise})
 				if shaping.time <= 0.0:
 					shapings.erase(shaping)
+			_apply_all(due)
 	if not _fields_to_lay.is_empty():
 		_lay_timer -= dt
 		if _lay_timer <= 0.0 or shapings.is_empty():
@@ -72,11 +77,29 @@ func step(dt: float) -> void:
 
 ## One step of a shaping: the ground moves, and everything on it with it.
 func _apply(center: Vector3, radius: float, rise: float) -> void:
-	if terrain == null or absf(rise) < 0.0001:
+	_apply_all([{"center": center, "radius": radius, "rise": rise}])
+
+
+## One step of several shapings ({center, radius, rise} each) together.
+func _apply_all(due: Array[Dictionary]) -> void:
+	if terrain == null:
 		return
-	var reach := radius + 1.0
-	var area := Rect2(center.x - reach, center.z - reach, reach * 2.0, reach * 2.0)
-	move(area, func() -> void: terrain.reshape(center, radius, rise))
+	var areas: Array[Rect2] = []
+	var moving: Array[Dictionary] = []
+	for s: Dictionary in due:
+		if absf(s.rise) < 0.0001:
+			continue
+		var reach: float = s.radius + 1.0
+		var c: Vector3 = s.center
+		areas.append(Rect2(c.x - reach, c.z - reach, reach * 2.0, reach * 2.0))
+		moving.append(s)
+	if moving.is_empty():
+		return
+	move_many(areas, func() -> void:
+		terrain.hold()
+		for s: Dictionary in moving:
+			terrain.reshape(s.center, s.radius, s.rise)
+		terrain.release())
 
 
 ## Moves the land within [param area] (x, z) by calling [param change],
@@ -84,12 +107,17 @@ func _apply(center: Vector3, radius: float, rise: float) -> void:
 ## land along with it (see the class description). For the miracles that
 ## move a whole island at once.
 func move(area: Rect2, change: Callable) -> void:
+	move_many([area], change)
+
+
+## As [method move], for the land within any of [param areas] at once.
+func move_many(areas: Array[Rect2], change: Callable) -> void:
 	if terrain == null:
 		return
 	# Where every building's corners stood before, to see how unevenly the
 	# ground moved under it.
 	var before := {}
-	for building in _buildings_in(area):
+	for building in _buildings_in(areas):
 		before[building] = _corners(building)
 	# The hanged and those on an altar's slab go with what holds them up,
 	# not down onto the ground (looked at before anything moves: a gibbet
@@ -110,7 +138,7 @@ func move(area: Rect2, change: Callable) -> void:
 	for group: StringName in [&"villagers", &"corpses"]:
 		for node in get_tree().get_nodes_in_group(group):
 			var v := node as Villager
-			if v == null or not _inside(area, v.global_position) or v.state in [Villager.State.HELD, Villager.State.AIRBORNE]:
+			if v == null or not _inside(areas, v.global_position) or v.state in [Villager.State.HELD, Villager.State.AIRBORNE]:
 				continue
 			if gibbets.has(v):
 				var gibbet: Gibbet = gibbets[v]
@@ -131,7 +159,7 @@ func move(area: Rect2, change: Callable) -> void:
 	for group: StringName in [&"trees", &"graves", &"bear_caves", &"critter_homes", &"goats", &"bears", &"abominations", &"critters"]:
 		for node in get_tree().get_nodes_in_group(group):
 			var thing := node as Node3D
-			if thing == null or not _inside(area, thing.global_position):
+			if thing == null or not _inside(areas, thing.global_position):
 				continue
 			var loose := thing as Grabbable
 			if loose and loose.is_held:
@@ -143,7 +171,7 @@ func move(area: Rect2, change: Callable) -> void:
 	for group: StringName in [&"boulders", &"debris"]:
 		for node in get_tree().get_nodes_in_group(group):
 			var body := node as RigidBody3D
-			if body == null or not _inside(area, body.global_position):
+			if body == null or not _inside(areas, body.global_position):
 				continue
 			var boulder := body as Boulder
 			_wake_and_lift(body, boulder.current_radius() * 0.6 if boulder else 0.3)
@@ -215,32 +243,40 @@ func _half_size(building: Node3D) -> Vector2:
 	return Vector2(2.0, 2.0)
 
 
-func _buildings_in(area: Rect2) -> Array[Node3D]:
+func _buildings_in(areas: Array[Rect2]) -> Array[Node3D]:
 	var out: Array[Node3D] = []
 	for node in get_tree().get_nodes_in_group("settlements"):
 		var village := node as Settlement
 		if village == null:
 			continue
 		for building in village.buildings:
-			if is_instance_valid(building) and not building.is_queued_for_deletion() and _touches(area, building):
+			if is_instance_valid(building) and not building.is_queued_for_deletion() and _touches(areas, building):
 				out.append(building)
 		for store in village.stores:
-			if is_instance_valid(store) and not store.is_queued_for_deletion() and _touches(area, store):
+			if is_instance_valid(store) and not store.is_queued_for_deletion() and _touches(areas, store):
 				out.append(store)
 		for site in village.sites:
-			if is_instance_valid(site) and not site.is_queued_for_deletion() and _touches(area, site):
+			if is_instance_valid(site) and not site.is_queued_for_deletion() and _touches(areas, site):
 				out.append(site)
 	return out
 
 
-func _touches(area: Rect2, building: Node3D) -> bool:
+func _touches(areas: Array[Rect2], building: Node3D) -> bool:
 	var half := _half_size(building)
 	var r := maxf(half.x, half.y) * 1.5
-	return area.grow(r).has_point(Vector2(building.global_position.x, building.global_position.z))
+	var at := Vector2(building.global_position.x, building.global_position.z)
+	for area in areas:
+		if area.grow(r).has_point(at):
+			return true
+	return false
 
 
-func _inside(area: Rect2, p: Vector3) -> bool:
-	return area.has_point(Vector2(p.x, p.z))
+func _inside(areas: Array[Rect2], p: Vector3) -> bool:
+	var at := Vector2(p.x, p.z)
+	for area in areas:
+		if area.has_point(at):
+			return true
+	return false
 
 
 func _lay_fields() -> void:
