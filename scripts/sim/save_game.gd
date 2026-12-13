@@ -427,12 +427,19 @@ static func _capture_weather() -> Dictionary:
 	}
 
 
-static func _capture_good_god(god: GoodGod, _id: Callable) -> Dictionary:
+static func _capture_good_god(god: GoodGod, id: Callable) -> Dictionary:
+	var settlers: Array = []
+	for v in god.settlers:
+		if is_instance_valid(v) and v.is_alive():
+			settlers.append(id.call(v))
+	var spot := god.settler_spot
 	return {
+		"daughters": god.daughters, "expand_cooldown": god.expand_cooldown, "settlers": settlers,
+		"settler_spot": [spot.x, spot.y, spot.z] if spot != Vector3.INF else [], "settler_age": god._settler_age,
 		"heal": god._heal_timer, "rain": god._rain_timer, "mission": god._mission_timer, "train": god._train_timer,
 		"raid": god._raid_timer, "raids_sent": god.raids_sent, "threat": god._announced_threat, "plan": god._plan_timer,
 		"prophet": god._prophet_timer, "prophet_cooldown": god._prophet_cooldown, "had_prophet": god._had_prophet,
-		"archers": god.archer_share,
+		"archers": god.archer_share, "grievance": god.grievance,
 	}
 
 
@@ -571,6 +578,21 @@ static func restore(main: Node, data: Dictionary) -> void:
 		god._prophet_cooldown = g.get("prophet_cooldown", 0.0)
 		god._had_prophet = g.get("had_prophet", false)
 		god.archer_share = g.get("archers", 0.0)
+		god.grievance = g.get("grievance", 0.0)
+		god.daughters = int(g.get("daughters", 0))
+		god.expand_cooldown = float(g.get("expand_cooldown", Balance.GOOD_EXPAND_COOLDOWN))
+		var spot: Array = g.get("settler_spot", [])
+		if spot.size() == 3:
+			god.settler_spot = Vector3(spot[0], spot[1], spot[2])
+			god._settler_age = float(g.get("settler_age", 0.0))
+			for sid in g.get("settlers", []):
+				var v := nodes.get(int(sid)) as Villager
+				if v and v.is_alive():
+					v.settler = true
+					god.settlers.append(v)
+					v.order_move(GoodGod._settler_place(god.settler_spot, god.settlers.size() - 1))
+			if god.settlers.is_empty():
+				god.settler_spot = Vector3.INF
 	_restore_fire(data.get("fire", []), nodes)
 	_restore_curses(data.get("curses", []), nodes)
 	_restore_plague(data.get("plague", {}), nodes)

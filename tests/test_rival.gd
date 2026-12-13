@@ -310,7 +310,7 @@ func test_a_lost_missionary_gives_up() -> void:
 	var god: GoodGod = w.god
 	var preacher := _person(rival, Vector3(40, 5, 5), "Lost")
 	await tree.process_frame
-	rival.add_belief(Balance.MISSIONARY_COST * 2.0)
+	rival.add_belief(Balance.MISSIONARY_COST * 4.0)  # Its god spends on other things meanwhile.
 	god.send_missionary()
 	preacher.global_position = Vector3(0, 5, 50)  # Set down somewhere odd.
 	preacher.state = Villager.State.IDLE

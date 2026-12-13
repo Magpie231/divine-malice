@@ -1134,6 +1134,26 @@ static func good_call_to_arms(_village: String) -> String:
 	return "The defenders are coming for your soldiers. They have prayed about it first."
 
 
+static func good_settlers_out(village: String, count: int) -> String:
+	return "%d of %s's faithful have packed their bundles and set off to found a new village. Nearer to you, as it happens." % [count, village]
+
+
+static func good_daughter_founded(daughter: String, mother: String) -> String:
+	return "Settlers from %s have founded %s. It already has a shrine. It already disapproves of you." % [mother, daughter]
+
+
+static func good_settlers_gave_up(village: String) -> String:
+	return "%s's settlers have given up and walked home, blaming the weather." % village
+
+
+static func more_rivals(count: int, people: int) -> String:
+	return "and %d more good village%s: %d people" % [count, "" if count == 1 else "s", people]
+
+
+static func good_vengeance(village: String) -> String:
+	return "%s has had enough of you. Its faithful are sharpening their spears and forgiving you in advance." % village
+
+
 static func good_raid(count: int, village: String) -> String:
 	return "%d of %s's faithful are marching on your village to save your followers from you. With spears." % [count, village]
 
@@ -1245,6 +1265,10 @@ static func cold_snap() -> String:
 
 static func thaw() -> String:
 	return "The frost is lifting. Everyone who is left can feel their fingers again."
+
+
+static func good_providence(village: String) -> String:
+	return "Timber drops out of a clear sky onto %s's woodpile, neatly stacked. Their god is helping with the chores." % village
 
 
 static func good_builds(building: String) -> String:
@@ -1679,6 +1703,7 @@ const THOUGHTS := {
 	"explore": ["What's over that hill?", "Nobody's been here. Except bears.", "I'll just go a bit further."],
 	"prophet": ["Repent! Or don't. It's coming either way.", "It speaks through me. Loudly.", "Fear it. I do."],
 	"missionary": ["Have you heard the good news?", "Our god loves you. Probably.", "Smile. It helps."],
+	"settler": ["A new village! Nearer the wicked. On purpose.", "My feet hurt. It's for a good cause.", "We'll build a shrine first. Then a roof."],
 	"hopeful": ["What a lovely, lovely day.", "Our god will keep us safe.", "Everything is going to be fine."],
 	"good": ["Our god is kind. Mostly.", "Someone should sweep that.", "Did you hear about the other village? Dreadful."],
 	"master": ["Watch. Learn. Don't touch.", "Nobody does it like me. Nobody.", "Thirty years at this. Feels like eight minutes.", "The young ones do it wrong."],

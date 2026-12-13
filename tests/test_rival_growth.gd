@@ -1,6 +1,7 @@
 extends TestCase
 ## The good village plans its own growth: fields, houses, a well and a
-## nursery, one at a time, with the idle sent for what the building lacks.
+## nursery, more of them at once as it grows, with the idle sent for what
+## the building lacks and its god dropping wood when the woods are far.
 
 
 ## Flat ground at 5 m, 120 m across, with the good village's store in the
@@ -68,7 +69,30 @@ func test_full_beds_mean_a_new_house() -> void:
 	var site := god.plan_growth()
 	check(site != null and site.kind == BuildingDefs.Kind.HOUSE, "and starts one")
 	check(rival.builder_count() > 0, "with someone to build it")
-	check(god.plan_growth() == null, "one building at a time")
+	check(god.plan_growth() == null, "a small village builds one thing at a time")
+
+
+func test_a_bigger_village_builds_several_things_at_once() -> void:
+	var w := _world()
+	var rival: Settlement = w.rival
+	var god: GoodGod = w.god
+	rival.build_house(Vector3(-14, 5, -14))
+	rival.build_field(Vector3(25, 5, -25))
+	var people := Balance.GOOD_PEOPLE_PER_SITE * 2
+	_people(rival, people, Jobs.Job.FARMER)
+	rival.assign_homes()
+	await tree.process_frame
+	var limit := god.site_limit()
+	check(limit == mini(1 + people / Balance.GOOD_PEOPLE_PER_SITE, Balance.GOOD_MAX_SITES), "the limit grows with the village (%d)" % limit)
+	check(limit > 1, "so more than one site may be open")
+	var kinds := {}
+	while true:
+		var site := god.plan_growth()
+		if site == null:
+			break
+		check(not kinds.has(site.kind), "never two of a kind at once (%s)" % site.display_name())
+		kinds[site.kind] = true
+	check(kinds.size() == limit, "it opens as many as the limit allows (%s)" % [kinds.keys()])
 
 
 func test_spare_beds_mean_no_house() -> void:
@@ -139,8 +163,8 @@ func test_the_idle_fetch_what_a_building_lacks() -> void:
 	await tree.process_frame
 	god.put_idle_to_work()
 	var jobs := idle.map(func(v: Villager) -> int: return v.job)
-	check(jobs.count(Jobs.Job.WOODCUTTER) == Balance.GOOD_GATHERERS, "the idle go for wood the house needs (%s)" % [jobs])
-	check(jobs.count(Jobs.Job.QUARRIER) == Balance.GOOD_GATHERERS, "and for its stone")
+	check(jobs.count(Jobs.Job.WOODCUTTER) == 2, "the idle go for wood the house needs (%s)" % [jobs])
+	check(jobs.count(Jobs.Job.QUARRIER) == 2, "and as many for its stone")
 	check(jobs.count(Jobs.Job.BUILDER) == 1, "and one builds it")
 
 
@@ -165,19 +189,47 @@ func test_houses_stop_at_the_cap() -> void:
 	var built := 0
 	for ring: float in [14.0, 22.0, 30.0, 38.0]:
 		for k: int in 8:
-			if built >= Balance.GOOD_MAX_HOUSES:
+			if built >= Balance.GOOD_HOUSE_CAP:
 				break
 			var a := k * TAU / 8.0
 			var p := Vector3(cos(a) * ring, 5, sin(a) * ring)
 			if rival.can_place(BuildingDefs.Kind.HOUSE, p) == "":
 				rival.build_house(p)
 				built += 1
-	check(built == Balance.GOOD_MAX_HOUSES, "the test village is full of houses")
+	check(built == Balance.GOOD_HOUSE_CAP, "the test village is full of houses")
 	_people(rival, built * 4)
 	rival.add_resource("food", 10000)
 	rival.assign_homes()
 	await tree.process_frame
 	check(god.next_project() != BuildingDefs.Kind.HOUSE, "past the cap no more houses go up, however full they are")
+
+
+func test_the_house_cap_grows_with_the_village() -> void:
+	var w := _world()
+	var god: GoodGod = w.god
+	var rival: Settlement = w.rival
+	check(god.house_limit() == Balance.GOOD_MAX_HOUSES, "a small village keeps to the first cap")
+	_people(rival, Balance.GOOD_PEOPLE_PER_HOUSE * 3)
+	await tree.process_frame
+	check(god.house_limit() == Balance.GOOD_MAX_HOUSES + 3, "every few more people allow another house (%d)" % god.house_limit())
+	_people(rival, Balance.GOOD_PEOPLE_PER_HOUSE * 20)
+	await tree.process_frame
+	check(god.house_limit() == Balance.GOOD_HOUSE_CAP, "up to the hard cap")
+
+
+func test_providence_drops_wood_a_site_waits_on() -> void:
+	var w := _world()
+	var rival: Settlement = w.rival
+	var god: GoodGod = w.god
+	rival.belief = 100.0
+	check(god.provide() == 0, "with nothing being built, no wood falls")
+	rival.place_site(BuildingDefs.Kind.HOUSE, Vector3(14, 5, 14))
+	await tree.process_frame
+	check(god.provide() == Balance.GOOD_PROVIDENCE_WOOD, "a site short of wood gets some from the sky")
+	check(rival.stock.get("wood", 0) == Balance.GOOD_PROVIDENCE_WOOD, "left at the store")
+	check(is_equal_approx(rival.belief, 100.0 - Balance.GOOD_PROVIDENCE_COST), "for belief")
+	rival.belief = 0.0
+	check(god.provide() == 0, "and none without belief to pay")
 
 
 func test_a_site_without_a_builder_gets_one() -> void:
@@ -195,6 +247,26 @@ func test_a_site_without_a_builder_gets_one() -> void:
 	god.put_idle_to_work()
 	check(rival.builder_count() == 1, "so someone idle takes up the house")
 	check(site != null and is_instance_valid(site), "the site is still waiting")
+
+
+func test_a_site_with_nobody_idle_takes_a_fisher() -> void:
+	var w := _world()
+	var rival: Settlement = w.rival
+	var god: GoodGod = w.god
+	rival.add_resource("wood", 500)
+	rival.add_resource("stone", 500)
+	var fisher: Villager = _people(rival, 1, Jobs.Job.FISHER)[0]
+	var farmer: Villager = _people(rival, 1, Jobs.Job.FARMER)[0]
+	rival.place_site(BuildingDefs.Kind.HOUSE, Vector3(14, 5, 14))
+	for v in rival.villagers:
+		if v.job == Jobs.Job.BUILDER:
+			v.set_job(Jobs.Job.NONE, v.global_position)
+	fisher.set_job(Jobs.Job.FISHER, fisher.global_position)
+	farmer.set_job(Jobs.Job.FARMER, farmer.global_position)
+	await tree.process_frame
+	god.put_idle_to_work()
+	check(fisher.job == Jobs.Job.BUILDER, "the fisher puts down the net to build (now %s)" % Jobs.job_name(fisher.job))
+	check(farmer.job == Jobs.Job.FARMER, "and the only farmer stays in the field")
 
 
 func test_gatherers_with_a_full_store_are_sent_elsewhere() -> void:

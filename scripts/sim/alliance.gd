@@ -132,7 +132,7 @@ func send_porter(from: Settlement, to: Settlement) -> Villager:
 		return null
 	var porter: Villager = null
 	for v in from.villagers:
-		if v.is_child or v.undead or v.is_held or v.broken or v.prophet or v.missionary or v.spy_for or v.stranger:
+		if v.is_child or v.undead or v.is_held or v.broken or v.prophet or v.missionary or v.spy_for or v.stranger or v.settler:
 			continue
 		if v.job in [Jobs.Job.WORSHIPPER, Jobs.Job.SOLDIER] or v.fear > 0.5 or v.health == Villager.Health.SICK:
 			continue

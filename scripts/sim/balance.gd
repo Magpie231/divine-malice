@@ -565,6 +565,9 @@ const RIVAL_VILLAGERS := 9
 const RIVAL_WORSHIPPERS := 2
 const RIVAL_STARTING_FOOD := 60
 const RIVAL_STARTING_BELIEF := 40.0
+## Stone for its first buildings (Magpie, 2026-12-13: a good village that
+## can't build is no rival).
+const RIVAL_STARTING_STONE := 60
 ## A longer game: GOOD_GODS good gods come to the island one after another.
 ## When every good village on it is the player's, the next lands
 ## SUCCESSION_LULL seconds later, on the flattest low plain at least
@@ -678,7 +681,7 @@ const GOOD_RAIN_INTERVAL := 15.0
 const GOOD_RAIN_COST := 15.0
 ## Missionaries: seconds between them, their cost, how long one preaches,
 ## how close they must be, and who listens.
-const MISSIONARY_INTERVAL := 150.0
+const MISSIONARY_INTERVAL := 110.0
 const MISSIONARY_COST := 30.0
 const MISSIONARY_PREACH_TIME := 40.0
 const MISSIONARY_RADIUS := 12.0
@@ -1122,41 +1125,67 @@ const GOOD_ARMY_MAX := 8
 const GOOD_TRAIN_MIN_FOOD := 20
 ## How often the good god sends its village's idle adults to work.
 const GOOD_IDLE_INTERVAL := 15.0
-## The good village plans its own growth every GOOD_PLAN_INTERVAL seconds,
-## one building at a time: a field when its fields are fully worked and
-## the store holds less than GOOD_FOOD_PER_HEAD food a person (at most
-## GOOD_MAX_FIELDS fields), a house when fewer than GOOD_SPARE_BEDS beds
-## are free (at most GOOD_MAX_HOUSES houses), a well if it has none, and a
-## nursery once GOOD_NURSERY_CHILDREN children are about. While a building
-## waits for wood or stone, the idle cut or quarry it, GOOD_GATHERERS of
-## each at most. A woodcutter or quarrier whose store already holds
-## GOOD_STOCK_ENOUGH puts down their tools to be sent elsewhere. With
-## twice GOOD_FOOD_PER_HEAD food a person in store, spare hands go to pray
-## rather than fish, up to GOOD_WORSHIPPERS at the shrine. A good village
-## has no more children than it has beds and cots for.
-const GOOD_PLAN_INTERVAL := 20.0
+## The good village plans its own growth every GOOD_PLAN_INTERVAL seconds
+## (Magpie, 2026-12-13: the good gods must build and spread far more
+## aggressively): a field when its fields are fully worked and the store
+## holds less than GOOD_FOOD_PER_HEAD food a person, a house when fewer than
+## GOOD_SPARE_BEDS beds are free, a well if it has none, and a nursery once
+## GOOD_NURSERY_CHILDREN children are about. It may have GOOD_MAX_FIELDS
+## fields and one more for every GOOD_PEOPLE_PER_FIELD people (at most
+## GOOD_FIELD_CAP), and GOOD_MAX_HOUSES houses and one more for every
+## GOOD_PEOPLE_PER_HOUSE (at most GOOD_HOUSE_CAP). It raises one building
+## at a time and another for every GOOD_PEOPLE_PER_SITE people, up to
+## GOOD_MAX_SITES, never two of a kind, each with its own builder. While a
+## building waits for wood or stone, the idle cut or quarry it,
+## GOOD_GATHERERS of each at most. A woodcutter or quarrier whose store
+## already holds GOOD_STOCK_ENOUGH puts down their tools to be sent
+## elsewhere. With GOOD_FOOD_PER_HEAD food a person in store, spare hands
+## go to pray rather than fish, up to GOOD_WORSHIPPERS at the shrine (more
+## in a bigger village, below).
+## A good village has no more children than it has beds and cots for.
+const GOOD_PLAN_INTERVAL := 8.0
 const GOOD_FOOD_PER_HEAD := 4
 const GOOD_MAX_FIELDS := 4
-const GOOD_SPARE_BEDS := 2
+const GOOD_PEOPLE_PER_FIELD := 8
+const GOOD_FIELD_CAP := 8
+const GOOD_SPARE_BEDS := 4
 const GOOD_MAX_HOUSES := 6
+const GOOD_PEOPLE_PER_HOUSE := 4
+const GOOD_HOUSE_CAP := 16
+const GOOD_PEOPLE_PER_SITE := 10
+const GOOD_MAX_SITES := 3
 const GOOD_NURSERY_CHILDREN := 4
 ## Good gods build like you (roadmap step 50): a woodcutter's camp once the
 ## village has GOOD_CAMP_PEOPLE (where GOOD_CAMP_MIN_TREES or more trees
 ## stand within GOOD_CAMP_WOODS_REACH), a fishing hut at
-## GOOD_FISHING_PEOPLE, a quarry at GOOD_QUARRY_PEOPLE; an archery range
-## (if it fields archers) from threat level GOOD_RANGE_THREAT, and a
-## watchtower for every GOOD_TOWER_THREAT levels, GOOD_MAX_TOWERS at most.
-const GOOD_CAMP_PEOPLE := 8
+## GOOD_FISHING_PEOPLE, a quarry at GOOD_QUARRY_PEOPLE, a granary at
+## GOOD_GRANARY_PEOPLE; an archery range (if it fields archers) from
+## threat level GOOD_RANGE_THREAT, and a watchtower for every
+## GOOD_TOWER_THREAT levels, GOOD_MAX_TOWERS at most.
+const GOOD_CAMP_PEOPLE := 6
 const GOOD_CAMP_MIN_TREES := 5
 const GOOD_CAMP_WOODS_REACH := 26.0
-const GOOD_FISHING_PEOPLE := 10
-const GOOD_QUARRY_PEOPLE := 12
+const GOOD_FISHING_PEOPLE := 8
+const GOOD_QUARRY_PEOPLE := 10
+const GOOD_GRANARY_PEOPLE := 16
 const GOOD_RANGE_THREAT := 1.0
 const GOOD_TOWER_THREAT := 1.5
 const GOOD_MAX_TOWERS := 2
-const GOOD_GATHERERS := 2
+const GOOD_GATHERERS := 4
 const GOOD_STOCK_ENOUGH := 150
+## Providence (Magpie, 2026-12-13): while its building sites want more wood
+## than its store holds, every GOOD_PROVIDENCE_INTERVAL seconds the good god
+## pays GOOD_PROVIDENCE_COST belief for GOOD_PROVIDENCE_WOOD wood at its
+## store (the good villages stand on open plains, short of trees). The feed
+## says so at most every GOOD_PROVIDENCE_QUIET seconds.
+const GOOD_PROVIDENCE_INTERVAL := 20.0
+const GOOD_PROVIDENCE_COST := 8.0
+const GOOD_PROVIDENCE_WOOD := 20
+const GOOD_PROVIDENCE_QUIET := 120.0
 const GOOD_WORSHIPPERS := 3
+## A bigger village keeps one more at prayer for every
+## GOOD_PEOPLE_PER_WORSHIPPER people (Magpie, 2026-12-13: busier rivals).
+const GOOD_PEOPLE_PER_WORSHIPPER := 8
 ## Defenders stand guard on a ring this far from the village's store.
 const GOOD_GUARD_RADIUS := 14.0
 ## Every five defenders more stand on a ring this much further out, between
@@ -1167,8 +1196,9 @@ const GOOD_GUARD_RING_STEP := 3.0
 ## needs a fed village with at least GOOD_RAID_MIN_ARMY defenders at home.
 ## The first party is GOOD_RAID_FIRST_PARTY strong and each later one
 ## brings one more, up to GOOD_RAID_MAX, never more than half the guard.
-const GOOD_RAID_FIRST := 600.0
-const GOOD_RAID_INTERVAL := 300.0
+## (Magpie, 2026-12-13: the rivals were far too easy; was 600 and 300.)
+const GOOD_RAID_FIRST := 420.0
+const GOOD_RAID_INTERVAL := 240.0
 const GOOD_RAID_COST := 20.0
 const GOOD_RAID_MIN_ARMY := 4
 const GOOD_RAID_FIRST_PARTY := 2
@@ -1176,6 +1206,56 @@ const GOOD_RAID_MAX := 10
 ## A good raider goes home after saving this many souls, or after this long
 ## (seconds) away, whichever comes first.
 const GOOD_RAID_KILLS := 2
+## Vengeance (Magpie, 2026-12-13): awe the evil god strikes into a good
+## village, and every building of theirs it wrecks (GOOD_GRIEVANCE_PER_BUILDING
+## each), adds to the village's grievance, which fades by GOOD_GRIEVANCE_FADE
+## a second. At GOOD_GRIEVANCE_RAID the next raid sets out within
+## GOOD_VENGEANCE_DELAY seconds.
+const GOOD_GRIEVANCE_PER_BUILDING := 0.08
+## Daughter villages (Magpie, 2026-12-13: the rivals should expand). Every
+## GOOD_EXPAND_CHECK seconds a good village of GOOD_EXPAND_PEOPLE or more,
+## fed, at peace for a minute and with belief to spare, sends GOOD_SETTLERS
+## of its people (at least GOOD_SETTLERS_MIN, men and women alike) to found
+## a daughter village GOOD_EXPAND_NEAR to GOOD_EXPAND_FAR metres off, on
+## the same land and GOOD_EXPAND_CLEARANCE clear of everyone's influence,
+## leaning towards the evil village (GOOD_EXPAND_LEAN per metre). It pays
+## GOOD_EXPAND_BELIEF_COST belief (keeping GOOD_EXPAND_BELIEF) and
+## GOOD_EXPAND_FOOD_COST food. Each village founds GOOD_MAX_DAUGHTERS at
+## most, one per GOOD_EXPAND_COOLDOWN seconds (the first wait counts from
+## the start), and none while GOOD_MAX_VILLAGES good villages stand.
+const GOOD_EXPAND_CHECK := 20.0
+const GOOD_EXPAND_COOLDOWN := 360.0
+const GOOD_EXPAND_PEOPLE := 20
+const GOOD_EXPAND_BELIEF := 20.0
+const GOOD_EXPAND_BELIEF_COST := 30.0
+const GOOD_EXPAND_FOOD_COST := 40
+const GOOD_MAX_DAUGHTERS := 2
+const GOOD_MAX_VILLAGES := 8
+const GOOD_EXPAND_NEAR := 80.0
+const GOOD_EXPAND_FAR := 160.0
+const GOOD_EXPAND_CLEARANCE := 25.0
+const GOOD_EXPAND_LEAN := 0.05
+const GOOD_SETTLERS := 6
+const GOOD_SETTLERS_MIN := 4
+## On the road: settlers within GOOD_SETTLE_RADIUS of the spot have
+## arrived; the village is founded when all have, or after GOOD_SETTLE_WAIT
+## seconds with GOOD_SETTLERS_KEEP there. Fewer than that left, or
+## GOOD_SETTLE_GIVE_UP seconds gone, and they go home.
+const GOOD_SETTLE_RADIUS := 10.0
+const GOOD_SETTLE_WAIT := 90.0
+const GOOD_SETTLE_GIVE_UP := 240.0
+const GOOD_SETTLERS_KEEP := 3
+## A daughter village starts with a store, a field, two houses, a well and a
+## shrine, these goods and this much belief, and sends its first raid
+## GOOD_DAUGHTER_FIRST_RAID seconds after it is founded.
+const GOOD_DAUGHTER_FOOD := 80
+const GOOD_DAUGHTER_WOOD := 60
+const GOOD_DAUGHTER_STONE := 40
+const GOOD_DAUGHTER_BELIEF := 30.0
+const GOOD_DAUGHTER_FIRST_RAID := 300.0
+const GOOD_GRIEVANCE_FADE := 0.0005
+const GOOD_GRIEVANCE_RAID := 0.15
+const GOOD_VENGEANCE_DELAY := 45.0
 const GOOD_RAID_TIME := 120.0
 ## The good god sizes up the evil village: its adults count one each and
 ## its soldiers THREAT_PER_SOLDIER. Past THREAT_BASE, every THREAT_STEP more

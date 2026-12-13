@@ -303,7 +303,7 @@ func _tend_door_fires() -> void:
 static func at_leisure(v: Villager) -> bool:
 	if v == null or not v.is_alive() or v.is_held or v.state != Villager.State.IDLE or v.indoors:
 		return false
-	if v.job != Jobs.Job.NONE or v.broken or v.is_bedridden() or v.is_preacher() or v.missionary or v.apprentice_to != null:
+	if v.job != Jobs.Job.NONE or v.broken or v.is_bedridden() or v.is_preacher() or v.missionary or v.settler or v.apprentice_to != null:
 		return false
 	return v.carrying == ""
 

@@ -405,3 +405,21 @@ func test_the_good_village_builds_a_pest_house_when_the_plague_comes() -> void:
 	other.health_time = 1000.0
 	other.on_sicken()
 	check(other.sickbed == rival.pest_houses()[0], "and the next to fall sick takes a mat there")
+
+
+func test_awe_and_wrecked_buildings_bring_the_next_raid_forward() -> void:
+	var w := _world()
+	var rival: Settlement = w.rival
+	var god: GoodGod = w.god
+	var well := rival.build_well(Vector3(35, 5, -10))
+	var house := rival.build_house(Vector3(35, 5, 10))
+	god._raid_timer = 400.0
+	check(not god._nurse_grievance(1.0), "a quiet village bears no grudge")
+	rival.awe += Balance.GOOD_GRIEVANCE_RAID * 0.5
+	check(not god._nurse_grievance(1.0), "a little awe is borne")
+	check(god.grievance > 0.0, "but remembered (%.3f)" % god.grievance)
+	rival.buildings.erase(well)
+	rival.buildings.erase(house)
+	check(god._nurse_grievance(1.0), "losing buildings as well is too much")
+	check(is_equal_approx(god._raid_timer, Balance.GOOD_VENGEANCE_DELAY), "the next raid comes soon (%.0f s)" % god._raid_timer)
+	check(god.grievance == 0.0, "and the grudge starts again")

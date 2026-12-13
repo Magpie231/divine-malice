@@ -20,8 +20,27 @@ var _flee_timer := 0.0
 var _train_timer := 0.0
 var _idle_timer := 0.0
 var _plan_timer := Balance.GOOD_PLAN_INTERVAL
+var _providence_timer := Balance.GOOD_PROVIDENCE_INTERVAL
 var _out_of_cures := false  # Said once, until it can pay again.
 var _raid_timer := Balance.GOOD_RAID_FIRST
+## What the evil god has done to the village lately (awe it struck, buildings
+## it wrecked); at GOOD_GRIEVANCE_RAID the next raid is brought forward.
+var grievance := 0.0
+## Daughter villages (Magpie, 2026-12-13): main sets this to a Callable
+## (mother: Settlement, spot: Vector3, people: Array) -> Settlement that
+## founds one; unset, no village sends settlers out.
+static var daughter_founder: Callable
+## Daughter villages this one has founded.
+var daughters := 0
+## The settlers on their way to found one, and where they're going.
+var settlers: Array[Villager] = []
+var settler_spot := Vector3.INF
+var _settler_age := 0.0
+var _expand_timer := Balance.GOOD_EXPAND_CHECK
+## Seconds before this village may send settlers out again.
+var expand_cooldown := Balance.GOOD_EXPAND_COOLDOWN
+var _seen_awe := -1.0
+var _seen_buildings := -1
 ## Seconds until it will next send a party to break its people out of a prison.
 var _rescue_timer := 20.0
 var _prophet_timer := Balance.GOOD_PROPHET_CHECK
@@ -34,6 +53,7 @@ var raids_sent := 0
 var _announced_threat := 0
 var _alarm_quiet := INF
 var _last_shield_message := -INF
+var _last_providence_message := -INF
 var _last_ally_message := -INF
 var _rng := RandomNumberGenerator.new()
 
@@ -77,7 +97,17 @@ func _physics_process(delta: float) -> void:
 func step(dt: float) -> void:
 	if settlement == null or not is_instance_valid(settlement) or settlement.is_converted:
 		_end_mission()
+		if not settlers.is_empty():
+			_call_settlers_back()
 		return
+	expand_cooldown = maxf(expand_cooldown - dt, 0.0)
+	if settlers.is_empty():
+		_expand_timer -= dt
+		if _expand_timer <= 0.0:
+			_expand_timer = Balance.GOOD_EXPAND_CHECK
+			send_settlers()
+	else:
+		_tend_settlers(dt)
 	_heal_timer -= dt
 	if _heal_timer <= 0.0:
 		_heal_timer = Balance.GOOD_HEAL_INTERVAL
@@ -104,6 +134,11 @@ func step(dt: float) -> void:
 	if _plan_timer <= 0.0:
 		_plan_timer = Balance.GOOD_PLAN_INTERVAL
 		plan_growth()
+	_providence_timer -= dt
+	if _providence_timer <= 0.0:
+		_providence_timer = Balance.GOOD_PROVIDENCE_INTERVAL
+		provide()
+	_nurse_grievance(dt)
 	_raid_timer -= dt
 	if _raid_timer <= 0.0:
 		# If it can't go now (no army, no belief, no food), it tries again soon.
@@ -135,6 +170,241 @@ func step(dt: float) -> void:
 		if _mission_timer <= 0.0:
 			_mission_timer = Balance.MISSIONARY_INTERVAL
 			send_missionary()
+
+
+## How many the village keeps at prayer: GOOD_WORSHIPPERS, and one more
+## for every GOOD_PEOPLE_PER_WORSHIPPER people.
+func worshipper_limit() -> int:
+	return maxi(Balance.GOOD_WORSHIPPERS, settlement.living_count() / Balance.GOOD_PEOPLE_PER_WORSHIPPER)
+
+
+## Whether the village is ready to found a daughter village: big
+## (GOOD_EXPAND_PEOPLE), well fed, with belief to spare, no daughter sent
+## lately and fewer than GOOD_MAX_DAUGHTERS of them, no fighting at home,
+## and fewer than GOOD_MAX_VILLAGES good villages standing on the island.
+func can_expand() -> bool:
+	if not daughter_founder.is_valid() or not settlers.is_empty() or expand_cooldown > 0.0:
+		return false
+	if daughters >= Balance.GOOD_MAX_DAUGHTERS or settlement.storehouse == null:
+		return false
+	var living := settlement.living_count()
+	if living < Balance.GOOD_EXPAND_PEOPLE or settlement.belief < Balance.GOOD_EXPAND_BELIEF + Balance.GOOD_EXPAND_BELIEF_COST:
+		return false
+	if int(settlement.stock.get("food", 0)) < living * Balance.GOOD_FOOD_PER_HEAD + Balance.GOOD_EXPAND_FOOD_COST:
+		return false
+	if _alarm_quiet < 60.0:
+		return false
+	var standing := 0
+	for node in settlement.get_tree().get_nodes_in_group("rivals"):
+		var village := node as Settlement
+		if village and not village.is_converted and not village.is_queued_for_deletion():
+			standing += 1
+	return standing < Balance.GOOD_MAX_VILLAGES
+
+
+## Where a daughter village would go: open, fairly flat ground
+## GOOD_EXPAND_NEAR to GOOD_EXPAND_FAR from the store, on the same land,
+## GOOD_EXPAND_CLEARANCE beyond everyone's influence, leaning towards the
+## evil village. INF if there's nowhere.
+func expansion_spot() -> Vector3:
+	var terrain := settlement.terrain
+	var store := settlement.storehouse
+	if terrain == null or store == null:
+		return Vector3.INF
+	var home := store.global_position
+	var land := terrain.landmass_at(home.x, home.z)
+	var avoid: Array[Vector3] = []
+	for node in settlement.get_tree().get_nodes_in_group("settlements"):
+		var village := node as Settlement
+		if village and not village.is_queued_for_deletion():
+			avoid.append_array(village.influence_circles())
+	var enemy := Vector3.INF
+	var player := Settlement.player
+	if player and is_instance_valid(player) and player != settlement and player.storehouse:
+		enemy = player.storehouse.global_position
+	var best := Vector3.INF
+	var best_score := INF
+	var ring := Balance.GOOD_EXPAND_NEAR
+	while ring <= Balance.GOOD_EXPAND_FAR:
+		for k: int in 16:
+			var a := k * TAU / 16.0 + ring * 0.01
+			var x := home.x + cos(a) * ring
+			var z := home.z + sin(a) * ring
+			var h := terrain.height_at(x, z)
+			if h <= 2.5 or h >= 12.0 or terrain.landmass_at(x, z) != land:
+				continue
+			var clear := INF
+			for c in avoid:
+				clear = minf(clear, Vector2(x - c.x, z - c.y).length() - c.z)
+			if clear < Balance.GOOD_EXPAND_CLEARANCE:
+				continue
+			var rough := 0.0
+			for o: Vector2 in [Vector2(10, 0), Vector2(-10, 0), Vector2(0, 10), Vector2(0, -10), Vector2(16, 16), Vector2(-16, -16)]:
+				var oh := terrain.height_at(x + o.x, z + o.y)
+				rough += absf(oh - h) + (20.0 if oh < 1.0 else 0.0)
+			var score := rough
+			if enemy != Vector3.INF:
+				score += Vector2(x - enemy.x, z - enemy.z).length() * Balance.GOOD_EXPAND_LEAN
+			if score < best_score:
+				best_score = score
+				best = Vector3(x, h, z)
+		ring += 20.0
+	return best
+
+
+## Sends GOOD_SETTLERS of the village's people, men and women alike, off to
+## found a daughter village, if it can (can_expand) and there is ground for
+## one. The village pays belief and food for it. Returns the settlers.
+func send_settlers() -> Array[Villager]:
+	var party: Array[Villager] = []
+	if not can_expand():
+		return party
+	var spot := expansion_spot()
+	if spot == Vector3.INF:
+		return party
+	var men: Array[Villager] = []
+	var women: Array[Villager] = []
+	for v in settlement.villagers:
+		if not _can_be_moved(v) or v.is_elder() or v.spy_for:
+			continue
+		if v.job in [Jobs.Job.SOLDIER, Jobs.Job.WORSHIPPER, Jobs.Job.BUILDER]:
+			continue
+		(women if v.female else men).append(v)
+	var by_spareness := func(a: Villager, b: Villager) -> bool: return _spareness(a) < _spareness(b)
+	men.sort_custom(by_spareness)
+	women.sort_custom(by_spareness)
+	while party.size() < Balance.GOOD_SETTLERS and not (men.is_empty() and women.is_empty()):
+		var from := women if (party.size() % 2 == 0 and not women.is_empty()) or men.is_empty() else men
+		party.append(from.pop_front())
+	if party.size() < Balance.GOOD_SETTLERS_MIN:
+		party.clear()
+		return party
+	settlement.spend_belief(Balance.GOOD_EXPAND_BELIEF_COST)
+	settlement.take_resource("food", Balance.GOOD_EXPAND_FOOD_COST)
+	for v in party:
+		if v.has_home():
+			v.home.residents.erase(v)
+			v.home = null
+		v.settler = true
+		v.hunger = 0.0  # They set out with full bellies and a bundle each.
+		v.order_move(_settler_place(spot, party.find(v)))
+	settlers = party
+	settler_spot = spot
+	_settler_age = 0.0
+	reach(spot)
+	Settlement.tell(settlement, Quips.good_settlers_out(settlement.village_name, party.size()))
+	return party
+
+
+## Where settler number [param k] waits at [param spot].
+static func _settler_place(spot: Vector3, k: int) -> Vector3:
+	var a := k * TAU / maxf(Balance.GOOD_SETTLERS, 1.0)
+	return spot + Vector3(cos(a), 0.0, sin(a)) * 3.0
+
+
+## Keeps the settlers going: the dead, the stolen and the held drop out,
+## the strays are sent on again, and once all are there (or enough after
+## GOOD_SETTLE_WAIT) the village is founded. Too few, or too long on the
+## road (GOOD_SETTLE_GIVE_UP), and they come home. Returns the new village.
+func _tend_settlers(dt: float) -> Settlement:
+	_settler_age += dt
+	var kept: Array[Villager] = []
+	for v in settlers:
+		if is_instance_valid(v) and v.is_alive() and v.settler and v.settlement == settlement:
+			kept.append(v)
+		elif is_instance_valid(v):
+			v.settler = false  # Dead, or stolen away: off the road for good.
+	settlers = kept
+	if settlers.size() < Balance.GOOD_SETTLERS_KEEP or _settler_age > Balance.GOOD_SETTLE_GIVE_UP:
+		_call_settlers_back(true)
+		return null
+	var there: Array[Villager] = []
+	for k: int in settlers.size():
+		var v := settlers[k]
+		if _flat_distance(v.global_position, settler_spot) <= Balance.GOOD_SETTLE_RADIUS:
+			there.append(v)
+		elif v.state == Villager.State.IDLE and v.is_on_foot() and not v.is_held:
+			v.order_move(_settler_place(settler_spot, k))
+	if there.size() < settlers.size() and not (_settler_age > Balance.GOOD_SETTLE_WAIT and there.size() >= Balance.GOOD_SETTLERS_KEEP):
+		return null
+	return found_daughter(there)
+
+
+## Founds the daughter village at the settlers' spot with [param people];
+## anyone left on the road comes home. Returns it, or null if it couldn't be.
+func found_daughter(people: Array[Villager]) -> Settlement:
+	var daughter: Settlement = daughter_founder.call(settlement, settler_spot, people) if daughter_founder.is_valid() else null
+	if daughter == null:
+		_call_settlers_back(true)
+		return null
+	daughters += 1
+	expand_cooldown = Balance.GOOD_EXPAND_COOLDOWN
+	_call_settlers_back()
+	Settlement.tell(daughter, Quips.good_daughter_founded(daughter.village_name, settlement.village_name))
+	return daughter
+
+
+## The settlers still on the road give it up and go back to ordinary life.
+func _call_settlers_back(say := false) -> void:
+	var any := false
+	for v in settlers:
+		if is_instance_valid(v) and v.settler:
+			v.settler = false
+			any = true
+			if v.is_alive() and v.settlement == settlement:
+				v.set_job(Jobs.Job.NONE, v.global_position)
+	settlers.clear()
+	settler_spot = Vector3.INF
+	if say and any and settlement and is_instance_valid(settlement):
+		Settlement.tell(settlement, Quips.good_settlers_gave_up(settlement.village_name))
+
+
+## Keeps count of the village's wrongs: awe it took since the last look and
+## buildings it lost, each GOOD_GRIEVANCE_PER_BUILDING. Grievance fades by
+## GOOD_GRIEVANCE_FADE a second; once it reaches GOOD_GRIEVANCE_RAID the
+## next raid sets out within GOOD_VENGEANCE_DELAY seconds, and it starts again.
+## Returns whether a raid was brought forward.
+func _nurse_grievance(dt: float) -> bool:
+	var awe: float = settlement.awe
+	var standing := 0
+	for b in settlement.buildings:
+		if is_instance_valid(b):
+			standing += 1
+	if _seen_awe >= 0.0 and awe > _seen_awe:
+		grievance += awe - _seen_awe
+	if _seen_buildings >= 0 and standing < _seen_buildings:
+		grievance += (_seen_buildings - standing) * Balance.GOOD_GRIEVANCE_PER_BUILDING
+	_seen_awe = awe
+	_seen_buildings = standing
+	grievance = maxf(grievance - Balance.GOOD_GRIEVANCE_FADE * dt, 0.0)
+	if grievance < Balance.GOOD_GRIEVANCE_RAID:
+		return false
+	grievance = 0.0
+	if _raid_timer <= Balance.GOOD_VENGEANCE_DELAY:
+		return false
+	_raid_timer = Balance.GOOD_VENGEANCE_DELAY
+	Settlement.tell(settlement, Quips.good_vengeance(settlement.village_name))
+	return true
+
+
+## Providence: while the village's building sites want more wood than its
+## store holds, the good god pays GOOD_PROVIDENCE_COST belief to set
+## GOOD_PROVIDENCE_WOOD wood at its store, its hand coming down there.
+## Returns the wood given.
+func provide() -> int:
+	var store := settlement.storehouse
+	if store == null or not is_instance_valid(store):
+		return 0
+	if int(shortfall().wood) <= int(settlement.stock.get("wood", 0)):
+		return 0
+	if not settlement.spend_belief(Balance.GOOD_PROVIDENCE_COST):
+		return 0
+	settlement.add_resource("wood", Balance.GOOD_PROVIDENCE_WOOD)
+	reach(store.global_position + Vector3.UP * 2.0)
+	if Time.get_ticks_msec() * 0.001 - _last_providence_message > Balance.GOOD_PROVIDENCE_QUIET:
+		_last_providence_message = Time.get_ticks_msec() * 0.001
+		Settlement.tell(settlement, Quips.good_providence(settlement.village_name))
+	return Balance.GOOD_PROVIDENCE_WOOD
 
 
 ## Answers the player's prophet with one of its own: once the player has
@@ -345,9 +615,18 @@ func train_defender() -> Villager:
 	if settlement.belief < Balance.GOOD_TRAIN_COST:
 		return null
 	var chosen: Villager = null
+	var short := shortfall()
+	var waiting := {
+		Jobs.Job.WOODCUTTER: int(short.wood) > int(settlement.stock.get("wood", 0)),
+		Jobs.Job.QUARRIER: int(short.stone) > int(settlement.stock.get("stone", 0)),
+	}
 	for villager in settlement.villagers:
-		if villager.is_child or villager.undead or villager.is_held or villager.broken or villager.is_preacher() or villager.female or villager.is_elder() or villager.spy_for:
+		if villager.is_child or villager.undead or villager.is_held or villager.broken or villager.is_preacher() or villager.female or villager.is_elder() or villager.spy_for or villager.settler:
 			continue
+		if waiting.get(villager.job, false):
+			continue  # A building is waiting on what they fetch.
+		if villager.job == Jobs.Job.BUILDER and settlement.builder_count() <= _open_sites():
+			continue  # Every site keeps its builder.
 		if villager.job in [Jobs.Job.WORSHIPPER, Jobs.Job.SOLDIER] or not villager.is_on_foot() or villager.fear > 0.5:
 			continue
 		if villager.state in [Villager.State.FIREFIGHTING, Villager.State.BURYING, Villager.State.RAIDING] or villager.is_bedridden():
@@ -382,20 +661,17 @@ func put_idle_to_work() -> int:
 	for villager in settlement.villagers:
 		if villager.is_alive():
 			count[villager.job] = count.get(villager.job, 0) + 1
-	var short := {"wood": 0, "stone": 0}
-	for site in settlement.sites:
-		if is_instance_valid(site):
-			for kind: String in short:
-				short[kind] += site.missing(kind)
+	var short := shortfall()
 	var home := settlement.storehouse.global_position if settlement.storehouse else Vector3.ZERO
 	_lay_off_surplus(count)
 	var shrine := settlement.temple()
-	var fed: bool = settlement.stock.get("food", 0) >= settlement.living_count() * Balance.GOOD_FOOD_PER_HEAD * 2
+	var fed: bool = settlement.stock.get("food", 0) >= settlement.living_count() * Balance.GOOD_FOOD_PER_HEAD
 	var unbuilt: ConstructionSite = null
 	for site in settlement.sites:
 		if is_instance_valid(site):
 			unbuilt = site
 			break
+	var open_sites := _open_sites()
 	var yard: Node3D = null
 	var slipway: Shipyard = null
 	for building in settlement.buildings:
@@ -407,13 +683,13 @@ func put_idle_to_work() -> int:
 	for villager in settlement.villagers:
 		if villager.job != Jobs.Job.NONE or villager.is_child or villager.undead or not villager.is_alive():
 			continue
-		if villager.is_preacher() or villager.broken or villager.is_held or not villager.is_on_foot():
+		if villager.is_preacher() or villager.broken or villager.is_held or not villager.is_on_foot() or villager.settler:
 			continue
 		var trade := Jobs.Job.FISHER
 		var center := Vector3.INF
-		if unbuilt and count.get(Jobs.Job.BUILDER, 0) == 0:
+		if unbuilt and count.get(Jobs.Job.BUILDER, 0) < open_sites:
 			villager.set_job(Jobs.Job.BUILDER, unbuilt.global_position, unbuilt)
-			count[Jobs.Job.BUILDER] = 1
+			count[Jobs.Job.BUILDER] = count.get(Jobs.Job.BUILDER, 0) + 1
 			put += 1
 			continue
 		if yard and count.get(Jobs.Job.GRAVEDIGGER, 0) == 0:
@@ -426,13 +702,18 @@ func put_idle_to_work() -> int:
 			count[Jobs.Job.BOATWRIGHT] = 1
 			put += 1
 			continue
-		if short.wood > settlement.stock.get("wood", 0) and count.get(Jobs.Job.WOODCUTTER, 0) < Balance.GOOD_GATHERERS:
+		# Wood and stone a site waits on, the idle shared between them.
+		var cutters: int = count.get(Jobs.Job.WOODCUTTER, 0)
+		var quarriers: int = count.get(Jobs.Job.QUARRIER, 0)
+		var want_wood: bool = short.wood > settlement.stock.get("wood", 0) and cutters < Balance.GOOD_GATHERERS
+		var want_stone: bool = short.stone > settlement.stock.get("stone", 0) and quarriers < Balance.GOOD_GATHERERS
+		if want_wood and (not want_stone or cutters <= quarriers):
 			trade = Jobs.Job.WOODCUTTER
 			center = home
-		elif short.stone > settlement.stock.get("stone", 0) and count.get(Jobs.Job.QUARRIER, 0) < Balance.GOOD_GATHERERS:
+		elif want_stone:
 			trade = Jobs.Job.QUARRIER
 			center = home
-		elif shrine and fed and count.get(Jobs.Job.WORSHIPPER, 0) < Balance.GOOD_WORSHIPPERS:
+		elif shrine and fed and count.get(Jobs.Job.WORSHIPPER, 0) < worshipper_limit():
 			trade = Jobs.Job.WORSHIPPER
 			center = shrine.global_position
 		elif not fields.is_empty() and count.get(Jobs.Job.FARMER, 0) < fields.size() * Balance.FIELD_WORKERS:
@@ -443,7 +724,88 @@ func put_idle_to_work() -> int:
 		villager.set_job(trade, center)
 		count[trade] = count.get(trade, 0) + 1
 		put += 1
-	return put
+	if unbuilt and int(count.get(Jobs.Job.BUILDER, 0)) == 0 and _take_up_building(unbuilt, count, short):
+		put += 1
+	return put + _gather_for_sites(count, short, home)
+
+
+## A site with nobody building it and nobody idle to send takes someone
+## from other work: a gatherer of what nobody waits for, a fisher, a
+## worshipper, a gatherer, then a farmer (while another stays in the
+## fields). Returns whether anyone was found. [param count] is kept.
+func _take_up_building(site: ConstructionSite, count: Dictionary, short: Dictionary) -> bool:
+	var order := [Jobs.Job.FISHER, Jobs.Job.WORSHIPPER, Jobs.Job.WOODCUTTER, Jobs.Job.QUARRIER, Jobs.Job.FARMER]
+	if int(short.stone) <= int(settlement.stock.get("stone", 0)):
+		order.erase(Jobs.Job.QUARRIER)
+		order.push_front(Jobs.Job.QUARRIER)
+	if int(short.wood) <= int(settlement.stock.get("wood", 0)):
+		order.erase(Jobs.Job.WOODCUTTER)
+		order.push_front(Jobs.Job.WOODCUTTER)
+	for trade: int in order:
+		if trade == Jobs.Job.FARMER and int(count.get(trade, 0)) < 2:
+			continue
+		for v in settlement.villagers:
+			if v.job == trade and _can_be_moved(v):
+				count[trade] = int(count.get(trade, 1)) - 1
+				v.set_job(Jobs.Job.BUILDER, site.global_position, site)
+				count[Jobs.Job.BUILDER] = int(count.get(Jobs.Job.BUILDER, 0)) + 1
+				return true
+	return false
+
+
+## What the village's building sites still want brought, beyond what its
+## store already holds: {"wood": n, "stone": n}.
+func shortfall() -> Dictionary:
+	var short := {"wood": 0, "stone": 0}
+	for site in settlement.sites:
+		if is_instance_valid(site):
+			for kind: String in short:
+				short[kind] += site.missing(kind)
+	return short
+
+
+## A building waiting on wood or stone that nobody fetches gets its
+## gatherers anyway: someone gathering what nobody is waiting for, or a
+## fisher (while the village is fed), a worshipper or a builder beyond the
+## first, puts down what they were doing, up to GOOD_GATHERERS of each
+## trade.
+## Returns how many were moved. [param count] (jobs to heads) is kept.
+func _gather_for_sites(count: Dictionary, short: Dictionary, home: Vector3) -> int:
+	var moved := 0
+	var fed: bool = settlement.stock.get("food", 0) >= settlement.living_count() * Balance.GOOD_FOOD_PER_HEAD
+	var wanting := {}
+	for pair: Array in [[Jobs.Job.WOODCUTTER, "wood"], [Jobs.Job.QUARRIER, "stone"]]:
+		wanting[pair[0]] = int(short[pair[1]]) > int(settlement.stock.get(pair[1], 0))
+	for pair: Array in [[Jobs.Job.WOODCUTTER, "wood"], [Jobs.Job.QUARRIER, "stone"]]:
+		if not wanting[pair[0]]:
+			continue
+		while int(count.get(pair[0], 0)) < Balance.GOOD_GATHERERS:
+			# A gatherer of what nobody is waiting for first, then a fisher
+			# or a worshipper.
+			var spare: Villager = null
+			for v in settlement.villagers:
+				if not _can_be_moved(v) or v.job == pair[0]:
+					continue
+				if wanting.has(v.job) and not wanting[v.job]:
+					spare = v
+					break
+				if spare == null and ((v.job == Jobs.Job.WORSHIPPER and int(count.get(Jobs.Job.WORSHIPPER, 0)) > 1) or (v.job == Jobs.Job.FISHER and fed)
+						or (v.job == Jobs.Job.BUILDER and int(count.get(Jobs.Job.BUILDER, 0)) > 1)):
+					spare = v  # A builder with nothing to build with fetches it.
+			if spare == null:
+				break
+			count[spare.job] = int(count.get(spare.job, 1)) - 1
+			spare.set_job(pair[0], home)
+			count[pair[0]] = int(count.get(pair[0], 0)) + 1
+			moved += 1
+	return moved
+
+
+## Whether [param v] is an adult at liberty to be given other work.
+func _can_be_moved(v: Villager) -> bool:
+	return v.is_alive() and not v.is_child and not v.undead and not v.is_preacher() and not v.broken \
+		and not v.is_held and v.is_on_foot() and not v.settler and v.carrying == "" and not v.prophet \
+		and v.health != Villager.Health.SICK and not v.is_raiding()
 
 
 ## Woodcutters and quarriers whose store is already full (GOOD_STOCK_ENOUGH)
@@ -687,16 +1049,22 @@ func plan_pest_house() -> ConstructionSite:
 ## children underfoot; then, as it grows, the work buildings you build (a
 ## woodcutter's camp, a fishing hut, a quarry), and an archery range and
 ## watchtowers as the evil village grows dangerous (roadmap step 50).
-## The first of its wants that has room somewhere is begun. Returns the
-## site begun, or null.
+## It works on several at once as it grows ([method site_limit]), never
+## two of a kind. The first of its wants that has room somewhere is begun.
+## Returns the site begun, or null.
 func plan_growth() -> ConstructionSite:
 	var store := settlement.storehouse
 	if store == null:
 		return null
+	var building := {}
 	for site in settlement.sites:
 		if is_instance_valid(site) and site.kind != BuildingDefs.Kind.PEST_HOUSE:
-			return null  # One thing at a time; a pest house doesn't wait.
+			building[site.kind] = true  # A pest house doesn't wait its turn.
+	if building.size() >= site_limit():
+		return null
 	for kind: int in projects():
+		if building.has(kind):
+			continue  # One of those at a time.
 		var spot := _spot_for(kind, store.global_position)
 		if spot == Vector3.INF:
 			continue  # No room for it (or no shore, no woods): the next want.
@@ -710,6 +1078,24 @@ func plan_growth() -> ConstructionSite:
 			Settlement.tell(settlement, Quips.good_builds(site.display_name().to_lower()))
 		return site
 	return null
+
+
+## How many buildings the village raises at once: one, and another for
+## every GOOD_PEOPLE_PER_SITE people, up to GOOD_MAX_SITES.
+func site_limit() -> int:
+	return clampi(1 + settlement.living_count() / Balance.GOOD_PEOPLE_PER_SITE, 1, Balance.GOOD_MAX_SITES)
+
+
+## How many houses the village will have: GOOD_MAX_HOUSES, and one more
+## for every GOOD_PEOPLE_PER_HOUSE people, up to GOOD_HOUSE_CAP.
+func house_limit() -> int:
+	return mini(Balance.GOOD_MAX_HOUSES + settlement.living_count() / Balance.GOOD_PEOPLE_PER_HOUSE, Balance.GOOD_HOUSE_CAP)
+
+
+## How many fields: GOOD_MAX_FIELDS, and one more for every
+## GOOD_PEOPLE_PER_FIELD people, up to GOOD_FIELD_CAP.
+func field_limit() -> int:
+	return mini(Balance.GOOD_MAX_FIELDS + settlement.living_count() / Balance.GOOD_PEOPLE_PER_FIELD, Balance.GOOD_FIELD_CAP)
 
 
 ## Where the village puts a [param kind]: work buildings where the work is
@@ -791,16 +1177,17 @@ func man_towers() -> int:
 
 ## Where each kind of building goes: rings (metres) around the store.
 const GROWTH_RINGS := {
-	BuildingDefs.Kind.HOUSE: [13.0, 17.0, 21.0, 25.0, 29.0, 33.0, 37.0],
-	BuildingDefs.Kind.FIELD: [22.0, 28.0, 34.0, 40.0, 46.0],
+	BuildingDefs.Kind.HOUSE: [13.0, 17.0, 21.0, 25.0, 29.0, 33.0, 37.0, 41.0, 45.0],
+	BuildingDefs.Kind.FIELD: [22.0, 28.0, 34.0, 40.0, 46.0, 52.0],
 	BuildingDefs.Kind.WELL: [9.0, 11.0, 14.0, 18.0, 22.0],
 	BuildingDefs.Kind.NURSERY: [18.0, 23.0, 28.0, 34.0],
-	BuildingDefs.Kind.CAMP: [22.0, 28.0, 34.0, 40.0],
+	BuildingDefs.Kind.CAMP: [22.0, 28.0, 34.0, 40.0, 46.0, 52.0, 58.0],
 	BuildingDefs.Kind.FISHING_HUT: [12.0, 18.0, 24.0, 30.0, 36.0, 42.0],
 	BuildingDefs.Kind.QUARRY: [24.0, 30.0, 36.0, 42.0],
 	BuildingDefs.Kind.RANGE: [20.0, 25.0, 30.0, 35.0],
 	BuildingDefs.Kind.WATCHTOWER: [28.0, 33.0, 38.0],
 	BuildingDefs.Kind.GRAVEYARD: [30.0, 36.0, 42.0],
+	BuildingDefs.Kind.GRANARY: [16.0, 20.0, 24.0, 28.0, 32.0],
 }
 
 
@@ -808,27 +1195,27 @@ const GROWTH_RINGS := {
 ## [method next_project]), then the work and war buildings it lacks for
 ## its size and the danger it is in.
 func projects() -> Array[int]:
-	var wants: Array[int] = []
-	var need := next_project()
-	if need >= 0:
-		wants.append(need)
+	var wants: Array[int] = needs()
 	var living := settlement.living_count()
 	var level := threat_level()
 	var has := {}
 	for building in settlement.buildings:
 		if not is_instance_valid(building):
 			continue
-		for kind: int in [BuildingDefs.Kind.CAMP, BuildingDefs.Kind.FISHING_HUT, BuildingDefs.Kind.QUARRY, BuildingDefs.Kind.RANGE, BuildingDefs.Kind.WATCHTOWER, BuildingDefs.Kind.GRAVEYARD]:
+		for kind: int in [BuildingDefs.Kind.CAMP, BuildingDefs.Kind.FISHING_HUT, BuildingDefs.Kind.QUARRY, BuildingDefs.Kind.RANGE, BuildingDefs.Kind.WATCHTOWER, BuildingDefs.Kind.GRAVEYARD, BuildingDefs.Kind.GRANARY]:
 			if BuildingDefs.is_kind(building, kind):
 				has[kind] = int(has.get(kind, 0)) + 1
 	if living >= Balance.GOOD_CAMP_PEOPLE and not has.has(BuildingDefs.Kind.CAMP):
 		wants.append(BuildingDefs.Kind.CAMP)
 	if living >= Balance.GOOD_FISHING_PEOPLE and not has.has(BuildingDefs.Kind.FISHING_HUT):
 		wants.append(BuildingDefs.Kind.FISHING_HUT)
-	if living >= Balance.GOOD_QUARRY_PEOPLE and not has.has(BuildingDefs.Kind.QUARRY):
+	if living >= Balance.GOOD_QUARRY_PEOPLE and not has.has(BuildingDefs.Kind.QUARRY) \
+			and int(settlement.stock.get("stone", 0)) < Balance.GOOD_STOCK_ENOUGH / 2:
 		wants.append(BuildingDefs.Kind.QUARRY)
 	if living >= Balance.GOOD_GRAVEYARD_PEOPLE and not has.has(BuildingDefs.Kind.GRAVEYARD):
 		wants.append(BuildingDefs.Kind.GRAVEYARD)
+	if living >= Balance.GOOD_GRANARY_PEOPLE and not has.has(BuildingDefs.Kind.GRANARY):
+		wants.append(BuildingDefs.Kind.GRANARY)
 	if archer_share > 0.0 and level >= Balance.GOOD_RANGE_THREAT and not has.has(BuildingDefs.Kind.RANGE):
 		wants.append(BuildingDefs.Kind.RANGE)
 	var towers := mini(floori(level / Balance.GOOD_TOWER_THREAT), Balance.GOOD_MAX_TOWERS)
@@ -840,6 +1227,14 @@ func projects() -> Array[int]:
 ## What the village needs most, or -1 if it wants for nothing: food first,
 ## then beds, then water, then somewhere to put the children.
 func next_project() -> int:
+	var all := needs()
+	return all[0] if not all.is_empty() else -1
+
+
+## Everything the village needs, most pressing first (see
+## [method next_project]).
+func needs() -> Array[int]:
+	var wants: Array[int] = []
 	var living := settlement.living_count()
 	var fields := 0
 	for child in settlement.get_children():
@@ -850,27 +1245,36 @@ func next_project() -> int:
 		if v.is_alive() and v.job == Jobs.Job.FARMER:
 			farmers += 1
 	var food: int = settlement.stock.get("food", 0)
-	if fields < Balance.GOOD_MAX_FIELDS and farmers >= fields * Balance.FIELD_WORKERS \
+	if fields < field_limit() and farmers >= fields * Balance.FIELD_WORKERS \
 			and food < living * Balance.GOOD_FOOD_PER_HEAD:
-		return BuildingDefs.Kind.FIELD
-	if settlement.houses().size() < Balance.GOOD_MAX_HOUSES \
+		wants.append(BuildingDefs.Kind.FIELD)
+	if settlement.houses().size() < house_limit() \
 			and settlement.housing_capacity() - settlement.housed_count() < Balance.GOOD_SPARE_BEDS:
-		return BuildingDefs.Kind.HOUSE
+		wants.append(BuildingDefs.Kind.HOUSE)
 	if settlement.wells().is_empty():
-		return BuildingDefs.Kind.WELL
+		wants.append(BuildingDefs.Kind.WELL)
 	if settlement.nurseries().is_empty() and settlement.child_count() >= Balance.GOOD_NURSERY_CHILDREN:
-		return BuildingDefs.Kind.NURSERY
-	return -1
+		wants.append(BuildingDefs.Kind.NURSERY)
+	return wants
 
 ## If the village has no builder, someone idle or at prayer puts down
 ## their hands and goes to [param site].
 func _draft_builder(site: ConstructionSite) -> void:
-	if settlement.builder_count() > 0:
+	if settlement.builder_count() >= _open_sites():
 		return
 	for v in settlement.villagers:
-		if v.is_alive() and not v.is_child and not v.is_preacher() and v.health != Villager.Health.SICK and v.job in [Jobs.Job.NONE, Jobs.Job.WORSHIPPER]:
+		if v.is_alive() and not v.is_child and not v.is_preacher() and not v.settler and v.health != Villager.Health.SICK and v.job in [Jobs.Job.NONE, Jobs.Job.WORSHIPPER]:
 			v.set_job(Jobs.Job.BUILDER, site.global_position, site)
 			return
+
+## How many of the village's building sites are open.
+func _open_sites() -> int:
+	var n := 0
+	for site in settlement.sites:
+		if is_instance_valid(site):
+			n += 1
+	return n
+
 
 ## Defenders standing about away from their posts (a raid over, or a
 ## fight won) walk back to them.

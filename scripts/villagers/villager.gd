@@ -44,6 +44,9 @@ const STEER_ANGLES := [0.0, 35.0, -35.0, 70.0, -70.0, 105.0, -105.0]
 var settlement: Settlement
 ## Sent by a good god to talk the evil god's people round.
 var missionary := false
+## On the way to found a new good village (a good god's settlers): nobody
+## puts them to other work until they get there or give up.
+var settler := false
 ## Raised up as a prophet (see Prophet): they preach instead of working.
 var prophet := false
 var terrain: Terrain

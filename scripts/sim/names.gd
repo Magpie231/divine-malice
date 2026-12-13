@@ -20,5 +20,24 @@ const GIVEN := [
 ]
 
 
+## Names for the villages the good gods' faithful found away from home.
+const VILLAGES := [
+	"Ndolu", "Kambesi", "Ayowa", "Lindeko", "Sabeni", "Efunde", "Tolimbe",
+	"Wazumi", "Ikembe", "Nyandu", "Odalwe", "Bemasi",
+]
+
+
+## The first village name not in [param taken]; after the list runs out,
+## a numbered one.
+static func village(taken: Array) -> String:
+	for name: String in VILLAGES:
+		if not taken.has(name):
+			return name
+	var k := 2
+	while taken.has("%s %d" % [VILLAGES[0], k]):
+		k += 1
+	return "%s %d" % [VILLAGES[0], k]
+
+
 static func pick(rng: RandomNumberGenerator) -> String:
 	return GIVEN[rng.randi_range(0, GIVEN.size() - 1)]

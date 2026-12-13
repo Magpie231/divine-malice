@@ -814,7 +814,7 @@ func assign_homes() -> void:
 				nursery.residents.erase(child)
 				child.home = null
 	for villager in villagers:
-		if villager.has_home() or not villager.is_alive() or villager.undead:
+		if villager.has_home() or not villager.is_alive() or villager.undead or villager.settler:
 			continue
 		var best: House = null
 		var best_d := INF
@@ -1892,6 +1892,7 @@ func adopt(villager: Villager, keep_job := false) -> void:
 		return
 	if old and is_instance_valid(old):
 		old._release_villager(villager)
+	villager.settler = false  # Taken on the way: they settle where they are put.
 	_take_villager(villager)
 	if villager.has_home() and owner_of(villager.home) != self:
 		villager.home.residents.erase(villager)

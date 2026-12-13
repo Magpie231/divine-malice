@@ -173,6 +173,7 @@ func _start_systems(home: Vector3) -> void:
 	var succession := Succession.new()
 	succession.name = "Succession"
 	succession.founder = found_good_village
+	GoodGod.daughter_founder = found_daughter
 	add_child(succession)
 	var game := GameState.new()
 	game.name = "GameState"
@@ -298,6 +299,19 @@ func found_good_village(index: int) -> Settlement:
 	return null
 
 
+## The good village's shrine, facing its store at [param start] across a
+## forecourt.
+func _raise_shrine(village: Settlement, start: Vector3) -> void:
+	for ring: float in [20.0, 24.0, 16.0]:
+		for k: int in 8:
+			var a := k * TAU / 8.0 + PI * 0.25
+			var p := start + Vector3(cos(a), 0.0, sin(a)) * ring
+			p.y = terrain.height_at(p.x, p.z)
+			if village.can_place(BuildingDefs.Kind.TEMPLE, p) == "":
+				village.build_temple(p)
+				return
+
+
 ## Takes the trees and rocks off the ground a new village is laid out on.
 func _clear_ground(at: Vector3, radius: float) -> void:
 	for group: String in ["trees", "boulders"]:
@@ -324,16 +338,10 @@ func _found_rival(start: Vector3, index := 0) -> Settlement:
 	for k: int in index * Balance.SUCCESSOR_PEOPLE:
 		jobs.append(SUCCESSOR_JOBS[k % SUCCESSOR_JOBS.size()])
 	_lay_out(village, start, jobs, 3 + index, 606 + 101 * index)
-	# The shrine faces the store across a forecourt.
-	for k: int in 8:
-		var a := k * TAU / 8.0 + PI * 0.25
-		var p := start + Vector3(cos(a), 0.0, sin(a)) * 20.0
-		p.y = terrain.height_at(p.x, p.z)
-		if village.can_place(BuildingDefs.Kind.TEMPLE, p) == "":
-			village.build_temple(p)
-			break
+	_raise_shrine(village, start)
 	village.add_resource("food", Balance.RIVAL_STARTING_FOOD + index * Balance.SUCCESSOR_FOOD)
 	village.add_resource("wood", Balance.STARTING_WOOD)
+	village.add_resource("stone", Balance.RIVAL_STARTING_STONE)
 	village.add_belief(Balance.RIVAL_STARTING_BELIEF + index * Balance.SUCCESSOR_BELIEF)
 	# The worshippers go to the shrine now that it stands.
 	var shrine := village.temple()
@@ -360,6 +368,59 @@ func _found_rival(start: Vector3, index := 0) -> Settlement:
 	if index == 0:
 		rival = village
 		good_god = god
+	return village
+
+
+## A daughter village of [param mother] at [param spot], founded by the
+## settlers [param people] it sent (GoodGod.send_settlers): a store, a field,
+## two houses, a well and a shrine, with its own good god. Returns it.
+func found_daughter(mother: Settlement, spot: Vector3, people: Array) -> Settlement:
+	if mother == null or not is_instance_valid(mother) or people.is_empty():
+		return null
+	spot.y = terrain.height_at(spot.x, spot.z)
+	_clear_ground(spot, village_clearing_radius * 0.6)
+	var taken: Array = []
+	for node in get_tree().get_nodes_in_group("settlements"):
+		taken.append((node as Settlement).village_name)
+	var index := good_gods.size()
+	var village := Settlement.new()
+	village.name = "Daughter%d" % index
+	village.good = true
+	village.village_name = Names.village(taken)
+	village.devotion = mother.devotion
+	village.terrain = terrain
+	add_child(village)
+	_lay_out(village, spot, [], 2, 707 + 37 * index)
+	_raise_shrine(village, spot)
+	village.add_resource("food", Balance.GOOD_DAUGHTER_FOOD)
+	village.add_resource("wood", Balance.GOOD_DAUGHTER_WOOD)
+	village.add_resource("stone", Balance.GOOD_DAUGHTER_STONE)
+	village.add_belief(Balance.GOOD_DAUGHTER_BELIEF)
+	var shrine := village.temple()
+	var farmers := 0
+	var prays := false
+	for v: Villager in people:
+		if not is_instance_valid(v) or not v.is_alive():
+			continue
+		village.adopt(v)
+		if not prays and shrine:
+			v.set_job(Jobs.Job.WORSHIPPER, shrine.global_position, shrine)
+			prays = true
+		elif farmers < Balance.FIELD_WORKERS:
+			for b in village.buildings:
+				if b is Field:
+					v.set_job(Jobs.Job.FARMER, b.global_position)
+					farmers += 1
+					break
+	village.assign_homes()
+	var god := GoodGod.new()
+	god.name = "GoodGod%d" % (index + 1)
+	god.settlement = village
+	god._raid_timer = Balance.GOOD_DAUGHTER_FIRST_RAID * IslandRules.raid_delay()
+	var mother_god := mother.guardian as GoodGod
+	god.archer_share = mother_god.archer_share if mother_god else 0.0
+	add_child(god)
+	good_gods.append(god)
 	return village
 
 

@@ -63,6 +63,8 @@ var _help_hint_label: Label
 var _help_panel: PanelContainer
 ## The small note standing in for the help while it is hidden.
 var _help_hint: PanelContainer
+## At most this many rival villages get a line of their own.
+const RIVAL_LINES := 4
 ## The rivals and the next landing, in small type under the figures.
 var _resources: Label
 var _resources_panel: PanelContainer
@@ -257,9 +259,17 @@ func _process(delta: float) -> void:
 		_update_chips()
 		var text := ""
 		_update_sky()
+		var shown := 0
+		var more := 0
+		var more_people := 0
 		for node in get_tree().get_nodes_in_group("rivals"):
 			var rival := node as Settlement
-			if not rival.is_converted:
+			if not rival.is_converted and shown >= RIVAL_LINES:
+				# Daughter villages can make many: the rest in one line.
+				more += 1
+				more_people += rival.living_count()
+			elif not rival.is_converted:
+				shown += 1
 				text += "\n" if text != "" else ""
 				text += "%s: %d people, devotion %d%%, awe of you %d%%, hope %d%%%s" % [
 					rival.village_name, rival.living_count(), roundi(rival.devotion * 100.0), roundi(rival.awe * 100.0),
@@ -270,6 +280,8 @@ func _process(delta: float) -> void:
 				var rival_sick: int = rival.sick_count()
 				if rival_sick > 0:
 					text += ", %d sick" % rival_sick
+		if more > 0:
+			text += "\n" + Quips.more_rivals(more, more_people)
 		var succession := Succession.current
 		if succession and succession.waiting():
 			var left := ceili(succession.lull)
