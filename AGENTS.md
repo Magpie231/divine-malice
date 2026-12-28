@@ -47,7 +47,14 @@ mkdir -p ~/.local/share/godot/export_templates/4.5.1.stable && unzip -j template
 tools/build_appimage.sh
 ```
 
-The version comes from `config/version` in `project.godot`. To publish a release on GitHub, run the "Release Linux build" workflow from the Actions tab with a tag such as `v0.1.0`, or push that tag: it runs the tests, builds the AppImage and attaches it to a new prerelease. If the tag already exists, a run from the Actions tab builds that tagged commit, and if the release was already made by hand on GitHub, the AppImage is attached to it. The export preset (`export_presets.cfg`) leaves out `tests/`, `tools/`, `docs/` and `screenshots/`.
+To build a Windows release (a zip in `build/`, holding the `.exe` and its `.pck`), use the same machine: Godot exports for Windows from Linux. It needs `zip` and the Windows export templates from the same archive:
+
+```bash
+unzip -j templates.tpz 'templates/windows_*_x86_64.exe' -d ~/.local/share/godot/export_templates/4.5.1.stable
+tools/build_windows.sh
+```
+
+The version comes from `config/version` in `project.godot`. To publish a release on GitHub, run the "Release build" workflow from the Actions tab with a tag such as `v0.1.0`, or push that tag: it runs the tests, builds the AppImage and the Windows zip and attaches both to a new prerelease. If the tag already exists, a run from the Actions tab builds that tagged commit, and if the release was already made by hand on GitHub, the files are attached to it. Tags up to `v0.9.0` have no Windows build script, so a rebuild of those makes only the AppImage. The export preset (`export_presets.cfg`) leaves out `tests/`, `tools/`, `docs/` and `screenshots/`.
 
 Screenshots need a display. Run them under a virtual X server with the Compatibility renderer:
 

@@ -1,7 +1,8 @@
-# Builds the Linux AppImage and publishes it as a GitHub release.
-# Run it by hand from the Actions tab ("Release Linux build", Run workflow),
+# Builds the Linux AppImage and the Windows zip and publishes them as one
+# GitHub release.
+# Run it by hand from the Actions tab ("Release build", Run workflow),
 # or push a tag named v<version>. See "Running the project" in AGENTS.md.
-name: Release Linux build
+name: Release build
 
 on:
   workflow_dispatch:
@@ -16,7 +17,7 @@ permissions:
   contents: write
 
 jobs:
-  appimage:
+  release:
     runs-on: ubuntu-24.04
     env:
       GODOT: "4.5.1"
@@ -29,14 +30,14 @@ jobs:
         run: |
           if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then git checkout -q "$TAG"; fi
           git log -1 --oneline
-      - name: Install Godot, its Linux export templates and squashfs-tools
+      - name: Install Godot, its export templates, squashfs-tools and zip
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq squashfs-tools
+          sudo apt-get update -qq && sudo apt-get install -y -qq squashfs-tools zip
           curl -sSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT}-stable/Godot_v${GODOT}-stable_linux.x86_64.zip"
           unzip -q godot.zip && sudo ln -sf "$PWD/Godot_v${GODOT}-stable_linux.x86_64" /usr/local/bin/godot
           curl -sSL -o templates.tpz "https://github.com/godotengine/godot/releases/download/${GODOT}-stable/Godot_v${GODOT}-stable_export_templates.tpz"
           mkdir -p ~/.local/share/godot/export_templates/${GODOT}.stable
-          unzip -j templates.tpz 'templates/linux_*x86_64' 'templates/version.txt' -d ~/.local/share/godot/export_templates/${GODOT}.stable
+          unzip -j templates.tpz 'templates/linux_*x86_64' 'templates/windows_*_x86_64.exe' 'templates/version.txt' -d ~/.local/share/godot/export_templates/${GODOT}.stable
           rm templates.tpz godot.zip
       - name: Run the tests
         run: |
@@ -45,19 +46,28 @@ jobs:
           grep -q " 0 failed" test.log
       - name: Build the AppImage
         run: tools/build_appimage.sh "${TAG#v}"
+      - name: Build the Windows zip
+        run: |
+          # Tags up to v0.9.0 were made before the Windows build existed.
+          if [ -x tools/build_windows.sh ]; then tools/build_windows.sh "${TAG#v}"; else echo "No Windows build in $TAG"; fi
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
-          NOTES: "Linux x86_64 AppImage. chmod +x it and run it. If it complains about FUSE, install libfuse2 or run it with --appimage-extract-and-run."
+          NOTES: |
+            **Windows (64-bit):** download the zip, extract the whole folder and run DivineMalice.exe. Keep the .pck file next to it. The game isn't signed, so Windows may warn you: choose More info, then Run anyway.
+
+            **Linux (x86_64):** download the AppImage, chmod +x it and run it. If it complains about FUSE, install libfuse2 or run it with --appimage-extract-and-run.
         run: |
-          TITLE="Divine Malice ${TAG#v} (Linux playtest)"
-          # A release made by hand on GitHub gets the AppImage attached instead.
+          TITLE="Divine Malice ${TAG#v} (playtest)"
+          shopt -s nullglob
+          FILES=(build/*.AppImage build/*-windows-x86_64.zip)
+          # A release made by hand on GitHub gets the files attached instead.
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" build/*.AppImage --clobber
+            gh release upload "$TAG" "${FILES[@]}" --clobber
             if [ -z "$(gh release view "$TAG" --json body --jq .body)" ]; then
               gh release edit "$TAG" --prerelease --title "$TITLE" --notes "$NOTES"
             fi
           else
-            gh release create "$TAG" build/*.AppImage --target "$(git rev-parse HEAD)" --prerelease \
+            gh release create "$TAG" "${FILES[@]}" --target "$(git rev-parse HEAD)" --prerelease \
               --title "$TITLE" --notes "$NOTES"
           fi
